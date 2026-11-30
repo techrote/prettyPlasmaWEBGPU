@@ -131,6 +131,7 @@ test('invalid imports reject without mutating live state',()=>{
     {sim:{dimension:'4d'}},{sim:{rfOn:'on'}},
     {sim:{particleCount:1000000000}},{sim:{flows:{sf6:-3}}},
     {sim:{fxOverrides:{volumeDensity:100}}},{sim:{cloudScale:[1,1,0]}},
+    {sim:{turbCache:4096}},{sim:{turbRay:999}},{sim:{trailLength:65536}},
     {sim:{waferSize:999}},{sim:JSON.parse('{"__proto__":{"polluted":1}}')}
   ];
   const before=JSON.stringify(initial);

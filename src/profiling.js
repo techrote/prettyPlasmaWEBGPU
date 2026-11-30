@@ -8,8 +8,9 @@ const PlasmaProfile = (() => {
   const stats = a => ({count:a.length,mean:a.length?a.reduce((s,v)=>s+v,0)/a.length:null,p50:quantile(a,.5),p95:quantile(a,.95),p99:quantile(a,.99)});
   const bounded = (a,v) => { if(Number.isFinite(v)&&v>=0&&a.length<8192) a.push(v); };
   class Window {
-    constructor(t=now(),pending=0) {
+    constructor(t=now(),pending=0,allocation=null) {
       this.start=t;this.pendingStart=pending;this.peakPending=pending;this.counts=blank();
+      this.peakTrackedBytes=allocation?.totalBytes??0;this.peakRetirementBytes=allocation?.retiredAwaitingDestroyBytes??0;
       this.cpu={interval:[],update:[],encode:[],draw:[]};this.gpu=Object.create(null);this.gpuTotal=[];this.passCounts=Object.create(null);
     }
     add(k,n=1) { if(Object.hasOwn(this.counts,k))this.counts[k]+=n; }
@@ -20,7 +21,7 @@ const PlasmaProfile = (() => {
     }
     snapshot(t,pending) {
       const seconds=Math.max(0,(t-this.start)/1000);
-      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,counts:{...this.counts},
+      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,counts:{...this.counts},peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
         ratesPerSecond:Object.fromEntries(['callbacks','simulationSteps','submitted','completed','frameSubmitted','frameCompleted','skipped'].map(k=>[k,seconds?this.counts[k]/seconds:null])),
         cpuMs:Object.fromEntries(Object.entries(this.cpu).map(([k,a])=>[k,stats(a)])),
         gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:{...this.passCounts}};
@@ -34,12 +35,13 @@ const PlasmaProfile = (() => {
   const notePending = n => windows(w=>w.peakPending=Math.max(w.peakPending,n));
   const countPasses = obj => windows(w=>{for(const [k,n] of Object.entries(obj))w.passCounts[k]=(w.passCounts[k]||0)+n;});
   const flush = (t=now()) => {
-    if(t-live.start>=1000){last=live.snapshot(t,pending());live=new Window(t,pending());}
+    if(t-live.start>=1000){last=live.snapshot(t,pending());live=new Window(t,pending(),current?.ledger.snapshot());}
     return last;
   };
-  const beginSample = () => {if(sample)throw new Error('sample already active');sample=new Window(now(),pending());};
+  const beginSample = () => {if(sample)throw new Error('sample already active');sample=new Window(now(),pending(),current?.ledger.snapshot());};
   const endSample = () => {if(!sample)throw new Error('no sample');const value=sample.snapshot(now(),pending());sample=null;return value;};
   const cancelSample = () => {sample=null;};
+  function noteResource(ledger){if(current?.ledger!==ledger)return;windows(w=>{w.peakTrackedBytes=Math.max(w.peakTrackedBytes,ledger.bytes.buffer+ledger.bytes.texture);w.peakRetirementBytes=Math.max(w.peakRetirementBytes,ledger.retired);});}
   const formats = {'r8unorm':1,'rgba8unorm':4,'rgba16float':8,'r32float':4,'depth24plus':4};
   // Descriptor payload only. depth24plus uses nominal four bytes.
   function textureBytes(d) {
@@ -70,11 +72,11 @@ const PlasmaProfile = (() => {
       const row={ledger:this,type,bytes:bytes??0,unknown:bytes===null,group,retired:false};
       resources.set(resource,row);this.created++;this.unknown+=+row.unknown;
       this.bytes[type]+=row.bytes;this.groups[group]=(this.groups[group]||0)+row.bytes;
-      this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);
+      this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);noteResource(this);
     }
-    retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);}}
+    retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);noteResource(this);}}
     release(row){if(this.closed)return;this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
-    snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
+    snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,trackedLiveCount:this.created-this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
   }
   function allocate(d,type,desc) {
     const r=type==='buffer'?d.createBuffer(desc):d.createTexture(desc);devices.get(d)?.ledger.add(r,type,desc);return r;
@@ -105,7 +107,7 @@ const PlasmaProfile = (() => {
         }catch(e){query?.destroy();destroy(resolve);destroy(read);event('timestampErrors');return null;}
       }
       if(!slot){event('timestampDropped');return null;}
-      slot.busy=true;slot.labels=[];slot.overflow=false;slot.version=modeVersion;return slot;
+      slot.busy=true;slot.labels=[];slot.overflow=false;slot.version=modeVersion;slot.sampleAtSubmit=sample;return slot;
     }
     writes(slot,label){
       if(!slot)return undefined;
@@ -113,7 +115,7 @@ const PlasmaProfile = (() => {
       const i=slot.labels.length*2;slot.labels.push(label);
       return {querySet:slot.query,beginningOfPassWriteIndex:i,endOfPassWriteIndex:i+1};
     }
-    release(slot){if(!slot)return;slot.busy=false;slot.labels=[];if(!timestampEnabled||!detail)this.free(slot);}
+    release(slot){if(!slot)return;slot.busy=false;slot.labels=[];slot.sampleAtSubmit=null;if(!timestampEnabled||!detail)this.free(slot);}
     resolve(slot,encoder){
       if(!slot)return false;
       if(slot.overflow||!slot.labels.length){event('timestampDropped');this.release(slot);return false;}
@@ -121,7 +123,7 @@ const PlasmaProfile = (() => {
       encoder.copyBufferToBuffer(slot.resolve,0,slot.read,0,slot.labels.length*16);return true;
     }
     read(slot){
-      const length=slot.labels.length*16,labels=[...slot.labels],version=slot.version;
+      const length=slot.labels.length*16,labels=[...slot.labels],version=slot.version,sampleAtSubmit=slot.sampleAtSubmit;
       Promise.resolve().then(()=>{if(!this.closed)return slot.read.mapAsync(GPUMapMode.READ,0,length);}).then(()=>{
         if(this.closed)return;
         const words=new BigUint64Array(slot.read.getMappedRange(0,length)),values=Object.create(null);
@@ -131,7 +133,7 @@ const PlasmaProfile = (() => {
           const ms=Number(b-a)/1e6;
           values[labels[i]]=(values[labels[i]]||0)+ms;
         }
-        if(detail&&timestampEnabled&&version===modeVersion)windows(w=>w.timing(values));else event('timestampDropped');
+        if(detail&&timestampEnabled&&version===modeVersion){live.timing(values);if(sample&&sample===sampleAtSubmit)sample.timing(values);}else event('timestampDropped');
       }).catch(()=>{if(!this.closed)event('timestampErrors');}).finally(()=>{
         if(this.closed)return;
         if(slot.read.mapState==='mapped')slot.read.unmap();
@@ -204,8 +206,8 @@ const PlasmaProfile = (() => {
     countPasses(s.labels);cpu('encode',now()-s.start);s.p.submitted(s.kind);
     if(read)s.p.ring.read(s.slot);
   }
-  function setMode(d,t){if(detail!==!!d||timestampEnabled!==!!t)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);}
-  function mode(){return {detail,timestampEnabled,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
+  function setMode(d,t){const changed=detail!==!!d||timestampEnabled!==!!t;if(changed)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);if(changed){last=null;live=new Window(now(),pending(),current?.ledger.snapshot());}}
+  function mode(){return {detail,timestampEnabled,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
   return {Window,Ledger,Ring,Session,textureBytes,attach,detach,allocate,retire,destroy,encoder,writes,beginPass,draw,dispatch,count,submit,event,cpu,flush,beginSample,endSample,cancelSample,setMode,mode,
     busy:()=>pending()>0,pending,epoch:()=>epoch,session:()=>current,cancel:()=>current?.cancel(),resources:()=>current?.ledger.snapshot()??null};
 })();

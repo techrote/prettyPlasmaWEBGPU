@@ -573,6 +573,8 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
       <div class="profiler-pin">
         <canvas id="profilerChart" class="profiler-chart" width="340" height="180"></canvas>
         <div id="profilerLegend" class="profiler-legend"></div>
+        <canvas id="profileTimingChart" class="profiler-chart" width="340" height="100" style="height:100px"></canvas>
+        <div class="profiler-legend">Amber: CPU physics · cyan: CPU encode · purple: GPU summed pass time (gaps = unavailable)</div>
         <label class="check-row"><input type="checkbox" id="profileDetail" checked> DETAILED PASS COUNTERS</label>
         <label class="check-row"><input type="checkbox" id="profileTimestamps"> GPU TIMESTAMP SAMPLING (optional)</label>
         <div id="profileStatus" class="source-state">Waiting for first measurement window</div>
@@ -690,8 +692,9 @@ const PlasmaProfile = (() => {
   const stats = a => ({count:a.length,mean:a.length?a.reduce((s,v)=>s+v,0)/a.length:null,p50:quantile(a,.5),p95:quantile(a,.95),p99:quantile(a,.99)});
   const bounded = (a,v) => { if(Number.isFinite(v)&&v>=0&&a.length<8192) a.push(v); };
   class Window {
-    constructor(t=now(),pending=0) {
+    constructor(t=now(),pending=0,allocation=null) {
       this.start=t;this.pendingStart=pending;this.peakPending=pending;this.counts=blank();
+      this.peakTrackedBytes=allocation?.totalBytes??0;this.peakRetirementBytes=allocation?.retiredAwaitingDestroyBytes??0;
       this.cpu={interval:[],update:[],encode:[],draw:[]};this.gpu=Object.create(null);this.gpuTotal=[];this.passCounts=Object.create(null);
     }
     add(k,n=1) { if(Object.hasOwn(this.counts,k))this.counts[k]+=n; }
@@ -702,7 +705,7 @@ const PlasmaProfile = (() => {
     }
     snapshot(t,pending) {
       const seconds=Math.max(0,(t-this.start)/1000);
-      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,counts:{...this.counts},
+      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,counts:{...this.counts},peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
         ratesPerSecond:Object.fromEntries(['callbacks','simulationSteps','submitted','completed','frameSubmitted','frameCompleted','skipped'].map(k=>[k,seconds?this.counts[k]/seconds:null])),
         cpuMs:Object.fromEntries(Object.entries(this.cpu).map(([k,a])=>[k,stats(a)])),
         gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:{...this.passCounts}};
@@ -716,12 +719,13 @@ const PlasmaProfile = (() => {
   const notePending = n => windows(w=>w.peakPending=Math.max(w.peakPending,n));
   const countPasses = obj => windows(w=>{for(const [k,n] of Object.entries(obj))w.passCounts[k]=(w.passCounts[k]||0)+n;});
   const flush = (t=now()) => {
-    if(t-live.start>=1000){last=live.snapshot(t,pending());live=new Window(t,pending());}
+    if(t-live.start>=1000){last=live.snapshot(t,pending());live=new Window(t,pending(),current?.ledger.snapshot());}
     return last;
   };
-  const beginSample = () => {if(sample)throw new Error('sample already active');sample=new Window(now(),pending());};
+  const beginSample = () => {if(sample)throw new Error('sample already active');sample=new Window(now(),pending(),current?.ledger.snapshot());};
   const endSample = () => {if(!sample)throw new Error('no sample');const value=sample.snapshot(now(),pending());sample=null;return value;};
   const cancelSample = () => {sample=null;};
+  function noteResource(ledger){if(current?.ledger!==ledger)return;windows(w=>{w.peakTrackedBytes=Math.max(w.peakTrackedBytes,ledger.bytes.buffer+ledger.bytes.texture);w.peakRetirementBytes=Math.max(w.peakRetirementBytes,ledger.retired);});}
   const formats = {'r8unorm':1,'rgba8unorm':4,'rgba16float':8,'r32float':4,'depth24plus':4};
   // Descriptor payload only. depth24plus uses nominal four bytes.
   function textureBytes(d) {
@@ -752,11 +756,11 @@ const PlasmaProfile = (() => {
       const row={ledger:this,type,bytes:bytes??0,unknown:bytes===null,group,retired:false};
       resources.set(resource,row);this.created++;this.unknown+=+row.unknown;
       this.bytes[type]+=row.bytes;this.groups[group]=(this.groups[group]||0)+row.bytes;
-      this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);
+      this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);noteResource(this);
     }
-    retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);}}
+    retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);noteResource(this);}}
     release(row){if(this.closed)return;this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
-    snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
+    snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,trackedLiveCount:this.created-this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
   }
   function allocate(d,type,desc) {
     const r=type==='buffer'?d.createBuffer(desc):d.createTexture(desc);devices.get(d)?.ledger.add(r,type,desc);return r;
@@ -787,7 +791,7 @@ const PlasmaProfile = (() => {
         }catch(e){query?.destroy();destroy(resolve);destroy(read);event('timestampErrors');return null;}
       }
       if(!slot){event('timestampDropped');return null;}
-      slot.busy=true;slot.labels=[];slot.overflow=false;slot.version=modeVersion;return slot;
+      slot.busy=true;slot.labels=[];slot.overflow=false;slot.version=modeVersion;slot.sampleAtSubmit=sample;return slot;
     }
     writes(slot,label){
       if(!slot)return undefined;
@@ -795,7 +799,7 @@ const PlasmaProfile = (() => {
       const i=slot.labels.length*2;slot.labels.push(label);
       return {querySet:slot.query,beginningOfPassWriteIndex:i,endOfPassWriteIndex:i+1};
     }
-    release(slot){if(!slot)return;slot.busy=false;slot.labels=[];if(!timestampEnabled||!detail)this.free(slot);}
+    release(slot){if(!slot)return;slot.busy=false;slot.labels=[];slot.sampleAtSubmit=null;if(!timestampEnabled||!detail)this.free(slot);}
     resolve(slot,encoder){
       if(!slot)return false;
       if(slot.overflow||!slot.labels.length){event('timestampDropped');this.release(slot);return false;}
@@ -803,7 +807,7 @@ const PlasmaProfile = (() => {
       encoder.copyBufferToBuffer(slot.resolve,0,slot.read,0,slot.labels.length*16);return true;
     }
     read(slot){
-      const length=slot.labels.length*16,labels=[...slot.labels],version=slot.version;
+      const length=slot.labels.length*16,labels=[...slot.labels],version=slot.version,sampleAtSubmit=slot.sampleAtSubmit;
       Promise.resolve().then(()=>{if(!this.closed)return slot.read.mapAsync(GPUMapMode.READ,0,length);}).then(()=>{
         if(this.closed)return;
         const words=new BigUint64Array(slot.read.getMappedRange(0,length)),values=Object.create(null);
@@ -813,7 +817,7 @@ const PlasmaProfile = (() => {
           const ms=Number(b-a)/1e6;
           values[labels[i]]=(values[labels[i]]||0)+ms;
         }
-        if(detail&&timestampEnabled&&version===modeVersion)windows(w=>w.timing(values));else event('timestampDropped');
+        if(detail&&timestampEnabled&&version===modeVersion){live.timing(values);if(sample&&sample===sampleAtSubmit)sample.timing(values);}else event('timestampDropped');
       }).catch(()=>{if(!this.closed)event('timestampErrors');}).finally(()=>{
         if(this.closed)return;
         if(slot.read.mapState==='mapped')slot.read.unmap();
@@ -886,8 +890,8 @@ const PlasmaProfile = (() => {
     countPasses(s.labels);cpu('encode',now()-s.start);s.p.submitted(s.kind);
     if(read)s.p.ring.read(s.slot);
   }
-  function setMode(d,t){if(detail!==!!d||timestampEnabled!==!!t)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);}
-  function mode(){return {detail,timestampEnabled,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
+  function setMode(d,t){const changed=detail!==!!d||timestampEnabled!==!!t;if(changed)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);if(changed){last=null;live=new Window(now(),pending(),current?.ledger.snapshot());}}
+  function mode(){return {detail,timestampEnabled,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
   return {Window,Ledger,Ring,Session,textureBytes,attach,detach,allocate,retire,destroy,encoder,writes,beginPass,draw,dispatch,count,submit,event,cpu,flush,beginSample,endSample,cancelSample,setMode,mode,
     busy:()=>pending()>0,pending,epoch:()=>epoch,session:()=>current,cancel:()=>current?.cancel(),resources:()=>current?.ledger.snapshot()??null};
 })();
@@ -2503,7 +2507,7 @@ fn boxVector(p:vec3f)->vec3f{
       }
     }
     encodeRay(encoder, depth, timing) {
-      const desc = { label: "Procedural Cloud Raymarch", colorAttachments: [{ view: this.raw.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }] };
+      const desc = { label: "Cloud Raymarch", colorAttachments: [{ view: this.raw.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }] };
       const tw = timing("Cloud Raymarch");
       if (tw) desc.timestampWrites = tw;
       const scene = this.d.createBindGroup({ layout: this.sceneLayout, entries: [{ binding: 0, resource: { buffer: this.g.buffer } }, { binding: 1, resource: depth.createView() }] });
@@ -3160,7 +3164,7 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
     }
     encode(encoder, dt, s, timestampWrites = null) {
       this.time += Math.max(0, Math.min(dt, 0.05));
-      const desc = { label: "liquid FFT" };
+      const desc = { label: "Spectral FFT" };
       if (timestampWrites) desc.timestampWrites = timestampWrites;
       const pass = PlasmaProfile.beginPass(encoder,'compute',desc);
       for (const c of this.cascades) {
@@ -4333,20 +4337,21 @@ async function makeParticleRenderer(device, format) {
       } }] }
     })
   ]);
-  const uniform = PlasmaProfile.allocate(device,'buffer',{ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const uniform = PlasmaProfile.allocate(device,'buffer',{ label:'2D particle controls',size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const words = new Float32Array(12);
-  let capacity = 0, particles, stepGroup, drawGroup;
+  let capacity = 0, particles, stepGroup, drawGroup,lastFrameTime=-1;
   const palettes = { thermal: [1,.25,.06], scientific: [.35,1,.65], falsecolor: [1,.24,.74] };
   return {
     device,
     get bytes() { return capacity * 16 + uniform.size; },
+    get lastFrameTime(){return lastFrameTime;},
     draw(context, dt,kind='frame') {
       const requested = clamp(Math.floor(sim.particleCount) || 1000, 1000, 500000);
       const count = sim.rfOn ? requested : Math.min(800, requested);
       if (count > capacity) {
         PlasmaProfile.destroy(particles);
         capacity = count;
-        particles = PlasmaProfile.allocate(device,'buffer',{ size: capacity * 16, usage: GPUBufferUsage.STORAGE });
+        particles = PlasmaProfile.allocate(device,'buffer',{ label:'2D particle state',size: capacity * 16, usage: GPUBufferUsage.STORAGE });
         function bind(pipeline, binding) {
           return device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
             { binding: 0, resource: { buffer: uniform } }, { binding, resource: { buffer: particles } }
@@ -4373,7 +4378,7 @@ async function makeParticleRenderer(device, format) {
         pass.setPipeline(render); pass.setBindGroup(0, drawGroup); PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
       }
       pass.end();
-      PlasmaProfile.submit(device,encoder);
+      PlasmaProfile.submit(device,encoder);lastFrameTime=sim.time;
     }
   };
 }
@@ -4474,12 +4479,12 @@ async function startGPU() {
   }, { once: true });
   statusEl.textContent = 'Canvas ready · Starting WebGPU in the background';
   try {
-    const adapter = await navigator.gpu?.requestAdapter();
+    let adapter = await navigator.gpu?.requestAdapter();
     if (session.signal.aborted) return;
     if (!adapter) { useCanvas('WebGPU unavailable'); return; }
     const timestampRequested=adapter.features.has('timestamp-query');
     try {device=await adapter.requestDevice({requiredFeatures:timestampRequested?['timestamp-query']:[]});}
-    catch(error){if(!timestampRequested||session.signal.aborted)throw error;device=await adapter.requestDevice();}
+    catch(error){if(!timestampRequested||session.signal.aborted)throw error;adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;device=await adapter.requestDevice();}
 
     if (session.signal.aborted) { device.destroy(); return; }
     const info=adapter.info;
@@ -4529,7 +4534,7 @@ function renderLoop(timestamp) {
       else {
         const drawStart=performance.now();
         if(chamber)chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15));
-        else gpu.renderer.draw(gpu.context,dt);
+        else gpu.renderer.draw(gpu.context,clamp(sim.time-gpu.renderer.lastFrameTime,0,.15));
         PlasmaProfile.cpu('draw',performance.now()-drawStart);
       }
     }
@@ -5429,7 +5434,7 @@ const profileHistory=[], profileResults=[];
 let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1;
 const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
 for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id).addEventListener('change',()=>{
-  profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=null;
+  profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;
 });
 const profileFmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'N/A';
 function profileConfig(){
@@ -5439,19 +5444,28 @@ function profileConfig(){
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
   return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
-    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
+    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
-    requestedOutput:[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))],
+    requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
     render:c?[c.width,c.height]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
-    effectsReady:!!c?.kinetic,effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
+    effectsReady:!!c?.kinetic,graphMetrics:c?.kinetic?.metrics()??null,workloadEstimate:profileWorkload(c),effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
+}
+function profileWorkload(c){
+  const g=c?.kinetic,s=g?.settings;if(!s)return null;
+  const volume=g.volumeActive?g.volume:null,cloud=g.cloudActive?g.cloud:null;
+  const pixels=v=>v?Math.max(0,v.width||0)*Math.max(0,v.height||0):0;
+  return {method:'theoretical settings products, not measured shader invocations; excludes early exits, branches, mip generation and dispatch padding',
+    volumeVoxelsPerGeneration:volume?volume.n**3:0,volumeLightingSampleProduct:volume?volume.n**3*s.volumeLightSteps:0,
+    volumeRaySampleProduct:pixels(volume)*Number(s.volumeSteps),cloudVoxelsPerGeneration:cloud?cloud.n**3:0,
+    cloudRaySampleProduct:pixels(cloud)*s.procCloudRaySteps,cloudNestedLightSampleProduct:pixels(cloud)*s.procCloudRaySteps*s.procCloudLightSteps};
 }
 function profileStableKey(){
-  const e=profileEnvironment();
-  return JSON.stringify([e.deviceEpoch,e.backend,e.viewport,e.output,e.render,e.effectsReady,e.effectWarning,e.preset,e.configuration,e.mode.detail,e.mode.timestampEnabled]);
+  const c=visible3D(),m=PlasmaProfile.mode();
+  return JSON.stringify([PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
 }
 function updateProfileUI(){
   const w=PlasmaProfile.flush(),m=PlasmaProfile.mode(),r=PlasmaProfile.resources(),c=visible3D();
-  if(profileEpoch!==PlasmaProfile.epoch()){profileEpoch=PlasmaProfile.epoch();profileHistory.length=0;profileLast=null;profileChartStamp=null;}
+  if(profileEpoch!==PlasmaProfile.epoch()){profileEpoch=PlasmaProfile.epoch();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;}
   if(w&&w!==profileLast){profileLast=w;profileHistory.push(w);if(profileHistory.length>60)profileHistory.shift();}
   const rates=w?.ratesPerSecond??{},t=w?.gpuPassMs??{},timings=m.detail&&m.timestampEnabled&&m.available;
   setVal('gpuCompute',timings?t['Particle transport']?.mean:'');setVal('gpuRender',timings?t['reactor HDR scene']?.mean:'');
@@ -5470,9 +5484,9 @@ function updateProfileUI(){
     'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
     'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),
     'Timestamp attempts / readbacks / dropped / errors / invalid: '+[k.timestampAttempts,k.timestampSamples,k.timestampDropped,k.timestampErrors,k.invalidTimestampSamples].map(v=>v??'N/A').join(' / '),
-    'Requested output '+Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
+    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
     'Planner / tracked peak / pending retirement peak MiB: '+[p?.estimatedBytes,r?.peakTrackedBytes,r?.peakRetiredBytes].map(v=>profileFmt(v==null?null:v/1048576)).join(' / '),
-    'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+'.'
+    'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+' ('+m.readbacksPending+' busy).'
   ];
   if(m.detail&&w)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
   if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
@@ -5486,6 +5500,18 @@ function updateProfileUI(){
     ctx.strokeStyle=color;ctx.beginPath();profileHistory.forEach((v,i)=>{const x=5+i*(W-10)/59,y=H-8-(H-28)*(v.ratesPerSecond[key]||0)/peak;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
   }
   document.getElementById('profilerLegend').textContent='Cyan: callbacks · amber: physics · green: frame submit · purple: queue complete · red: skips';
+  drawProfileTimingChart();
+}
+function drawProfileTimingChart(){
+  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const series=[['#dbb671',w=>w.cpuMs.update.mean],['#8edaf7',w=>w.cpuMs.encode.mean],['#cb9bf4',w=>w.gpuSummedPassMs.mean]];
+  const peak=Math.max(1,...profileHistory.flatMap(w=>series.map(([,get])=>get(w)||0)));
+  ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('ms (mean) · scale 0–'+peak.toFixed(1),5,12);
+  for(const [color,get] of series){
+    ctx.strokeStyle=color;ctx.beginPath();let connected=false;
+    profileHistory.forEach((w,i)=>{const v=get(w);if(!Number.isFinite(v)){connected=false;return;}const x=5+i*(W-10)/59,y=H-8-(H-28)*v/peak;if(connected)ctx.lineTo(x,y);else ctx.moveTo(x,y);connected=true;});
+    ctx.stroke();
+  }
 }
 async function profileIdentity(){
   const scripts=JSON.stringify([...document.scripts].map(s=>s.textContent));
@@ -5523,7 +5549,7 @@ document.getElementById('benchmark').addEventListener('click',async e=>{
 });
 document.getElementById('exportProfile').addEventListener('click',async()=>{
   const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),
-    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; samples counted on readback; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null},
+    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters unavailable when detailed mode off; other basic event/ledger accounting remains active'},
     environment:profileEnvironment(),resources:PlasmaProfile.resources(),recentWindows:profileHistory,benchmarks:profileResults};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download='plasma-profile-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

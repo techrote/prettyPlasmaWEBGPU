@@ -3,7 +3,7 @@ const profileHistory=[], profileResults=[];
 let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1;
 const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
 for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id).addEventListener('change',()=>{
-  profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=null;
+  profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;
 });
 const profileFmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'N/A';
 function profileConfig(){
@@ -13,19 +13,28 @@ function profileConfig(){
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
   return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
-    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
+    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
-    requestedOutput:[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))],
+    requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
     render:c?[c.width,c.height]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
-    effectsReady:!!c?.kinetic,effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
+    effectsReady:!!c?.kinetic,graphMetrics:c?.kinetic?.metrics()??null,workloadEstimate:profileWorkload(c),effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
+}
+function profileWorkload(c){
+  const g=c?.kinetic,s=g?.settings;if(!s)return null;
+  const volume=g.volumeActive?g.volume:null,cloud=g.cloudActive?g.cloud:null;
+  const pixels=v=>v?Math.max(0,v.width||0)*Math.max(0,v.height||0):0;
+  return {method:'theoretical settings products, not measured shader invocations; excludes early exits, branches, mip generation and dispatch padding',
+    volumeVoxelsPerGeneration:volume?volume.n**3:0,volumeLightingSampleProduct:volume?volume.n**3*s.volumeLightSteps:0,
+    volumeRaySampleProduct:pixels(volume)*Number(s.volumeSteps),cloudVoxelsPerGeneration:cloud?cloud.n**3:0,
+    cloudRaySampleProduct:pixels(cloud)*s.procCloudRaySteps,cloudNestedLightSampleProduct:pixels(cloud)*s.procCloudRaySteps*s.procCloudLightSteps};
 }
 function profileStableKey(){
-  const e=profileEnvironment();
-  return JSON.stringify([e.deviceEpoch,e.backend,e.viewport,e.output,e.render,e.effectsReady,e.effectWarning,e.preset,e.configuration,e.mode.detail,e.mode.timestampEnabled]);
+  const c=visible3D(),m=PlasmaProfile.mode();
+  return JSON.stringify([PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
 }
 function updateProfileUI(){
   const w=PlasmaProfile.flush(),m=PlasmaProfile.mode(),r=PlasmaProfile.resources(),c=visible3D();
-  if(profileEpoch!==PlasmaProfile.epoch()){profileEpoch=PlasmaProfile.epoch();profileHistory.length=0;profileLast=null;profileChartStamp=null;}
+  if(profileEpoch!==PlasmaProfile.epoch()){profileEpoch=PlasmaProfile.epoch();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;}
   if(w&&w!==profileLast){profileLast=w;profileHistory.push(w);if(profileHistory.length>60)profileHistory.shift();}
   const rates=w?.ratesPerSecond??{},t=w?.gpuPassMs??{},timings=m.detail&&m.timestampEnabled&&m.available;
   setVal('gpuCompute',timings?t['Particle transport']?.mean:'');setVal('gpuRender',timings?t['reactor HDR scene']?.mean:'');
@@ -44,9 +53,9 @@ function updateProfileUI(){
     'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
     'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),
     'Timestamp attempts / readbacks / dropped / errors / invalid: '+[k.timestampAttempts,k.timestampSamples,k.timestampDropped,k.timestampErrors,k.invalidTimestampSamples].map(v=>v??'N/A').join(' / '),
-    'Requested output '+Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
+    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
     'Planner / tracked peak / pending retirement peak MiB: '+[p?.estimatedBytes,r?.peakTrackedBytes,r?.peakRetiredBytes].map(v=>profileFmt(v==null?null:v/1048576)).join(' / '),
-    'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+'.'
+    'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+' ('+m.readbacksPending+' busy).'
   ];
   if(m.detail&&w)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
   if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
@@ -60,6 +69,18 @@ function updateProfileUI(){
     ctx.strokeStyle=color;ctx.beginPath();profileHistory.forEach((v,i)=>{const x=5+i*(W-10)/59,y=H-8-(H-28)*(v.ratesPerSecond[key]||0)/peak;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
   }
   document.getElementById('profilerLegend').textContent='Cyan: callbacks · amber: physics · green: frame submit · purple: queue complete · red: skips';
+  drawProfileTimingChart();
+}
+function drawProfileTimingChart(){
+  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const series=[['#dbb671',w=>w.cpuMs.update.mean],['#8edaf7',w=>w.cpuMs.encode.mean],['#cb9bf4',w=>w.gpuSummedPassMs.mean]];
+  const peak=Math.max(1,...profileHistory.flatMap(w=>series.map(([,get])=>get(w)||0)));
+  ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('ms (mean) · scale 0–'+peak.toFixed(1),5,12);
+  for(const [color,get] of series){
+    ctx.strokeStyle=color;ctx.beginPath();let connected=false;
+    profileHistory.forEach((w,i)=>{const v=get(w);if(!Number.isFinite(v)){connected=false;return;}const x=5+i*(W-10)/59,y=H-8-(H-28)*v/peak;if(connected)ctx.lineTo(x,y);else ctx.moveTo(x,y);connected=true;});
+    ctx.stroke();
+  }
 }
 async function profileIdentity(){
   const scripts=JSON.stringify([...document.scripts].map(s=>s.textContent));
@@ -97,7 +118,7 @@ document.getElementById('benchmark').addEventListener('click',async e=>{
 });
 document.getElementById('exportProfile').addEventListener('click',async()=>{
   const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),
-    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; samples counted on readback; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null},
+    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters unavailable when detailed mode off; other basic event/ledger accounting remains active'},
     environment:profileEnvironment(),resources:PlasmaProfile.resources(),recentWindows:profileHistory,benchmarks:profileResults};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download='plasma-profile-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

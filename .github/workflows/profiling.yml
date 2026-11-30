@@ -19,7 +19,7 @@ jobs:
       - name: Exact application identity
         run: node tools/profile-identity.mjs | tee plasma-profile-identity.json
       - name: Deterministic profiler regression
-        run: node --test tests/profiling.test.mjs
+        run: node --test tests/profiling.test.mjs tests/profiling-host.test.mjs
       - name: Canvas offline profiler smoke
         env:
           REQUIRE_BROWSER: '1'

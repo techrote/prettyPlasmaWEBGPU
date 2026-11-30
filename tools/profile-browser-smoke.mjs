@@ -69,6 +69,11 @@ try{
     await until(()=>evaluate("profileRunning&&document.getElementById('metrics').textContent.includes('warm-up')"));
     await evaluate("document.getElementById('profileDetail').click();true");
     await until(()=>evaluate("profileResults.at(-1)?.status==='aborted'"));
+    // Prove an interaction that changes and restores a setting within one poll still aborts.
+    await evaluate("document.getElementById('benchmark').click();true");
+    await until(()=>evaluate("profileRunning&&document.getElementById('metrics').textContent.includes('warm-up')"));
+    await evaluate("document.getElementById('profileDetail').click();document.getElementById('profileDetail').click();true");
+    await until(()=>evaluate("!profileRunning&&profileResults.length===2&&profileResults.at(-1)?.status==='aborted'"));
     // Full unmodified application benchmark, using the real 5s + 3x10s UI protocol.
     // Canvas-only matched pair; not a measurement of GPU or timestamp overhead.
     for(const detail of [false,true]){
@@ -80,6 +85,7 @@ try{
         const sample=repeat.sample;
         assert.ok(sample.seconds>=10);assert.ok(sample.counts.callbacks>0);assert.equal(sample.counts.frameSubmitted,0);
         assert.equal(sample.counts.frameCompleted,0);assert.equal(sample.gpuSummedPassMs.mean,null);
+        if(!detail){assert.equal(sample.counts.draws,null);assert.equal(sample.counts.dispatches,null);assert.equal(sample.encodedPasses,null);}
       }
       console.log('CANVAS BENCHMARK '+JSON.stringify({case:entry.case,environment:entry.environment,repeats:entry.repeats.map(r=>r.sample)}));
     }

@@ -627,7 +627,7 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
 
       <div class="proc-master">
         <label class="check-row"><input type="checkbox" id="turbEnabled" checked> ENABLE</label>
-        <label class="check-row"><input type="checkbox" id="turbAnimate" checked> ANIMATE</label>
+        <label class="check-row"><input type="checkbox" id="turbAnimate" checked title="Pause the optical graph, including temporal and spectral updates; process time continues"> ANIMATE OPTICAL GRAPH</label>
       </div>
 
       <div class="proc-cloud-params">
@@ -3717,7 +3717,7 @@ class ChamberRenderer3D {
   texture(label,format,width,height,usage,sampleCount=1) {
     return PlasmaProfile.allocate(this.device,'texture',{label,format,size:[width,height],usage,sampleCount});
   }
-  async init(signal) {
+  async init(signal,report=()=>{}) {
     const d=this.device, stages=GPUShaderStage;
     this.context=this.canvas.getContext('webgpu');
     if (!this.context) throw new Error('3D canvas context unavailable');
@@ -3739,12 +3739,23 @@ class ChamberRenderer3D {
     const display=d.createShaderModule({label:'chamber HDR display',code:chamberDisplay});
     const synth=d.createShaderModule({label:'XenoField SkySynth',code:XenoField.SKYSYNTH_GPU});
     const dynamics=d.createPipelineLayout({bindGroupLayouts:[this.cameraLayout,this.writeLayout]});
+    async function stage(label,promise){
+      report(label,'begin');
+      try{const result=await promise;report(label,'pass');return result;}
+      catch(e){report(label,'error',e.message);throw e;}
+    }
+    // Compilation info is diagnostic, separate from pipeline validation.
+    for(const [label,module] of [['surface',this.surfaceModule],['transport',this.transportModule],['flux',this.fluxModule],['display',display],['skysynth',synth]]){
+      if(module.getCompilationInfo)module.getCompilationInfo().then(info=>{
+        for(const m of info.messages.slice(0,12))report('WGSL '+label,m.type,m.lineNum+':'+m.linePos+' '+m.message);
+      }).catch(e=>report('WGSL '+label,'diagnostic unavailable',e.message));
+    }
     const [basic,aux,compute,wafer,post,sky]=await Promise.all([
-      this.makeScenePipelines(1),this.meshPipeline(1,'signals',['r32float','rgba16float']),
-      d.createComputePipelineAsync({label:'advect chamber particles',layout:dynamics,compute:{module:this.transportModule,entryPoint:'advance'}}),
-      d.createComputePipelineAsync({label:'wafer ion strike map',layout:dynamics,compute:{module:this.transportModule,entryPoint:'updateWafer'}}),
-      d.createRenderPipelineAsync({label:'tone-map chamber',layout:'auto',vertex:{module:display,entryPoint:'quad'},fragment:{module:display,entryPoint:'display',targets:[{format:this.format}]}}),
-      d.createRenderPipelineAsync({label:'synthesize chamber illumination',layout:'auto',vertex:{module:synth,entryPoint:'synthVertex'},fragment:{module:synth,entryPoint:'synthFragment',targets:[{format:'rgba16float'}]}})
+      stage('reactor-scene',this.makeScenePipelines(1)),stage('SceneAux',this.meshPipeline(1,'signals',['r32float','rgba16float'])),
+      stage('particle-compute',d.createComputePipelineAsync({label:'advect chamber particles',layout:dynamics,compute:{module:this.transportModule,entryPoint:'advance'}})),
+      stage('wafer-compute',d.createComputePipelineAsync({label:'wafer ion strike map',layout:dynamics,compute:{module:this.transportModule,entryPoint:'updateWafer'}})),
+      stage('display',d.createRenderPipelineAsync({label:'tone-map chamber',layout:'auto',vertex:{module:display,entryPoint:'quad'},fragment:{module:display,entryPoint:'display',targets:[{format:this.format}]}})),
+      stage('skysynth',d.createRenderPipelineAsync({label:'synthesize chamber illumination',layout:'auto',vertex:{module:synth,entryPoint:'synthVertex'},fragment:{module:synth,entryPoint:'synthFragment',targets:[{format:'rgba16float'}]}}))
     ]);
     if(signal.aborted) return;
     this.pipelines={1:basic}; this.auxPipeline=aux; this.advance=compute; this.updateWafer=wafer; this.display=post; this.synth=sky;
@@ -3801,17 +3812,20 @@ class ChamberRenderer3D {
     ]);
     return {opaque,glass,paths,tracers};
   }
-  async initEffects(signal) {
+  async initEffects(signal,report=()=>{}) {
+    report('XenoField FFT','begin');
     const ocean=new XenoField.OceanSimulation(this.device);
     await ocean.init();
     if(signal.aborted) return;
     this.ocean=ocean;
+    report('XenoField FFT','pass');report('XenoField kinetic','begin');
     const kinetic=new XenoField.KineticCompositorGPU(this);
     await kinetic.init();
     if(signal.aborted) return;
     if(!kinetic.aux?.ready) throw new Error('Scene depth pass unavailable');
     this.kinetic=kinetic;
     this.rebuildSceneGroup();
+    report('XenoField kinetic','pass');
   }
   rebuildSceneGroup() {
     this.sceneGroup=this.device.createBindGroup({layout:this.sceneLayout,entries:[
@@ -3836,7 +3850,7 @@ class ChamberRenderer3D {
     if(sim.fxTarget!=='preset'){
       for(const key of ['depthMask','distortionMask','feedbackMask','positiveMask','darkMask','colourMask']) s[key]=sim.fxTarget;
     }
-    const power=sim.ne>0 && totalFlow()>0 ? clamp(sim.icpPower/1200,0,2.5) : 0;
+    const power=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? clamp(sim.icpPower/1200,0,2.5) : 0;
     const mix=sim.flows, total=Math.max(1,totalFlow());
     const density=power*Math.sqrt(sim.pressure/20);
     this.power=power;
@@ -3960,7 +3974,7 @@ class ChamberRenderer3D {
   draw(dt,kind='frame') {
     const d=this.device,s=this.settings();
     this.resize(s);
-    const count=sim.rfOn?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
+    const count=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0)?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
     this.prepareParticles(count);this.updateCamera(s,dt,count);
     const encoder=PlasmaProfile.encoder(d,{label:'chamber → XenoField → display'},kind);
     const clearImpacts=this.impactsClearPending;
@@ -4162,6 +4176,8 @@ const preview = fallbackCanvas.getContext('2d');
 const viewport = document.getElementById('viewport');
 let gpu = null;
 let gpuSession;
+// Retain the last bounded startup trace after detach; no adapter or device objects are exported.
+let gpuDiagnostics=[];
 let previousFrame = 0;
 let lastReadout = 0;
 
@@ -4195,7 +4211,7 @@ function drawChamber() {
   if (sim.showWafer) {
     const silicon = ctx.createLinearGradient(145, 324, 567, 374);
     silicon.addColorStop(0, '#778ca7');
-    silicon.addColorStop(.35, sim.rfOn ? '#86f2e8' : '#bac7d1');
+    silicon.addColorStop(.35, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#86f2e8' : '#bac7d1');
     silicon.addColorStop(.53, '#455473');
     silicon.addColorStop(.8, '#947caa');
     silicon.addColorStop(1, '#405266');
@@ -4241,10 +4257,10 @@ function drawChamber() {
     if (sim.showSheath) ellipse(360, 331-Math.min(15,sim.sheathWidth*8), 217, 10, null, '#b493ef8c');
   }
   if (!gpu && sim.showParticles) {
-    for (let i = 1; i <= (sim.rfOn ? 360 : 85); i++) {
+    for (let i = 1; i <= ((sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? 360 : 85); i++) {
       const x = 100 + (i * 83.13 % 519) + 7 * Math.sin(sim.time + i);
       const y = 130 + (i * 17.9 + sim.time * (7 + i % 30)) % 187;
-      ctx.fillStyle = !sim.rfOn ? '#7693a2' : ['#e9b679', '#b0dfff', '#b59be2'][i % 3];
+      ctx.fillStyle = !(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#7693a2' : ['#e9b679', '#b0dfff', '#b59be2'][i % 3];
       ctx.fillRect(x, y, 1.5, 1.5);
     }
   }
@@ -4254,7 +4270,7 @@ function drawChamber() {
   if (sim.showCoil) {
     for (let i = 0; i < 4; i++) {
       ctx.lineWidth = 4;
-      ellipse(360, 91, 236 - i * 31, 31 - i * 4, null, sim.rfOn ? '#ffb57f' : '#aa795c');
+      ellipse(360, 91, 236 - i * 31, 31 - i * 4, null, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#ffb57f' : '#aa795c');
     }
     ctx.lineWidth = 1;
   }
@@ -4356,7 +4372,7 @@ async function makeParticleRenderer(device, format) {
     get lastFrameTime(){return lastFrameTime;},
     draw(context, dt,kind='frame') {
       const requested = clamp(Math.floor(sim.particleCount) || 1000, 1000, 500000);
-      const count = sim.rfOn ? requested : Math.min(800, requested);
+      const count = (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? requested : Math.min(800, requested);
       if (count > capacity) {
         PlasmaProfile.destroy(particles);
         capacity = count;
@@ -4369,8 +4385,8 @@ async function makeParticleRenderer(device, format) {
         stepGroup = bind(compute, 1);
         drawGroup = bind(render, 2);
       }
-      words.set([sim.time, dt, sim.rfOn ? sim.icpPower / 1500 : 0, count,
-        sim.rfOn ? sim.biasPower / 500 : 0, sim.turbEnabled ? sim.turbDensity / 2.5 : 0,
+      words.set([sim.time, dt, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? sim.icpPower / 1500 : 0, count,
+        (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? sim.biasPower / 500 : 0, sim.turbEnabled ? sim.turbDensity / 2.5 : 0,
         sim.exposure, sim.bloomIntensity]);
       words.set(palettes[sim.lut] || [.24,.77,1], 8);
       words[11] = Math.max(.65, Math.min(1.8, 190 / Math.sqrt(count)));
@@ -4425,10 +4441,12 @@ async function prepare3D(owner, signal) {
   const device = owner.renderer.device;
   const chamber = new ChamberRenderer3D(device, canvas3D, navigator.gpu.getPreferredCanvasFormat());
   owner.pendingChamber=chamber;
+  const report=owner.report??(()=>{});
   try {
+    report('base-reactor','begin');
     device.pushErrorScope('validation');
     try {
-      await chamber.init(signal);
+      await chamber.init(signal,report);
       if (signal.aborted) return;
       chamber.draw(0,'startup');
       await device.queue.onSubmittedWorkDone();
@@ -4438,10 +4456,11 @@ async function prepare3D(owner, signal) {
     }
     if (signal.aborted) return;
     owner.chamber = chamber;
+    report('base-reactor','pass');
     showRenderer();
     performance.mark('chamber-3d-ready');
     // The camera, process and scene are live during the heavier optical pipeline compilation.
-    await chamber.initEffects(signal);
+    await chamber.initEffects(signal,report);
     if (signal.aborted) return;
     chamber.refreshStack();
     device.pushErrorScope('validation');
@@ -4452,9 +4471,11 @@ async function prepare3D(owner, signal) {
     }
     await device.queue.onSubmittedWorkDone();
     if(signal.aborted) return;
+    report('effects-first-submit','pass');
     performance.mark('chamber-xenofield-ready');
   } catch (e) {
     if (signal.aborted) return;
+    report('3d-initialisation','error',e.message);
     PlasmaProfile.cancel();
     if (owner.chamber) {
       const graph=chamber.kinetic;chamber.kinetic=null;
@@ -4470,9 +4491,16 @@ async function startGPU() {
   gpuSession?.abort();
   const session = new AbortController();
   gpuSession = session;
+  gpuDiagnostics=[];
+  const report=(stage,status,message=null)=>{
+    if(session!==gpuSession||session.signal.aborted)return;
+    gpuDiagnostics.push({stage,status,message:message==null?null:String(message).slice(0,2048),ms:performance.now()});
+    if(gpuDiagnostics.length>128)gpuDiagnostics.shift();
+  };
   let device, context;
   function useCanvas(reason) {
     if (session.signal.aborted) return;
+    report('fallback','error',reason);
     session.abort();
     statusEl.textContent = `Canvas mode · ${reason} · Simulation ready`;
   }
@@ -4488,23 +4516,30 @@ async function startGPU() {
   }, { once: true });
   statusEl.textContent = 'Canvas ready · Starting WebGPU in the background';
   try {
+    report('browser-adapter','begin',navigator.userAgent+'; secure='+isSecureContext);
     let adapter = await navigator.gpu?.requestAdapter();
     if (session.signal.aborted) return;
     if (!adapter) { useCanvas('WebGPU unavailable'); return; }
+    report('browser-adapter','pass',JSON.stringify({features:[...adapter.features],info:adapter.info?{vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device,description:adapter.info.description,isFallbackAdapter:adapter.info.isFallbackAdapter}:null,limits:{maxTextureDimension2D:adapter.limits.maxTextureDimension2D,maxTextureDimension3D:adapter.limits.maxTextureDimension3D,maxBufferSize:adapter.limits.maxBufferSize}}));
     const timestampRequested=adapter.features.has('timestamp-query');
+    report('device-acquisition','begin','timestamp requested='+timestampRequested);
     try {device=await adapter.requestDevice({requiredFeatures:timestampRequested?['timestamp-query']:[]});}
-    catch(error){if(!timestampRequested||session.signal.aborted)throw error;adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;device=await adapter.requestDevice();}
+    catch(error){report('device-acquisition','retry',error.message);if(!timestampRequested||session.signal.aborted)throw error;adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;device=await adapter.requestDevice();}
 
     if (session.signal.aborted) { device.destroy(); return; }
+    report('device-acquisition','pass');report('profiling','begin');
     const info=adapter.info;
     PlasmaProfile.attach(device,{features:[...adapter.features],deviceFeatures:[...device.features],
       vendor:info?.vendor??null,architecture:info?.architecture??null,device:info?.device??null,description:info?.description??null,
       isFallbackAdapter:info?.isFallbackAdapter??null,timestampRequested,limits:{maxTextureDimension2D:device.limits.maxTextureDimension2D,maxTextureDimension3D:device.limits.maxTextureDimension3D,maxBufferSize:device.limits.maxBufferSize}});
+    report('profiling','pass',JSON.stringify(PlasmaProfile.mode()));
     device.lost.then(info => useCanvas('GPU device lost ('+info.reason+'): '+(info.message||'no backend diagnostic')));
     device.addEventListener('uncapturederror', e => useCanvas(e.error.message));
     device.pushErrorScope('validation');
     const format = navigator.gpu.getPreferredCanvasFormat();
+    report('2d-particle-pipelines','begin',format);
     const renderer = await makeParticleRenderer(device, format);
+    report('2d-particle-pipelines','pass');
     if (session.signal.aborted) return;
     context = canvas.getContext('webgpu');
     context.configure({ device, format, alphaMode: 'premultiplied' });
@@ -4513,7 +4548,8 @@ async function startGPU() {
     if (session.signal.aborted) return;
     if (error) throw new Error(error.message);
     clearTimeout(deadline);
-    gpu = { renderer, context, useCanvas };
+    report('2d-first-submit','pass');
+    gpu = { renderer, context, useCanvas, report };
     showRenderer();
     performance.mark('chamber-gpu-ready');
     if (sim.dimension==='3d') prepare3D(gpu, session.signal);
@@ -4612,6 +4648,7 @@ function updatePhysics(dt) {
     const remaining=Math.max(0,sim.targetDepth-sim.etchDepth);
     const mask=Math.max(0,sim.maskRemain);
     const permitted=Math.min(remaining,mask*Math.max(1,sim.selectivity));
+    // Right-endpoint quadrature is intentionally retained; trajectory tolerance is tested.
     const amount=Math.min(permitted,sim.etchRate*dt/60000);
     sim.etchDepth+=amount;
     sim.maskRemain=Math.max(0,mask-amount/Math.max(1,sim.selectivity));
@@ -4880,9 +4917,12 @@ function updateSimFromUI(id, val) {
     case 'heBack': sim.heBack = val; break;
     case 'heFlow': break;
     case 'targetDepth': sim.targetDepth = val; break;
-    case 'maskThick': sim.maskThickness=val;sim.maskRemain=Math.max(0,val-sim.etchDepth/Math.max(1,sim.selectivity));break;
-    case 'selectivity': sim.selectivity=val;
-      sim.maskRemain=Math.max(0,sim.maskThickness-sim.etchDepth/Math.max(1,val));break;
+    case 'maskThick': {
+      const worn=Math.max(0,sim.maskThickness-sim.maskRemain);
+      sim.maskThickness=val;sim.maskRemain=Math.max(0,val-worn);break;
+    }
+    // Selectivity affects future wear, never reconstructs historical loss.
+    case 'selectivity': sim.selectivity=val;break;
     case 'targetRate': sim.targetRate = val; break;
     case 'uniformityTarget': break;
     case 'edgeRing': case 'centerFast': case 'facetAngle': break;
@@ -5184,9 +5224,16 @@ function chooseLook(name) {
   sim.fxPreset=name;sim.fxOverrides={};sim.fxEnabled=true;sim.fxTarget='preset';
   sim.lutCustom='#a468ff';
   const preset=selectedStack();
-  if(preset.positiveEnabled && sim.fxPreset!=='Chamber spectrum') sim.bloomThreshold=preset.positiveThreshold;
+  // The host owns these controls; reset omitted values instead of inheriting the last look.
+  for(const key of ['bloomIntensity','bloomThreshold','turbDensity','turbScale','turbTempFreq','turbAniso','lut','lutSat','lutHue']){
+    sim[key]=preset[key]??(key==='bloomThreshold'&&name!=='Chamber spectrum'&&preset.positiveEnabled?preset.positiveThreshold:initialSim[key]);
+  }
 }
-function lookSlug(name) { return name.toLowerCase().replaceAll(' ','-'); }
+function lookSlug(name) {
+  const legacy=n=>n.toLowerCase().replaceAll(' ','-');
+  const slug=legacy(name),first=lookNames.find(n=>legacy(n)===slug);
+  return first===name?slug:slug+'~'+encodeURIComponent(name);
+}
 function rememberLook() {
   // Store the selection on this history entry, so a refresh returns to the
   // same preset and illumination. Opening the bare file still starts idle.
@@ -5320,7 +5367,7 @@ const projectEnums={
 };
 const projectRanges={
   icpPower:[0,3000],biasPower:[0,1000],biasFreq:[2,60],
-  pulseDuty:[0,100],pulseFreq:[0,100],pressure:[0,200],
+  pulseDuty:[0,100],pulseFreq:[0,100],pressure:[.5,200],
   throttle:[0,100],pumpSpeed:[0,100],waferSize:[100,300],
   electrodeTemp:[-100,250],heBack:[0,50],targetDepth:[0,50],
   selectivity:[1,1000],targetRate:[0,10000],maskThickness:[.1,10],
@@ -5348,27 +5395,29 @@ function validateProject(data) {
     throw new Error('Unsupported project schema');
   if(!data.sim || typeof data.sim!=='object' || Array.isArray(data.sim))
     throw new Error('Expected sim object');
-  function examine(value,depth=0){
+  function examine(value,depth=0,legacySpecies=false){
     if(depth>6)throw new Error('Project nesting too deep');
     if(value&&typeof value==='object'){
       if(Object.keys(value).length>512)throw new Error('Excessive project properties');
       for(const [key,v] of Object.entries(value)){
         if(['__proto__','constructor','prototype'].includes(key))
           throw new Error('Forbidden property');
-        examine(v,depth+1);
+        examine(v,depth+1,legacySpecies||(data.schema===undefined&&depth===1&&key==='species'&&value===data.sim));
       }
     }else if(typeof value==='number' &&
-      (!Number.isFinite(value)||Math.abs(value)>1e15))
+      (!Number.isFinite(value)||(!legacySpecies&&Math.abs(value)>1e15)))
       throw new Error('Non-finite or unbounded number');
     else if(typeof value==='string' && value.length>256)
       throw new Error('Oversized string');
   }
   examine(data);
   const saved=data.sim,next=structuredClone(initialSim);
+  const legacy=data.schema===undefined;
+  const derived=new Set(['ne','ni','Te','ionEnergy','dcBias','sheathWidth','plasmaPot','floatPot','species','etchRate','uniformity','gpuTimings','fps']);
   for(const [key,value] of Object.entries(saved)){
     if(!Object.hasOwn(initialSim,key))throw new Error('Unknown setting '+key);
     const sample=initialSim[key];
-    if(key==='fxOverrides')continue;
+    if(key==='fxOverrides'||(legacy&&derived.has(key)))continue;
     if(Array.isArray(sample)){
       if(!Array.isArray(value)||value.length!==sample.length)
         throw new Error('Invalid array '+key);
@@ -5376,6 +5425,8 @@ function validateProject(data) {
         throw new Error('Invalid array entries '+key);
       if(key==='orbit' && (value[1]<-1.35||value[1]>1.35||
         value[2]<64||value[2]>750))throw new Error('Invalid orbit');
+      if(key==='cloudPosition' && value.some(n=>Math.abs(n)>360))throw new Error('Invalid cloud position');
+      if(key==='cloudRotation' && value.some(n=>Math.abs(n)>360))throw new Error('Invalid cloud rotation');
       if(key==='cloudScale' && value.some(n=>n<.05||n>5))
         throw new Error('Invalid cloud scale');
       next[key]=value.slice();
@@ -5386,7 +5437,7 @@ function validateProject(data) {
         if(!Object.hasOwn(sample,k))throw new Error('Unknown property '+key+'.'+k);
         if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1e15)
           throw new Error('Invalid quantity '+key+'.'+k);
-        if(key==='flows'&&v>500)throw new Error('Flow out of range');
+        if(key==='flows'&&v>({sf6:500,o2:200,ar:300,he:200,cl2:200,chf3:100}[k]))throw new Error('Flow out of range');
         next[key][k]=v;
       }
     }else{
@@ -5396,6 +5447,7 @@ function validateProject(data) {
         if(!Number.isFinite(value))throw new Error('Non-finite '+key);
         const [min,max]=projectRanges[key]||[-10000,10000];
         if(value<min||value>max)throw new Error('Out of range '+key);
+        if(['particleCount','trailLength','turbRay','turbLight','turbShadow','turbCache','turbNoiseType','turbOctaves','frame'].includes(key)&&!Number.isInteger(value))throw new Error('Expected integer '+key);
       }
       if(projectEnums[key]&&!projectEnums[key].includes(value))
         throw new Error('Invalid enumeration '+key);
@@ -5406,11 +5458,12 @@ function validateProject(data) {
     throw new Error('Invalid wafer size');
   if(!/^#[0-9a-f]{6}$/i.test(next.lutCustom))
     throw new Error('Invalid LUT colour');
-  const overrides=saved.fxOverrides??{};
+  const overrides=Object.hasOwn(saved,'fxOverrides')?saved.fxOverrides:{};
   if(!overrides||typeof overrides!=='object'||Array.isArray(overrides))
     throw new Error('Invalid optical overrides');
   for(const [key,value] of Object.entries(overrides)){
-    if(!XenoField.KINETIC_PARAMETERS[key] &&
+    const dedicated=['volumeEnabled','procCloudEnabled','depthEnabled','distortionEnabled','temporalEnabled','feedbackEnabled','positiveEnabled','darkEnabled','colourEnabled'];
+    if(!Object.hasOwn(XenoField.KINETIC_PARAMETERS,key) && !dedicated.includes(key) &&
       !Object.values(fxBanks).some(keys=>keys.includes(key)))
       throw new Error('Unknown optical parameter '+key);
     const spec=XenoField.PARAMETERS[key],base=XenoField.DEFAULTS[key];
@@ -5431,9 +5484,10 @@ function validateProject(data) {
     }else throw new Error('Unsupported optical parameter '+key);
     next.fxOverrides[key]=value;
   }
-  if(!Object.hasOwn(saved,'maskThickness'))next.maskThickness=1.5;
-  // The legacy format saved only remaining mask: reconstruct from depth.
-  next.maskRemain=Math.max(0,next.maskThickness-next.etchDepth/Math.max(1,next.selectivity));
+  if(!Object.hasOwn(saved,'maskThickness'))next.maskThickness=Math.max(1.5,Object.hasOwn(saved,'maskRemain')?next.maskRemain:0);
+  // Preserve accumulated wear. Only reconstruct when remaining thickness was absent.
+  if(!Object.hasOwn(saved,'maskRemain'))next.maskRemain=Math.max(0,next.maskThickness-next.etchDepth/Math.max(1,next.selectivity));
+  if(next.maskRemain>next.maskThickness)throw new Error('Remaining mask exceeds initial thickness');
   next.running=false;
   return next;
 }
@@ -5533,7 +5587,7 @@ function profileConfig(){
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
   return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
-    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
+    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,gpuDiagnostics:structuredClone(gpuDiagnostics),deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
     requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
     render:c?[c.width,c.height]:null,requestedRender:c?.plan?[c.plan.requestedRenderWidth,c.plan.requestedRenderHeight]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,

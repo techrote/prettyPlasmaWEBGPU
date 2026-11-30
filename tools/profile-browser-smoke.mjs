@@ -69,9 +69,23 @@ try{
     await until(()=>evaluate("profileRunning&&document.getElementById('metrics').textContent.includes('warm-up')"));
     await evaluate("document.getElementById('profileDetail').click();true");
     await until(()=>evaluate("profileResults.at(-1)?.status==='aborted'"));
+    // Full unmodified application benchmark, using the real 5s + 3x10s UI protocol.
+    // Canvas-only matched pair; not a measurement of GPU or timestamp overhead.
+    for(const detail of [false,true]){
+      await evaluate("document.getElementById('profileTimestamps').checked=false;document.getElementById('profileDetail').checked="+detail+";document.getElementById('profileDetail').dispatchEvent(new Event('change'));document.getElementById('profileCase').value='ci-canvas-detail-"+detail+"';document.getElementById('benchmark').click();true");
+      await until(()=>evaluate("!profileRunning && profileResults.at(-1)?.case==='ci-canvas-detail-"+detail+"'"),55000);
+      const entry=await evaluate("profileResults.at(-1)");
+      assert.equal(entry.status,'complete',entry.error);assert.equal(entry.repeats.length,3);
+      for(const repeat of entry.repeats){
+        const sample=repeat.sample;
+        assert.ok(sample.seconds>=10);assert.ok(sample.counts.callbacks>0);assert.equal(sample.counts.frameSubmitted,0);
+        assert.equal(sample.counts.frameCompleted,0);assert.equal(sample.gpuSummedPassMs.mean,null);
+      }
+      console.log('CANVAS BENCHMARK '+JSON.stringify({case:entry.case,environment:entry.environment,repeats:entry.repeats.map(r=>r.sample)}));
+    }
     const data=await evaluate("(async()=>{let blob;const oldURL=URL.createObjectURL,oldClick=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{blob=b;return oldURL.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.getElementById('exportProfile').click();for(let i=0;i<100&&!blob;i++)await new Promise(r=>setTimeout(r,50));if(!blob)throw Error('export missing');return JSON.parse(await blob.text());}finally{URL.createObjectURL=oldURL;HTMLAnchorElement.prototype.click=oldClick;}})()");
     assert.equal(data.schema,'plasma-profile/1');assert.equal(data.identity.inlineScriptsSHA256,expected);assert.equal(data.environment.backend,'Canvas fallback');
-    assert.equal(data.environment.mode.available,false);assert.equal(data.resources,null);assert.equal(data.method.presentation,null);assert.equal(data.benchmarks.at(-1).status,'aborted');
+    assert.equal(data.environment.mode.available,false);assert.equal(data.resources,null);assert.equal(data.method.presentation,null);assert.equal(data.benchmarks[0].status,'aborted');assert.equal(data.benchmarks.at(-1).status,'complete');fs.writeFileSync('plasma-profile-ci-canvas.json',JSON.stringify(data,null,2)+'\n');
     assert.equal(errors.length,0,errors.join('\n'));console.log('PASS offline Canvas profiler, UI, configuration-change abort and JSON identity/export: '+panel);
   }
 }finally{

@@ -32,6 +32,7 @@ jobs:
           path: |
             plasma-chamber-webgpu.html
             plasma-profile-identity.json
+            plasma-profile-ci-canvas.json
             docs/PROFILING-EVALUATION.md
           retention-days: 14
   software:

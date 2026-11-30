@@ -3836,6 +3836,7 @@ const sim = {
   targetDepth: 2.0,
   selectivity: 50,
   targetRate: 200,
+  recipeMode: 'custom',
   
   // Plasma physics (computed)
   ne: 0, ni: 0, Te: 0, ionEnergy: 0, dcBias: 0, sheathWidth: 0,
@@ -4344,7 +4345,8 @@ function updatePhysics(dt) {
   sim.species.o=sim.ne*o2*.35;
   sim.species.sif4=0;
   // No calibrated etch prediction; only a bounded SF6/silicon visual proxy.
-  const supported=sf6>0&&sim.flows.cl2===0&&sim.flows.chf3===0;
+  const siliconRecipe=['custom','si_deep','si_shallow'].includes(sim.recipeMode);
+  const supported=siliconRecipe&&sf6>0&&sim.flows.cl2===0&&sim.flows.chf3===0;
   const chemistry=Math.max(0,pressure*sf6*2+
     Math.abs(sim.dcBias)/100*sf6*20-o2*10);
   const temperature=Math.exp(-Math.abs(sim.electrodeTemp-20)/100);
@@ -4401,7 +4403,8 @@ function updateUI() {
   
   // Kinetics
   // No calibrated kinetics or yields: keep reserved diagnostic slots blank.
-  for(const id of ['izRate','attRate','recRate','etchYield','polyYield','sputYield']) setVal(id,'');
+  for(const id of ['izRate','attRate','recRate','etchYield','polyYield','sputYield',
+    'oes704','oes777','oes440','interfero','laserRefl']) setVal(id,'');
   
   // RF computed
   for(const id of ['coilCurrent','reflectedPwr','vswr']) setVal(id,'');
@@ -4610,6 +4613,9 @@ document.querySelectorAll('input[type=number]:not([readonly])').forEach(input =>
 });
 
 function updateSimFromUI(id, val) {
+  if(['flowSF6','flowO2','flowAr','flowHe','flowCl2','flowCHF3'].includes(id)){
+    sim.recipeMode='custom'; document.getElementById('gasRecipe').value='custom';
+  }
   switch (id) {
     // RF
     case 'icpPower': sim.icpPower = val; break;
@@ -4767,6 +4773,9 @@ document.getElementById('applyRecipe').addEventListener('click', () => {
   const recipe = document.getElementById('gasRecipe').value;
   if (recipes[recipe]) {
     const r = recipes[recipe];
+    // Recipes are complete gas mixtures, not patches atop previous flows.
+    for(const gas of Object.keys(sim.flows)) sim.flows[gas]=0;
+    sim.recipeMode=recipe;
     Object.entries(r).forEach(([k, v]) => {
       if (sim.flows[k] !== undefined) sim.flows[k] = v;
       else if (k === 'pressure') sim.pressure = v;
@@ -4788,6 +4797,7 @@ function syncUIFromSim() {
   document.getElementById('biasPowerR').value = sim.biasPower;
   document.getElementById('biasFreq').value = sim.biasFreq;
   document.getElementById('biasFreqR').value = sim.biasFreq;
+  document.getElementById('gasRecipe').value=sim.recipeMode;
   document.getElementById('flowSF6').value = sim.flows.sf6;
   document.getElementById('flowSF6R').value = sim.flows.sf6;
   document.getElementById('flowO2').value = sim.flows.o2;
@@ -5062,7 +5072,8 @@ const projectEnums={
   viewMode:Object.keys(viewPoses),quality:['low','med','high','ultra'],
   maskType:['oxide','nitride','pr','amorphous_c'],
   lut:['plasma','thermal','scientific','falsecolor','custom'],
-  cloudTool:['move','scale','rotate'],cloudAxis:['xyz','x','y','z']
+  cloudTool:['move','scale','rotate'],cloudAxis:['xyz','x','y','z'],
+  recipeMode:['custom','si_deep','si_shallow','sio2','sin','pr_strip','clean']
 };
 const projectRanges={
   icpPower:[0,3000],biasPower:[0,1000],biasFreq:[2,60],
@@ -5361,6 +5372,7 @@ document.querySelectorAll('[data-panel-load]').forEach(btn => {
         sim.pumpSpeed = val;
       }
     }
+    if(panel==='gas')sim.recipeMode='custom';
     syncUIFromSim();
     syncVisualUI();
     showNotification(panel.toUpperCase() + ' PRESET LOADED: ' + name);
@@ -5420,6 +5432,45 @@ document.querySelectorAll('[data-panel-delete]').forEach(btn => {
   });
 });
 
+// Intentionally unsupported controls are disabled, not silently accepted.
+// Experimental optical and turbulence controls remain available.
+const reservedControlIds=[
+  'rfMode','pulseDuty','pulseFreq','pulseRise','pulseFall',
+  'matchNet','tuneCap','loadCap','throttle','pumpSpeed',
+  'targetRate','uniformityTarget','edgeRing','centerFast','facetAngle',
+  'heFlow','processMode','addStep','removeStep','loadRecipe','saveRecipe',
+  'tooltipsEnabled','highDPI','showStats','headerBG'
+];
+for(const id of reservedControlIds){
+  const el=document.getElementById(id);
+  if(!el)continue;
+  el.disabled=true;
+  el.title='RESERVED — no implemented effect; see docs/CONTROL-AUDIT.md';
+  el.setAttribute('aria-label',(el.getAttribute('aria-label')||id)+' (reserved, not implemented)');
+  const paired=document.getElementById(id+'R');
+  if(paired){paired.disabled=true;paired.title=el.title;}
+  const parent=el.closest('.param');
+  if(parent)for(const b of parent.querySelectorAll('button[data-target]')){
+    b.disabled=true;b.title=el.title;
+  }
+}
+for(const el of document.querySelectorAll('[data-panel-global-lock],[data-submenu-lock]')){
+  el.disabled=true;el.title='RESERVED — preset locks not implemented';
+}
+for(const id of ['oes704','oes777','oes440','interfero','laserRefl']){
+  document.getElementById(id)?.setAttribute('title','UNSUPPORTED — no endpoint sensor is simulated');
+}
+for(const group of ['process','physics','perf']){
+  const select=document.getElementById('preset-'+group);
+  if(!select)continue;
+  for(const option of select.options)if(option.value!=='Default'){
+    option.disabled=true;option.title='RESERVED — no implemented preset behaviour';
+  }
+}
+for(const option of document.getElementById('gasRecipe').options){
+  if(['sio2','sin','pr_strip','clean'].includes(option.value))
+    option.textContent+=' · VISUAL ONLY';
+}
 syncUIFromSim();
 syncVisualUI();
 resizeView();

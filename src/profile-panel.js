@@ -1,6 +1,10 @@
 // PLASMA-PROFILING-001 — application bridge, embedded in final script.
 const profileHistory=[], profileResults=[];
-let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1;
+let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0;
+// Changes that revert before the polling interval still invalidate the run.
+const profileInvalidate=()=>{if(profileRunning)profileRunRevision++;};
+for(const name of ['input','change','pointerdown','keydown'])document.addEventListener(name,profileInvalidate,true);
+window.addEventListener('resize',profileInvalidate);document.addEventListener('visibilitychange',profileInvalidate);
 const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
 for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id).addEventListener('change',()=>{
   profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;
@@ -16,7 +20,7 @@ function profileEnvironment(){
     backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
     requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
-    render:c?[c.width,c.height]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
+    render:c?[c.width,c.height]:null,requestedRender:c?.plan?[c.plan.requestedRenderWidth,c.plan.requestedRenderHeight]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
     effectsReady:!!c?.kinetic,graphMetrics:c?.kinetic?.metrics()??null,workloadEstimate:profileWorkload(c),effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
 }
 function profileWorkload(c){
@@ -30,7 +34,7 @@ function profileWorkload(c){
 }
 function profileStableKey(){
   const c=visible3D(),m=PlasmaProfile.mode();
-  return JSON.stringify([PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
+  return JSON.stringify([profileRunRevision,m.version,PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
 }
 function updateProfileUI(){
   const w=PlasmaProfile.flush(),m=PlasmaProfile.mode(),r=PlasmaProfile.resources(),c=visible3D();
@@ -49,15 +53,15 @@ function updateProfileUI(){
     'Skipped / backpressure / pending / peak: '+[k.skipped,k.backpressure,PlasmaProfile.pending(),w?.peakPending].map(v=>v??'N/A').join(' / '),
     'Frame interval p50/p95/p99 ms: '+[interval?.p50,interval?.p95,interval?.p99].map(v=>profileFmt(v)).join(' / '),
     'CPU physics / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
-    'Particle updates / instances drawn / wafer dispatches: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches].map(v=>v??'N/A').join(' / '),
+    'Particle updates / instances drawn / wafer dispatches / clears: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches,k.waferClears].map(v=>v??'N/A').join(' / '),
     'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
     'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),
     'Timestamp attempts / readbacks / dropped / errors / invalid: '+[k.timestampAttempts,k.timestampSamples,k.timestampDropped,k.timestampErrors,k.invalidTimestampSamples].map(v=>v??'N/A').join(' / '),
-    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
+    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · requested render '+(p?p.requestedRenderWidth+'×'+p.requestedRenderHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
     'Planner / tracked peak / pending retirement peak MiB: '+[p?.estimatedBytes,r?.peakTrackedBytes,r?.peakRetiredBytes].map(v=>profileFmt(v==null?null:v/1048576)).join(' / '),
     'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+' ('+m.readbacksPending+' busy).'
   ];
-  if(m.detail&&w)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
+  if(m.detail&&w?.encodedPasses)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
   if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
   document.getElementById('profileReadout').textContent=lines.join('\n');
   if(w===profileChartStamp)return;profileChartStamp=w;
@@ -118,7 +122,7 @@ document.getElementById('benchmark').addEventListener('click',async e=>{
 });
 document.getElementById('exportProfile').addEventListener('click',async()=>{
   const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),
-    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters unavailable when detailed mode off; other basic event/ledger accounting remains active'},
+    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters null (unavailable) when detailed mode off; other basic event/ledger accounting remains active'},
     environment:profileEnvironment(),resources:PlasmaProfile.resources(),recentWindows:profileHistory,benchmarks:profileResults};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download='plasma-profile-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

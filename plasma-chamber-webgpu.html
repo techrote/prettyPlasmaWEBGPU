@@ -686,13 +686,14 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
 const PlasmaProfile = (() => {
   const now = () => performance.now();
   const devices = new WeakMap(), resources = new WeakMap(), encoders = new WeakMap(), passes = new WeakMap();
-  const keys = ['callbacks','simulationSteps','submitted','completed','failed','frameSubmitted','frameCompleted','frameFailed','skipped','backpressure','draws','vertices','dispatches','workgroups','particleUpdates','particlesDrawn','waferDispatches','volumeGenerations','volumeLighting','cloudGenerations','historyResets','timestampAttempts','timestampSamples','timestampDropped','timestampErrors','invalidTimestampSamples'];
+  const keys = ['callbacks','simulationSteps','submitted','completed','failed','frameSubmitted','frameCompleted','frameFailed','skipped','backpressure','draws','vertices','dispatches','workgroups','particleUpdates','particlesDrawn','waferDispatches','waferClears','volumeGenerations','volumeLighting','cloudGenerations','historyResets','timestampAttempts','timestampSamples','timestampDropped','timestampErrors','invalidTimestampSamples'];
   const blank = () => Object.fromEntries(keys.map(k => [k,0]));
   const quantile = (a,q) => a.length ? [...a].sort((x,y)=>x-y)[Math.max(0,Math.ceil(a.length*q)-1)] : null;
   const stats = a => ({count:a.length,mean:a.length?a.reduce((s,v)=>s+v,0)/a.length:null,p50:quantile(a,.5),p95:quantile(a,.95),p99:quantile(a,.99)});
   const bounded = (a,v) => { if(Number.isFinite(v)&&v>=0&&a.length<8192) a.push(v); };
   class Window {
-    constructor(t=now(),pending=0,allocation=null) {
+    constructor(t=now(),pending=0,allocation=null,detailed=detail) {
+      this.detailed=detailed;
       this.start=t;this.pendingStart=pending;this.peakPending=pending;this.counts=blank();
       this.peakTrackedBytes=allocation?.totalBytes??0;this.peakRetirementBytes=allocation?.retiredAwaitingDestroyBytes??0;
       this.cpu={interval:[],update:[],encode:[],draw:[]};this.gpu=Object.create(null);this.gpuTotal=[];this.passCounts=Object.create(null);
@@ -704,11 +705,12 @@ const PlasmaProfile = (() => {
       bounded(this.gpuTotal,total);this.add('timestampSamples');
     }
     snapshot(t,pending) {
-      const seconds=Math.max(0,(t-this.start)/1000);
-      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,counts:{...this.counts},peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
+      const seconds=Math.max(0,(t-this.start)/1000),counts={...this.counts};
+      if(!this.detailed)for(const k of ['draws','vertices','dispatches','workgroups'])counts[k]=null;
+      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,detail:this.detailed,counts,peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
         ratesPerSecond:Object.fromEntries(['callbacks','simulationSteps','submitted','completed','frameSubmitted','frameCompleted','skipped'].map(k=>[k,seconds?this.counts[k]/seconds:null])),
         cpuMs:Object.fromEntries(Object.entries(this.cpu).map(([k,a])=>[k,stats(a)])),
-        gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:{...this.passCounts}};
+        gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:this.detailed?{...this.passCounts}:null};
     }
   }
   let current=null, epoch=0, detail=true, timestampEnabled=false, modeVersion=0, live=new Window(), last=null, sample=null;
@@ -891,7 +893,7 @@ const PlasmaProfile = (() => {
     if(read)s.p.ring.read(s.slot);
   }
   function setMode(d,t){const changed=detail!==!!d||timestampEnabled!==!!t;if(changed)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);if(changed){last=null;live=new Window(now(),pending(),current?.ledger.snapshot());}}
-  function mode(){return {detail,timestampEnabled,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
+  function mode(){return {detail,timestampEnabled,version:modeVersion,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
   return {Window,Ledger,Ring,Session,textureBytes,attach,detach,allocate,retire,destroy,encoder,writes,beginPass,draw,dispatch,count,submit,event,cpu,flush,beginSample,endSample,cancelSample,setMode,mode,
     busy:()=>pending()>0,pending,epoch:()=>epoch,session:()=>current,cancel:()=>current?.cancel(),resources:()=>current?.ledger.snapshot()??null};
 })();
@@ -1860,7 +1862,7 @@ fn previewTone(x:vec3f)->vec3f{return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14
     const pixelsByMemory = Math.max(1, (usable - fixed - outputBytes) / bpp), pixels = Math.min((s.maxRenderMP || 32) * 1e6, pixelsByMemory);
     const scale = Math.min(1, Math.sqrt(pixels / (wantW * wantH)), limit / Math.max(wantW, wantH));
     const width = Math.max(1, Math.floor(wantW * scale)), height = Math.max(1, Math.floor(wantH * scale));
-    return { width, height, outputWidth, outputHeight, msaa, requestedSSAA: area, effectivePixelFactor: width * height / (outputWidth * outputHeight), effectiveSSAA: width * height / (outputWidth * outputHeight * s.renderScale * s.renderScale), limited: scale < 0.999 || outputScale < 0.999, outputLimited: outputScale < 0.999, estimatedBytes: Math.ceil(width * height * bpp + fixed + outputBytes), budgetBytes: budget, transitionReserveBytes: Math.max(0, Math.floor(budget - usable)), signature: [width, height, outputWidth, outputHeight, msaa].join(":") };
+    return { width, height, outputWidth, outputHeight, requestedOutputWidth:wantedOutputWidth, requestedOutputHeight:wantedOutputHeight, requestedRenderWidth:Math.round(wantW), requestedRenderHeight:Math.round(wantH), msaa, requestedSSAA: area, effectivePixelFactor: width * height / (outputWidth * outputHeight), effectiveSSAA: width * height / (outputWidth * outputHeight * s.renderScale * s.renderScale), limited: scale < 0.999 || outputScale < 0.999, outputLimited: outputScale < 0.999, estimatedBytes: Math.ceil(width * height * bpp + fixed + outputBytes), budgetBytes: budget, transitionReserveBytes: Math.max(0, Math.floor(budget - usable)), signature: [width, height, outputWidth, outputHeight, msaa].join(":") };
   }
   function samplerDescriptor(mode = "trilinear") {
     const af = mode.startsWith("af") ? Math.min(16, Math.max(1, Number(mode.slice(2)) || 1)) : 1;
@@ -3702,7 +3704,7 @@ class ChamberRenderer3D {
     this.device=device; this.canvas=canvas; this.format=format;
     this.uniforms=new Float32Array(176); this.frames=0;
     this.width=0; this.height=0; this.sampleCount=1; this.capacity=0;
-    this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;
+    this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;this.impactsClearPending=false;
     this.camera={orbit:307}; this.passStats={};
   }
   retire(resources) {
@@ -3825,9 +3827,9 @@ class ChamberRenderer3D {
     this.kinetic?.temporal?.reset(null,'chamber effect settings changed');
   }
   clearImpacts() {
-    const encoder=PlasmaProfile.encoder(this.device,undefined,'control');
-    encoder.clearBuffer(this.hits);encoder.clearBuffer(this.impact);
-    PlasmaProfile.submit(this.device,encoder);
+    // Multiple imports can request the same clear before the next 3D frame.
+    // Clear exactly once in that frame, before any particle or wafer dispatch.
+    this.impactsClearPending=true;
   }
   settings() {
     const s={...this.base};
@@ -3877,9 +3879,11 @@ class ChamberRenderer3D {
   resize(s) {
     const d=this.device;
     const plan=XenoField.planRenderSize(s,Math.max(1,viewport.clientWidth),Math.max(1,viewport.clientHeight),devicePixelRatio,d.limits);
-    if(plan.signature===this.plan?.signature) return;
+    const sameAllocation=plan.signature===this.plan?.signature;
+    this.plan=plan; // estimates/reserve may change even when dimensions do not
+    if(sameAllocation) return;
     this.retire([this.hdr,this.depth,this.msaa,this.chamberLayers,this.layerMSAA]);
-    this.plan=plan;this.width=plan.width;this.height=plan.height;this.sampleCount=plan.msaa;
+    this.width=plan.width;this.height=plan.height;this.sampleCount=plan.msaa;
     this.canvas.width=this.outputWidth=plan.outputWidth;this.canvas.height=this.outputHeight=plan.outputHeight;
     const usage=GPUTextureUsage.RENDER_ATTACHMENT;
     this.hdr=this.texture('chamber HDR','rgba16float',this.width,this.height,usage|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC);
@@ -3959,6 +3963,8 @@ class ChamberRenderer3D {
     const count=sim.rfOn?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
     this.prepareParticles(count);this.updateCamera(s,dt,count);
     const encoder=PlasmaProfile.encoder(d,{label:'chamber → XenoField → display'},kind);
+    const clearImpacts=this.impactsClearPending;
+    if(clearImpacts){encoder.clearBuffer(this.hits);encoder.clearBuffer(this.impact);PlasmaProfile.count(encoder,'waferClears');}
     this.encodeEnvironment(encoder,s);
     if(s.volumeEnabled&&!s.paused&&(s.volumeSource==='spectral'||s.volumeSourceB==='spectral')) this.ocean.encode(encoder,dt,s,this.gpuTimestampWrites('Spectral FFT'));
     this.kinetic?.prepare(s,dt);
@@ -4001,6 +4007,7 @@ class ChamberRenderer3D {
       view:this.context.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
     out.setPipeline(this.display);out.setBindGroup(0,this.displayGroup);PlasmaProfile.draw(out,3);out.end();
     PlasmaProfile.submit(d,encoder);
+    if(clearImpacts)this.impactsClearPending=false;
     for(const resource of this.pendingDestroy) PlasmaProfile.destroy(resource);
     this.pendingDestroy.length=0;
     this.frames++;this.lastFrameTime=sim.time;
@@ -4491,7 +4498,7 @@ async function startGPU() {
     PlasmaProfile.attach(device,{features:[...adapter.features],deviceFeatures:[...device.features],
       vendor:info?.vendor??null,architecture:info?.architecture??null,device:info?.device??null,description:info?.description??null,
       isFallbackAdapter:info?.isFallbackAdapter??null,timestampRequested,limits:{maxTextureDimension2D:device.limits.maxTextureDimension2D,maxTextureDimension3D:device.limits.maxTextureDimension3D,maxBufferSize:device.limits.maxBufferSize}});
-    device.lost.then(() => useCanvas('GPU device lost'));
+    device.lost.then(info => useCanvas('GPU device lost ('+info.reason+'): '+(info.message||'no backend diagnostic')));
     device.addEventListener('uncapturederror', e => useCanvas(e.error.message));
     device.pushErrorScope('validation');
     const format = navigator.gpu.getPreferredCanvasFormat();
@@ -5431,7 +5438,11 @@ document.getElementById('diagnostics').addEventListener('click', () => {
 // plasma-profile-panel:start
 // PLASMA-PROFILING-001 — application bridge, embedded in final script.
 const profileHistory=[], profileResults=[];
-let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1;
+let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0;
+// Changes that revert before the polling interval still invalidate the run.
+const profileInvalidate=()=>{if(profileRunning)profileRunRevision++;};
+for(const name of ['input','change','pointerdown','keydown'])document.addEventListener(name,profileInvalidate,true);
+window.addEventListener('resize',profileInvalidate);document.addEventListener('visibilitychange',profileInvalidate);
 const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
 for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id).addEventListener('change',()=>{
   profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;
@@ -5447,7 +5458,7 @@ function profileEnvironment(){
     backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
     requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
-    render:c?[c.width,c.height]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
+    render:c?[c.width,c.height]:null,requestedRender:c?.plan?[c.plan.requestedRenderWidth,c.plan.requestedRenderHeight]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
     effectsReady:!!c?.kinetic,graphMetrics:c?.kinetic?.metrics()??null,workloadEstimate:profileWorkload(c),effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
 }
 function profileWorkload(c){
@@ -5461,7 +5472,7 @@ function profileWorkload(c){
 }
 function profileStableKey(){
   const c=visible3D(),m=PlasmaProfile.mode();
-  return JSON.stringify([PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
+  return JSON.stringify([profileRunRevision,m.version,PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
 }
 function updateProfileUI(){
   const w=PlasmaProfile.flush(),m=PlasmaProfile.mode(),r=PlasmaProfile.resources(),c=visible3D();
@@ -5480,15 +5491,15 @@ function updateProfileUI(){
     'Skipped / backpressure / pending / peak: '+[k.skipped,k.backpressure,PlasmaProfile.pending(),w?.peakPending].map(v=>v??'N/A').join(' / '),
     'Frame interval p50/p95/p99 ms: '+[interval?.p50,interval?.p95,interval?.p99].map(v=>profileFmt(v)).join(' / '),
     'CPU physics / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
-    'Particle updates / instances drawn / wafer dispatches: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches].map(v=>v??'N/A').join(' / '),
+    'Particle updates / instances drawn / wafer dispatches / clears: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches,k.waferClears].map(v=>v??'N/A').join(' / '),
     'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
     'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),
     'Timestamp attempts / readbacks / dropped / errors / invalid: '+[k.timestampAttempts,k.timestampSamples,k.timestampDropped,k.timestampErrors,k.invalidTimestampSamples].map(v=>v??'N/A').join(' / '),
-    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
+    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · requested render '+(p?p.requestedRenderWidth+'×'+p.requestedRenderHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
     'Planner / tracked peak / pending retirement peak MiB: '+[p?.estimatedBytes,r?.peakTrackedBytes,r?.peakRetiredBytes].map(v=>profileFmt(v==null?null:v/1048576)).join(' / '),
     'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+' ('+m.readbacksPending+' busy).'
   ];
-  if(m.detail&&w)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
+  if(m.detail&&w?.encodedPasses)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
   if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
   document.getElementById('profileReadout').textContent=lines.join('\n');
   if(w===profileChartStamp)return;profileChartStamp=w;
@@ -5549,7 +5560,7 @@ document.getElementById('benchmark').addEventListener('click',async e=>{
 });
 document.getElementById('exportProfile').addEventListener('click',async()=>{
   const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),
-    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters unavailable when detailed mode off; other basic event/ledger accounting remains active'},
+    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters null (unavailable) when detailed mode off; other basic event/ledger accounting remains active'},
     environment:profileEnvironment(),resources:PlasmaProfile.resources(),recentWindows:profileHistory,benchmarks:profileResults};
   const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
   a.href=url;a.download='plasma-profile-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);

@@ -106,7 +106,7 @@ function profileFixtureSuite(core,html,panel,test,assert){
   });
   test('detailed disabled mode keeps basic accounting and uses no timestamp resources',async()=>{
     const h=harness();h.p.setMode(false,true);h.p.beginSample();h.frame();await h.complete();h.tick(1000);
-    const s=h.p.endSample();assert.equal(s.counts.dispatches,0);assert.equal(s.counts.particleUpdates,64);
+    const s=h.p.endSample();assert.equal(s.counts.dispatches,null);assert.equal(s.counts.draws,null);assert.equal(s.encodedPasses,null);assert.equal(s.detail,false);assert.equal(s.counts.particleUpdates,64);
     assert.equal(s.counts.frameCompleted,1);assert.equal(s.gpuSummedPassMs.mean,null);assert.equal(h.state().queryCreates,0);
   });
   test('fence coalescing counts submissions and completions independently',async()=>{

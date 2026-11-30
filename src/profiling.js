@@ -2,13 +2,14 @@
 const PlasmaProfile = (() => {
   const now = () => performance.now();
   const devices = new WeakMap(), resources = new WeakMap(), encoders = new WeakMap(), passes = new WeakMap();
-  const keys = ['callbacks','simulationSteps','submitted','completed','failed','frameSubmitted','frameCompleted','frameFailed','skipped','backpressure','draws','vertices','dispatches','workgroups','particleUpdates','particlesDrawn','waferDispatches','volumeGenerations','volumeLighting','cloudGenerations','historyResets','timestampAttempts','timestampSamples','timestampDropped','timestampErrors','invalidTimestampSamples'];
+  const keys = ['callbacks','simulationSteps','submitted','completed','failed','frameSubmitted','frameCompleted','frameFailed','skipped','backpressure','draws','vertices','dispatches','workgroups','particleUpdates','particlesDrawn','waferDispatches','waferClears','volumeGenerations','volumeLighting','cloudGenerations','historyResets','timestampAttempts','timestampSamples','timestampDropped','timestampErrors','invalidTimestampSamples'];
   const blank = () => Object.fromEntries(keys.map(k => [k,0]));
   const quantile = (a,q) => a.length ? [...a].sort((x,y)=>x-y)[Math.max(0,Math.ceil(a.length*q)-1)] : null;
   const stats = a => ({count:a.length,mean:a.length?a.reduce((s,v)=>s+v,0)/a.length:null,p50:quantile(a,.5),p95:quantile(a,.95),p99:quantile(a,.99)});
   const bounded = (a,v) => { if(Number.isFinite(v)&&v>=0&&a.length<8192) a.push(v); };
   class Window {
-    constructor(t=now(),pending=0,allocation=null) {
+    constructor(t=now(),pending=0,allocation=null,detailed=detail) {
+      this.detailed=detailed;
       this.start=t;this.pendingStart=pending;this.peakPending=pending;this.counts=blank();
       this.peakTrackedBytes=allocation?.totalBytes??0;this.peakRetirementBytes=allocation?.retiredAwaitingDestroyBytes??0;
       this.cpu={interval:[],update:[],encode:[],draw:[]};this.gpu=Object.create(null);this.gpuTotal=[];this.passCounts=Object.create(null);
@@ -20,11 +21,12 @@ const PlasmaProfile = (() => {
       bounded(this.gpuTotal,total);this.add('timestampSamples');
     }
     snapshot(t,pending) {
-      const seconds=Math.max(0,(t-this.start)/1000);
-      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,counts:{...this.counts},peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
+      const seconds=Math.max(0,(t-this.start)/1000),counts={...this.counts};
+      if(!this.detailed)for(const k of ['draws','vertices','dispatches','workgroups'])counts[k]=null;
+      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,detail:this.detailed,counts,peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
         ratesPerSecond:Object.fromEntries(['callbacks','simulationSteps','submitted','completed','frameSubmitted','frameCompleted','skipped'].map(k=>[k,seconds?this.counts[k]/seconds:null])),
         cpuMs:Object.fromEntries(Object.entries(this.cpu).map(([k,a])=>[k,stats(a)])),
-        gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:{...this.passCounts}};
+        gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:this.detailed?{...this.passCounts}:null};
     }
   }
   let current=null, epoch=0, detail=true, timestampEnabled=false, modeVersion=0, live=new Window(), last=null, sample=null;
@@ -207,7 +209,7 @@ const PlasmaProfile = (() => {
     if(read)s.p.ring.read(s.slot);
   }
   function setMode(d,t){const changed=detail!==!!d||timestampEnabled!==!!t;if(changed)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);if(changed){last=null;live=new Window(now(),pending(),current?.ledger.snapshot());}}
-  function mode(){return {detail,timestampEnabled,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
+  function mode(){return {detail,timestampEnabled,version:modeVersion,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
   return {Window,Ledger,Ring,Session,textureBytes,attach,detach,allocate,retire,destroy,encoder,writes,beginPass,draw,dispatch,count,submit,event,cpu,flush,beginSample,endSample,cancelSample,setMode,mode,
     busy:()=>pending()>0,pending,epoch:()=>epoch,session:()=>current,cancel:()=>current?.cancel(),resources:()=>current?.ledger.snapshot()??null};
 })();

@@ -468,7 +468,7 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
         <div class="quick-params" id="monitorParams">
           <div class="param"><label>ETCH DEPTH (µm)</label><input type="number" id="etchDepth" value="0" min="0" max="100" step="0.001" readonly></div>
           <div class="param"><label>ETCH RATE (nm/min)</label><input type="number" id="etchRate" value="0" min="0" max="5000" step="1" readonly></div>
-          <div class="param"><label>UNIFORMITY (±%)</label><input type="number" id="uniformity" value="0" min="0" max="20" step="0.01" readonly></div>
+          <div class="param"><label>UNIFORMITY (% PROXY)</label><input type="number" id="uniformity" value="0" min="0" max="100" step="0.01" readonly></div>
           <div class="param"><label>MASK REMAIN (µm)</label><input type="number" id="maskRemain" value="1.5" min="0" max="10" step="0.01" readonly></div>
           <div class="param"><label>TIME ELAPSED (s)</label><input type="number" id="timeElapsed" value="0" min="0" max="3600" step="0.1" readonly></div>
           <div class="param"><label>TIME REMAIN (s)</label><input type="number" id="timeRemain" value="0" min="0" max="3600" step="0.1" readonly></div>
@@ -3451,7 +3451,7 @@ function selectedStack() {
     defaults.temporalEnabled = defaults.temporalSamples !== 'off';
     defaults.textureBudgetMB = 320;
     defaults.maxRenderMP = 3;
-  } else Object.assign(defaults, chamberLooks[sim.fxPreset] || fullStack);
+  } else Object.assign(defaults, chamberLooks[sim.fxPreset] || lookPresets[sim.fxPreset] || fullStack);
   return Object.assign(defaults,sim.fxOverrides);
 }
 
@@ -3606,7 +3606,7 @@ class ChamberRenderer3D {
     if(sim.fxTarget!=='preset'){
       for(const key of ['depthMask','distortionMask','feedbackMask','positiveMask','darkMask','colourMask']) s[key]=sim.fxTarget;
     }
-    const power=sim.rfOn && totalFlow()>0 ? clamp(sim.icpPower/1200,0,2.5) : 0;
+    const power=sim.ne>0 && totalFlow()>0 ? clamp(sim.icpPower/1200,0,2.5) : 0;
     const mix=sim.flows, total=Math.max(1,totalFlow());
     const density=power*Math.sqrt(sim.pressure/20);
     this.power=power;
@@ -3847,6 +3847,7 @@ const sim = {
   etchRate: 0,
   uniformity: 0,
   maskRemain: 1.5,
+  maskThickness: 1.5,
   processTime: 0,
   
   // Visualization
@@ -3982,7 +3983,7 @@ function drawChamber() {
     }
     ctx.restore();
   }
-  if (sim.rfOn) {
+  if (sim.ne>0) {
     const glow = ctx.createRadialGradient(360, 238, 8, 360, 238, 250);
     glow.addColorStop(0, '#9483fa63');
     glow.addColorStop(.55, '#5444be42');
@@ -4306,96 +4307,73 @@ function renderLoop(timestamp) {
   requestAnimationFrame(renderLoop);
 }
 
+// Non-predictive equilibrium-relaxation model; see docs/CORRECTNESS-MODEL.md.
 function updatePhysics(dt) {
-  const flow = totalFlow();
-  if (!sim.rfOn || flow === 0) {
-    sim.ne = sim.ni = sim.Te = sim.ionEnergy = sim.dcBias = sim.sheathWidth = sim.etchRate = 0;
+  if (!Number.isFinite(dt) || dt < 0) return;
+  const flow=totalFlow();
+  const active=sim.rfOn && sim.icpPower>0 && flow>0 && sim.pressure>0;
+  if(!active){
+    sim.ne=sim.ni=sim.Te=sim.ionEnergy=sim.dcBias=sim.sheathWidth=0;
+    sim.etchRate=sim.plasmaPot=sim.floatPot=sim.uniformity=0;
+    for(const key of Object.keys(sim.species)) sim.species[key]=0;
+    if(sim.running) sim.processTime+=dt;
     return;
   }
-  
-  // Global plasma model (0D)
-  const n_gas = sim.pressure * 3.3e13; // cm^-3 at mTorr
-  const sf6Frac = sim.flows.sf6 / flow;
-  const arFrac = sim.flows.ar / flow;
-  const o2Frac = sim.flows.o2 / flow;
-  
-  // Power deposition
-  const powerDensity = sim.icpPower / 1000.0; // kW
-  
-  // Electron temperature
-  sim.Te = 2.0 + powerDensity * 3.0 / (1.0 + sim.pressure / 20.0);
-  sim.Te = clamp(sim.Te, 1.0, 15.0);
-  
-  // Ionization balance
-  const izRateSF6 = 1e-8 * Math.exp(-15.8 / sim.Te);
-  const izRateAr = 1e-8 * Math.exp(-15.76 / sim.Te);
-  const S_iz = sim.ne * n_gas * (izRateSF6 * sf6Frac + izRateAr * arFrac);
-  
-  // Losses
-  const Da = sim.Te * 100 / (sim.pressure * 0.1);
-  const L_diff = sim.ne * Da / 100;
-  const L_rec = sim.ne * sim.ni * 1e-7;
-  const L_att = sim.ne * n_gas * sf6Frac * 1e-7 * Math.exp(-Math.pow(sim.Te - 0.5, 2) / 0.5);
-  
-  sim.ne += (S_iz - L_diff - L_rec - L_att) * dt * 60;
-  sim.ne = clamp(sim.ne, 1e8, 5e12);
-  sim.ni = sim.ne * (1.0 + sf6Frac * 0.5); // Electronegative plasma
-  
-  // DC Bias
-  sim.dcBias = -Math.sqrt(sim.biasPower / 100.0) * 80 * Math.pow(20.0 / sim.pressure, 0.5);
-  sim.sheathWidth = 0.5 * Math.pow(Math.abs(sim.dcBias) / 100.0, 0.75) * Math.pow(20.0 / sim.pressure, 0.5);
-  
-  // Ion energy
-  sim.ionEnergy = Math.abs(sim.dcBias) * 0.7 + sim.Te * 2;
-  
-  // Plasma potential
-  sim.plasmaPot = sim.Te * 3.0;
-  sim.floatPot = -sim.Te * 0.5 * Math.log(sim.ni / sim.ne);
-  
-  // Etch rate
-  const ionFlux = sim.ni * Math.sqrt(sim.Te * 11600 / 40) * 1e-4;
-  const chemicalRate = sim.pressure * sf6Frac * 2.0;
-  const ionRate = Math.abs(sim.dcBias) / 100.0 * sf6Frac * 20.0;
-  const polymerRate = o2Frac * 10.0;
-  
-  sim.etchRate = Math.max(0, chemicalRate + ionRate - polymerRate);
-  
-  // Temperature effect
-  const tempFactor = Math.exp(-Math.abs(sim.electrodeTemp - 20) / 100);
-  sim.etchRate *= tempFactor;
-  
-  // He cooling
-  const coolingFactor = 1 + sim.heBack / 20.0 * 0.2;
-  sim.etchRate *= coolingFactor;
-  
-  // Uniformity
-  const anisotropy = Math.min(1, Math.abs(sim.dcBias) / 200.0);
-  sim.uniformity = 95 + 5 * anisotropy - o2Frac * 30;
-  sim.uniformity = clamp(sim.uniformity, 50, 100);
-  
-  // Update etch depth
-  if (sim.running) {
-    sim.etchDepth += sim.etchRate / 60000.0 * dt; // µm per frame
-    sim.maskRemain = Math.max(0, 1.5 - sim.etchDepth / sim.selectivity);
-    sim.processTime += dt;
+  const sf6=sim.flows.sf6/flow,ar=sim.flows.ar/flow,o2=sim.flows.o2/flow;
+  const power=clamp(sim.icpPower/1200,0,3),pressure=clamp(sim.pressure,.1,200);
+  const mixture=.65+.25*sf6+.15*ar+.1*o2;
+  const equilibrium=clamp(1.4e11*power*mixture*Math.sqrt(pressure/20)*
+    Math.sqrt(flow/170),0,5e12);
+  // tau=.25 s is a chosen visual response time, NOT a measured confinement time.
+  const w=-Math.expm1(-dt/.25);
+  sim.ne=clamp(sim.ne+(equilibrium-sim.ne)*w,0,5e12);
+  sim.ni=clamp(sim.ne*(1+.5*sf6),0,7.5e12);
+  sim.Te=clamp(2+3*power/(1+pressure/20),0,15);
+  sim.dcBias=sim.biasPower>0?
+    -80*Math.sqrt(sim.biasPower/100)*Math.sqrt(20/pressure):0;
+  sim.sheathWidth=sim.dcBias?clamp(.5*Math.pow(Math.abs(sim.dcBias)/100,.75)*
+    Math.sqrt(20/pressure),0,20):0;
+  sim.ionEnergy=Math.abs(sim.dcBias)*.7+sim.Te*2;
+  sim.plasmaPot=sim.Te*3;
+  sim.floatPot=-.5*sim.Te*Math.log(Math.max(1,sim.ni/Math.max(1,sim.ne)));
+  // Species are illustrative densities in cm^-3, with no extra 1e11 scale factor.
+  sim.species.sf5=sim.ni*sf6*.7;
+  sim.species.sf3=sim.ni*sf6*.2;
+  sim.species.ar=sim.ni*ar;
+  sim.species.f=sim.ne*sf6*.35;
+  sim.species.o=sim.ne*o2*.35;
+  sim.species.sif4=0;
+  // No calibrated etch prediction; only a bounded SF6/silicon visual proxy.
+  const supported=sf6>0&&sim.flows.cl2===0&&sim.flows.chf3===0;
+  const chemistry=Math.max(0,pressure*sf6*2+
+    Math.abs(sim.dcBias)/100*sf6*20-o2*10);
+  const temperature=Math.exp(-Math.abs(sim.electrodeTemp-20)/100);
+  const cooling=1+sim.heBack/20*.2;
+  const activity=equilibrium>0?clamp(sim.ne/equilibrium,0,1):0;
+  sim.etchRate=supported?clamp(chemistry*temperature*cooling*activity,0,10000):0;
+  sim.species.sif4=sim.etchRate*1e10;
+  const anisotropy=Math.min(1,Math.abs(sim.dcBias)/200);
+  sim.uniformity=clamp(95+5*anisotropy-o2*30,50,100);
+  if(sim.running){
+    const remaining=Math.max(0,sim.targetDepth-sim.etchDepth);
+    const mask=Math.max(0,sim.maskRemain);
+    const permitted=Math.min(remaining,mask*Math.max(1,sim.selectivity));
+    const amount=Math.min(permitted,sim.etchRate*dt/60000);
+    sim.etchDepth+=amount;
+    sim.maskRemain=Math.max(0,mask-amount/Math.max(1,sim.selectivity));
+    sim.processTime+=dt;
+    if(permitted<=0||sim.etchDepth>=sim.targetDepth-1e-12||
+      sim.maskRemain<=1e-12) sim.running=false;
   }
-  
-  // Species
-  sim.species.sf5 = sim.ni * sf6Frac * 0.7 * 1e11;
-  sim.species.sf3 = sim.ni * sf6Frac * 0.2 * 1e11;
-  sim.species.ar = sim.ni * arFrac * 1e11;
-  sim.species.f = sim.pressure * sf6Frac * 1e12;
-  sim.species.o = sim.pressure * o2Frac * 1e12;
-  sim.species.sif4 = sim.etchRate * 1e10;
 }
 
 // UI Update
 function updateUI() {
   // Status indicators
-  document.getElementById('rfStatus').textContent = sim.rfOn ? 'PLASMA ACTIVE' : 'RF OFF — CHAMBER IDLE';
+  document.getElementById('rfStatus').textContent = sim.ne>0 ? 'PLASMA ACTIVE · ILLUSTRATIVE' : 'DISCHARGE IDLE';
   document.getElementById('gasStatus').textContent = `FLOW: ${totalFlow()} SCCM  P: ${sim.pressure.toFixed(1)} MTORR`;
   document.getElementById('waferStatus').textContent = `${sim.waferSize}MM ${sim.maskType.toUpperCase()} — DEPTH: ${sim.etchDepth.toFixed(3)}µM`;
-  document.getElementById('processStatus').textContent = sim.running ? `ETCHING — ${sim.processTime.toFixed(1)}S` : 'IDLE — READY FOR PROCESS';
+  document.getElementById('processStatus').textContent = sim.running ? (sim.etchRate>0 ? `ETCHING (PROXY) — ${sim.processTime.toFixed(1)}S` : 'PROCESS RUNNING — NO SUPPORTED ETCH') : 'IDLE / TARGET OR MASK BOUNDARY';
   
   // Live values
   setVal('ne', formatSci(sim.ne) + ' cm⁻³');
@@ -4411,7 +4389,7 @@ function updateUI() {
   setVal('etchDepth', sim.etchDepth.toFixed(4) + ' µm');
   setVal('maskRemain', sim.maskRemain.toFixed(4) + ' µm');
   setVal('timeElapsed', sim.processTime.toFixed(1) + ' s');
-  setVal('timeRemain', sim.etchRate > 0 ? (Math.max(0, sim.targetDepth - sim.etchDepth) / sim.etchRate * 60000).toFixed(1) : '');
+  setVal('timeRemain', sim.etchRate>0 ? (Math.min(Math.max(0,sim.targetDepth-sim.etchDepth),sim.maskRemain*sim.selectivity)/sim.etchRate*60000).toFixed(1) : '');
   
   // Species
   setVal('denSF5', (sim.species.sf5 / 1e11).toFixed(2));
@@ -4422,17 +4400,11 @@ function updateUI() {
   setVal('denSiF4', (sim.species.sif4 / 1e11).toFixed(2));
   
   // Kinetics
-  setVal('izRate', (1e-8 * Math.exp(-15.8 / Math.max(sim.Te, 0.1))).toExponential(2));
-  setVal('attRate', (1e-7 * (sim.flows.sf6 / totalFlow()) * Math.exp(-Math.pow(sim.Te - 0.5, 2) / 0.5)).toExponential(2));
-  setVal('recRate', (1e-7).toExponential(2));
-  setVal('etchYield', (sim.etchRate / 100).toFixed(3));
-  setVal('polyYield', ((sim.flows.o2 / totalFlow()) * 10).toFixed(3));
-  setVal('sputYield', (Math.abs(sim.dcBias) / 1000).toFixed(3));
+  // No calibrated kinetics or yields: keep reserved diagnostic slots blank.
+  for(const id of ['izRate','attRate','recRate','etchYield','polyYield','sputYield']) setVal(id,'');
   
   // RF computed
-  setVal('coilCurrent', Math.sqrt(sim.icpPower / 50).toFixed(1));
-  setVal('reflectedPwr', Math.max(0, (sim.icpPower - 1000) * 0.05).toFixed(1));
-  setVal('vswr', (1.0 + Math.abs(sim.dcBias) / 500 * 0.1).toFixed(2));
+  for(const id of ['coilCurrent','reflectedPwr','vswr']) setVal(id,'');
   
   // Pressure actual
   setVal('pressureAct', sim.pressure.toFixed(1));
@@ -4440,6 +4412,7 @@ function updateUI() {
   // Gas mix
   const tf = totalFlow();
   setVal('totalFlow', tf);
+  if(tf===0) for(const id of ['mixSF6','mixO2','mixAr','mixHe','mixCl2','mixCHF3']) setVal(id,'0');
   if (tf > 0) {
     setVal('mixSF6', (sim.flows.sf6 / tf * 100).toFixed(1));
     setVal('mixO2', (sim.flows.o2 / tf * 100).toFixed(1));
@@ -4450,8 +4423,8 @@ function updateUI() {
   }
   
   // Thermal
-  setVal('thermalCond', (0.1 + sim.heBack * 0.01).toFixed(3));
-  setVal('maskErode', (sim.etchRate / sim.selectivity).toFixed(1));
+  setVal('thermalCond', '');
+  setVal('maskErode', (sim.etchRate / Math.max(1,sim.selectivity)).toFixed(1));
   
   // Frame cadence comes from requestAnimationFrame. GPU timestamps are optional
   // and aren't requested during startup.
@@ -4663,10 +4636,11 @@ function updateSimFromUI(id, val) {
     case 'heBack': sim.heBack = val; break;
     case 'heFlow': break;
     case 'targetDepth': sim.targetDepth = val; break;
+    case 'maskThick': sim.maskThickness=val;sim.maskRemain=Math.max(0,val-sim.etchDepth/Math.max(1,sim.selectivity));break;
     case 'selectivity': sim.selectivity = val; break;
     case 'targetRate': sim.targetRate = val; break;
     case 'uniformityTarget': break;
-    case 'edgeRing': case 'centerFast': case 'maskThick': case 'facetAngle': break;
+    case 'edgeRing': case 'centerFast': case 'facetAngle': break;
     
     // Visual
     case 'bloomInt': sim.bloomIntensity = val; break;
@@ -4765,11 +4739,12 @@ document.getElementById('toggleRF').addEventListener('click', () => {
 
 // Process Control
 document.getElementById('startProcess').addEventListener('click', () => {
-  if (!sim.rfOn) {
-    showNotification('IGNITE PLASMA FIRST', 'error');
+  if (!sim.rfOn || sim.icpPower<=0 || totalFlow()<=0 || sim.pressure<=0) {
+    showNotification('POWER, FLOW AND IGNITION REQUIRED','error');
     return;
   }
-  sim.running = true;
+  if(sim.etchDepth>=sim.targetDepth || sim.maskRemain<=0){showNotification('TARGET OR MASK EXHAUSTED','error');return;}
+  sim.running=true;
   showNotification('PROCESS STARTED');
 });
 
@@ -4937,11 +4912,11 @@ function syncVisualUI() {
   document.getElementById('renderQuality').value=sim.quality;
   document.getElementById('waferSize').value=sim.waferSize;
   document.getElementById('maskType').value=sim.maskType;
+  document.getElementById('maskThick').value=sim.maskThickness;
   document.getElementById('lutSelect').value=sim.lut;
   document.getElementById('editLut').value=sim.lutCustom;
   const preset=selectedStack();
-  if(preset.bloomIntensity) sim.bloomIntensity=preset.bloomIntensity;
-  if(preset.bloomThreshold) sim.bloomThreshold=preset.bloomThreshold;
+  // UI synchronisation must not mutate project settings.
   for(const [id,key] of Object.entries(checkboxMap)) document.getElementById(id).checked=!!sim[key];
   for(const range of document.querySelectorAll('#turbPanel input[type=range]')){
     range.value=sim[range.id];document.getElementById(range.id+'N').value=sim[range.id];

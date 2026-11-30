@@ -18,6 +18,12 @@ jobs:
           node-version: '22'
       - name: Syntax, process, presets and imports
         run: node --test tests/correctness.test.mjs
+      - name: Standalone evaluation HTML (unpublished)
+        uses: actions/upload-artifact@v4
+        with:
+          name: plasma-correctness-standalone
+          path: plasma-chamber-webgpu.html
+          retention-days: 14
   canvas:
     name: Offline Chromium Canvas smoke
     runs-on: ubuntu-latest

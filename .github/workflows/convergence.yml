@@ -1,0 +1,82 @@
+name: Plasma foundations convergence
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    name: Integrated regression and extracted physical evaluator
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Combined deterministic suites
+        run: node --test tests/*.test.mjs
+      - name: Assemble and independently verify evaluator
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/evaluator dist/extracted
+          cp plasma-chamber-webgpu.html dist/evaluator/
+          cp docs/PHYSICAL-EVALUATOR.md docs/PROFILING-EVALUATION.md docs/FOUNDATIONS-CONVERGENCE-001-HANDOVER.md dist/evaluator/
+          node tools/profile-identity.mjs > dist/evaluator/identity.json
+          (cd dist/evaluator && sha256sum plasma-chamber-webgpu.html *.md identity.json > SHA256SUMS && zip -q ../prettyPlasmaWEBGPU-v0.2-evaluator.zip *)
+          (cd dist && sha256sum prettyPlasmaWEBGPU-v0.2-evaluator.zip > package.SHA256)
+          unzip -q dist/prettyPlasmaWEBGPU-v0.2-evaluator.zip -d dist/extracted
+          (cd dist/extracted && sha256sum -c SHA256SUMS)
+          cmp plasma-chamber-webgpu.html dist/extracted/plasma-chamber-webgpu.html
+          mkdir dist/extracted/tools
+          cp tools/browser-smoke.mjs tools/profile-browser-smoke.mjs tools/convergence-browser-smoke.mjs dist/extracted/tools/
+      - name: Extracted HTML browser qualification and real Canvas benchmark
+        working-directory: dist/extracted
+        env:
+          REQUIRE_BROWSER: '1'
+        run: |
+          node tools/browser-smoke.mjs
+          node tools/convergence-browser-smoke.mjs
+          node tools/profile-browser-smoke.mjs
+      - name: Upload exact evaluator and separate evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prettyPlasmaWEBGPU-v0.2-integrated-evaluator
+          path: |
+            dist/prettyPlasmaWEBGPU-v0.2-evaluator.zip
+            dist/package.SHA256
+            dist/extracted/plasma-profile-ci-canvas.json
+          if-no-files-found: error
+          retention-days: 14
+  software-diagnostics:
+    name: Baseline and integrated software WebGPU diagnosis
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare frozen PoC and integrated source using genuine browser API
+        env:
+          REQUIRE_BROWSER: '1'
+        run: |
+          git show 4f9b2a4e11aaf943f9c570f457cce4d3e22efe14:plasma-chamber-webgpu.html > frozen-poc.html
+          node tools/gpu-diagnose.mjs frozen-poc.html baseline-software.json
+          node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
+      - name: Upload observed diagnostics (not physical acceptance)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plasma-software-diagnostics
+          path: |
+            baseline-software.json
+            candidate-software.json
+          if-no-files-found: error

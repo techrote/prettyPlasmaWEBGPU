@@ -468,7 +468,7 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
         <div class="quick-params" id="monitorParams">
           <div class="param"><label>ETCH DEPTH (µm)</label><input type="number" id="etchDepth" value="0" min="0" max="100" step="0.001" readonly></div>
           <div class="param"><label>ETCH RATE (nm/min)</label><input type="number" id="etchRate" value="0" min="0" max="5000" step="1" readonly></div>
-          <div class="param"><label>UNIFORMITY (±%)</label><input type="number" id="uniformity" value="0" min="0" max="20" step="0.01" readonly></div>
+          <div class="param"><label>UNIFORMITY (% PROXY)</label><input type="number" id="uniformity" value="0" min="0" max="100" step="0.01" readonly></div>
           <div class="param"><label>MASK REMAIN (µm)</label><input type="number" id="maskRemain" value="1.5" min="0" max="10" step="0.01" readonly></div>
           <div class="param"><label>TIME ELAPSED (s)</label><input type="number" id="timeElapsed" value="0" min="0" max="3600" step="0.1" readonly></div>
           <div class="param"><label>TIME REMAIN (s)</label><input type="number" id="timeRemain" value="0" min="0" max="3600" step="0.1" readonly></div>
@@ -573,38 +573,46 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
       <div class="profiler-pin">
         <canvas id="profilerChart" class="profiler-chart" width="340" height="180"></canvas>
         <div id="profilerLegend" class="profiler-legend"></div>
+        <canvas id="profileTimingChart" class="profiler-chart" width="340" height="100" style="height:100px"></canvas>
+        <div class="profiler-legend">Amber: CPU physics · cyan: CPU encode · purple: GPU summed pass time (gaps = unavailable)</div>
+        <label class="check-row"><input type="checkbox" id="profileDetail" checked> DETAILED PASS COUNTERS</label>
+        <label class="check-row"><input type="checkbox" id="profileTimestamps"> GPU TIMESTAMP SAMPLING (optional)</label>
+        <div id="profileStatus" class="source-state">Waiting for first measurement window</div>
+        <pre id="profileReadout" style="white-space:pre-wrap;font-size:10px;max-height:260px;overflow:auto"></pre>
       </div>
 
       <details open><summary>GPU TIMINGS</summary>
         <div class="quick-params" id="gpuTimings">
-          <div class="param"><label>COMPUTE (ms)</label><input type="number" id="gpuCompute" value="0" min="0" max="50" step="0.01" readonly></div>
-          <div class="param"><label>RENDER (ms)</label><input type="number" id="gpuRender" value="0" min="0" max="50" step="0.01" readonly></div>
-          <div class="param"><label>BLOOM (ms)</label><input type="number" id="gpuBloom" value="0" min="0" max="50" step="0.01" readonly></div>
-          <div class="param"><label>TOTAL (ms)</label><input type="number" id="gpuTotal" value="0" min="0" max="50" step="0.01" readonly></div>
-          <div class="param"><label>FPS</label><input type="number" id="gpuFps" value="0" min="0" max="240" step="1" readonly></div>
+          <div class="param"><label>TRANSPORT (ms)</label><input type="number" id="gpuCompute" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>REACTOR (ms)</label><input type="number" id="gpuRender" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>POS. BLOOM (ms)</label><input type="number" id="gpuBloom" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>SUM PASS (ms)</label><input type="number" id="gpuTotal" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>CALLBACKS/s</label><input type="number" id="gpuFps" value="0" min="0" max="240" step="1" readonly></div>
         </div>
       </details>
 
       <details><summary>MEMORY</summary>
         <div class="quick-params" id="gpuMemory">
-          <div class="param"><label>BUFFERS (MB)</label><input type="number" id="memBuffers" value="0" min="0" max="2048" step="1" readonly></div>
-          <div class="param"><label>TEXTURES (MB)</label><input type="number" id="memTextures" value="0" min="0" max="2048" step="1" readonly></div>
-          <div class="param"><label>TOTAL (MB)</label><input type="number" id="memTotal" value="0" min="0" max="4096" step="1" readonly></div>
+          <div class="param"><label>BUFFERS (MiB)</label><input type="number" id="memBuffers" value="0" min="0" max="2048" step="1" readonly></div>
+          <div class="param"><label>TEXTURES (MiB)</label><input type="number" id="memTextures" value="0" min="0" max="2048" step="1" readonly></div>
+          <div class="param"><label>TRACKED (MiB)</label><input type="number" id="memTotal" value="0" min="0" max="4096" step="1" readonly></div>
         </div>
       </details>
 
       <details><summary>PIPELINE STATS</summary>
         <div class="quick-params" id="pipelineStats">
-          <div class="param"><label>DRAW CALLS</label><input type="number" id="drawCalls" value="0" min="0" max="1000" step="1" readonly></div>
-          <div class="param"><label>TRIANGLES</label><input type="number" id="triangles" value="0" min="0" max="10000000" step="1000" readonly></div>
-          <div class="param"><label>COMPUTE INVOC</label><input type="number" id="computeInvoc" value="0" min="0" max="1000000000" step="1000000" readonly></div>
+          <div class="param"><label>DRAW CALLS/s</label><input type="number" id="drawCalls" value="0" min="0" max="1000" step="1" readonly></div>
+          <div class="param"><label>VERTEX INSTANCES/s</label><input type="number" id="triangles" value="0" min="0" max="10000000" step="1000" readonly></div>
+          <div class="param"><label>WORKGROUPS/s</label><input type="number" id="computeInvoc" value="0" min="0" max="1000000000" step="1000000" readonly></div>
         </div>
       </details>
 
       <div class="button-row">
         <button id="restartRenderer">RESTART RENDERER</button>
         <button id="diagnostics">DIAGNOSTICS</button>
-        <button id="benchmark">BENCHMARK</button>
+        <button id="benchmark">BENCHMARK 3×10s</button>
+        <button id="exportProfile">EXPORT PROFILE JSON</button>
+        <label>CASE <input type="text" id="profileCase" value="default" maxlength="80"></label>
       </div>
       <pre id="metrics"></pre>
     </div>
@@ -619,7 +627,7 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
 
       <div class="proc-master">
         <label class="check-row"><input type="checkbox" id="turbEnabled" checked> ENABLE</label>
-        <label class="check-row"><input type="checkbox" id="turbAnimate" checked> ANIMATE</label>
+        <label class="check-row"><input type="checkbox" id="turbAnimate" checked title="Pause the optical graph, including temporal and spectral updates; process time continues"> ANIMATE OPTICAL GRAPH</label>
       </div>
 
       <div class="proc-cloud-params">
@@ -672,6 +680,225 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
 </main>
 
 <!-- chamber-vendor:begin -->
+<!-- plasma-profiler:start -->
+<script>
+// PLASMA-PROFILING-001 — offline host diagnostics; no runtime imports.
+const PlasmaProfile = (() => {
+  const now = () => performance.now();
+  const devices = new WeakMap(), resources = new WeakMap(), encoders = new WeakMap(), passes = new WeakMap();
+  const keys = ['callbacks','simulationSteps','submitted','completed','failed','frameSubmitted','frameCompleted','frameFailed','skipped','backpressure','draws','vertices','dispatches','workgroups','particleUpdates','particlesDrawn','waferDispatches','waferClears','volumeGenerations','volumeLighting','cloudGenerations','historyResets','timestampAttempts','timestampSamples','timestampDropped','timestampErrors','invalidTimestampSamples'];
+  const blank = () => Object.fromEntries(keys.map(k => [k,0]));
+  const quantile = (a,q) => a.length ? [...a].sort((x,y)=>x-y)[Math.max(0,Math.ceil(a.length*q)-1)] : null;
+  const stats = a => ({count:a.length,mean:a.length?a.reduce((s,v)=>s+v,0)/a.length:null,p50:quantile(a,.5),p95:quantile(a,.95),p99:quantile(a,.99)});
+  const bounded = (a,v) => { if(Number.isFinite(v)&&v>=0&&a.length<8192) a.push(v); };
+  class Window {
+    constructor(t=now(),pending=0,allocation=null,detailed=detail) {
+      this.detailed=detailed;
+      this.start=t;this.pendingStart=pending;this.peakPending=pending;this.counts=blank();
+      this.peakTrackedBytes=allocation?.totalBytes??0;this.peakRetirementBytes=allocation?.retiredAwaitingDestroyBytes??0;
+      this.cpu={interval:[],update:[],encode:[],draw:[]};this.gpu=Object.create(null);this.gpuTotal=[];this.passCounts=Object.create(null);
+    }
+    add(k,n=1) { if(Object.hasOwn(this.counts,k))this.counts[k]+=n; }
+    timing(values) {
+      let total=0;
+      for(const [k,v] of Object.entries(values)){bounded(this.gpu[k]??=[],v);total+=v;}
+      bounded(this.gpuTotal,total);this.add('timestampSamples');
+    }
+    snapshot(t,pending) {
+      const seconds=Math.max(0,(t-this.start)/1000),counts={...this.counts};
+      if(!this.detailed)for(const k of ['draws','vertices','dispatches','workgroups'])counts[k]=null;
+      return {seconds,pendingStart:this.pendingStart,pendingEnd:pending,peakPending:this.peakPending,detail:this.detailed,counts,peakTrackedBytes:this.peakTrackedBytes,peakRetirementBytes:this.peakRetirementBytes,
+        ratesPerSecond:Object.fromEntries(['callbacks','simulationSteps','submitted','completed','frameSubmitted','frameCompleted','skipped'].map(k=>[k,seconds?this.counts[k]/seconds:null])),
+        cpuMs:Object.fromEntries(Object.entries(this.cpu).map(([k,a])=>[k,stats(a)])),
+        gpuPassMs:Object.fromEntries(Object.entries(this.gpu).map(([k,a])=>[k,stats(a)])),gpuSummedPassMs:stats(this.gpuTotal),encodedPasses:this.detailed?{...this.passCounts}:null};
+    }
+  }
+  let current=null, epoch=0, detail=true, timestampEnabled=false, modeVersion=0, live=new Window(), last=null, sample=null;
+  const windows = fn => {fn(live);if(sample)fn(sample);};
+  const event = (k,n=1) => windows(w=>w.add(k,n));
+  const cpu = (k,v) => windows(w=>bounded(w.cpu[k],v));
+  const pending = () => current?.pending||0;
+  const notePending = n => windows(w=>w.peakPending=Math.max(w.peakPending,n));
+  const countPasses = obj => windows(w=>{for(const [k,n] of Object.entries(obj))w.passCounts[k]=(w.passCounts[k]||0)+n;});
+  const flush = (t=now()) => {
+    if(t-live.start>=1000){last=live.snapshot(t,pending());live=new Window(t,pending(),current?.ledger.snapshot());}
+    return last;
+  };
+  const beginSample = () => {if(sample)throw new Error('sample already active');sample=new Window(now(),pending(),current?.ledger.snapshot());};
+  const endSample = () => {if(!sample)throw new Error('no sample');const value=sample.snapshot(now(),pending());sample=null;return value;};
+  const cancelSample = () => {sample=null;};
+  function noteResource(ledger){if(current?.ledger!==ledger)return;windows(w=>{w.peakTrackedBytes=Math.max(w.peakTrackedBytes,ledger.bytes.buffer+ledger.bytes.texture);w.peakRetirementBytes=Math.max(w.peakRetirementBytes,ledger.retired);});}
+  const formats = {'r8unorm':1,'rgba8unorm':4,'rgba16float':8,'r32float':4,'depth24plus':4};
+  // Descriptor payload only. depth24plus uses nominal four bytes.
+  function textureBytes(d) {
+    const size=d.size,w=size.width??size[0],h=size.height??size[1]??1,z=size.depthOrArrayLayers??size[2]??1;
+    const bpp=formats[d.format];if(!bpp)return null;
+    let sum=0;
+    for(let i=0;i<(d.mipLevelCount??1);i++)sum+=Math.max(1,Math.floor(w/2**i))*Math.max(1,Math.floor(h/2**i))*(d.dimension==='3d'?Math.max(1,Math.floor(z/2**i)):z)*bpp*(d.sampleCount??1);
+    return sum;
+  }
+  function category(label='',type) {
+    if(/profiler/i.test(label))return 'profiler';
+    if(/ocean|FFT|spectrum|parameters/i.test(label))return 'spectral FFT';
+    if(/particle|transport/i.test(label))return 'particles';
+    if(/wafer|ion hits/i.test(label))return 'wafer';
+    if(/history|previous depth|prior scene|feedback/i.test(label))return 'history/feedback';
+    if(/XenoVolume|volume (radiance|density|opacity|cache)/i.test(label))return 'volume';
+    if(/cloud/i.test(label))return 'cloud';
+    if(/SceneAux|pyramid/i.test(label))return 'SceneAux/depth pyramid';
+    if(/MSAA|occlusion|chamber HDR|visible materials/i.test(label))return 'scene targets';
+    if(/bloom|compositor|presentation resolve|mask/i.test(label))return 'compositor';
+    return type==='buffer'?'other buffers':'other textures';
+  }
+  class Ledger {
+    constructor(){this.bytes={buffer:0,texture:0};this.groups=Object.create(null);this.peak=0;this.retired=0;this.peakRetired=0;this.unknown=0;this.created=0;this.destroyed=0;this.closed=false;}
+    add(resource,type,desc){
+      if(this.closed)return;
+      const bytes=type==='buffer'?desc.size:textureBytes(desc),group=category(desc.label,type);
+      const row={ledger:this,type,bytes:bytes??0,unknown:bytes===null,group,retired:false};
+      resources.set(resource,row);this.created++;this.unknown+=+row.unknown;
+      this.bytes[type]+=row.bytes;this.groups[group]=(this.groups[group]||0)+row.bytes;
+      this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);noteResource(this);
+    }
+    retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);noteResource(this);}}
+    release(row){if(this.closed)return;this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
+    snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,trackedLiveCount:this.created-this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
+  }
+  function allocate(d,type,desc) {
+    const r=type==='buffer'?d.createBuffer(desc):d.createTexture(desc);devices.get(d)?.ledger.add(r,type,desc);return r;
+  }
+  function retire(r){const row=resources.get(r);if(row)row.ledger.retire(row);}
+  function destroy(r){if(!r)return;r.destroy();const row=resources.get(r);if(row){row.ledger.release(row);resources.delete(r);}}
+  // At most three readback slots, 128 pass pairs each, every eighth frame.
+  const SLOT_COUNT=3, PAIRS=128, PERIOD=8;
+  class Ring {
+    constructor(p){this.p=p;this.slots=[];this.sequence=0;this.closed=false;}
+    free(slot){
+      slot.query.destroy();destroy(slot.resolve);destroy(slot.read);
+      this.slots=this.slots.filter(x=>x!==slot);
+    }
+    setEnabled(on){if(!on)for(const slot of [...this.slots])if(!slot.busy)this.free(slot);}
+    begin(kind){
+      if(this.closed||!detail||!timestampEnabled||!this.p.supported||kind!=='frame')return null;
+      if(this.sequence++%PERIOD)return null;event('timestampAttempts');
+      let slot=this.slots.find(s=>!s.busy);
+      if(!slot&&this.slots.length<SLOT_COUNT){
+        let query,resolve,read;
+        try{
+          const d=this.p.device,size=PAIRS*16;
+          query=d.createQuerySet({type:'timestamp',count:PAIRS*2,label:'plasma profiler queries'});
+          resolve=allocate(d,'buffer',{label:'plasma profiler resolve',size,usage:GPUBufferUsage.QUERY_RESOLVE|GPUBufferUsage.COPY_SRC});
+          read=allocate(d,'buffer',{label:'plasma profiler readback',size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+          slot={query,resolve,read,busy:false};this.slots.push(slot);
+        }catch(e){query?.destroy();destroy(resolve);destroy(read);event('timestampErrors');return null;}
+      }
+      if(!slot){event('timestampDropped');return null;}
+      slot.busy=true;slot.labels=[];slot.overflow=false;slot.version=modeVersion;slot.sampleAtSubmit=sample;return slot;
+    }
+    writes(slot,label){
+      if(!slot)return undefined;
+      if(slot.labels.length>=PAIRS){slot.overflow=true;return undefined;}
+      const i=slot.labels.length*2;slot.labels.push(label);
+      return {querySet:slot.query,beginningOfPassWriteIndex:i,endOfPassWriteIndex:i+1};
+    }
+    release(slot){if(!slot)return;slot.busy=false;slot.labels=[];slot.sampleAtSubmit=null;if(!timestampEnabled||!detail)this.free(slot);}
+    resolve(slot,encoder){
+      if(!slot)return false;
+      if(slot.overflow||!slot.labels.length){event('timestampDropped');this.release(slot);return false;}
+      encoder.resolveQuerySet(slot.query,0,slot.labels.length*2,slot.resolve,0);
+      encoder.copyBufferToBuffer(slot.resolve,0,slot.read,0,slot.labels.length*16);return true;
+    }
+    read(slot){
+      const length=slot.labels.length*16,labels=[...slot.labels],version=slot.version,sampleAtSubmit=slot.sampleAtSubmit;
+      Promise.resolve().then(()=>{if(!this.closed)return slot.read.mapAsync(GPUMapMode.READ,0,length);}).then(()=>{
+        if(this.closed)return;
+        const words=new BigUint64Array(slot.read.getMappedRange(0,length)),values=Object.create(null);
+        for(let i=0;i<labels.length;i++){
+          const a=words[2*i],b=words[2*i+1];
+          if(b<a){event('invalidTimestampSamples');return;}
+          const ms=Number(b-a)/1e6;
+          values[labels[i]]=(values[labels[i]]||0)+ms;
+        }
+        if(detail&&timestampEnabled&&version===modeVersion){live.timing(values);if(sample&&sample===sampleAtSubmit)sample.timing(values);}else event('timestampDropped');
+      }).catch(()=>{if(!this.closed)event('timestampErrors');}).finally(()=>{
+        if(this.closed)return;
+        if(slot.read.mapState==='mapped')slot.read.unmap();
+        this.release(slot);
+      });
+    }
+    dispose(){this.closed=true;for(const slot of [...this.slots])this.free(slot);}
+  }
+  class Session {
+    constructor(device,adapterInfo){
+      this.device=device;this.adapterInfo=adapterInfo;this.supported=device.features.has('timestamp-query');this.ledger=new Ledger();
+      this.pending=0;this.pendingFrames=0;this.fenced=false;this.closed=false;this.active=null;this.ring=new Ring(this);
+    }
+    submitted(kind){
+      this.pending++;if(kind==='frame')this.pendingFrames++;
+      event('submitted');if(kind==='frame')event('frameSubmitted');notePending(this.pending);this.fence();
+    }
+    fence(){
+      if(this.fenced||this.closed||!this.pending)return;
+      this.fenced=true;const n=this.pending,f=this.pendingFrames;
+      // One outstanding completion promise per device; later submissions form a batch.
+      const done=ok=>{
+        if(this.closed)return;
+        this.pending-=n;this.pendingFrames-=f;this.fenced=false;
+        event(ok?'completed':'failed',n);event(ok?'frameCompleted':'frameFailed',f);this.fence();
+      };
+      try{this.device.queue.onSubmittedWorkDone().then(()=>done(true),()=>done(false));}catch(e){done(false);}
+    }
+    cancel(){
+      if(this.active){if(this.active.slot)event('timestampDropped');this.ring.release(this.active.slot);this.active=null;}
+    }
+    close(){
+      this.closed=true;event('failed',this.pending);event('frameFailed',this.pendingFrames);this.pending=this.pendingFrames=0;
+      this.active=null;this.ring.dispose();this.ledger.closed=true;
+    }
+  }
+  function attach(device,info){const p=new Session(device,info);devices.set(device,p);current=p;epoch++;last=null;live=new Window(now());return p;}
+  function detach(device){const p=devices.get(device);if(!p||p.closed)return;p.close();devices.delete(device);if(current===p){current=null;epoch++;last=null;live=new Window(now());}}
+  function encoder(d,desc,kind='frame'){
+    const raw=d.createCommandEncoder(desc),p=devices.get(d);
+    if(p){
+      if(p.active)throw new Error('nested profiler encoder');
+      const state={p,kind,slot:p.ring.begin(kind),start:now(),counts:blank(),labels:Object.create(null),detail};
+      encoders.set(raw,state);p.active=state;
+    }
+    return raw;
+  }
+  function writes(d,label){const p=devices.get(d);return p?.ring.writes(p.active?.slot,label);}
+  function beginPass(e,kind,desc={}){
+    const state=encoders.get(e),label=desc.label||kind;
+    if(state?.detail){
+      state.labels[label]=(state.labels[label]||0)+1;
+      if(!desc.timestampWrites){const tw=state.p.ring.writes(state.slot,label);if(tw)desc={...desc,timestampWrites:tw};}
+    }
+    const pass=kind==='compute'?e.beginComputePass(desc):e.beginRenderPass(desc);
+    if(state?.detail)passes.set(pass,state);return pass;
+  }
+  function draw(pass,...args){pass.draw(...args);const s=passes.get(pass);if(s){s.counts.draws++;s.counts.vertices+=args[0]*(args[1]??1);}}
+  function dispatch(pass,...args){pass.dispatchWorkgroups(...args);const s=passes.get(pass);if(s){s.counts.dispatches++;s.counts.workgroups+=args[0]*(args[1]??1)*(args[2]??1);}}
+  function count(e,k,n=1){const s=encoders.get(e);if(s&&Object.hasOwn(s.counts,k))s.counts[k]+=n;}
+  function submit(d,e){
+    const s=encoders.get(e);let read=false;
+    try{
+      if(s?.slot){read=s.p.ring.resolve(s.slot,e);if(!read)s.slot=null;}
+      d.queue.submit([e.finish()]);
+    }catch(err){if(s)s.p.cancel();throw err;}
+    if(!s)return;
+    s.p.active=null;
+    for(const [k,n] of Object.entries(s.counts))if(n)event(k,n);
+    countPasses(s.labels);cpu('encode',now()-s.start);s.p.submitted(s.kind);
+    if(read)s.p.ring.read(s.slot);
+  }
+  function setMode(d,t){const changed=detail!==!!d||timestampEnabled!==!!t;if(changed)modeVersion++;detail=!!d;timestampEnabled=!!t;current?.ring.setEnabled(detail&&timestampEnabled);if(changed){last=null;live=new Window(now(),pending(),current?.ledger.snapshot());}}
+  function mode(){return {detail,timestampEnabled,version:modeVersion,available:!!current?.supported,ringSlots:current?.ring.slots.length??0,readbacksPending:current?.ring.slots.filter(s=>s.busy).length??0,maxRingSlots:SLOT_COUNT,pairsPerSlot:PAIRS,sampleEveryFrames:PERIOD};}
+  return {Window,Ledger,Ring,Session,textureBytes,attach,detach,allocate,retire,destroy,encoder,writes,beginPass,draw,dispatch,count,submit,event,cpu,flush,beginSample,endSample,cancelSample,setMode,mode,
+    busy:()=>pending()>0,pending,epoch:()=>epoch,session:()=>current,cancel:()=>current?.cancel(),resources:()=>current?.ledger.snapshot()??null};
+})();
+</script>
+<!-- plasma-profiler:end -->
 <script>
 /* XenoField 4.4b, techrote/XenoField @ e6bdf5e741a69976be81066329cecda4cd6e20f6
    https://github.com/techrote/XenoField
@@ -765,26 +992,26 @@ var XenoField = (() => {
     return pipeline;
   }
   function texture(d, label, w, h, format = "rgba16float", extra = 0) {
-    return d.createTexture({ label, size: [w, h], format, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST | extra });
+    return PlasmaProfile.allocate(d,'texture',{ label, size: [w, h], format, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST | extra });
   }
   function renderPass(encoder, pipeline, group, targets, label, timing, clear) {
     const desc = { label, colorAttachments: targets.map((t) => ({ view: t.createView ? t.createView() : t, loadOp: "clear", storeOp: "store", clearValue: clear || { r: 0, g: 0, b: 0, a: 0 } })) };
     const tw = timing?.(label);
     if (tw) desc.timestampWrites = tw;
-    const p = encoder.beginRenderPass(desc);
+    const p = PlasmaProfile.beginPass(encoder,'render',desc);
     p.setPipeline(pipeline);
     p.setBindGroup(0, group);
-    p.draw(3);
+    PlasmaProfile.draw(p,3);
     p.end();
   }
   function computePass(encoder, pipeline, group, dimension, label, timing) {
     const desc = { label };
     const tw = timing?.(label);
     if (tw) desc.timestampWrites = tw;
-    const p = encoder.beginComputePass(desc);
+    const p = PlasmaProfile.beginPass(encoder,'compute',desc);
     p.setPipeline(pipeline);
     p.setBindGroup(0, group);
-    p.dispatchWorkgroups(Math.ceil(dimension / 4), Math.ceil(dimension / 4), Math.ceil(dimension / 4));
+    PlasmaProfile.dispatch(p,Math.ceil(dimension / 4), Math.ceil(dimension / 4), Math.ceil(dimension / 4));
     p.end();
   }
 
@@ -827,7 +1054,7 @@ struct Q{@builtin(position) pos:vec4f};
       this.surface = texture(this.d, "SceneAux world normal + energy", w, h);
       this.z = texture(this.d, "SceneAux single-sample z", w, h, "depth24plus");
       this.targets = [this.depth, this.surface, this.z];
-      this.pyramid = this.d.createTexture({ label: "linear min-depth pyramid", size: [w, h], format: "r32float", mipLevelCount: mips, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST });
+      this.pyramid = PlasmaProfile.allocate(this.d,'texture',{ label: "linear min-depth pyramid", size: [w, h], format: "r32float", mipLevelCount: mips, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST });
       this.targets.push(this.pyramid);
       this.reductions = [];
       if (this.reduce) for (let i = 1; i < mips; i++) {
@@ -839,7 +1066,7 @@ struct Q{@builtin(position) pos:vec4f};
       const r = this.r, far = Math.max(4e3, s.drawDistance * 1.8), desc = { label: "SceneAux", colorAttachments: [{ view: this.depth.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: far, g: 0, b: 0, a: 0 } }, { view: this.surface.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }], depthStencilAttachment: { view: this.z.createView(), depthClearValue: 1, depthLoadOp: "clear", depthStoreOp: "discard" } };
       const tw = timing("SceneAux");
       if (tw) desc.timestampWrites = tw;
-      const p = encoder.beginRenderPass(desc);
+      const p = PlasmaProfile.beginPass(encoder,'render',desc);
       r.drawOpaque(p, true);
       p.end();
     }
@@ -1635,7 +1862,7 @@ fn previewTone(x:vec3f)->vec3f{return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14
     const pixelsByMemory = Math.max(1, (usable - fixed - outputBytes) / bpp), pixels = Math.min((s.maxRenderMP || 32) * 1e6, pixelsByMemory);
     const scale = Math.min(1, Math.sqrt(pixels / (wantW * wantH)), limit / Math.max(wantW, wantH));
     const width = Math.max(1, Math.floor(wantW * scale)), height = Math.max(1, Math.floor(wantH * scale));
-    return { width, height, outputWidth, outputHeight, msaa, requestedSSAA: area, effectivePixelFactor: width * height / (outputWidth * outputHeight), effectiveSSAA: width * height / (outputWidth * outputHeight * s.renderScale * s.renderScale), limited: scale < 0.999 || outputScale < 0.999, outputLimited: outputScale < 0.999, estimatedBytes: Math.ceil(width * height * bpp + fixed + outputBytes), budgetBytes: budget, transitionReserveBytes: Math.max(0, Math.floor(budget - usable)), signature: [width, height, outputWidth, outputHeight, msaa].join(":") };
+    return { width, height, outputWidth, outputHeight, requestedOutputWidth:wantedOutputWidth, requestedOutputHeight:wantedOutputHeight, requestedRenderWidth:Math.round(wantW), requestedRenderHeight:Math.round(wantH), msaa, requestedSSAA: area, effectivePixelFactor: width * height / (outputWidth * outputHeight), effectiveSSAA: width * height / (outputWidth * outputHeight * s.renderScale * s.renderScale), limited: scale < 0.999 || outputScale < 0.999, outputLimited: outputScale < 0.999, estimatedBytes: Math.ceil(width * height * bpp + fixed + outputBytes), budgetBytes: budget, transitionReserveBytes: Math.max(0, Math.floor(budget - usable)), signature: [width, height, outputWidth, outputHeight, msaa].join(":") };
   }
   function samplerDescriptor(mode = "trilinear") {
     const af = mode.startsWith("af") ? Math.min(16, Math.max(1, Number(mode.slice(2)) || 1)) : 1;
@@ -2000,7 +2227,7 @@ struct VolumeOut{@location(0) radiance:vec4f,@location(1) signals:vec4f,@locatio
         this.r.retire(this.cacheTextures);
         this.n = n2;
         this.mips = Math.floor(Math.log2(n2)) + 1;
-        this.cacheTextures = Array.from({ length: 3 }, (_, i) => this.d.createTexture({ label: `XenoVolume ${i === 2 ? "lighting scratch" : `generation ${i}`} ${n2}\xB3 ${this.format}`, size: [n2, n2, n2], dimension: "3d", format: this.format, mipLevelCount: this.mips, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST }));
+        this.cacheTextures = Array.from({ length: 3 }, (_, i) => PlasmaProfile.allocate(this.d,'texture',{ label: `XenoVolume ${i === 2 ? "lighting scratch" : `generation ${i}`} ${n2}\xB3 ${this.format}`, size: [n2, n2, n2], dimension: "3d", format: this.format, mipLevelCount: this.mips, usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST }));
         this.caches = this.cacheTextures.slice(0, 2);
         this.scratch = this.cacheTextures[2];
         this.current = 0;
@@ -2059,16 +2286,18 @@ struct VolumeOut{@location(0) radiance:vec4f,@location(1) signals:vec4f,@locatio
       if (this.densityDue) {
         const group = this.group(this.densityPipeline, [{ buffer: g.buffer }, this.sampler, this.view(old), this.view(cur, 0), this.r.detail.createView(), this.r.plasmaEnvironment.createView(), (g.preMask || g.white).createView(), { buffer: this.r.ocean.cascades[0].state }]);
         computePass(encoder, this.densityPipeline, group, this.n, "Volume Density", timing);
+        PlasmaProfile.count(encoder,"volumeGenerations");
       }
       if (this.mipsDue) {
         for (let mip = 1; mip < this.mips; mip++) {
           const group = this.group(this.mipPipeline, [this.view(cur, mip - 1), this.view(cur, mip)]);
-          computePass(encoder, this.mipPipeline, group, Math.max(1, this.n >> mip), "Volume Density", timing);
+          computePass(encoder, this.mipPipeline, group, Math.max(1, this.n >> mip), "Volume Density Mip", timing);
         }
       }
       if (this.lightDue) {
         const group = this.group(this.lightPipeline, [{ buffer: g.buffer }, this.sampler, this.view(cur), this.view(this.scratch, 0)]);
         computePass(encoder, this.lightPipeline, group, this.n, "Volume Light", timing);
+        PlasmaProfile.count(encoder,"volumeLighting");
         encoder.copyTextureToTexture({ texture: this.scratch }, { texture: cur }, [this.n, this.n, this.n]);
       }
       if (this.first) {
@@ -2081,11 +2310,11 @@ struct VolumeOut{@location(0) radiance:vec4f,@location(1) signals:vec4f,@locatio
       const tw = timing("Volume Raymarch");
       if (tw) desc.timestampWrites = tw;
       const group = this.d.createBindGroup({ layout: this.cacheLayout, entries: [{ binding: 0, resource: this.sampler }, { binding: 1, resource: this.view(this.caches[1 - this.current]) }, { binding: 2, resource: this.view(this.caches[this.current]) }] });
-      const p = encoder.beginRenderPass(desc);
+      const p = PlasmaProfile.beginPass(encoder,'render',desc);
       p.setPipeline(this.rayPipeline);
       p.setBindGroup(0, this.d.createBindGroup({ layout: this.raySceneLayout, entries: [{ binding: 0, resource: { buffer: this.g.buffer } }, { binding: 1, resource: this.g.sampler }, { binding: 3, resource: resources.depth.createView() }, { binding: 4, resource: resources.aux.createView() }, { binding: 11, resource: resources.environment.createView() }, { binding: 13, resource: resources.noise.createView() }, { binding: 17, resource: resources.hdri.createView() }] }));
       p.setBindGroup(1, group);
-      p.draw(3);
+      PlasmaProfile.draw(p,3);
       p.end();
       return this.raw;
     }
@@ -2230,7 +2459,7 @@ fn boxVector(p:vec3f)->vec3f{
       if (n2 !== this.n) {
         this.r.retire(this.cacheTextures);
         this.n = n2;
-        this.cacheTextures = Array.from({ length: 2 }, (_, i) => this.d.createTexture({ label: `Procedural cloud density generation ${i} ${n2}\xB3`, size: [n2, n2, n2], dimension: "3d", format: "rgba16float", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST }));
+        this.cacheTextures = Array.from({ length: 2 }, (_, i) => PlasmaProfile.allocate(this.d,'texture',{ label: `Procedural cloud density generation ${i} ${n2}\xB3`, size: [n2, n2, n2], dimension: "3d", format: "rgba16float", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.COPY_SRC | GPUTextureUsage.COPY_DST }));
         this.current = 0;
         this.first = true;
         this.generations = 0;
@@ -2272,6 +2501,7 @@ fn boxVector(p:vec3f)->vec3f{
       const cur = this.cacheTextures[this.current];
       const group = this.d.createBindGroup({ layout: this.densityPipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: this.g.buffer } }, { binding: 1, resource: this.view(cur) }] });
       computePass(encoder, this.densityPipeline, group, this.n, "Cloud Density", timing);
+      PlasmaProfile.count(encoder,"cloudGenerations");
       if (this.first) {
         encoder.copyTextureToTexture({ texture: cur }, { texture: this.cacheTextures[1 - this.current] }, [this.n, this.n, this.n]);
         this.first = false;
@@ -2279,16 +2509,16 @@ fn boxVector(p:vec3f)->vec3f{
       }
     }
     encodeRay(encoder, depth, timing) {
-      const desc = { label: "Procedural Cloud Raymarch", colorAttachments: [{ view: this.raw.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }] };
+      const desc = { label: "Cloud Raymarch", colorAttachments: [{ view: this.raw.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }] };
       const tw = timing("Cloud Raymarch");
       if (tw) desc.timestampWrites = tw;
       const scene = this.d.createBindGroup({ layout: this.sceneLayout, entries: [{ binding: 0, resource: { buffer: this.g.buffer } }, { binding: 1, resource: depth.createView() }] });
       const caches = this.d.createBindGroup({ layout: this.cacheLayout, entries: [{ binding: 0, resource: this.sampler }, { binding: 1, resource: this.view(this.cacheTextures[1 - this.current]) }, { binding: 2, resource: this.view(this.cacheTextures[this.current]) }] });
-      const p = encoder.beginRenderPass(desc);
+      const p = PlasmaProfile.beginPass(encoder,'render',desc);
       p.setPipeline(this.rayPipeline);
       p.setBindGroup(0, scene);
       p.setBindGroup(1, caches);
-      p.draw(3);
+      PlasmaProfile.draw(p,3);
       p.end();
       return this.raw;
     }
@@ -2352,7 +2582,7 @@ fn boxVector(p:vec3f)->vec3f{
       let t = this.tracks.get(name);
       if (t?.width === w && t?.height === h) return t;
       if (t) this.release(name);
-      t = { width: w, height: h, index: 0, valid: false, age: 0, buffers: [texture(this.d, `${name} history A`, w, h), texture(this.d, `${name} history B`, w, h)], depth: texture(this.d, `${name} previous depth`, w, h, "r32float"), uniform: this.d.createBuffer({ label: `${name} independent history controls`, size: KINETIC_UNIFORM_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }) };
+      t = { width: w, height: h, index: 0, valid: false, age: 0, buffers: [texture(this.d, `${name} history A`, w, h), texture(this.d, `${name} history B`, w, h)], depth: texture(this.d, `${name} previous depth`, w, h, "r32float"), uniform: PlasmaProfile.allocate(this.d,'buffer',{ label: `${name} independent history controls`, size: KINETIC_UNIFORM_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST }) };
       this.tracks.set(name, t);
       return t;
     }
@@ -2367,7 +2597,7 @@ fn boxVector(p:vec3f)->vec3f{
         t.valid = false;
         t.age = 0;
       }
-      this.resetCount++;
+      this.resetCount++;PlasmaProfile.event("historyResets");
       this.lastReset = reason;
     }
     resolve(encoder, name, current, depth, w, h, resources, s, timing) {
@@ -2521,13 +2751,13 @@ fn cubic(x:f32)->f32{let a=abs(x);if(a<=1.0){return (1.5*a-2.5)*a*a+1.0;}if(a<2.
       this.previousImageValid = false;
       this.timing = (label) => {
         this.passCounts[label] = (this.passCounts[label] || 0) + 1;
-        return this.r.gpuTimestampWrites(TIMING_KEYS[label] || label);
+        return this.r.gpuTimestampWrites(label);
       };
     }
     async init() {
       const d = this.d;
       this.layout = createCommonLayout(d);
-      this.buffer = d.createBuffer({ label: "kinetic controls", size: KINETIC_UNIFORM_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+      this.buffer = PlasmaProfile.allocate(d,'buffer',{ label: "kinetic controls", size: KINETIC_UNIFORM_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
       this.sampler = d.createSampler({ magFilter: "linear", minFilter: "linear", mipmapFilter: "linear" });
       this.black = texture(d, "neutral kinetic black", 1, 1);
       this.white = texture(d, "neutral kinetic white", 1, 1);
@@ -2535,7 +2765,7 @@ fn cubic(x:f32)->f32{let a=abs(x);if(a<=1.0){return (1.5*a-2.5)*a*a+1.0;}if(a<2.
       d.queue.writeTexture({ texture: this.black }, new Uint16Array([0, 0, 0, 0]), { bytesPerRow: 8 }, [1, 1]);
       d.queue.writeTexture({ texture: this.white }, new Uint16Array([15360, 15360, 15360, 15360]), { bytesPerRow: 8 }, [1, 1]);
       d.queue.writeTexture({ texture: this.far }, new Float32Array([2e4]), { bytesPerRow: 4 }, [1, 1]);
-      this.noise = d.createTexture({ label: "64\xB2 toroidal void-ranked blue noise", size: [64, 64], format: "r8unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
+      this.noise = PlasmaProfile.allocate(d,'texture',{ label: "64\xB2 toroidal void-ranked blue noise", size: [64, 64], format: "r8unorm", usage: GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST });
       d.queue.writeTexture({ texture: this.noise }, blueNoiseBytes(), { bytesPerRow: 64 }, [64, 64]);
       const stages = { mask: MASK_ROUTE, depth: DEPTH_FX, volume: VOLUME_COMPOSITE, cloud: PROCEDURAL_CLOUD_COMPOSITE, distortion: DISTORTION, colour: COLOUR, aa: AA_RESOLVE, debug: DEBUG_VIEW, positiveMask: bloomMaskShader(false), positiveH: bloomBlurShader(false, false), positiveV: bloomBlurShader(false, true), positiveCompose: bloomCompositeShader(false), darkMask: bloomMaskShader(true), darkH: bloomBlurShader(true, false), darkV: bloomBlurShader(true, true), darkCompose: bloomCompositeShader(true) };
       const entries = Object.entries(stages);
@@ -2898,7 +3128,7 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
     }
     buffer(data, label, extra = 0) {
       const size = typeof data === "number" ? data : data.byteLength;
-      const b = this.device.createBuffer({ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | extra, label });
+      const b = PlasmaProfile.allocate(this.device,'buffer',{ size, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | extra, label });
       this.buffers.push(b);
       if (typeof data !== "number") this.device.queue.writeBuffer(b, 0, data);
       return b;
@@ -2936,23 +3166,23 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
     }
     encode(encoder, dt, s, timestampWrites = null) {
       this.time += Math.max(0, Math.min(dt, 0.05));
-      const desc = { label: "liquid FFT" };
+      const desc = { label: "Spectral FFT" };
       if (timestampWrites) desc.timestampWrites = timestampWrites;
-      const pass = encoder.beginComputePass(desc);
+      const pass = PlasmaProfile.beginPass(encoder,'compute',desc);
       for (const c of this.cascades) {
         this.device.queue.writeBuffer(c.evolveParams, 0, new Float32Array([this.time, c.n, c.span, s.waves]));
         this.device.queue.writeBuffer(c.finalParams, 0, new Float32Array([c.n, c.span, c.chop * s.choppiness, s.waves, dt, 0.62, 0, 0]));
         for (const [key, group] of c.commands) {
           pass.setPipeline(this.pipelines[key]);
           pass.setBindGroup(0, group);
-          pass.dispatchWorkgroups(Math.ceil(c.n * c.n / 64));
+          PlasmaProfile.dispatch(pass,Math.ceil(c.n * c.n / 64));
           this.dispatches++;
         }
       }
       pass.end();
     }
     dispose() {
-      for (const b of this.buffers) b.destroy();
+      for (const b of this.buffers) PlasmaProfile.destroy(b);
       this.buffers = [];
       this.cascades = [];
     }
@@ -3451,7 +3681,7 @@ function selectedStack() {
     defaults.temporalEnabled = defaults.temporalSamples !== 'off';
     defaults.textureBudgetMB = 320;
     defaults.maxRenderMP = 3;
-  } else Object.assign(defaults, chamberLooks[sim.fxPreset] || fullStack);
+  } else Object.assign(defaults, chamberLooks[sim.fxPreset] || lookPresets[sim.fxPreset] || fullStack);
   return Object.assign(defaults,sim.fxOverrides);
 }
 
@@ -3474,25 +3704,25 @@ class ChamberRenderer3D {
     this.device=device; this.canvas=canvas; this.format=format;
     this.uniforms=new Float32Array(176); this.frames=0;
     this.width=0; this.height=0; this.sampleCount=1; this.capacity=0;
-    this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;
+    this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;this.impactsClearPending=false;
     this.camera={orbit:307}; this.passStats={};
   }
   retire(resources) {
     // A history resize may retire a texture referenced by an earlier pass in
     // the *same unsubmitted encoder*. Release it just after this frame submits.
-    for(const r of resources) if(r) this.pendingDestroy.push(r);
+    for(const r of resources) if(r&&!this.pendingDestroy.includes(r)){PlasmaProfile.retire(r);this.pendingDestroy.push(r);}
   }
   onError(message) { this.effectWarning=message; }
-  gpuTimestampWrites() { return null; }
+  gpuTimestampWrites(label) { return PlasmaProfile.writes(this.device,label); }
   texture(label,format,width,height,usage,sampleCount=1) {
-    return this.device.createTexture({label,format,size:[width,height],usage,sampleCount});
+    return PlasmaProfile.allocate(this.device,'texture',{label,format,size:[width,height],usage,sampleCount});
   }
-  async init(signal) {
+  async init(signal,report=()=>{}) {
     const d=this.device, stages=GPUShaderStage;
     this.context=this.canvas.getContext('webgpu');
     if (!this.context) throw new Error('3D canvas context unavailable');
     this.context.configure({device:d,format:this.format,alphaMode:'opaque'});
-    this.buffer=d.createBuffer({label:'chamber camera and process',size:this.uniforms.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    this.buffer=PlasmaProfile.allocate(d,'buffer',{label:'chamber camera and process',size:this.uniforms.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
     this.cameraLayout=d.createBindGroupLayout({entries:[{binding:0,visibility:stages.COMPUTE|stages.VERTEX|stages.FRAGMENT,buffer:{type:'uniform'}}]});
     this.cameraGroup=d.createBindGroup({layout:this.cameraLayout,entries:[{binding:0,resource:{buffer:this.buffer}}]});
     this.sceneLayout=d.createBindGroupLayout({entries:[
@@ -3509,20 +3739,31 @@ class ChamberRenderer3D {
     const display=d.createShaderModule({label:'chamber HDR display',code:chamberDisplay});
     const synth=d.createShaderModule({label:'XenoField SkySynth',code:XenoField.SKYSYNTH_GPU});
     const dynamics=d.createPipelineLayout({bindGroupLayouts:[this.cameraLayout,this.writeLayout]});
+    async function stage(label,promise){
+      report(label,'begin');
+      try{const result=await promise;report(label,'pass');return result;}
+      catch(e){report(label,'error',e.message);throw e;}
+    }
+    // Compilation info is diagnostic, separate from pipeline validation.
+    for(const [label,module] of [['surface',this.surfaceModule],['transport',this.transportModule],['flux',this.fluxModule],['display',display],['skysynth',synth]]){
+      if(module.getCompilationInfo)module.getCompilationInfo().then(info=>{
+        for(const m of info.messages.slice(0,12))report('WGSL '+label,m.type,m.lineNum+':'+m.linePos+' '+m.message);
+      }).catch(e=>report('WGSL '+label,'diagnostic unavailable',e.message));
+    }
     const [basic,aux,compute,wafer,post,sky]=await Promise.all([
-      this.makeScenePipelines(1),this.meshPipeline(1,'signals',['r32float','rgba16float']),
-      d.createComputePipelineAsync({label:'advect chamber particles',layout:dynamics,compute:{module:this.transportModule,entryPoint:'advance'}}),
-      d.createComputePipelineAsync({label:'wafer ion strike map',layout:dynamics,compute:{module:this.transportModule,entryPoint:'updateWafer'}}),
-      d.createRenderPipelineAsync({label:'tone-map chamber',layout:'auto',vertex:{module:display,entryPoint:'quad'},fragment:{module:display,entryPoint:'display',targets:[{format:this.format}]}}),
-      d.createRenderPipelineAsync({label:'synthesize chamber illumination',layout:'auto',vertex:{module:synth,entryPoint:'synthVertex'},fragment:{module:synth,entryPoint:'synthFragment',targets:[{format:'rgba16float'}]}})
+      stage('reactor-scene',this.makeScenePipelines(1)),stage('SceneAux',this.meshPipeline(1,'signals',['r32float','rgba16float'])),
+      stage('particle-compute',d.createComputePipelineAsync({label:'advect chamber particles',layout:dynamics,compute:{module:this.transportModule,entryPoint:'advance'}})),
+      stage('wafer-compute',d.createComputePipelineAsync({label:'wafer ion strike map',layout:dynamics,compute:{module:this.transportModule,entryPoint:'updateWafer'}})),
+      stage('display',d.createRenderPipelineAsync({label:'tone-map chamber',layout:'auto',vertex:{module:display,entryPoint:'quad'},fragment:{module:display,entryPoint:'display',targets:[{format:this.format}]}})),
+      stage('skysynth',d.createRenderPipelineAsync({label:'synthesize chamber illumination',layout:'auto',vertex:{module:synth,entryPoint:'synthVertex'},fragment:{module:synth,entryPoint:'synthFragment',targets:[{format:'rgba16float'}]}}))
     ]);
     if(signal.aborted) return;
     this.pipelines={1:basic}; this.auxPipeline=aux; this.advance=compute; this.updateWafer=wafer; this.display=post; this.synth=sky;
-    this.hits=d.createBuffer({label:'ion hits per wafer cell',size:64*64*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
-    this.impact=d.createBuffer({label:'wafer excitation and integrated dose',size:64*64*8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+    this.hits=PlasmaProfile.allocate(d,'buffer',{label:'ion hits per wafer cell',size:64*64*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
+    this.impact=PlasmaProfile.allocate(d,'buffer',{label:'wafer excitation and integrated dose',size:64*64*8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
     const mesh=chamberGeometry(); this.opaqueRanges=mesh.ranges.filter(p=>p.name!=='glass');
     this.glassRange=mesh.ranges.find(p=>p.name==='glass');
-    this.meshBuffer=d.createBuffer({label:'reactor solid geometry',size:mesh.vertices.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
+    this.meshBuffer=PlasmaProfile.allocate(d,'buffer',{label:'reactor solid geometry',size:mesh.vertices.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
     d.queue.writeBuffer(this.meshBuffer,0,mesh.vertices);
     this.sampler=d.createSampler({magFilter:'linear',minFilter:'linear'});
     const bindCopy=GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_DST;
@@ -3530,10 +3771,10 @@ class ChamberRenderer3D {
     this.white=this.texture('neutral scene mask','rgba8unorm',1,1,bindCopy);
     d.queue.writeTexture({texture:this.white},new Uint8Array([255,255,255,255]),{bytesPerRow:4},[1,1]);
     const atlas=XenoField.detailAtlas(64);
-    this.detail=d.createTexture({label:'XenoField detail atlas',size:[64,64],mipLevelCount:atlas.length,format:'rgba16float',usage:bindCopy});
+    this.detail=PlasmaProfile.allocate(d,'texture',{label:'XenoField detail atlas',size:[64,64],mipLevelCount:atlas.length,format:'rgba16float',usage:bindCopy});
     atlas.forEach(({width,height,data},i)=>d.queue.writeTexture({texture:this.detail,mipLevel:i},data,{bytesPerRow:width*8},[width,height]));
     this.plasmaEnvironment=this.texture('SkySynth radiance','rgba16float',96,48,GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.RENDER_ATTACHMENT);
-    this.skyUniform=d.createBuffer({size:48,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+    this.skyUniform=PlasmaProfile.allocate(d,'buffer',{size:48,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
     this.skyGroup=d.createBindGroup({layout:sky.getBindGroupLayout(0),entries:[
       {binding:0,resource:{buffer:this.skyUniform}},{binding:1,resource:this.sampler},
       {binding:2,resource:this.lutTexture.createView()},{binding:3,resource:this.white.createView()}
@@ -3571,17 +3812,20 @@ class ChamberRenderer3D {
     ]);
     return {opaque,glass,paths,tracers};
   }
-  async initEffects(signal) {
+  async initEffects(signal,report=()=>{}) {
+    report('XenoField FFT','begin');
     const ocean=new XenoField.OceanSimulation(this.device);
     await ocean.init();
     if(signal.aborted) return;
     this.ocean=ocean;
+    report('XenoField FFT','pass');report('XenoField kinetic','begin');
     const kinetic=new XenoField.KineticCompositorGPU(this);
     await kinetic.init();
     if(signal.aborted) return;
     if(!kinetic.aux?.ready) throw new Error('Scene depth pass unavailable');
     this.kinetic=kinetic;
     this.rebuildSceneGroup();
+    report('XenoField kinetic','pass');
   }
   rebuildSceneGroup() {
     this.sceneGroup=this.device.createBindGroup({layout:this.sceneLayout,entries:[
@@ -3597,16 +3841,16 @@ class ChamberRenderer3D {
     this.kinetic?.temporal?.reset(null,'chamber effect settings changed');
   }
   clearImpacts() {
-    const encoder=this.device.createCommandEncoder();
-    encoder.clearBuffer(this.hits);encoder.clearBuffer(this.impact);
-    this.device.queue.submit([encoder.finish()]);
+    // Multiple imports can request the same clear before the next 3D frame.
+    // Clear exactly once in that frame, before any particle or wafer dispatch.
+    this.impactsClearPending=true;
   }
   settings() {
     const s={...this.base};
     if(sim.fxTarget!=='preset'){
       for(const key of ['depthMask','distortionMask','feedbackMask','positiveMask','darkMask','colourMask']) s[key]=sim.fxTarget;
     }
-    const power=sim.rfOn && totalFlow()>0 ? clamp(sim.icpPower/1200,0,2.5) : 0;
+    const power=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? clamp(sim.icpPower/1200,0,2.5) : 0;
     const mix=sim.flows, total=Math.max(1,totalFlow());
     const density=power*Math.sqrt(sim.pressure/20);
     this.power=power;
@@ -3649,9 +3893,11 @@ class ChamberRenderer3D {
   resize(s) {
     const d=this.device;
     const plan=XenoField.planRenderSize(s,Math.max(1,viewport.clientWidth),Math.max(1,viewport.clientHeight),devicePixelRatio,d.limits);
-    if(plan.signature===this.plan?.signature) return;
+    const sameAllocation=plan.signature===this.plan?.signature;
+    this.plan=plan; // estimates/reserve may change even when dimensions do not
+    if(sameAllocation) return;
     this.retire([this.hdr,this.depth,this.msaa,this.chamberLayers,this.layerMSAA]);
-    this.plan=plan;this.width=plan.width;this.height=plan.height;this.sampleCount=plan.msaa;
+    this.width=plan.width;this.height=plan.height;this.sampleCount=plan.msaa;
     this.canvas.width=this.outputWidth=plan.outputWidth;this.canvas.height=this.outputHeight=plan.outputHeight;
     const usage=GPUTextureUsage.RENDER_ATTACHMENT;
     this.hdr=this.texture('chamber HDR','rgba16float',this.width,this.height,usage|GPUTextureUsage.TEXTURE_BINDING|GPUTextureUsage.COPY_SRC);
@@ -3664,7 +3910,7 @@ class ChamberRenderer3D {
   prepareParticles(count) {
     if(count<=this.capacity) return;
     this.retire([this.particles]);this.capacity=count;
-    this.particles=this.device.createBuffer({label:'3D particle transport state',size:count*32,usage:GPUBufferUsage.STORAGE});
+    this.particles=PlasmaProfile.allocate(this.device,'buffer',{label:'3D particle transport state',size:count*32,usage:GPUBufferUsage.STORAGE});
     this.writeGroup=this.device.createBindGroup({layout:this.writeLayout,entries:[
       {binding:0,resource:{buffer:this.particles}},{binding:2,resource:{buffer:this.hits}},{binding:3,resource:{buffer:this.impact}}]});
     this.readGroup=this.device.createBindGroup({layout:this.readLayout,entries:[{binding:1,resource:{buffer:this.particles}}]});
@@ -3713,37 +3959,42 @@ class ChamberRenderer3D {
     this.device.queue.writeBuffer(this.skyUniform,0,new Float32Array([
       s.freqY,s.freqX,s.radius,s.diagonal,s.warp,s.fieldContrast,s.radiance*(.6+.63*this.power),
       sim.time*s.speed,(sim.time*s.hueShift/360)%1,1,1,0]));
-    const pass=encoder.beginRenderPass({label:'SkySynth illumination',colorAttachments:[{
+    const pass=PlasmaProfile.beginPass(encoder,'render',{label:'SkySynth illumination',colorAttachments:[{
       view:this.plasmaEnvironment.createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
-    pass.setPipeline(this.synth);pass.setBindGroup(0,this.skyGroup);pass.draw(3);pass.end();
+    pass.setPipeline(this.synth);pass.setBindGroup(0,this.skyGroup);PlasmaProfile.draw(pass,3);pass.end();
   }
   drawOpaque(pass,auxiliary) {
     pass.setPipeline(auxiliary?this.auxPipeline:this.pipelines[this.sampleCount].opaque);
     pass.setBindGroup(0,this.sceneGroup);pass.setVertexBuffer(0,this.meshBuffer);
     for(const p of this.opaqueRanges){
       if((p.name==='wafer'&&!sim.showWafer)||(p.name==='coil'&&!sim.showCoil)) continue;
-      pass.draw(p.count,1,p.start);
+      PlasmaProfile.draw(pass,p.count,1,p.start);
     }
   }
-  draw(dt) {
+  draw(dt,kind='frame') {
     const d=this.device,s=this.settings();
     this.resize(s);
-    const count=sim.rfOn?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
+    const count=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0)?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
     this.prepareParticles(count);this.updateCamera(s,dt,count);
-    const encoder=d.createCommandEncoder({label:'chamber → XenoField → display'});
+    const encoder=PlasmaProfile.encoder(d,{label:'chamber → XenoField → display'},kind);
+    const clearImpacts=this.impactsClearPending;
+    if(clearImpacts){encoder.clearBuffer(this.hits);encoder.clearBuffer(this.impact);PlasmaProfile.count(encoder,'waferClears');}
     this.encodeEnvironment(encoder,s);
-    if(s.volumeEnabled&&!s.paused&&(s.volumeSource==='spectral'||s.volumeSourceB==='spectral')) this.ocean.encode(encoder,dt,s);
+    if(s.volumeEnabled&&!s.paused&&(s.volumeSource==='spectral'||s.volumeSourceB==='spectral')) this.ocean.encode(encoder,dt,s,this.gpuTimestampWrites('Spectral FFT'));
     this.kinetic?.prepare(s,dt);
     {
-      const step=encoder.beginComputePass({label:'transport ions, electrons, gas and etch products'});
+      const step=PlasmaProfile.beginPass(encoder,'compute',{label:'Particle transport'});
       step.setPipeline(this.advance);step.setBindGroup(0,this.cameraGroup);step.setBindGroup(1,this.writeGroup);
-      step.dispatchWorkgroups(Math.ceil(count/64));
-      step.setPipeline(this.updateWafer);step.dispatchWorkgroups(64);step.end();
+      PlasmaProfile.dispatch(step,Math.ceil(count/64));step.end();
+      PlasmaProfile.count(encoder,'particleUpdates',count);
+      const wafer=PlasmaProfile.beginPass(encoder,'compute',{label:'Wafer impact accumulation'});
+      wafer.setPipeline(this.updateWafer);wafer.setBindGroup(0,this.cameraGroup);wafer.setBindGroup(1,this.writeGroup);
+      PlasmaProfile.dispatch(wafer,64);wafer.end();PlasmaProfile.count(encoder,'waferDispatches');
     }
     this.kinetic?.beforeScene(encoder,s);
     const hdrView=this.hdr.createView();
     const layerView=this.chamberLayers.createView();
-    const pass=encoder.beginRenderPass({label:'reactor HDR scene',colorAttachments:[{
+    const pass=PlasmaProfile.beginPass(encoder,'render',{label:'reactor HDR scene',colorAttachments:[{
       view:this.msaa?.createView()||hdrView,resolveTarget:this.msaa?hdrView:undefined,
       loadOp:'clear',storeOp:'store',clearValue:{r:.004,g:.010,b:.019,a:1}},
       {view:this.layerMSAA?.createView()||layerView,resolveTarget:this.layerMSAA?layerView:undefined,
@@ -3752,25 +4003,26 @@ class ChamberRenderer3D {
     this.drawOpaque(pass,false);
     const pipelines=this.pipelines[this.sampleCount];
     pass.setPipeline(pipelines.paths);pass.setBindGroup(0,this.cameraGroup);
-    if(sim.showGasFlow&&totalFlow()>0) pass.draw(130,16);
-    if(sim.showFieldLines&&this.power>0) pass.draw(130,24,0,16);
-    if(sim.showSheath&&this.power>0) pass.draw(130,sim.showPotential?7:2,0,40);
+    if(sim.showGasFlow&&totalFlow()>0) PlasmaProfile.draw(pass,130,16);
+    if(sim.showFieldLines&&this.power>0) PlasmaProfile.draw(pass,130,24,0,16);
+    if(sim.showSheath&&this.power>0) PlasmaProfile.draw(pass,130,sim.showPotential?7:2,0,40);
     if(sim.showParticles){
-      pass.setPipeline(pipelines.tracers);pass.setBindGroup(0,this.cameraGroup);pass.setBindGroup(1,this.readGroup);pass.draw(4,count);
+      pass.setPipeline(pipelines.tracers);pass.setBindGroup(0,this.cameraGroup);pass.setBindGroup(1,this.readGroup);PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
     }
     pass.setPipeline(pipelines.glass);pass.setBindGroup(0,this.sceneGroup);pass.setVertexBuffer(0,this.meshBuffer);
-    pass.draw(this.glassRange.count,1,this.glassRange.start);pass.end();
+    PlasmaProfile.draw(pass,this.glassRange.count,1,this.glassRange.start);pass.end();
     const result=this.kinetic?.afterScene(encoder,s)||this.hdr;
     if(result!==this.displayTexture){
       this.displayTexture=result;
       this.displayGroup=d.createBindGroup({layout:this.display.getBindGroupLayout(0),entries:[
         {binding:0,resource:{buffer:this.buffer}},{binding:1,resource:this.sampler},{binding:2,resource:result.createView()}]});
     }
-    const out=encoder.beginRenderPass({label:'display 3D chamber',colorAttachments:[{
+    const out=PlasmaProfile.beginPass(encoder,'render',{label:'display 3D chamber',colorAttachments:[{
       view:this.context.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
-    out.setPipeline(this.display);out.setBindGroup(0,this.displayGroup);out.draw(3);out.end();
-    d.queue.submit([encoder.finish()]);
-    for(const resource of this.pendingDestroy) resource.destroy();
+    out.setPipeline(this.display);out.setBindGroup(0,this.displayGroup);PlasmaProfile.draw(out,3);out.end();
+    PlasmaProfile.submit(d,encoder);
+    if(clearImpacts)this.impactsClearPending=false;
+    for(const resource of this.pendingDestroy) PlasmaProfile.destroy(resource);
     this.pendingDestroy.length=0;
     this.frames++;this.lastFrameTime=sim.time;
     this.passStats=this.kinetic?.passCounts||{};
@@ -3836,6 +4088,7 @@ const sim = {
   targetDepth: 2.0,
   selectivity: 50,
   targetRate: 200,
+  recipeMode: 'custom',
   
   // Plasma physics (computed)
   ne: 0, ni: 0, Te: 0, ionEnergy: 0, dcBias: 0, sheathWidth: 0,
@@ -3847,6 +4100,7 @@ const sim = {
   etchRate: 0,
   uniformity: 0,
   maskRemain: 1.5,
+  maskThickness: 1.5,
   processTime: 0,
   
   // Visualization
@@ -3922,6 +4176,8 @@ const preview = fallbackCanvas.getContext('2d');
 const viewport = document.getElementById('viewport');
 let gpu = null;
 let gpuSession;
+// Retain the last bounded startup trace after detach; no adapter or device objects are exported.
+let gpuDiagnostics=[];
 let previousFrame = 0;
 let lastReadout = 0;
 
@@ -3955,7 +4211,7 @@ function drawChamber() {
   if (sim.showWafer) {
     const silicon = ctx.createLinearGradient(145, 324, 567, 374);
     silicon.addColorStop(0, '#778ca7');
-    silicon.addColorStop(.35, sim.rfOn ? '#86f2e8' : '#bac7d1');
+    silicon.addColorStop(.35, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#86f2e8' : '#bac7d1');
     silicon.addColorStop(.53, '#455473');
     silicon.addColorStop(.8, '#947caa');
     silicon.addColorStop(1, '#405266');
@@ -3982,7 +4238,7 @@ function drawChamber() {
     }
     ctx.restore();
   }
-  if (sim.rfOn) {
+  if (sim.ne>0) {
     const glow = ctx.createRadialGradient(360, 238, 8, 360, 238, 250);
     glow.addColorStop(0, '#9483fa63');
     glow.addColorStop(.55, '#5444be42');
@@ -4001,10 +4257,10 @@ function drawChamber() {
     if (sim.showSheath) ellipse(360, 331-Math.min(15,sim.sheathWidth*8), 217, 10, null, '#b493ef8c');
   }
   if (!gpu && sim.showParticles) {
-    for (let i = 1; i <= (sim.rfOn ? 360 : 85); i++) {
+    for (let i = 1; i <= ((sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? 360 : 85); i++) {
       const x = 100 + (i * 83.13 % 519) + 7 * Math.sin(sim.time + i);
       const y = 130 + (i * 17.9 + sim.time * (7 + i % 30)) % 187;
-      ctx.fillStyle = !sim.rfOn ? '#7693a2' : ['#e9b679', '#b0dfff', '#b59be2'][i % 3];
+      ctx.fillStyle = !(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#7693a2' : ['#e9b679', '#b0dfff', '#b59be2'][i % 3];
       ctx.fillRect(x, y, 1.5, 1.5);
     }
   }
@@ -4014,7 +4270,7 @@ function drawChamber() {
   if (sim.showCoil) {
     for (let i = 0; i < 4; i++) {
       ctx.lineWidth = 4;
-      ellipse(360, 91, 236 - i * 31, 31 - i * 4, null, sim.rfOn ? '#ffb57f' : '#aa795c');
+      ellipse(360, 91, 236 - i * 31, 31 - i * 4, null, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#ffb57f' : '#aa795c');
     }
     ctx.lineWidth = 1;
   }
@@ -4106,20 +4362,21 @@ async function makeParticleRenderer(device, format) {
       } }] }
     })
   ]);
-  const uniform = device.createBuffer({ size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  const uniform = PlasmaProfile.allocate(device,'buffer',{ label:'2D particle controls',size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const words = new Float32Array(12);
-  let capacity = 0, particles, stepGroup, drawGroup;
+  let capacity = 0, particles, stepGroup, drawGroup,lastFrameTime=-1;
   const palettes = { thermal: [1,.25,.06], scientific: [.35,1,.65], falsecolor: [1,.24,.74] };
   return {
     device,
     get bytes() { return capacity * 16 + uniform.size; },
-    draw(context, dt) {
+    get lastFrameTime(){return lastFrameTime;},
+    draw(context, dt,kind='frame') {
       const requested = clamp(Math.floor(sim.particleCount) || 1000, 1000, 500000);
-      const count = sim.rfOn ? requested : Math.min(800, requested);
+      const count = (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? requested : Math.min(800, requested);
       if (count > capacity) {
-        particles?.destroy();
+        PlasmaProfile.destroy(particles);
         capacity = count;
-        particles = device.createBuffer({ size: capacity * 16, usage: GPUBufferUsage.STORAGE });
+        particles = PlasmaProfile.allocate(device,'buffer',{ label:'2D particle state',size: capacity * 16, usage: GPUBufferUsage.STORAGE });
         function bind(pipeline, binding) {
           return device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [
             { binding: 0, resource: { buffer: uniform } }, { binding, resource: { buffer: particles } }
@@ -4128,25 +4385,25 @@ async function makeParticleRenderer(device, format) {
         stepGroup = bind(compute, 1);
         drawGroup = bind(render, 2);
       }
-      words.set([sim.time, dt, sim.rfOn ? sim.icpPower / 1500 : 0, count,
-        sim.rfOn ? sim.biasPower / 500 : 0, sim.turbEnabled ? sim.turbDensity / 2.5 : 0,
+      words.set([sim.time, dt, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? sim.icpPower / 1500 : 0, count,
+        (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? sim.biasPower / 500 : 0, sim.turbEnabled ? sim.turbDensity / 2.5 : 0,
         sim.exposure, sim.bloomIntensity]);
       words.set(palettes[sim.lut] || [.24,.77,1], 8);
       words[11] = Math.max(.65, Math.min(1.8, 190 / Math.sqrt(count)));
       device.queue.writeBuffer(uniform, 0, words);
-      const encoder = device.createCommandEncoder();
-      const step = encoder.beginComputePass();
+      const encoder = PlasmaProfile.encoder(device,undefined,kind);
+      const step = PlasmaProfile.beginPass(encoder,'compute',{label:'Particle transport'});
       step.setPipeline(compute); step.setBindGroup(0, stepGroup);
-      step.dispatchWorkgroups(Math.ceil(count / 64)); step.end();
-      const pass = encoder.beginRenderPass({ colorAttachments: [{
+      PlasmaProfile.dispatch(step,Math.ceil(count / 64)); step.end();PlasmaProfile.count(encoder,'particleUpdates',count);
+      const pass = PlasmaProfile.beginPass(encoder,'render',{ label:'2D particle overlay',colorAttachments: [{
         view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
         clearValue: { r: 0, g: 0, b: 0, a: 0 }
       }] });
       if (sim.showParticles) {
-        pass.setPipeline(render); pass.setBindGroup(0, drawGroup); pass.draw(4, count);
+        pass.setPipeline(render); pass.setBindGroup(0, drawGroup); PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
       }
       pass.end();
-      device.queue.submit([encoder.finish()]);
+      PlasmaProfile.submit(device,encoder);lastFrameTime=sim.time;
     }
   };
 }
@@ -4184,12 +4441,14 @@ async function prepare3D(owner, signal) {
   const device = owner.renderer.device;
   const chamber = new ChamberRenderer3D(device, canvas3D, navigator.gpu.getPreferredCanvasFormat());
   owner.pendingChamber=chamber;
+  const report=owner.report??(()=>{});
   try {
+    report('base-reactor','begin');
     device.pushErrorScope('validation');
     try {
-      await chamber.init(signal);
+      await chamber.init(signal,report);
       if (signal.aborted) return;
-      chamber.draw(0);
+      chamber.draw(0,'startup');
       await device.queue.onSubmittedWorkDone();
     } finally {
       const validation=await device.popErrorScope();
@@ -4197,23 +4456,27 @@ async function prepare3D(owner, signal) {
     }
     if (signal.aborted) return;
     owner.chamber = chamber;
+    report('base-reactor','pass');
     showRenderer();
     performance.mark('chamber-3d-ready');
     // The camera, process and scene are live during the heavier optical pipeline compilation.
-    await chamber.initEffects(signal);
+    await chamber.initEffects(signal,report);
     if (signal.aborted) return;
     chamber.refreshStack();
     device.pushErrorScope('validation');
-    try { chamber.draw(0); }
+    try { chamber.draw(0,'startup'); }
     finally {
       const error=await device.popErrorScope();
       if(error) throw new Error(error.message);
     }
     await device.queue.onSubmittedWorkDone();
     if(signal.aborted) return;
+    report('effects-first-submit','pass');
     performance.mark('chamber-xenofield-ready');
   } catch (e) {
     if (signal.aborted) return;
+    report('3d-initialisation','error',e.message);
+    PlasmaProfile.cancel();
     if (owner.chamber) {
       const graph=chamber.kinetic;chamber.kinetic=null;
       graph?.dispose();
@@ -4228,9 +4491,16 @@ async function startGPU() {
   gpuSession?.abort();
   const session = new AbortController();
   gpuSession = session;
+  gpuDiagnostics=[];
+  const report=(stage,status,message=null)=>{
+    if(session!==gpuSession||session.signal.aborted)return;
+    gpuDiagnostics.push({stage,status,message:message==null?null:String(message).slice(0,2048),ms:performance.now()});
+    if(gpuDiagnostics.length>128)gpuDiagnostics.shift();
+  };
   let device, context;
   function useCanvas(reason) {
     if (session.signal.aborted) return;
+    report('fallback','error',reason);
     session.abort();
     statusEl.textContent = `Canvas mode · ${reason} · Simulation ready`;
   }
@@ -4241,29 +4511,50 @@ async function startGPU() {
     gpu = null;
     showRenderer();
     context?.unconfigure();
+    if(device)PlasmaProfile.detach(device);
     device?.destroy();
   }, { once: true });
   statusEl.textContent = 'Canvas ready · Starting WebGPU in the background';
   try {
-    const adapter = await navigator.gpu?.requestAdapter();
+    report('browser-adapter','begin',navigator.userAgent+'; secure='+isSecureContext);
+    let adapter = await navigator.gpu?.requestAdapter();
     if (session.signal.aborted) return;
     if (!adapter) { useCanvas('WebGPU unavailable'); return; }
-    device = await adapter.requestDevice();
+    report('browser-adapter','pass',JSON.stringify({features:[...adapter.features],info:adapter.info?{vendor:adapter.info.vendor,architecture:adapter.info.architecture,device:adapter.info.device,description:adapter.info.description,isFallbackAdapter:adapter.info.isFallbackAdapter}:null,limits:{maxTextureDimension2D:adapter.limits.maxTextureDimension2D,maxTextureDimension3D:adapter.limits.maxTextureDimension3D,maxBufferSize:adapter.limits.maxBufferSize}}));
+    const timestampRequested=adapter.features.has('timestamp-query');
+    report('device-acquisition','begin','timestamp requested='+timestampRequested);
+    try {device=await adapter.requestDevice({requiredFeatures:timestampRequested?['timestamp-query']:[]});}
+    catch(error){report('device-acquisition','retry',error.message);if(!timestampRequested||session.signal.aborted)throw error;adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;device=await adapter.requestDevice();}
+
     if (session.signal.aborted) { device.destroy(); return; }
-    device.lost.then(() => useCanvas('GPU device lost'));
+    report('device-acquisition','pass');report('profiling','begin');
+    const info=adapter.info;
+    PlasmaProfile.attach(device,{features:[...adapter.features],deviceFeatures:[...device.features],
+      vendor:info?.vendor??null,architecture:info?.architecture??null,device:info?.device??null,description:info?.description??null,
+      isFallbackAdapter:info?.isFallbackAdapter??null,timestampRequested,limits:{maxTextureDimension2D:device.limits.maxTextureDimension2D,maxTextureDimension3D:device.limits.maxTextureDimension3D,maxBufferSize:device.limits.maxBufferSize}});
+    report('profiling','pass',JSON.stringify(PlasmaProfile.mode()));
+    device.lost.then(info => useCanvas('GPU device lost ('+info.reason+'): '+(info.message||'no backend diagnostic')));
     device.addEventListener('uncapturederror', e => useCanvas(e.error.message));
     device.pushErrorScope('validation');
     const format = navigator.gpu.getPreferredCanvasFormat();
+    report('2d-particle-pipelines','begin',format);
     const renderer = await makeParticleRenderer(device, format);
+    report('2d-particle-pipelines','pass');
     if (session.signal.aborted) return;
+    report('2d-canvas-context','begin');
     context = canvas.getContext('webgpu');
+    if(!context)throw new Error('2D WebGPU canvas context unavailable');
     context.configure({ device, format, alphaMode: 'premultiplied' });
-    renderer.draw(context, 0);
-    const [error] = await Promise.all([device.popErrorScope(), device.queue.onSubmittedWorkDone()]);
+    report('2d-canvas-context','pass',canvas.width+'x'+canvas.height+' '+format);
+    report('2d-first-submit','begin');
+    renderer.draw(context, 0,'startup');
+    report('2d-first-submit','encoded');
+    const [error] = await Promise.all([device.popErrorScope().then(e=>{report('2d-validation',e?'error':'pass',e?.message);return e;}), device.queue.onSubmittedWorkDone().then(()=>report('2d-queue-completion','pass'),e=>{report('2d-queue-completion','error',e.message);throw e;})]);
     if (session.signal.aborted) return;
     if (error) throw new Error(error.message);
     clearTimeout(deadline);
-    gpu = { renderer, context, useCanvas };
+    report('2d-first-submit','pass');
+    gpu = { renderer, context, useCanvas, report };
     showRenderer();
     performance.mark('chamber-gpu-ready');
     if (sim.dimension==='3d') prepare3D(gpu, session.signal);
@@ -4273,28 +4564,32 @@ async function startGPU() {
 }
 
 function renderLoop(timestamp) {
+  if(previousFrame)PlasmaProfile.cpu('interval',timestamp-previousFrame);
+  PlasmaProfile.event('callbacks');
   const frameTime = previousFrame ? (timestamp - previousFrame) / 1000 : 1 / 60;
   previousFrame = timestamp;
   const dt = clamp(frameTime, 0, .1);
   sim.fps += .06 * (1 / Math.max(frameTime, .001) - sim.fps);
   sim.time += dt;
   sim.frame++;
+  const updateStart=performance.now();
   updatePhysics(dt);
+  PlasmaProfile.event('simulationSteps');PlasmaProfile.cpu('update',performance.now()-updateStart);
   const chamber = visible3D();
   try {
-    if (chamber) {
-      // At most one heavy 3D frame in flight. A slow GPU must never build
-      // a queue of seconds-old input while the process controls keep running.
-      if (!chamber.pending) {
-        chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15));
-        chamber.pending=true;
-        chamber.device.queue.onSubmittedWorkDone().then(()=>{chamber.pending=false;},()=>{chamber.pending=false;});
+    // Bound steady-state submissions in both views; process stays independent.
+    if(!chamber)drawChamber();
+    if(gpu){
+      if(PlasmaProfile.busy()){PlasmaProfile.event('skipped');PlasmaProfile.event('backpressure');}
+      else {
+        const drawStart=performance.now();
+        if(chamber)chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15));
+        else gpu.renderer.draw(gpu.context,clamp(sim.time-gpu.renderer.lastFrameTime,0,.15));
+        PlasmaProfile.cpu('draw',performance.now()-drawStart);
       }
-    } else {
-      drawChamber();
-      gpu?.renderer.draw(gpu.context, dt);
     }
   } catch (error) {
+    PlasmaProfile.cancel();
     if (chamber) {
       gpu.chamberError=error.message; gpu.chamber=null; showRenderer();
     } else gpu?.useCanvas(error.message);
@@ -4306,96 +4601,75 @@ function renderLoop(timestamp) {
   requestAnimationFrame(renderLoop);
 }
 
+// Non-predictive equilibrium-relaxation model; see docs/CORRECTNESS-MODEL.md.
 function updatePhysics(dt) {
-  const flow = totalFlow();
-  if (!sim.rfOn || flow === 0) {
-    sim.ne = sim.ni = sim.Te = sim.ionEnergy = sim.dcBias = sim.sheathWidth = sim.etchRate = 0;
+  if (!Number.isFinite(dt) || dt < 0) return;
+  const flow=totalFlow();
+  const active=sim.rfOn && sim.icpPower>0 && flow>0 && sim.pressure>0;
+  if(!active){
+    sim.ne=sim.ni=sim.Te=sim.ionEnergy=sim.dcBias=sim.sheathWidth=0;
+    sim.etchRate=sim.plasmaPot=sim.floatPot=sim.uniformity=0;
+    for(const key of Object.keys(sim.species)) sim.species[key]=0;
+    if(sim.running) sim.processTime+=dt;
     return;
   }
-  
-  // Global plasma model (0D)
-  const n_gas = sim.pressure * 3.3e13; // cm^-3 at mTorr
-  const sf6Frac = sim.flows.sf6 / flow;
-  const arFrac = sim.flows.ar / flow;
-  const o2Frac = sim.flows.o2 / flow;
-  
-  // Power deposition
-  const powerDensity = sim.icpPower / 1000.0; // kW
-  
-  // Electron temperature
-  sim.Te = 2.0 + powerDensity * 3.0 / (1.0 + sim.pressure / 20.0);
-  sim.Te = clamp(sim.Te, 1.0, 15.0);
-  
-  // Ionization balance
-  const izRateSF6 = 1e-8 * Math.exp(-15.8 / sim.Te);
-  const izRateAr = 1e-8 * Math.exp(-15.76 / sim.Te);
-  const S_iz = sim.ne * n_gas * (izRateSF6 * sf6Frac + izRateAr * arFrac);
-  
-  // Losses
-  const Da = sim.Te * 100 / (sim.pressure * 0.1);
-  const L_diff = sim.ne * Da / 100;
-  const L_rec = sim.ne * sim.ni * 1e-7;
-  const L_att = sim.ne * n_gas * sf6Frac * 1e-7 * Math.exp(-Math.pow(sim.Te - 0.5, 2) / 0.5);
-  
-  sim.ne += (S_iz - L_diff - L_rec - L_att) * dt * 60;
-  sim.ne = clamp(sim.ne, 1e8, 5e12);
-  sim.ni = sim.ne * (1.0 + sf6Frac * 0.5); // Electronegative plasma
-  
-  // DC Bias
-  sim.dcBias = -Math.sqrt(sim.biasPower / 100.0) * 80 * Math.pow(20.0 / sim.pressure, 0.5);
-  sim.sheathWidth = 0.5 * Math.pow(Math.abs(sim.dcBias) / 100.0, 0.75) * Math.pow(20.0 / sim.pressure, 0.5);
-  
-  // Ion energy
-  sim.ionEnergy = Math.abs(sim.dcBias) * 0.7 + sim.Te * 2;
-  
-  // Plasma potential
-  sim.plasmaPot = sim.Te * 3.0;
-  sim.floatPot = -sim.Te * 0.5 * Math.log(sim.ni / sim.ne);
-  
-  // Etch rate
-  const ionFlux = sim.ni * Math.sqrt(sim.Te * 11600 / 40) * 1e-4;
-  const chemicalRate = sim.pressure * sf6Frac * 2.0;
-  const ionRate = Math.abs(sim.dcBias) / 100.0 * sf6Frac * 20.0;
-  const polymerRate = o2Frac * 10.0;
-  
-  sim.etchRate = Math.max(0, chemicalRate + ionRate - polymerRate);
-  
-  // Temperature effect
-  const tempFactor = Math.exp(-Math.abs(sim.electrodeTemp - 20) / 100);
-  sim.etchRate *= tempFactor;
-  
-  // He cooling
-  const coolingFactor = 1 + sim.heBack / 20.0 * 0.2;
-  sim.etchRate *= coolingFactor;
-  
-  // Uniformity
-  const anisotropy = Math.min(1, Math.abs(sim.dcBias) / 200.0);
-  sim.uniformity = 95 + 5 * anisotropy - o2Frac * 30;
-  sim.uniformity = clamp(sim.uniformity, 50, 100);
-  
-  // Update etch depth
-  if (sim.running) {
-    sim.etchDepth += sim.etchRate / 60000.0 * dt; // µm per frame
-    sim.maskRemain = Math.max(0, 1.5 - sim.etchDepth / sim.selectivity);
-    sim.processTime += dt;
+  const sf6=sim.flows.sf6/flow,ar=sim.flows.ar/flow,o2=sim.flows.o2/flow;
+  const power=clamp(sim.icpPower/1200,0,3),pressure=clamp(sim.pressure,.1,200);
+  const mixture=.65+.25*sf6+.15*ar+.1*o2;
+  const equilibrium=clamp(1.4e11*power*mixture*Math.sqrt(pressure/20)*
+    Math.sqrt(flow/170),0,5e12);
+  // tau=.25 s is a chosen visual response time, NOT a measured confinement time.
+  const w=-Math.expm1(-dt/.25);
+  sim.ne=clamp(sim.ne+(equilibrium-sim.ne)*w,0,5e12);
+  sim.ni=clamp(sim.ne*(1+.5*sf6),0,7.5e12);
+  sim.Te=clamp(2+3*power/(1+pressure/20),0,15);
+  sim.dcBias=sim.biasPower>0?
+    -80*Math.sqrt(sim.biasPower/100)*Math.sqrt(20/pressure):0;
+  sim.sheathWidth=sim.dcBias?clamp(.5*Math.pow(Math.abs(sim.dcBias)/100,.75)*
+    Math.sqrt(20/pressure),0,20):0;
+  sim.ionEnergy=Math.abs(sim.dcBias)*.7+sim.Te*2;
+  sim.plasmaPot=sim.Te*3;
+  sim.floatPot=-.5*sim.Te*Math.log(Math.max(1,sim.ni/Math.max(1,sim.ne)));
+  // Species are illustrative densities in cm^-3, with no extra 1e11 scale factor.
+  sim.species.sf5=sim.ni*sf6*.7;
+  sim.species.sf3=sim.ni*sf6*.2;
+  sim.species.ar=sim.ni*ar;
+  sim.species.f=sim.ne*sf6*.35;
+  sim.species.o=sim.ne*o2*.35;
+  sim.species.sif4=0;
+  // No calibrated etch prediction; only a bounded SF6/silicon visual proxy.
+  const siliconRecipe=['custom','si_deep','si_shallow'].includes(sim.recipeMode);
+  const supported=siliconRecipe&&sf6>0&&sim.flows.cl2===0&&sim.flows.chf3===0;
+  const chemistry=Math.max(0,pressure*sf6*2+
+    Math.abs(sim.dcBias)/100*sf6*20-o2*10);
+  const temperature=Math.exp(-Math.abs(sim.electrodeTemp-20)/100);
+  const cooling=1+sim.heBack/20*.2;
+  const activity=equilibrium>0?clamp(sim.ne/equilibrium,0,1):0;
+  sim.etchRate=supported?clamp(chemistry*temperature*cooling*activity,0,10000):0;
+  sim.species.sif4=sim.etchRate*1e10;
+  const anisotropy=Math.min(1,Math.abs(sim.dcBias)/200);
+  sim.uniformity=clamp(95+5*anisotropy-o2*30,50,100);
+  if(sim.running){
+    const remaining=Math.max(0,sim.targetDepth-sim.etchDepth);
+    const mask=Math.max(0,sim.maskRemain);
+    const permitted=Math.min(remaining,mask*Math.max(1,sim.selectivity));
+    // Right-endpoint quadrature is intentionally retained; trajectory tolerance is tested.
+    const amount=Math.min(permitted,sim.etchRate*dt/60000);
+    sim.etchDepth+=amount;
+    sim.maskRemain=Math.max(0,mask-amount/Math.max(1,sim.selectivity));
+    sim.processTime+=dt;
+    if(permitted<=0||sim.etchDepth>=sim.targetDepth-1e-12||
+      sim.maskRemain<=1e-12) sim.running=false;
   }
-  
-  // Species
-  sim.species.sf5 = sim.ni * sf6Frac * 0.7 * 1e11;
-  sim.species.sf3 = sim.ni * sf6Frac * 0.2 * 1e11;
-  sim.species.ar = sim.ni * arFrac * 1e11;
-  sim.species.f = sim.pressure * sf6Frac * 1e12;
-  sim.species.o = sim.pressure * o2Frac * 1e12;
-  sim.species.sif4 = sim.etchRate * 1e10;
 }
 
 // UI Update
 function updateUI() {
   // Status indicators
-  document.getElementById('rfStatus').textContent = sim.rfOn ? 'PLASMA ACTIVE' : 'RF OFF — CHAMBER IDLE';
+  document.getElementById('rfStatus').textContent = sim.ne>0 ? 'PLASMA ACTIVE · ILLUSTRATIVE' : 'DISCHARGE IDLE';
   document.getElementById('gasStatus').textContent = `FLOW: ${totalFlow()} SCCM  P: ${sim.pressure.toFixed(1)} MTORR`;
   document.getElementById('waferStatus').textContent = `${sim.waferSize}MM ${sim.maskType.toUpperCase()} — DEPTH: ${sim.etchDepth.toFixed(3)}µM`;
-  document.getElementById('processStatus').textContent = sim.running ? `ETCHING — ${sim.processTime.toFixed(1)}S` : 'IDLE — READY FOR PROCESS';
+  document.getElementById('processStatus').textContent = sim.running ? (sim.etchRate>0 ? `ETCHING (PROXY) — ${sim.processTime.toFixed(1)}S` : 'PROCESS RUNNING — NO SUPPORTED ETCH') : 'IDLE / TARGET OR MASK BOUNDARY';
   
   // Live values
   setVal('ne', formatSci(sim.ne) + ' cm⁻³');
@@ -4411,7 +4685,7 @@ function updateUI() {
   setVal('etchDepth', sim.etchDepth.toFixed(4) + ' µm');
   setVal('maskRemain', sim.maskRemain.toFixed(4) + ' µm');
   setVal('timeElapsed', sim.processTime.toFixed(1) + ' s');
-  setVal('timeRemain', sim.etchRate > 0 ? (Math.max(0, sim.targetDepth - sim.etchDepth) / sim.etchRate * 60000).toFixed(1) : '');
+  setVal('timeRemain', sim.etchRate>0 ? (Math.min(Math.max(0,sim.targetDepth-sim.etchDepth),sim.maskRemain*sim.selectivity)/sim.etchRate*60000).toFixed(1) : '');
   
   // Species
   setVal('denSF5', (sim.species.sf5 / 1e11).toFixed(2));
@@ -4422,17 +4696,13 @@ function updateUI() {
   setVal('denSiF4', (sim.species.sif4 / 1e11).toFixed(2));
   
   // Kinetics
-  setVal('izRate', (1e-8 * Math.exp(-15.8 / Math.max(sim.Te, 0.1))).toExponential(2));
-  setVal('attRate', (1e-7 * (sim.flows.sf6 / totalFlow()) * Math.exp(-Math.pow(sim.Te - 0.5, 2) / 0.5)).toExponential(2));
-  setVal('recRate', (1e-7).toExponential(2));
-  setVal('etchYield', (sim.etchRate / 100).toFixed(3));
-  setVal('polyYield', ((sim.flows.o2 / totalFlow()) * 10).toFixed(3));
-  setVal('sputYield', (Math.abs(sim.dcBias) / 1000).toFixed(3));
+  // No calibrated kinetics or yields: keep reserved diagnostic slots blank.
+  for(const id of ['izRate','attRate','recRate','etchYield','polyYield','sputYield',
+    'oes704','oes777','oes440','interfero','laserRefl',
+    'meanE','maxE','druyvesteyn']) setVal(id,'');
   
   // RF computed
-  setVal('coilCurrent', Math.sqrt(sim.icpPower / 50).toFixed(1));
-  setVal('reflectedPwr', Math.max(0, (sim.icpPower - 1000) * 0.05).toFixed(1));
-  setVal('vswr', (1.0 + Math.abs(sim.dcBias) / 500 * 0.1).toFixed(2));
+  for(const id of ['coilCurrent','reflectedPwr','vswr']) setVal(id,'');
   
   // Pressure actual
   setVal('pressureAct', sim.pressure.toFixed(1));
@@ -4440,6 +4710,7 @@ function updateUI() {
   // Gas mix
   const tf = totalFlow();
   setVal('totalFlow', tf);
+  if(tf===0) for(const id of ['mixSF6','mixO2','mixAr','mixHe','mixCl2','mixCHF3']) setVal(id,'0');
   if (tf > 0) {
     setVal('mixSF6', (sim.flows.sf6 / tf * 100).toFixed(1));
     setVal('mixO2', (sim.flows.o2 / tf * 100).toFixed(1));
@@ -4450,26 +4721,11 @@ function updateUI() {
   }
   
   // Thermal
-  setVal('thermalCond', (0.1 + sim.heBack * 0.01).toFixed(3));
-  setVal('maskErode', (sim.etchRate / sim.selectivity).toFixed(1));
+  setVal('thermalCond', '');
+  setVal('maskErode', (sim.etchRate / Math.max(1,sim.selectivity)).toFixed(1));
   
-  // Frame cadence comes from requestAnimationFrame. GPU timestamps are optional
-  // and aren't requested during startup.
-  for (const id of ['gpuCompute','gpuRender','gpuBloom','gpuTotal']) setVal(id, '');
-  setVal('gpuFps', Math.round(sim.fps));
-  const chamber=visible3D();
-  const bufferMB = gpu ? (gpu.renderer.bytes + (gpu.chamber?.capacity||0)*32 + (gpu.chamber?.meshBuffer?.size||0))/1e6 : 0;
-  const textureMB=chamber?chamber.plan.estimatedBytes/1e6:0;
-  setVal('memBuffers', bufferMB.toFixed(2));
-  setVal('memTextures', textureMB.toFixed(2));
-  setVal('memTotal', (bufferMB+textureMB).toFixed(2));
-  const count = gpu ? (sim.rfOn ? sim.particleCount : Math.min(sim.particleCount, 800)) : 0;
-  // Upstream FX add variable draw and compute work; expose their actual pass
-  // names in Diagnostics rather than reporting the 2D counts as 3D totals.
-  setVal('drawCalls', chamber?'':gpu && sim.showParticles ? 1 : 0);
-  setVal('triangles', chamber?'':sim.showParticles ? count * 2 : 0);
-  setVal('computeInvoc', chamber?'':Math.ceil(count / 64) * 64);
-  
+  updateProfileUI();
+
   // Turbulence readout
   document.getElementById('turbReadout').textContent =
     `POS ${sim.cloudPosition.map(v=>v.toFixed(1)).join(' / ')} · ${sim.turbCache}³`;
@@ -4637,6 +4893,9 @@ document.querySelectorAll('input[type=number]:not([readonly])').forEach(input =>
 });
 
 function updateSimFromUI(id, val) {
+  if(['flowSF6','flowO2','flowAr','flowHe','flowCl2','flowCHF3'].includes(id)){
+    sim.recipeMode='custom'; document.getElementById('gasRecipe').value='custom';
+  }
   switch (id) {
     // RF
     case 'icpPower': sim.icpPower = val; break;
@@ -4663,10 +4922,15 @@ function updateSimFromUI(id, val) {
     case 'heBack': sim.heBack = val; break;
     case 'heFlow': break;
     case 'targetDepth': sim.targetDepth = val; break;
-    case 'selectivity': sim.selectivity = val; break;
+    case 'maskThick': {
+      const worn=Math.max(0,sim.maskThickness-sim.maskRemain);
+      sim.maskThickness=val;sim.maskRemain=Math.max(0,val-worn);break;
+    }
+    // Selectivity affects future wear, never reconstructs historical loss.
+    case 'selectivity': sim.selectivity=val;break;
     case 'targetRate': sim.targetRate = val; break;
     case 'uniformityTarget': break;
-    case 'edgeRing': case 'centerFast': case 'maskThick': case 'facetAngle': break;
+    case 'edgeRing': case 'centerFast': case 'facetAngle': break;
     
     // Visual
     case 'bloomInt': sim.bloomIntensity = val; break;
@@ -4765,11 +5029,16 @@ document.getElementById('toggleRF').addEventListener('click', () => {
 
 // Process Control
 document.getElementById('startProcess').addEventListener('click', () => {
-  if (!sim.rfOn) {
-    showNotification('IGNITE PLASMA FIRST', 'error');
+  if (!sim.rfOn || sim.icpPower<=0 || totalFlow()<=0 || sim.pressure<=0) {
+    showNotification('POWER, FLOW AND IGNITION REQUIRED','error');
     return;
   }
-  sim.running = true;
+  if(sim.etchDepth>=sim.targetDepth || sim.maskRemain<=0){showNotification('TARGET OR MASK EXHAUSTED','error');return;}
+  if(sim.flows.sf6<=0 || sim.flows.cl2>0 || sim.flows.chf3>0 ||
+    !['custom','si_deep','si_shallow'].includes(sim.recipeMode)){
+    showNotification('NO QUALIFIED SILICON ETCH PROFILE — VISUAL ONLY','error');return;
+  }
+  sim.running=true;
   showNotification('PROCESS STARTED');
 });
 
@@ -4792,6 +5061,9 @@ document.getElementById('applyRecipe').addEventListener('click', () => {
   const recipe = document.getElementById('gasRecipe').value;
   if (recipes[recipe]) {
     const r = recipes[recipe];
+    // Recipes are complete gas mixtures, not patches atop previous flows.
+    for(const gas of Object.keys(sim.flows)) sim.flows[gas]=0;
+    sim.recipeMode=recipe;
     Object.entries(r).forEach(([k, v]) => {
       if (sim.flows[k] !== undefined) sim.flows[k] = v;
       else if (k === 'pressure') sim.pressure = v;
@@ -4813,6 +5085,7 @@ function syncUIFromSim() {
   document.getElementById('biasPowerR').value = sim.biasPower;
   document.getElementById('biasFreq').value = sim.biasFreq;
   document.getElementById('biasFreqR').value = sim.biasFreq;
+  document.getElementById('gasRecipe').value=sim.recipeMode;
   document.getElementById('flowSF6').value = sim.flows.sf6;
   document.getElementById('flowSF6R').value = sim.flows.sf6;
   document.getElementById('flowO2').value = sim.flows.o2;
@@ -4937,11 +5210,11 @@ function syncVisualUI() {
   document.getElementById('renderQuality').value=sim.quality;
   document.getElementById('waferSize').value=sim.waferSize;
   document.getElementById('maskType').value=sim.maskType;
+  document.getElementById('maskThick').value=sim.maskThickness;
   document.getElementById('lutSelect').value=sim.lut;
   document.getElementById('editLut').value=sim.lutCustom;
   const preset=selectedStack();
-  if(preset.bloomIntensity) sim.bloomIntensity=preset.bloomIntensity;
-  if(preset.bloomThreshold) sim.bloomThreshold=preset.bloomThreshold;
+  // UI synchronisation must not mutate project settings.
   for(const [id,key] of Object.entries(checkboxMap)) document.getElementById(id).checked=!!sim[key];
   for(const range of document.querySelectorAll('#turbPanel input[type=range]')){
     range.value=sim[range.id];document.getElementById(range.id+'N').value=sim[range.id];
@@ -4956,9 +5229,17 @@ function chooseLook(name) {
   sim.fxPreset=name;sim.fxOverrides={};sim.fxEnabled=true;sim.fxTarget='preset';
   sim.lutCustom='#a468ff';
   const preset=selectedStack();
-  if(preset.positiveEnabled && sim.fxPreset!=='Chamber spectrum') sim.bloomThreshold=preset.positiveThreshold;
+  const hostLook=chamberLooks[name]||lookPresets[name]||XenoField.KINETIC_DEMOS[name]?.settings||{};
+  // The host owns these controls; use explicit look values, not unrelated vendor defaults.
+  for(const key of ['bloomIntensity','bloomThreshold','turbDensity','turbScale','turbTempFreq','turbAniso','lut','lutSat','lutHue']){
+    sim[key]=hostLook[key]??(key==='bloomThreshold'&&name!=='Chamber spectrum'&&preset.positiveEnabled?preset.positiveThreshold:initialSim[key]);
+  }
 }
-function lookSlug(name) { return name.toLowerCase().replaceAll(' ','-'); }
+function lookSlug(name) {
+  const legacy=n=>n.toLowerCase().replaceAll(' ','-');
+  const slug=legacy(name),first=lookNames.find(n=>legacy(n)===slug);
+  return first===name?slug:slug+'~'+encodeURIComponent(name);
+}
 function rememberLook() {
   // Store the selection on this history entry, so a refresh returns to the
   // same preset and illumination. Opening the bare file still starts idle.
@@ -5079,9 +5360,148 @@ canvas3D.addEventListener('keydown',e=>{
   } e.preventDefault();
 });
 
+// Standalone configuration schema; no executable data or silent partial imports.
+const PROJECT_SCHEMA='prettyplasma.project/1';
+const projectEnums={
+  dimension:['2d','3d'],fxPreset:lookNames,
+  fxTarget:['preset','constant','chamber-wall','silicon-wafer','plasma-bulk','ion-traces','gas-streams','rf-flux'],
+  viewMode:Object.keys(viewPoses),quality:['low','med','high','ultra'],
+  maskType:['oxide','nitride','pr','amorphous_c'],
+  lut:['plasma','thermal','scientific','falsecolor','custom'],
+  cloudTool:['move','scale','rotate'],cloudAxis:['xyz','x','y','z'],
+  recipeMode:['custom','si_deep','si_shallow','sio2','sin','pr_strip','clean']
+};
+const projectRanges={
+  icpPower:[0,3000],biasPower:[0,1000],biasFreq:[2,60],
+  pulseDuty:[0,100],pulseFreq:[0,100],pressure:[.5,200],
+  throttle:[0,100],pumpSpeed:[0,100],waferSize:[100,300],
+  electrodeTemp:[-100,250],heBack:[0,50],targetDepth:[0,50],
+  selectivity:[1,1000],targetRate:[0,10000],maskThickness:[.1,10],
+  maskRemain:[0,10],etchDepth:[0,100],etchRate:[0,10000],
+  uniformity:[0,100],processTime:[0,1e9],time:[0,1e9],
+  dt:[0,1],frame:[0,1e10],particleCount:[1000,500000],
+  trailLength:[1,64],bloomIntensity:[0,5],bloomThreshold:[0,2],
+  exposure:[0,10],gamma:[.1,5],lutContrast:[0,10],
+  lutSat:[0,10],lutHue:[-360,360],fps:[0,1e5],
+  ne:[0,5e12],ni:[0,7.5e12],Te:[0,20],ionEnergy:[0,5000],
+  dcBias:[-5000,0],sheathWidth:[0,100],plasmaPot:[0,100],
+  floatPot:[-100,100],
+  turbDensity:[0,5],turbCoverage:[0,1],turbScale:[.5,20],
+  turbAltitude:[0,1],turbDetail:[0,2],turbRay:[4,64],
+  turbLight:[1,8],turbShadow:[0,32],turbSun:[0,50],
+  turbHeight:[0,20],turbCache:[16,128],turbUpdate:[.1,4],
+  turbSmooth:[0,1],turbNoiseType:[0,3],turbOctaves:[1,8],
+  turbLacunarity:[1.5,3.5],turbGain:[.3,.7],
+  turbAniso:[0,2],turbTempFreq:[0,2]
+};
+function validateProject(data) {
+  if(!data || typeof data!=='object' || Array.isArray(data))
+    throw new Error('Expected project object');
+  if(data.schema!==undefined && data.schema!==PROJECT_SCHEMA)
+    throw new Error('Unsupported project schema');
+  if(!data.sim || typeof data.sim!=='object' || Array.isArray(data.sim))
+    throw new Error('Expected sim object');
+  function examine(value,depth=0,legacySpecies=false){
+    if(depth>6)throw new Error('Project nesting too deep');
+    if(value&&typeof value==='object'){
+      if(Object.keys(value).length>512)throw new Error('Excessive project properties');
+      for(const [key,v] of Object.entries(value)){
+        if(['__proto__','constructor','prototype'].includes(key))
+          throw new Error('Forbidden property');
+        examine(v,depth+1,legacySpecies||(data.schema===undefined&&depth===1&&key==='species'&&value===data.sim));
+      }
+    }else if(typeof value==='number' &&
+      (!Number.isFinite(value)||(!legacySpecies&&Math.abs(value)>1e15)))
+      throw new Error('Non-finite or unbounded number');
+    else if(typeof value==='string' && value.length>256)
+      throw new Error('Oversized string');
+  }
+  examine(data);
+  const saved=data.sim,next=structuredClone(initialSim);
+  const legacy=data.schema===undefined;
+  const derived=new Set(['ne','ni','Te','ionEnergy','dcBias','sheathWidth','plasmaPot','floatPot','species','etchRate','uniformity','gpuTimings','fps']);
+  for(const [key,value] of Object.entries(saved)){
+    if(!Object.hasOwn(initialSim,key))throw new Error('Unknown setting '+key);
+    const sample=initialSim[key];
+    if(key==='fxOverrides'||(legacy&&derived.has(key)))continue;
+    if(Array.isArray(sample)){
+      if(!Array.isArray(value)||value.length!==sample.length)
+        throw new Error('Invalid array '+key);
+      if(!value.every(n=>typeof n==='number'&&Number.isFinite(n)&&Math.abs(n)<=10000))
+        throw new Error('Invalid array entries '+key);
+      if(key==='orbit' && (value[1]<-1.35||value[1]>1.35||
+        value[2]<64||value[2]>750))throw new Error('Invalid orbit');
+      if(key==='cloudPosition' && value.some(n=>Math.abs(n)>360))throw new Error('Invalid cloud position');
+      if(key==='cloudRotation' && value.some(n=>Math.abs(n)>360))throw new Error('Invalid cloud rotation');
+      if(key==='cloudScale' && value.some(n=>n<.05||n>5))
+        throw new Error('Invalid cloud scale');
+      next[key]=value.slice();
+    }else if(sample&&typeof sample==='object'){
+      if(!value||typeof value!=='object'||Array.isArray(value))
+        throw new Error('Invalid object '+key);
+      for(const [k,v] of Object.entries(value)){
+        if(!Object.hasOwn(sample,k))throw new Error('Unknown property '+key+'.'+k);
+        if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>1e15)
+          throw new Error('Invalid quantity '+key+'.'+k);
+        if(key==='flows'&&v>({sf6:500,o2:200,ar:300,he:200,cl2:200,chf3:100}[k]))throw new Error('Flow out of range');
+        next[key][k]=v;
+      }
+    }else{
+      if(typeof value!==typeof sample)
+        throw new Error('Invalid type '+key);
+      if(typeof value==='number'){
+        if(!Number.isFinite(value))throw new Error('Non-finite '+key);
+        const [min,max]=projectRanges[key]||[-10000,10000];
+        if(value<min||value>max)throw new Error('Out of range '+key);
+        if(['particleCount','trailLength','turbRay','turbLight','turbShadow','turbCache','turbNoiseType','turbOctaves','frame'].includes(key)&&!Number.isInteger(value))throw new Error('Expected integer '+key);
+      }
+      if(projectEnums[key]&&!projectEnums[key].includes(value))
+        throw new Error('Invalid enumeration '+key);
+      next[key]=value;
+    }
+  }
+  if(![100,150,200,300].includes(next.waferSize))
+    throw new Error('Invalid wafer size');
+  if(!/^#[0-9a-f]{6}$/i.test(next.lutCustom))
+    throw new Error('Invalid LUT colour');
+  const overrides=Object.hasOwn(saved,'fxOverrides')?saved.fxOverrides:{};
+  if(!overrides||typeof overrides!=='object'||Array.isArray(overrides))
+    throw new Error('Invalid optical overrides');
+  for(const [key,value] of Object.entries(overrides)){
+    const dedicated=['volumeEnabled','procCloudEnabled','depthEnabled','distortionEnabled','temporalEnabled','feedbackEnabled','positiveEnabled','darkEnabled','colourEnabled'];
+    if(!Object.hasOwn(XenoField.KINETIC_PARAMETERS,key) && !dedicated.includes(key) &&
+      !Object.values(fxBanks).some(keys=>keys.includes(key)))
+      throw new Error('Unknown optical parameter '+key);
+    const spec=XenoField.PARAMETERS[key],base=XenoField.DEFAULTS[key];
+    if(XenoField.CHOICES[key]){
+      if(!XenoField.CHOICES[key].includes(value))
+        throw new Error('Invalid choice '+key);
+    }else if(typeof base==='number'){
+      if(typeof value!=='number'||!Number.isFinite(value)||
+        value<(spec?.hardMin??-4)||value>(spec?.hardMax??16)||
+        (XenoField.KINETIC_INTEGER_KEYS.includes(key)&&!Number.isInteger(value)))
+        throw new Error('Invalid optical number '+key);
+    }else if(typeof base==='boolean'){
+      if(typeof value!=='boolean')throw new Error('Invalid optical toggle '+key);
+    }else if(typeof base==='string'){
+      if(typeof value!=='string'||value.length>96 ||
+        (/Color$/.test(key) ? !/^[0-9a-f]{6}$/i.test(value) : value!==base))
+        throw new Error('Unrecognised optical string '+key);
+    }else throw new Error('Unsupported optical parameter '+key);
+    next.fxOverrides[key]=value;
+  }
+  if(!Object.hasOwn(saved,'maskThickness'))next.maskThickness=Math.max(1.5,Object.hasOwn(saved,'maskRemain')?next.maskRemain:0);
+  // Preserve accumulated wear. Only reconstruct when remaining thickness was absent.
+  if(!Object.hasOwn(saved,'maskRemain'))next.maskRemain=Math.max(0,next.maskThickness-next.etchDepth/Math.max(1,next.selectivity));
+  if(next.maskRemain>next.maskThickness)throw new Error('Remaining mask exceeds initial thickness');
+  next.running=false;
+  return next;
+}
+
 // Export/Import
 document.getElementById('exportProject').addEventListener('click', () => {
   const data = {
+    schema: PROJECT_SCHEMA,
     sim: { ...sim, running: false },
     timestamp: Date.now(),
   };
@@ -5104,55 +5524,9 @@ document.getElementById('importProject').addEventListener('click', () => {
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        const data = JSON.parse(e.target.result);
-        const saved=data.sim;
-        if (!saved || typeof saved!=='object') throw new Error('Expected a chamber project');
-        const next=structuredClone(initialSim);
-        // Older projects have no camera or effect settings. Restore the current
-        // defaults for those fields instead of inheriting a previous scene.
-        for(const [key,initial] of Object.entries(initialSim)){
-          if(!Object.hasOwn(saved,key) || key==='fxOverrides')continue;
-          const v=saved[key];
-          if(Array.isArray(initial)){
-            if(!Array.isArray(v)) throw new Error('Invalid '+key);
-            if(initial.length && (v.length!==initial.length || !v.every(Number.isFinite))) throw new Error('Invalid '+key);
-            next[key]=v;
-          }else if(initial && typeof initial==='object'){
-            for(const name of Object.keys(initial)){
-              if(v?.[name]===undefined)continue;
-              if(!Number.isFinite(v[name]))throw new Error('Invalid '+key);
-              next[key][name]=v[name];
-            }
-          }else if(typeof v===typeof initial && (typeof v!=='number'||Number.isFinite(v))) next[key]=v;
-          else throw new Error('Invalid '+key);
-        }
-        for(const [key,v] of Object.entries(saved.fxOverrides||{})){
-          const spec=XenoField.PARAMETERS[key],base=XenoField.DEFAULTS[key];
-          if(!XenoField.KINETIC_PARAMETERS[key]&&!Object.values(fxBanks).some(keys=>keys.includes(key)))continue;
-          if(XenoField.CHOICES[key]){
-            if(!XenoField.CHOICES[key].includes(v))throw new Error('Invalid '+key);
-          }else if(typeof base==='number'){
-            if(!Number.isFinite(v)||v<(spec?.hardMin??-4)||v>(spec?.hardMax??16) ||
-              (XenoField.KINETIC_INTEGER_KEYS.includes(key)&&!Number.isInteger(v)))throw new Error('Invalid '+key);
-          }else if(typeof v!==typeof base || (typeof v==='string'&&!/^[0-9a-f]{6}$/i.test(v)))throw new Error('Invalid '+key);
-          next.fxOverrides[key]=v;
-        }
-        if(!/^#[0-9a-f]{6}$/i.test(next.lutCustom))throw new Error('Invalid custom LUT colour');
-        for(const range of document.querySelectorAll('#turbPanel input[type=range]')){
-          next[range.id]=clamp(next[range.id],Number(range.min),Number(range.max));
-        }
-        next.orbit[1]=clamp(next.orbit[1],-1.35,1.35); next.orbit[2]=clamp(next.orbit[2],64,750);
-        next.particleCount=clamp(Math.floor(next.particleCount),1000,500000);
-        const preset=selectedStack();
-        if(preset.lut) next.lut=preset.lut;
-        if(preset.lutSat) next.lutSat=preset.lutSat;
-        if(preset.lutHue) next.lutHue=preset.lutHue;
-        if(!viewPoses[next.viewMode])next.viewMode='chamber';
-        if(preset.lutSat) next.lutSat=preset.lutSat;
-        if(preset.lutHue) next.lutHue=preset.lutHue;
-        if(!viewPoses[next.viewMode])next.viewMode='chamber';
-        if(!['2d','3d'].includes(next.dimension))next.dimension='3d';
-        Object.assign(sim, next);
+        // Do not modify live state or GPU resources until all data is valid.
+        const next=validateProject(JSON.parse(e.target.result));
+        Object.assign(sim,next);
         gpu?.chamber?.clearImpacts();
         syncUIFromSim();
         syncVisualUI();refreshEffects();setDimension(sim.dimension);
@@ -5161,6 +5535,7 @@ document.getElementById('importProject').addEventListener('click', () => {
         showNotification('IMPORT FAILED: ' + err.message, 'error');
       }
     };
+    if(!file||file.size>1048576){showNotification('IMPORT FAILED: file exceeds 1 MiB','error');return;}
     reader.readAsText(file);
   };
   input.click();
@@ -5168,6 +5543,7 @@ document.getElementById('importProject').addEventListener('click', () => {
 
 // PNG Capture
 document.getElementById('capture').addEventListener('click', () => {
+  if(gpu&&PlasmaProfile.busy()){showNotification('GPU busy; retry capture');return;}
   const link = document.createElement('a');
   link.download = `plasma-chamber-${Date.now()}.png`;
   const capture = document.createElement('canvas');
@@ -5176,11 +5552,11 @@ document.getElementById('capture').addEventListener('click', () => {
   capture.height = chamber?canvas3D.height:fallbackCanvas.height;
   const ctx = capture.getContext('2d');
   if(chamber){
-    chamber.draw(0);
+    chamber.draw(0,'capture');
     ctx.drawImage(canvas3D,0,0);
   }else ctx.drawImage(fallbackCanvas, 0, 0);
   if (gpu && !chamber) {
-    gpu.renderer.draw(gpu.context, 0);
+    gpu.renderer.draw(gpu.context, 0,'capture');
     ctx.drawImage(canvas, 0, 0);
   }
   link.href = capture.toDataURL('image/png');
@@ -5197,14 +5573,137 @@ document.getElementById('diagnostics').addEventListener('click', () => {
   document.getElementById('metrics').textContent = message;
   showNotification(message);
 });
-document.getElementById('benchmark').addEventListener('click', async e => {
-  const button = e.currentTarget;
-  button.disabled = true;
-  const start = performance.now();
-  for (let i = 0; i < 60; i++) await new Promise(requestAnimationFrame);
-  button.disabled = false;
-  showNotification(`60 frames · ${(60000 / (performance.now() - start)).toFixed(1)} FPS`);
+// plasma-profile-panel:start
+// PLASMA-PROFILING-001 — application bridge, embedded in final script.
+const profileHistory=[], profileResults=[];
+let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0;
+// Changes that revert before the polling interval still invalidate the run.
+const profileInvalidate=()=>{if(profileRunning)profileRunRevision++;};
+for(const name of ['input','change','pointerdown','keydown'])document.addEventListener(name,profileInvalidate,true);
+window.addEventListener('resize',profileInvalidate);document.addEventListener('visibilitychange',profileInvalidate);
+const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
+for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id).addEventListener('change',()=>{
+  profileMode();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;
 });
+const profileFmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'N/A';
+function profileConfig(){
+  const dynamic=new Set(['time','dt','frame','ne','ni','Te','ionEnergy','dcBias','sheathWidth','plasmaPot','floatPot','species','etchDepth','etchRate','uniformity','maskRemain','processTime','gpuTimings','fps','currentStep','stepStartTime']);
+  return Object.fromEntries(Object.entries(sim).filter(([k])=>!dynamic.has(k)));
+}
+function profileEnvironment(){
+  const c=visible3D(),p=PlasmaProfile.session();
+  return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
+    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,gpuDiagnostics:structuredClone(gpuDiagnostics),deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
+    screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
+    requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
+    render:c?[c.width,c.height]:null,requestedRender:c?.plan?[c.plan.requestedRenderWidth,c.plan.requestedRenderHeight]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,
+    effectsReady:!!c?.kinetic,graphMetrics:c?.kinetic?.metrics()??null,workloadEstimate:profileWorkload(c),effectWarning:c?.effectWarning??null,preset:sim.fxPreset,configuration:structuredClone(profileConfig()),mode:PlasmaProfile.mode()};
+}
+function profileWorkload(c){
+  const g=c?.kinetic,s=g?.settings;if(!s)return null;
+  const volume=g.volumeActive?g.volume:null,cloud=g.cloudActive?g.cloud:null;
+  const pixels=v=>v?Math.max(0,v.width||0)*Math.max(0,v.height||0):0;
+  return {method:'theoretical settings products, not measured shader invocations; excludes early exits, branches, mip generation and dispatch padding',
+    volumeVoxelsPerGeneration:volume?volume.n**3:0,volumeLightingSampleProduct:volume?volume.n**3*s.volumeLightSteps:0,
+    volumeRaySampleProduct:pixels(volume)*Number(s.volumeSteps),cloudVoxelsPerGeneration:cloud?cloud.n**3:0,
+    cloudRaySampleProduct:pixels(cloud)*s.procCloudRaySteps,cloudNestedLightSampleProduct:pixels(cloud)*s.procCloudRaySteps*s.procCloudLightSteps};
+}
+function profileStableKey(){
+  const c=visible3D(),m=PlasmaProfile.mode();
+  return JSON.stringify([profileRunRevision,m.version,PlasmaProfile.epoch(),!!gpu,!!c,viewport.clientWidth,viewport.clientHeight,c?.outputWidth,c?.outputHeight,c?.width,c?.height,!!c?.kinetic,c?.effectWarning,sim.fxPreset,profileConfig(),m.detail,m.timestampEnabled]);
+}
+function updateProfileUI(){
+  const w=PlasmaProfile.flush(),m=PlasmaProfile.mode(),r=PlasmaProfile.resources(),c=visible3D();
+  if(profileEpoch!==PlasmaProfile.epoch()){profileEpoch=PlasmaProfile.epoch();profileHistory.length=0;profileLast=null;profileChartStamp=undefined;}
+  if(w&&w!==profileLast){profileLast=w;profileHistory.push(w);if(profileHistory.length>60)profileHistory.shift();}
+  const rates=w?.ratesPerSecond??{},t=w?.gpuPassMs??{},timings=m.detail&&m.timestampEnabled&&m.available;
+  setVal('gpuCompute',timings?t['Particle transport']?.mean:'');setVal('gpuRender',timings?t['reactor HDR scene']?.mean:'');
+  setVal('gpuBloom',timings?t['Positive Bloom']?.mean:'');setVal('gpuTotal',timings?w?.gpuSummedPassMs.mean:'');
+  setVal('gpuFps',rates.callbacks);setVal('memBuffers',r?r.bufferBytes/1048576:'');setVal('memTextures',r?r.textureBytes/1048576:'');setVal('memTotal',r?r.totalBytes/1048576:'');
+  for(const [id,k] of [['drawCalls','draws'],['triangles','vertices'],['computeInvoc','workgroups']])setVal(id,m.detail&&gpu&&w?.seconds?w.counts[k]/w.seconds:'');
+  document.getElementById('profileStatus').textContent=(gpu?(c?'WebGPU 3D':'WebGPU 2D'):'Canvas fallback')+' · '+(!m.available?'GPU timestamps unavailable':!timings?'GPU timestamps disabled':w?.gpuSummedPassMs.count?'Sampled GPU pass durations':'Waiting for timestamp samples')+' · Display FPS unavailable';
+  const k=w?.counts??{},p=c?.plan,interval=w?.cpuMs.interval;
+  const lines=[
+    'Callback / physics calls / frame submit / queue complete per s: '+[rates.callbacks,rates.simulationSteps,rates.frameSubmitted,rates.frameCompleted].map(v=>profileFmt(v,1)).join(' / '),
+    'All submits / queue complete / failures: '+[k.submitted,k.completed,k.failed].map(v=>v??'N/A').join(' / '),
+    'Skipped / backpressure / pending / peak: '+[k.skipped,k.backpressure,PlasmaProfile.pending(),w?.peakPending].map(v=>v??'N/A').join(' / '),
+    'Frame interval p50/p95/p99 ms: '+[interval?.p50,interval?.p95,interval?.p99].map(v=>profileFmt(v)).join(' / '),
+    'CPU physics / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
+    'Particle updates / instances drawn / wafer dispatches / clears: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches,k.waferClears].map(v=>v??'N/A').join(' / '),
+    'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
+    'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),
+    'Timestamp attempts / readbacks / dropped / errors / invalid: '+[k.timestampAttempts,k.timestampSamples,k.timestampDropped,k.timestampErrors,k.invalidTimestampSamples].map(v=>v??'N/A').join(' / '),
+    'Requested output '+(p?Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio))+'×'+Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio)):'N/A')+' · output '+(p?p.outputWidth+'×'+p.outputHeight:'N/A')+' · requested render '+(p?p.requestedRenderWidth+'×'+p.requestedRenderHeight:'N/A')+' · render '+(p?p.width+'×'+p.height:'N/A'),
+    'Planner / tracked peak / pending retirement peak MiB: '+[p?.estimatedBytes,r?.peakTrackedBytes,r?.peakRetiredBytes].map(v=>profileFmt(v==null?null:v/1048576)).join(' / '),
+    'Tracked payload only, not driver VRAM. Query slots '+m.ringSlots+'/'+m.maxRingSlots+' ('+m.readbacksPending+' busy).'
+  ];
+  if(m.detail&&w?.encodedPasses)lines.push('Encoded passes (window): '+Object.entries(w.encodedPasses).map(([name,n])=>name+' '+n).join(' · '));
+  if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
+  document.getElementById('profileReadout').textContent=lines.join('\n');
+  if(w===profileChartStamp)return;profileChartStamp=w;
+  const chart=document.getElementById('profilerChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const series=[['callbacks','#8edaf7'],['simulationSteps','#dbb671'],['frameSubmitted','#95d985'],['frameCompleted','#cb9bf4'],['skipped','#f58f8f']];
+  const peak=Math.max(10,...profileHistory.flatMap(x=>series.map(([key])=>x.ratesPerSecond[key]||0)));
+  ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('events/s · scale 0–'+peak.toFixed(0),5,12);
+  for(const [key,color] of series){
+    ctx.strokeStyle=color;ctx.beginPath();profileHistory.forEach((v,i)=>{const x=5+i*(W-10)/59,y=H-8-(H-28)*(v.ratesPerSecond[key]||0)/peak;if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y);});ctx.stroke();
+  }
+  document.getElementById('profilerLegend').textContent='Cyan: callbacks · amber: physics · green: frame submit · purple: queue complete · red: skips';
+  drawProfileTimingChart();
+}
+function drawProfileTimingChart(){
+  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const series=[['#dbb671',w=>w.cpuMs.update.mean],['#8edaf7',w=>w.cpuMs.encode.mean],['#cb9bf4',w=>w.gpuSummedPassMs.mean]];
+  const peak=Math.max(1,...profileHistory.flatMap(w=>series.map(([,get])=>get(w)||0)));
+  ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('ms (mean) · scale 0–'+peak.toFixed(1),5,12);
+  for(const [color,get] of series){
+    ctx.strokeStyle=color;ctx.beginPath();let connected=false;
+    profileHistory.forEach((w,i)=>{const v=get(w);if(!Number.isFinite(v)){connected=false;return;}const x=5+i*(W-10)/59,y=H-8-(H-28)*v/peak;if(connected)ctx.lineTo(x,y);else ctx.moveTo(x,y);connected=true;});
+    ctx.stroke();
+  }
+}
+async function profileIdentity(){
+  const scripts=JSON.stringify([...document.scripts].map(s=>s.textContent));
+  let inlineScriptsSHA256=null;
+  try{const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(scripts));inlineScriptsSHA256=[...new Uint8Array(bytes)].map(v=>v.toString(16).padStart(2,'0')).join('');}catch{}
+  return {mission:'PLASMA-PROFILING-001',baselineBlob:'cd7823190e63912e6972465e9ad01e6f52a2a711',inlineScriptsSHA256,identityMethod:'SHA-256 of JSON array of inline script text as parsed; match tools/profile-identity.mjs; not an HTML byte hash',location:location.protocol};
+}
+async function profileWait(ms,key){
+  const deadline=performance.now()+ms;
+  while(performance.now()<deadline){
+    await new Promise(resolve=>setTimeout(resolve,100));
+    if(document.hidden||profileStableKey()!==key)throw new Error('configuration, renderer, viewport or visibility changed; retry after warm-up');
+  }
+}
+document.getElementById('benchmark').addEventListener('click',async e=>{
+  if(profileRunning)return;
+  profileRunning=true;
+  const button=e.currentTarget,progress=document.getElementById('metrics'),caseName=document.getElementById('profileCase').value.trim()||'unnamed';
+  button.disabled=true;
+  const entry={case:caseName,startedAt:new Date().toISOString(),warmupSeconds:5,targetSampleSeconds:10,repeats:[],status:'running'};
+  try{
+    entry.identity=await profileIdentity();entry.environment=profileEnvironment();
+    const key=profileStableKey();
+    progress.textContent='Benchmark: 5s warm-up; leave configuration and viewport unchanged.';
+    await profileWait(5000,key);
+    for(let i=0;i<3;i++){
+      const before=PlasmaProfile.resources();PlasmaProfile.beginSample();
+      progress.textContent='Benchmark: measuring repeat '+(i+1)+'/3 (10s)';
+      await profileWait(10000,key);
+      entry.repeats.push({sample:PlasmaProfile.endSample(),allocationStart:before,allocationEnd:PlasmaProfile.resources(),effectiveEnd:profileEnvironment()});
+    }
+    entry.status='complete';progress.textContent='Benchmark complete. Queue completion is not display FPS. Export JSON.';
+  }catch(err){PlasmaProfile.cancelSample();entry.status='aborted';entry.error=err.message;progress.textContent='Benchmark aborted: '+err.message;}
+  finally{profileResults.push(entry);if(profileResults.length>32)profileResults.shift();profileRunning=false;button.disabled=false;}
+});
+document.getElementById('exportProfile').addEventListener('click',async()=>{
+  const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),
+    method:{rates:'wall-clock event windows; submission and completion boundaries independent, includes startup/control/capture in all-submission counts',gpu:'optional sampled pass timestamp differences in ns converted to ms; repeated labels summed within sample; no copy or inter-pass gaps; live samples counted on readback; benchmark GPU samples require both submission and readback within that repeat; pending boundary samples excluded; not displayed FPS',memory:'application buffer/texture descriptor payload, explicit destruction; nominal depth24plus 4 B; no driver overhead, query backing or swapchain',cpu:'performance.now() elapsed wall-clock CPU-side calls; encode includes submit; bounded sample arrays 8192 per window',presentation:null,detailDisabled:'draw/dispatch/workgroup/vertex/pass counters null (unavailable) when detailed mode off; other basic event/ledger accounting remains active'},
+    environment:profileEnvironment(),resources:PlasmaProfile.resources(),recentWindows:profileHistory,benchmarks:profileResults};
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'})),a=document.createElement('a');
+  a.href=url;a.download='plasma-profile-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+// plasma-profile-panel:end
 
 // Start with the RF and process controls beside the viewport rather than
 // covering the first frame with every instrument window.
@@ -5307,6 +5806,7 @@ document.querySelectorAll('[data-panel-load]').forEach(btn => {
         sim.pumpSpeed = val;
       }
     }
+    if(panel==='gas')sim.recipeMode='custom';
     syncUIFromSim();
     syncVisualUI();
     showNotification(panel.toUpperCase() + ' PRESET LOADED: ' + name);
@@ -5366,6 +5866,62 @@ document.querySelectorAll('[data-panel-delete]').forEach(btn => {
   });
 });
 
+// Intentionally unsupported controls are disabled, not silently accepted.
+// Experimental optical and turbulence controls remain available.
+const reservedControlIds=[
+  'rfMode','pulseDuty','pulseFreq','pulseRise','pulseFall',
+  'matchNet','tuneCap','loadCap','throttle','pumpSpeed',
+  'targetRate','uniformityTarget','edgeRing','centerFast','facetAngle',
+  'heFlow','processMode','addStep','removeStep','loadRecipe','saveRecipe',
+  'tooltipsEnabled','highDPI','showStats','headerBG'
+];
+for(const id of reservedControlIds){
+  const el=document.getElementById(id);
+  if(!el)continue;
+  el.disabled=true;
+  el.title='RESERVED — no implemented effect; see docs/CONTROL-AUDIT.md';
+  el.setAttribute('aria-label',(el.getAttribute('aria-label')||id)+' (reserved, not implemented)');
+  const paired=document.getElementById(id+'R');
+  if(paired){paired.disabled=true;paired.title=el.title;}
+  const parent=el.closest('.param');
+  if(parent)for(const b of parent.querySelectorAll('button[data-target]')){
+    b.disabled=true;b.title=el.title;
+  }
+}
+for(const el of document.querySelectorAll('[data-panel-global-lock],[data-submenu-lock]')){
+  el.disabled=true;el.title='RESERVED — preset locks not implemented';
+}
+for(const id of ['oes704','oes777','oes440','interfero','laserRefl','meanE','maxE','druyvesteyn']){
+  document.getElementById(id)?.setAttribute('title','UNSUPPORTED — no endpoint sensor is simulated');
+}
+for(const readout of document.querySelectorAll('input[readonly]')){
+  const paired=document.getElementById(readout.id+'R');
+  if(paired){paired.disabled=true;paired.title='Read-only derived or reserved value';}
+}
+for(const panel of ['process','physics','perf']){
+  for(const action of ['load','save','delete']){
+    const button=document.querySelector('[data-panel-'+action+'="'+panel+'"]');
+    if(button){button.disabled=true;button.title='RESERVED — panel preset has no implemented effect';}
+  }
+}
+for(const group of ['process','physics','perf']){
+  const select=document.getElementById('preset-'+group);
+  if(!select)continue;
+  select.disabled=true;
+  select.title='RESERVED — no implemented panel preset behaviour';
+  for(const option of select.options)if(option.value!=='Default'){
+    option.disabled=true;option.title='RESERVED — no implemented preset behaviour';
+  }
+}
+for(const option of document.getElementById('preset-rf').options){
+  if(['Pulsed','Dual freq','Deposition'].includes(option.value)){
+    option.disabled=true;option.title='RESERVED — RF kinetics not implemented';
+  }
+}
+for(const option of document.getElementById('gasRecipe').options){
+  if(['sio2','sin','pr_strip','clean'].includes(option.value))
+    option.textContent+=' · VISUAL ONLY';
+}
 syncUIFromSim();
 syncVisualUI();
 resizeView();

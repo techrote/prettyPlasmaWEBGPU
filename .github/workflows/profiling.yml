@@ -1,0 +1,53 @@
+name: Plasma profiling
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  profiling:
+    name: Profiling deterministic tests and offline browser
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact application identity
+        run: node tools/profile-identity.mjs | tee plasma-profile-identity.json
+      - name: Deterministic profiler regression
+        run: node --test tests/profiling.test.mjs tests/profiling-host.test.mjs
+      - name: Canvas offline profiler smoke
+        env:
+          REQUIRE_BROWSER: '1'
+        run: node tools/profile-browser-smoke.mjs
+      - name: Standalone evaluation HTML (unpublished)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: plasma-profiling-standalone
+          path: |
+            plasma-chamber-webgpu.html
+            plasma-profile-identity.json
+            plasma-profile-ci-canvas.json
+            docs/PROFILING-EVALUATION.md
+          retention-days: 14
+  software:
+    name: Software WebGPU smoke (not physical qualification)
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Software adapter capability and 2D smoke
+        env:
+          PROFILE_WEBGPU: '1'
+          REQUIRE_BROWSER: '1'
+        run: node tools/profile-browser-smoke.mjs

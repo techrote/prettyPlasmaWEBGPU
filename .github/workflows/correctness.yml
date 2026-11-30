@@ -1,0 +1,46 @@
+name: Plasma correctness
+on:
+  push:
+    branches:
+      - development/plasma-correctness-001
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  numerical:
+    name: Numerical and configuration regression
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax, process, presets and imports
+        run: node --test tests/correctness.test.mjs
+      - name: Standalone evaluation HTML (unpublished)
+        uses: actions/upload-artifact@v4
+        with:
+          name: plasma-correctness-standalone
+          path: plasma-chamber-webgpu.html
+          retention-days: 14
+  canvas:
+    name: Offline Chromium Canvas smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Browser availability
+        run: |
+          command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser
+      - name: Self-contained file and Canvas fallback
+        env:
+          REQUIRE_BROWSER: '1'
+        run: node tools/browser-smoke.mjs
+# Real WebGPU/device validation remains a separate owner gate.

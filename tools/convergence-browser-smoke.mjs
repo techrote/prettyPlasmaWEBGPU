@@ -1,0 +1,82 @@
+// Native Node/CDP smoke (same no-dependency convention as correctness).
+// Default forces Canvas fallback. PROFILE_WEBGPU=1 is a separate SOFTWARE-adapter attempt.
+import assert from 'node:assert/strict';
+import {spawn,spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
+const html=fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
+const expected=createHash('sha256').update(JSON.stringify([...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]))).digest('hex');
+const software=process.env.PROFILE_WEBGPU==='1';
+const chrome=[process.env.CHROME_BIN,process.env.CHROMIUM_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean)
+  .find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
+if(!chrome){if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executable');console.log('SKIP browser smoke: no Chromium');process.exit(0);}
+const dir=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-profile-'));
+const flags=['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,
+  '--window-size=1280,720','--no-first-run','--no-default-browser-check','--disable-background-networking'];
+if(software)flags.push('--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface');
+else flags.push('--disable-gpu');
+const child=spawn(chrome,[...flags,'about:blank'],{stdio:'ignore'});
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(fn,ms=15000){const end=Date.now()+ms;while(Date.now()<end){const v=await fn();if(v)return v;await sleep(100);}throw Error('Timed out waiting for browser witness');}
+let ws,id=0;const requests=new Map(),errors=[];
+try{
+  const active=await until(()=>{try{return fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8');}catch{return null;}});
+  const port=active.split('\n')[0],targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
+  ws=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);
+  await new Promise((resolve,reject)=>{ws.addEventListener('open',resolve,{once:true});ws.addEventListener('error',reject,{once:true});});
+  ws.addEventListener('message',e=>{
+    const msg=JSON.parse(e.data);
+    if(msg.id){const waiter=requests.get(msg.id);if(waiter){requests.delete(msg.id);clearTimeout(waiter.timer);msg.error?waiter.reject(Error(JSON.stringify(msg.error))):waiter.resolve(msg.result);}}
+    if(msg.method==='Runtime.exceptionThrown')errors.push(msg.params.exceptionDetails.exception?.description??msg.params.exceptionDetails.text);
+  });
+  function call(method,params={}){
+    return new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{requests.delete(n);reject(Error('CDP timeout '+method));},15000);requests.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
+  }
+  async function evaluate(expression){
+    const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
+    if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);
+    return result.result.value;
+  }
+  await call('Runtime.enable');await call('Page.enable');
+  if(!software)await call('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true});"});
+  await call('Page.navigate',{url:pathToFileURL(file).href});
+  await until(()=>evaluate("document.readyState==='complete' && typeof PlasmaProfile!=='undefined' && typeof profileEnvironment==='function'"));
+  // Actual UI, Canvas fallback only; no claim of GPU lifecycle acceptance.
+  const run=async expr=>evaluate(expr);
+  await until(()=>run("document.getElementById('status').textContent.includes('Canvas mode')"));
+  assert.equal(await run("(()=>{document.getElementById('toggleRF').click();return sim.rfOn})()"),true);
+  await until(()=>run("sim.ne>0"));
+  for(const [name,expected] of [['Classic glow',[1.5,.8,2.5]],['Plasma aurora',[2.2,.7,3.5]],['Ion storm',[2.8,.6,4]]]){
+    const values=await run("(()=>{const el=document.getElementById('globalPreset');el.value="+JSON.stringify(name)+";el.dispatchEvent(new Event('change'));return [sim.bloomIntensity,sim.bloomThreshold,sim.turbDensity]})()");
+    assert.deepEqual(values,expected,name);
+  }
+  await run("document.getElementById('toggleRF').click();true");
+  await until(()=>run("sim.ne===0 && sim.etchRate===0"));
+  for(let i=0;i<3;i++){await run("document.getElementById('view2d').click();document.getElementById('view3d').click();true");}
+  await run("sim.rfOn=true;sim.icpPower=0;true");await until(()=>run("sim.ne===0"));await run("sim.rfOn=false;sim.icpPower=1200;true");
+  const saved=await run(`(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+    URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
+    try{document.getElementById('exportProject').click();return JSON.parse(await blob.text());}
+    finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
+  assert.equal(saved.schema,'prettyplasma.project/1');
+  async function importProject(data){return run(`(()=>{const old=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){
+      const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'test.json',{type:'application/json'}));
+      this.files=dt.files;this.dispatchEvent(new Event('change'));};
+      try{document.getElementById('importProject').click();}finally{HTMLInputElement.prototype.click=old;}return true;})()`);}
+  await run("sim.icpPower=800;true");await importProject(saved);await until(()=>run("sim.icpPower===1200 && sim.fxPreset==='Ion storm'"));
+  const bad=structuredClone(saved);bad.sim.particleCount=1e9;await importProject(bad);
+  await until(()=>run("notificationEl.textContent.includes('IMPORT FAILED')"));
+  assert.equal(await run("sim.particleCount"),saved.sim.particleCount);
+  // The exact application is still usable after repeated renderer restart in fallback.
+  await run("document.getElementById('restartRenderer').click();document.getElementById('restartRenderer').click();true");
+  await until(()=>run("document.getElementById('status').textContent.includes('Canvas mode')"));
+  assert.ok(await run("gpuDiagnostics.some(d=>d.stage==='fallback')"));
+  assert.equal(errors.length,0,errors.join('\n'));
+  console.log('PASS integrated offline UI, actual project export/import, look controls, extinction, view switching and fallback restart');
+}finally{
+  ws?.close();child.kill('SIGTERM');await sleep(300);try{fs.rmSync(dir,{recursive:true,force:true});}catch{}
+}

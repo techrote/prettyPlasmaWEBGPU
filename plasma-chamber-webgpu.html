@@ -5090,12 +5090,19 @@ const projectRanges={
   maskRemain:[0,10],etchDepth:[0,100],etchRate:[0,10000],
   uniformity:[0,100],processTime:[0,1e9],time:[0,1e9],
   dt:[0,1],frame:[0,1e10],particleCount:[1000,500000],
-  trailLength:[1,256],bloomIntensity:[0,10],bloomThreshold:[0,20],
+  trailLength:[1,64],bloomIntensity:[0,5],bloomThreshold:[0,2],
   exposure:[0,10],gamma:[.1,5],lutContrast:[0,10],
   lutSat:[0,10],lutHue:[-360,360],fps:[0,1e5],
   ne:[0,5e12],ni:[0,7.5e12],Te:[0,20],ionEnergy:[0,5000],
   dcBias:[-5000,0],sheathWidth:[0,100],plasmaPot:[0,100],
-  floatPot:[-100,100]
+  floatPot:[-100,100],
+  turbDensity:[0,5],turbCoverage:[0,1],turbScale:[.5,20],
+  turbAltitude:[0,1],turbDetail:[0,2],turbRay:[4,64],
+  turbLight:[1,8],turbShadow:[0,32],turbSun:[0,50],
+  turbHeight:[0,20],turbCache:[16,128],turbUpdate:[.1,4],
+  turbSmooth:[0,1],turbNoiseType:[0,3],turbOctaves:[1,8],
+  turbLacunarity:[1.5,3.5],turbGain:[.3,.7],
+  turbAniso:[0,2],turbTempFreq:[0,2]
 };
 function validateProject(data) {
   if(!data || typeof data!=='object' || Array.isArray(data))
@@ -5182,8 +5189,8 @@ function validateProject(data) {
       if(typeof value!=='boolean')throw new Error('Invalid optical toggle '+key);
     }else if(typeof base==='string'){
       if(typeof value!=='string'||value.length>96 ||
-        (/Color$/.test(key)&&!/^[0-9a-f]{6}$/i.test(value)))
-        throw new Error('Invalid optical string '+key);
+        (/Color$/.test(key) ? !/^[0-9a-f]{6}$/i.test(value) : value!==base))
+        throw new Error('Unrecognised optical string '+key);
     }else throw new Error('Unsupported optical parameter '+key);
     next.fxOverrides[key]=value;
   }

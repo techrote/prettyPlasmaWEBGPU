@@ -4541,10 +4541,15 @@ async function startGPU() {
     const renderer = await makeParticleRenderer(device, format);
     report('2d-particle-pipelines','pass');
     if (session.signal.aborted) return;
+    report('2d-canvas-context','begin');
     context = canvas.getContext('webgpu');
+    if(!context)throw new Error('2D WebGPU canvas context unavailable');
     context.configure({ device, format, alphaMode: 'premultiplied' });
+    report('2d-canvas-context','pass',canvas.width+'x'+canvas.height+' '+format);
+    report('2d-first-submit','begin');
     renderer.draw(context, 0,'startup');
-    const [error] = await Promise.all([device.popErrorScope(), device.queue.onSubmittedWorkDone()]);
+    report('2d-first-submit','encoded');
+    const [error] = await Promise.all([device.popErrorScope().then(e=>{report('2d-validation',e?'error':'pass',e?.message);return e;}), device.queue.onSubmittedWorkDone().then(()=>report('2d-queue-completion','pass'),e=>{report('2d-queue-completion','error',e.message);throw e;})]);
     if (session.signal.aborted) return;
     if (error) throw new Error(error.message);
     clearTimeout(deadline);
@@ -5224,9 +5229,10 @@ function chooseLook(name) {
   sim.fxPreset=name;sim.fxOverrides={};sim.fxEnabled=true;sim.fxTarget='preset';
   sim.lutCustom='#a468ff';
   const preset=selectedStack();
-  // The host owns these controls; reset omitted values instead of inheriting the last look.
+  const hostLook=chamberLooks[name]||lookPresets[name]||XenoField.KINETIC_DEMOS[name]?.settings||{};
+  // The host owns these controls; use explicit look values, not unrelated vendor defaults.
   for(const key of ['bloomIntensity','bloomThreshold','turbDensity','turbScale','turbTempFreq','turbAniso','lut','lutSat','lutHue']){
-    sim[key]=preset[key]??(key==='bloomThreshold'&&name!=='Chamber spectrum'&&preset.positiveEnabled?preset.positiveThreshold:initialSim[key]);
+    sim[key]=hostLook[key]??(key==='bloomThreshold'&&name!=='Chamber spectrum'&&preset.positiveEnabled?preset.positiveThreshold:initialSim[key]);
   }
 }
 function lookSlug(name) {

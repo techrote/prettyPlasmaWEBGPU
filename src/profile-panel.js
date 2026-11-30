@@ -17,7 +17,7 @@ function profileConfig(){
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
   return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
-    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
+    backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,gpuDiagnostics:structuredClone(gpuDiagnostics),deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
     requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
     render:c?[c.width,c.height]:null,requestedRender:c?.plan?[c.plan.requestedRenderWidth,c.plan.requestedRenderHeight]:null,planner:c?.plan??null,effectiveSettings:c?.kinetic?.settings??c?.base??null,

@@ -53,3 +53,36 @@ test('renderer species masks are display only and teaching guides can be shown w
   assert.match(guide,/max\(u\.plasma\.x,u\.teaching\.x\*\.65\)/);
   assert.match(html,/if\(!teachingPresentation&&sim\.showParticles\)/);
 });
+
+// Actual process model and teaching render settings: no duplicated physics.
+const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const sim = {'));
+function sourcePart(a,b){const i=app.indexOf(a),j=app.indexOf(b,i+a.length);assert.ok(i>=0&&j>i,a);return app.slice(i,j);}
+vm.runInContext(sourcePart('const sim = {','const preview =')+
+  '\nfunction clamp(x,a,b){return Math.max(a,Math.min(b,x))} function totalFlow(){return Object.values(sim.flows).reduce((a,b)=>a+b,0)}\n'+
+  sourcePart('function updatePhysics(dt)','// UI Update'),ctx);
+test('actual 180-tick process trajectory is identical during repeated gallery navigation and layer isolation',()=>{
+  const result=run(`(()=>{function trajectory(teaching){
+    Object.assign(sim,structuredClone(initialSim));sim.rfOn=true;sim.running=true;
+    const g=seedTeachingGallery();
+    for(let i=0;i<180;i++){
+      if(teaching&&i%15===0){teachingPresentation=teachingCopyStep(g.steps[(i/15)%g.steps.length]);teachingPresentation.layers=teachingMask(i%30===0?[]:TEACHING_KEYS);teachingPresentation.orbit[0]+=.1;teachingPresentation.dimension='2d';}
+      updatePhysics(1/60);
+    }
+    teachingPresentation=null;return JSON.stringify(sim);
+  }const lab=trajectory(false),teaching=trajectory(true);return JSON.stringify({lab,teaching});})()`);
+  const {lab,teaching}=JSON.parse(result);assert.equal(lab,teaching);assert.ok(JSON.parse(lab).etchDepth>0);
+});
+test('actual compositor settings separate bulk plasma and optical display; teaching camera and view are independent',()=>{
+  const result=JSON.parse(run(`(()=>{Object.assign(sim,structuredClone(initialSim));sim.rfOn=true;sim.ne=1e10;
+    const c={base:{...fullStack},kinetic:{},pipelines:{1:{}}};
+    const before=JSON.stringify(sim);
+    teachingPresentation=teachingCopyStep(seedTeachingGallery().steps[0]);teachingPresentation.layers=teachingMask(['volume']);
+    teachingPresentation.dimension='2d';teachingPresentation.orbit[0]=2;
+    const a=ChamberRenderer3D.prototype.settings.call(c),dim=teachingDimension(),cam=teachingOrbit()[0];
+    teachingPresentation.layers=teachingMask(['optics']);
+    const b=ChamberRenderer3D.prototype.settings.call(c);
+    teachingPresentation=null;
+    return JSON.stringify([a.volumeEnabled,a.procCloudEnabled,a.depthEnabled,b.volumeEnabled,b.depthEnabled,dim,cam,teachingDimension(),before===JSON.stringify(sim)]);
+  })()`));
+  assert.deepEqual(result,[true,false,false,false,true,'2d',2,'3d',true]);
+});

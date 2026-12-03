@@ -19,3 +19,7 @@ Run `node --test tests/*.test.mjs` and the existing integrated evaluator workflo
 ## Deliberate boundaries
 
 No automatic RF scenario playback, full physical process snapshots, actual rendered image thumbnails, teacher narration audio, new process clock, new GPU solver or changes to the public PoC. Step thumbnails indicate saved layer masks. More advanced physical scenario sequencing belongs with #4/#5/#6. Existing project JSON and historical lesson-independent behavior are preserved.
+
+## Executed preliminary source evidence
+
+The exact implementation was evaluated in an isolated JavaScript engine using actual embedded functions with a lightweight document/Canvas/pass command mock: all five inline scripts parsed; 11 seed steps and 20 layer flags round-tripped; 14 malformed variants rejected; hide-all produced no Canvas stroke/fill/text calls and coil-only produced one stroke and one label; capture, reorder, duplication, deletion and title editing worked; matching two-range HDR/SceneAux command selections; 180 physics calls per trajectory produced byte-identical serialized simulation state and positive etch depth. These are source/command checks, not a browser or WGSL/device execution. Local git access was unavailable (DNS resolution); the exact-head Node and browser suites are left to GitHub Actions. The workflow packages both teaching handovers in the extracted evaluator.

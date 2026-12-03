@@ -537,7 +537,7 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
       </details>
 
       <details open><summary>OVERLAYS</summary>
-        <label class="check-row"><input type="checkbox" id="showFieldLines" checked> RF FLUX LOOPS</label>
+        <label class="check-row"><input type="checkbox" id="showFieldLines" checked> RF FLUX LOOPS (ILLUSTRATIVE)</label>
         <div class="check-row"><input type="checkbox" id="showSheath" checked> SHEATH BOUNDARY</div>
         <div class="check-row"><input type="checkbox" id="showDensity" checked> DENSITY CONTOURS</div>
         <div class="check-row"><input type="checkbox" id="showTemp" checked> TEMPERATURE MAP</div>
@@ -3514,6 +3514,34 @@ struct LightSprite { @builtin(position) clip:vec4f,@location(0) uv:vec2f,@locati
 }
 `;
 
+// Shared illustrative winding geometry, in chamber scene units (not mm).
+// The entire conductor lies beyond the 101.08-radius flange and support envelope.
+const ICP_WINDING = Object.freeze({radius:105, startY:32, pitch:5.1, turns:4,
+  tube:1.65, startAngle:Math.PI/4, localCount:16, bundleCount:8,
+  localRadius:2.55, bundleRadial:18, bundleVertical:16});
+function icpFrame(t) {
+  const c=ICP_WINDING, a=c.startAngle+2*Math.PI*c.turns*t;
+  const x=Math.cos(a), z=Math.sin(a), slope=c.pitch/(2*Math.PI*c.radius);
+  const scale=Math.hypot(1,slope);
+  return {center:[c.radius*x,c.startY+c.pitch*c.turns*t,c.radius*z],
+    radial:[x,0,z], tangent:[-z/scale,slope/scale,x/scale],
+    binormal:[slope*z/scale,1/scale,-slope*x/scale]};
+}
+function icpOffset(frame,r,angle) {
+  const x=r*Math.cos(angle), y=r*Math.sin(angle);
+  return frame.center.map((v,i)=>v+x*frame.radial[i]+y*frame.binormal[i]);
+}
+// Small closed loops encircle local conductor sections; larger closed loops
+// encircle the winding bundle. These are teaching guides, not a field solver.
+function icpFluxPoint(index,t) {
+  const c=ICP_WINDING, a=2*Math.PI*t;
+  if(index<c.localCount) return icpOffset(icpFrame((index+.5)/c.localCount),c.localRadius,a);
+  const phi=c.startAngle+2*Math.PI*(index-c.localCount+.5)/c.bundleCount;
+  const r=c.radius+c.bundleRadial*Math.cos(a);
+  return [r*Math.cos(phi),c.startY+c.pitch*c.turns/2+c.bundleVertical*Math.sin(a),r*Math.sin(phi)];
+}
+const icpF32 = x=>x.toFixed(8);
+
 const fluxShader = chamberUniforms + /* wgsl */ `
 struct Ribbon { @builtin(position) clip:vec4f,@location(0) weights:vec2f,@location(1) edge:f32,@location(2) color:vec3f }
 fn path(i:u32,t:f32)->vec3f {
@@ -3523,10 +3551,22 @@ fn path(i:u32,t:f32)->vec3f {
     angle=f32(i)*TAU/16.+t*t*.31;
     r=57.-18.*sin(3.14*t)+32.*pow(t,4.);
     y=50.-96.*t+4.*sin(t*TAU);
-  }else if(i<40u){ // RF flux loops near the upper coil
-    let k=f32(i-16u);angle=floor(k*.5)*TAU/12.+.09*sin(t*TAU);
-    let inner=fract(k*.5);r=68.+(19.+12.*inner)*cos(TAU*t);
-    y=28.+(18.+21.*inner)*sin(TAU*t);
+  }else if(i<40u){ // Illustrative RF loops share the actual winding dimensions.
+    let k=i-16u;let c=cos(TAU*t);let s=sin(TAU*t);
+    let radius=${icpF32(ICP_WINDING.radius)};let pitch=${icpF32(ICP_WINDING.pitch)};
+    let turns=${icpF32(ICP_WINDING.turns)};let startY=${icpF32(ICP_WINDING.startY)};
+    let startAngle=${icpF32(ICP_WINDING.startAngle)};
+    if(k<${ICP_WINDING.localCount}u){
+      let f=(f32(k)+.5)/${icpF32(ICP_WINDING.localCount)};
+      let a=startAngle+TAU*turns*f;let ca=cos(a);let sa=sin(a);
+      let center=vec3f(radius*ca,startY+pitch*turns*f,radius*sa);
+      let radial=vec3f(ca,0.,sa);let slope=pitch/(TAU*radius);
+      let binormal=normalize(vec3f(slope*sa,1.,-slope*ca));
+      return center+${icpF32(ICP_WINDING.localRadius)}*(radial*c+binormal*s);
+    }
+    angle=startAngle+TAU*(f32(k-${ICP_WINDING.localCount}u)+.5)/${icpF32(ICP_WINDING.bundleCount)};
+    r=radius+${icpF32(ICP_WINDING.bundleRadial)}*c;
+    y=startY+pitch*turns*.5+${icpF32(ICP_WINDING.bundleVertical)}*s;
   }else{ // sheath / potential contours
     let k=f32(i-40u);angle=t*TAU;r=67.*u.wafer.w+k*.9;
     y=-47.+k*(1.+u.plasma.y*1.5);
@@ -3540,7 +3580,7 @@ fn path(i:u32,t:f32)->vec3f {
   var width=.28;var col=mix(vec3f(.08,.58,1.15),vec3f(.3,1.,1.),u.mixGas.w);
   var wave=pow(.5+.5*cos(TAU*(t*2.1-u.eye.w*(.35+u.plasma.w*.9))),8.);
   if(i<16u){col*=u.plasma.w*(.13+1.85*wave);width+=wave*.24;}
-  else if(i<40u){wave=.5+.5*cos(t*TAU*2.-u.clock.x+f32(i));col=vec3f(.69,.19,1.25)*u.plasma.x*(.15+1.2*wave*wave);width=.30+.35*wave;}
+  else if(i<40u){wave=.5+.5*cos(t*TAU*2.-u.clock.x+f32(i));col=vec3f(.69,.19,1.25)*u.plasma.x*(.15+1.2*wave*wave);width=select(.30+.35*wave,.18+.12*wave,i<32u);}
   else{col=mix(vec3f(.15,.87,1.03),vec3f(.61,.29,1.),f32(i-40u)/7.)*(.28+u.plasma.y*.72);width=.25;}
   return Ribbon(u.vp*vec4f(pos+normal*side*width,1.),vec2f(select(0.,1.,i<16u),select(0.,1.,i>=16u&&i<40u)),side,col);
 }
@@ -3613,8 +3653,24 @@ function chamberGeometry() {
     }
   });
   part('coil', () => {
-    for(let i=0;i<4;i++) torus(96,34+i*5.1,1.65,2);
-    lathe([[2.3,33],[2.3,57]],2,16,96,0);
+    // Sweep one continuous conductor, with no overlapping ring/vertical link.
+    const c=ICP_WINDING, steps=c.turns*96, sides=12;
+    const frames=Array.from({length:steps+1},(_,i)=>icpFrame(i/steps));
+    function vertex(frame,j) {
+      const a=j*tau/sides, n=frame.radial.map((v,i)=>v*Math.cos(a)+frame.binormal[i]*Math.sin(a));
+      vertices.push(...frame.center.map((v,i)=>v+c.tube*n[i]),...n,2);
+    }
+    for(let i=0;i<steps;i++) for(let j=0;j<sides;j++){
+      for(const [k,l] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) vertex(frames[i+k],j+l);
+    }
+    // Flat terminal faces close the tube at its two distinct axial endpoints.
+    for(const end of [0,1]){
+      const f=frames[end*steps], n=f.tangent.map(v=>end?v:-v);
+      for(let j=0;j<sides;j++){
+        vertices.push(...f.center,...n,2);
+        for(const k of (end?[j,j+1]:[j+1,j])) vertices.push(...icpOffset(f,c.tube,k*tau/sides),...n,2);
+      }
+    }
   });
   part('wafer', () => {
     lathe([[0,-51],[77,-51],[78,-50.3],[77.5,-49.4]],3);
@@ -4244,16 +4300,6 @@ function drawChamber() {
     glow.addColorStop(.55, '#5444be42');
     glow.addColorStop(1, '#2daed700');
     ellipse(360, 228, 270, 117, glow);
-    if (sim.showFieldLines) {
-      ctx.strokeStyle = '#9da9ff48';
-      for (let i = 0; i < 24; i++) {
-        const x = 118 + 21 * i;
-        const wave = sim.turbEnabled ? 12 * Math.sin(sim.time * .85 + i * .56) : 0;
-        ctx.beginPath(); ctx.moveTo(x, 124);
-        ctx.bezierCurveTo(x + wave, 180, x - 3 * wave, 267, 360 + .8 * (x - 360), 325);
-        ctx.stroke();
-      }
-    }
     if (sim.showSheath) ellipse(360, 331-Math.min(15,sim.sheathWidth*8), 217, 10, null, '#b493ef8c');
   }
   if (!gpu && sim.showParticles) {
@@ -4267,12 +4313,27 @@ function drawChamber() {
   ctx.fillStyle = metal;
   ctx.fillRect(78, 95, 564, 18);
   ellipse(360, 95, 282, 41, metal, '#8ca9bc');
-  if (sim.showCoil) {
-    for (let i = 0; i < 4; i++) {
-      ctx.lineWidth = 4;
-      ellipse(360, 91, 236 - i * 31, 31 - i * 4, null, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#ffb57f' : '#aa795c');
+  // Schematic projection of the same 3D winding, rather than independent rings.
+  const projectICP=([x,y,z])=>[360+x*2.78,95+(55-y)*2.35+z*.40];
+  function strokeICP(point,steps){
+    ctx.beginPath();
+    for(let i=0;i<=steps;i++){
+      const p=projectICP(point(i/steps));
+      if(i===0)ctx.moveTo(...p);else ctx.lineTo(...p);
     }
-    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  const discharge=sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0;
+  if(sim.showFieldLines&&discharge){
+    ctx.save();ctx.strokeStyle='#bca0ff80';ctx.lineWidth=1;
+    for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
+    ctx.restore();
+  }
+  if (sim.showCoil) {
+    ctx.save();ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';
+    ctx.strokeStyle=discharge?'#ffb57f':'#aa795c';
+    strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
+    ctx.restore();
   }
   ctx.font = '12px monospace';
   ctx.fillStyle = '#9bb2bf';

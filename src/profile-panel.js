@@ -12,7 +12,9 @@ for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id
 const profileFmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'N/A';
 function profileConfig(){
   const dynamic=new Set(['time','dt','frame','ne','ni','Te','ionEnergy','dcBias','sheathWidth','plasmaPot','floatPot','species','etchDepth','etchRate','uniformity','maskRemain','processTime','gpuTimings','fps','currentStep','stepStartTime']);
-  return Object.fromEntries(Object.entries(sim).filter(([k])=>!dynamic.has(k)));
+  const config=Object.fromEntries(Object.entries(sim).filter(([k])=>!dynamic.has(k)));
+  if(typeof teachingPresentation!=='undefined'&&teachingPresentation)config.teachingPresentation=structuredClone(teachingPresentation);
+  return config;
 }
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();

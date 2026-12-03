@@ -24,7 +24,7 @@ jobs:
           set -euo pipefail
           mkdir -p dist/evaluator dist/extracted
           cp plasma-chamber-webgpu.html dist/evaluator/
-          cp docs/PHYSICAL-EVALUATOR.md docs/PROFILING-EVALUATION.md docs/FOUNDATIONS-CONVERGENCE-001-HANDOVER.md dist/evaluator/
+          cp docs/PHYSICAL-EVALUATOR.md docs/PROFILING-EVALUATION.md docs/FOUNDATIONS-CONVERGENCE-001-HANDOVER.md docs/TEACHING-GEOMETRY-001.md docs/TEACHING-GALLERY-001.md dist/evaluator/
           node tools/profile-identity.mjs > dist/evaluator/identity.json
           (cd dist/evaluator && sha256sum plasma-chamber-webgpu.html *.md identity.json > SHA256SUMS && zip -q ../prettyPlasmaWEBGPU-v0.2-evaluator.zip *)
           (cd dist && sha256sum prettyPlasmaWEBGPU-v0.2-evaluator.zip > package.SHA256)

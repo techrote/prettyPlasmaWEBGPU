@@ -79,6 +79,10 @@ try{
   assert.ok(await run("Array.from(document.querySelectorAll(\'#teachingStepList img\')).every(i=>i.src.startsWith(\'data:image/png\'))"));
   assert.equal(await run("teachingPresentation.layers.coil"),true);
   await run("document.getElementById('teachingPresentToggle').click();true");assert.equal(await run("document.body.classList.contains('teaching-present')"),true);
+  await run("teachingApply(3);true");assert.equal(await run("document.getElementById('teachingFieldContent').parentElement.id"),'teachingFieldInset');
+  assert.equal(await run("teachingPresentation.fieldStudy"),true);
+  await run("(()=>{const el=document.getElementById('teachingFieldPlane');el.value='90';el.dispatchEvent(new Event('change'));return true;})()");
+  assert.ok(await run("teachingFieldCache.has(90)"));
   await run("document.getElementById('teachingPresentNext').click();document.getElementById('teachingPresentExit').click();teachingApply(0);true");
   assert.equal(await run("document.body.classList.contains('teaching-present')"),false);
   await run("document.getElementById('teachingNone').click();true");

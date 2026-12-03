@@ -122,7 +122,7 @@ test('v1 imports migrate to v2 with defaults; annotations round-trip and are det
   const copy=JSON.parse(run('JSON.stringify(teachingCopyStep(seedTeachingGallery().steps[0]))'));
   assert.ok(copy.annotations.length>0);copy.annotations[0].text='changed';
   assert.notEqual(gallery().steps[0].annotations[0].text,'changed');
-  for(const edit of [g=>g.steps[0].annotations.push({layer:'coil',text:'duplicate'}),g=>g.steps[0].annotations=[{layer:'unknown',text:'bad'}],g=>g.steps[0].annotations=[{layer:'coil',text:'x'.repeat(101)}],g=>g.steps[0].fieldStudy=1,g=>delete g.steps[0].annotations]){
+  for(const edit of [g=>g.steps[0].annotations.push({layer:'coil',text:'duplicate'}),g=>g.steps[0].annotations=[{layer:'unknown',text:'bad'}],g=>g.steps[0].annotations=[{layer:['coil'],text:'bad'}],g=>g.steps[0].annotations=[{layer:'coil',text:'x'.repeat(101)}],g=>g.steps[0].fieldStudy=1,g=>delete g.steps[0].annotations]){
     const g=gallery();edit(g);assert.throws(()=>validate(g));
   }
 });
@@ -140,4 +140,11 @@ test('actual winding segment field is finite, reverses with current and converge
   assert.ok(Math.hypot(...r.u.map((x,i)=>x+r.rev[i]))<1e-12);
   assert.ok(Math.hypot(...r.u.map((x,i)=>x-r.v[i]))/Math.hypot(...r.v)<.005);
   assert.equal(r.near,null);assert.ok(r.samples>200&&r.samples<=247);
+});
+
+test('all four winding sections are bounded, finite and directionally distinct',()=>{
+  const r=JSON.parse(run("JSON.stringify([0,45,90,135].map(d=>{const a=teachingFieldSamples(d*Math.PI/180);return {count:a.length,finite:a.every(p=>p.b.every(Number.isFinite)&&Number.isFinite(p.magnitude)),probe:a.find(p=>p.x===30&&p.y===45)?.b};}))"));
+  assert.ok(r.every(x=>x.count>200&&x.count<=247&&x.finite&&x.probe));
+  assert.notDeepEqual(r[0].probe,r[1].probe);
+  assert.throws(()=>run('teachingFieldSamples(.2)'));
 });

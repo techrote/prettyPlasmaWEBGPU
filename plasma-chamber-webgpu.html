@@ -250,6 +250,12 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
 .teaching-callout { position:absolute; max-width:min(180px,34vw); transform:translate(-50%,-112%); padding:4px 6px; border:1px solid #78c9c4; background:#06151eed; color:#d4f8f5; border-radius:4px; font:12px/1.3 system-ui,sans-serif; overflow-wrap:anywhere; text-align:center; }
 .teaching-callout::after { content:''; position:absolute; left:50%; top:100%; height:7px; border-left:1px solid #78c9c4; }
 #teachingFieldCanvas { width:100%; height:auto; background:#06111a; border:1px solid #294653; }
+.teaching-field-options { display:flex; flex-wrap:wrap; gap:6px; font-size:11px; }
+.teaching-field-options label { display:flex; flex-direction:column; flex:1; }
+#teachingFieldInset { display:none; }
+body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:block; position:absolute; left:8px; top:44px; z-index:3; width:min(280px,42vw); background:#091720e8; padding:6px; border:1px solid #345364; max-height:calc(100% - 48px); overflow:auto; }
+#teachingFieldInset:has(> .hidden) { display:none!important; }
+#teachingFieldInset .panel-note { font-size:10px; }
 #teachingPresentToggle,#teachingPresenter { display:none; }
 body.mode-teaching #teachingPresentToggle { display:inline-block; }
 body.mode-teaching.teaching-present #teachingPanel { display:none; }
@@ -284,6 +290,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
       <a href="#look=classic-glow&amp;rf=on" target="_blank" rel="noopener" title="Open the earlier, lit 3D chamber in a separate tab">Classic glow ↗</a>
     </div>
     <div id="teachingAnnotationOverlay" aria-label="Component annotations"></div>
+    <aside id="teachingFieldInset" aria-label="Winding field study in lecture mode"></aside>
     <div class="scene-key" aria-label="3D layer colors">
       <span style="--key:#68c7fb"><i></i>Gas flow</span><span style="--key:#ffb05e"><i></i>Ions</span>
       <span style="--key:#66f2f2"><i></i>Electrons</span><span style="--key:#cf8aff"><i></i>RF flux</span>
@@ -325,7 +332,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
     <p id="teachingRFStatus"></p><div class="teaching-actions"><button id="teachingRF">Switch RF</button></div>
     <p class="panel-note">Qualitative illustration, not a calibrated reactor. Magnetic guide loops are schematic, even when RF is off. Plasma and charged tracers require a discharge.</p>
     <div class="teaching-actions"><label><input type="checkbox" id="teachingAnimateCamera" checked> Smooth camera</label><label><input type="checkbox" id="teachingShowLabels" checked> Component labels</label></div>
-    <details id="teachingFieldPanel"><summary>WINDING FIELD STUDY</summary><label><input id="teachingFieldStudy" type="checkbox"> Show calculated cross-section for this step</label><div id="teachingFieldContent" class="hidden"><canvas id="teachingFieldCanvas" width="320" height="210" aria-label="Relative magnetic vector field in a central section of the helical winding"></canvas><p class="panel-note">Fixed positive-current reference. Arrows show projected direction; brightness shows relative magnitude. Midpoint Biot–Savart sum over the winding only. No return leads, plasma response, RF phase solution or absolute field units.</p></div></details>
+    <details id="teachingFieldPanel"><summary>WINDING FIELD STUDY</summary><label><input id="teachingFieldStudy" type="checkbox"> Show calculated cross-section for this step</label><div id="teachingFieldContent" class="hidden"><div class="teaching-field-options"><label>Section angle <select id="teachingFieldPlane"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option></select></label><label>Reference current <select id="teachingFieldPolarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label></div><canvas id="teachingFieldCanvas" width="320" height="210" aria-label="Relative magnetic vector field in a central section of the helical winding"></canvas><p class="panel-note">Fixed reference current (not live RF phase). Arrows show in-plane direction; brightness shows relative magnitude. Midpoint Biot–Savart sum over the winding only. No return leads, plasma response, RF phase solution or absolute field units.</p></div></details>
     <h3>Scene layers</h3>
     <div class="teaching-actions"><button id="teachingAll">Show all</button><button id="teachingNone">Hide all</button><button id="teachingRestore">Restore step</button></div>
     <div id="teachingLayers"></div>
@@ -344,7 +351,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
       <input id="teachingFile" type="file" accept=".json,application/json" hidden>
     </details>
   </aside>
-  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle"></h3><p id="teachingPresentText"></p></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentExit">Exit</button></aside>
+  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle"></h3><p id="teachingPresentText"></p></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentRF">RF off</button><button id="teachingPresentExit">Exit</button></aside>
   <div id="identity"><b>PLASMA CHAMBER</b><span>ICP-RIE</span><p>SILICON WAFER PROCESSING SIMULATION</p></div>
   <div id="status" role="status">Chamber ready · Canvas preview</div>
   <div id="notification" role="alert" class="hidden"></div>
@@ -3424,7 +3431,8 @@ const TEACHING_ANCHORS=Object.freeze({
   coil:[105,42,0,652,135],field:[119,40,0,687,145],gas:[42,32,0,460,155],neutral:[-35,9,0,235,222],ions:[42,-34,0,465,299],electrons:[-48,25,0,220,176],products:[-44,-39,0,230,310],volume:[0,8,0,360,225],sheath:[52,-45,0,510,330],potential:[-52,-43,0,210,328],wafer:[0,-49.4,0,360,347],etch:[35,-49.4,0,457,345]
 });
 function teachingDefaultAnnotations(step){
-  const preferred={anatomy:['top','coil','wafer'],quartz:['glass','supports'],winding:['coil'],magnetic:['coil','field'],gas:['showerhead','gas'],electron:['electrons'],plasma:['volume'],sheath:['sheath','wafer'],ions:['ions'],etch:['wafer','etch'],complete:['coil','volume','wafer']}[step.id]||[];
+  const defaults={anatomy:['top','coil','wafer'],quartz:['glass','supports'],winding:['coil'],magnetic:['coil','field'],gas:['showerhead','gas'],electron:['electrons'],plasma:['volume'],sheath:['sheath','wafer'],ions:['ions'],etch:['wafer','etch'],complete:['coil','volume','wafer']};
+  const preferred=Object.hasOwn(defaults,step.id)?defaults[step.id]:[];
   return preferred.filter(k=>step.layers[k]).map(layer=>({layer,text:TEACHING_LAYERS.find(x=>x[0]===layer)[1]}));
 }
 function teachingCameraPose(from,to,t){
@@ -3480,7 +3488,7 @@ function validateTeachingGallery(data){
     if(!TEACHING_LOOKS.includes(step.look))throw Error('Unsupported gallery look');
     const raw=legacy?teachingDefaultAnnotations(step):step.annotations,seen=new Set();
     if(!Array.isArray(raw)||raw.length>6)throw Error('At most six component annotations');
-    const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
+    const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(typeof a.layer!=='string'||!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
     const fieldStudy=legacy?step.id==='magnetic':step.fieldStudy;
     if(typeof fieldStudy!=='boolean')throw Error('Invalid field study switch');
     return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy};
@@ -3777,13 +3785,17 @@ function teachingWindingField(point,segments,polarity=1){
   }
   return [x,y,z];
 }
-function teachingFieldSamples(){
-  const segments=teachingFieldSegments(),samples=[];
+const teachingFieldCache=new Map();
+function teachingFieldSamples(angle=0){
+  const degrees=Math.round(angle*180/Math.PI);
+  if(!Number.isFinite(angle)||![0,45,90,135].includes(degrees)||Math.abs(angle-degrees*Math.PI/180)>1e-8)throw Error('Unsupported field plane');
+  if(teachingFieldCache.has(degrees))return teachingFieldCache.get(degrees);
+  const segments=teachingFieldSegments(),samples=[],c=Math.cos(angle),s=Math.sin(angle);
   for(let y=-90;y<=90;y+=15)for(let x=-135;x<=135;x+=15){
-    const b=teachingWindingField([x,y,0],segments);
-    if(b)samples.push({x,y,b,magnitude:Math.hypot(...b)});
+    const field=teachingWindingField([x*c,y,x*s],segments);
+    if(field){const b=[field[0]*c+field[2]*s,field[1],-field[0]*s+field[2]*c];samples.push({x,y,b,magnitude:Math.hypot(...field)});}
   }
-  return samples;
+  teachingFieldCache.set(degrees,samples);return samples;
 }
 
 const icpF32 = x=>x.toFixed(8);
@@ -4942,6 +4954,7 @@ function renderLoop(timestamp) {
       gpu.chamberError=error.message; gpu.chamber=null; showRenderer();
     } else gpu?.useCanvas(error.message);
   }
+  if(teachingPendingThumb&&performance.now()>teachingPendingThumb.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';}
   teachingPositionAnnotations(chamber);
   if (timestamp - lastReadout > 200) {
     updateUI();teachingRFReadout();
@@ -6312,7 +6325,8 @@ function teachingRequestThumbnail(){
 }
 function teachingFinishThumbnail(source,kind){
   const request=teachingPendingThumb;if(!request)return;
-  if(!teachingPresentation||performance.now()>request.deadline||teachingGallery.steps[teachingIndex].id!==request.id||teachingSignature(teachingPresentation)!==request.sig){teachingPendingThumb=null;return;}
+  if(!teachingPresentation||teachingGallery.steps[teachingIndex].id!==request.id||teachingSignature(teachingPresentation)!==request.sig){teachingPendingThumb=null;return;}
+  if(performance.now()>request.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';return;}
   teachingPendingThumb=null;
   try{
     const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d');
@@ -6320,7 +6334,9 @@ function teachingFinishThumbnail(source,kind){
     const scale=Math.min(180/source.width,120/source.height),w=source.width*scale,h=source.height*scale;
     ctx.drawImage(source,(180-w)/2,(120-h)/2,w,h);
     // A completely empty/constant frame is not a successful capture.
-    const pixels=ctx.getImageData(0,0,180,120).data;
+    const left=Math.ceil((180-w)/2),top=Math.ceil((120-h)/2),right=Math.floor((180+w)/2),bottom=Math.floor((120+h)/2);
+    if(right<=left||bottom<=top)throw Error('Render size unavailable');
+    const pixels=ctx.getImageData(left,top,right-left,bottom-top).data;
     let lo=255,hi=0;
     for(let i=0;i<pixels.length;i+=4){const v=Math.max(pixels[i],pixels[i+1],pixels[i+2]);lo=Math.min(lo,v);hi=Math.max(hi,v);}
     if(hi-lo<8)throw Error('Empty or unavailable render; use the 2D preview');
@@ -6336,13 +6352,14 @@ function teachingFieldRender(){
   if(on)teachEl('teachingFieldPanel').open=true;
   if(!on||teachingFieldDrawn)return;
   const ctx=teachEl('teachingFieldCanvas').getContext('2d');
-  const samples=teachingFieldSamples(),ref=Math.max(...samples.map(p=>p.magnitude)),px=x=>160+x*1.03,py=y=>105-y*1.03;
+  const angle=Number(teachEl('teachingFieldPlane').value)*Math.PI/180,sign=Number(teachEl('teachingFieldPolarity').value);
+  const samples=teachingFieldSamples(angle),ref=Math.max(...samples.map(p=>p.magnitude)),px=x=>160+x*1.03,py=y=>105-y*1.03;
   ctx.fillStyle='#07151f';ctx.fillRect(0,0,320,210);
   ctx.strokeStyle='#345365';ctx.lineWidth=1;
   ctx.beginPath();ctx.moveTo(px(0),py(-95));ctx.lineTo(px(0),py(95));ctx.moveTo(px(-140),py(0));ctx.lineTo(px(140),py(0));ctx.stroke();
   for(const p of samples){
     const [bx,by]=p.b,mag=Math.hypot(bx,by);if(mag<1e-10)continue;
-    const dx=bx/mag,dy=-by/mag,x=px(p.x),y=py(p.y);
+    const dx=sign*bx/mag,dy=-sign*by/mag,x=px(p.x),y=py(p.y);
     const length=4+4*Math.sqrt(p.magnitude/ref),alpha=.25+.75*Math.sqrt(p.magnitude/ref);
     ctx.strokeStyle='rgba(124,219,255,'+alpha+')';ctx.beginPath();
     ctx.moveTo(x-dx*length*.5,y-dy*length*.5);ctx.lineTo(x+dx*length*.5,y+dy*length*.5);
@@ -6351,7 +6368,7 @@ function teachingFieldRender(){
   }
   // Mark exact intersections of the helical centreline with z=0.
   ctx.fillStyle='#df9962';
-  for(let k=1;k<=8;k++){const t=(k*Math.PI-ICP_WINDING.startAngle)/(2*Math.PI*ICP_WINDING.turns),p=icpFrame(t).center;ctx.beginPath();ctx.arc(px(p[0]),py(p[1]),3,0,2*Math.PI);ctx.fill();}
+  for(let k=-1;k<=9;k++){const t=(angle+k*Math.PI-ICP_WINDING.startAngle)/(2*Math.PI*ICP_WINDING.turns);if(t<0||t>1)continue;const p=icpFrame(t).center;ctx.beginPath();ctx.arc(px(p[0]*Math.cos(angle)+p[2]*Math.sin(angle)),py(p[1]),3,0,2*Math.PI);ctx.fill();}
   teachingFieldDrawn=true;
 }
 function teachingRenderAnnotations(){
@@ -6387,6 +6404,7 @@ function teachingPresent(value){
   document.body.classList.toggle('teaching-present',teachingPresenting);
   teachEl('teachingPresentToggle').setAttribute('aria-pressed',String(teachingPresenting));
   teachEl('teachingPresentToggle').textContent=teachingPresenting?'Exit presentation':'Present lesson';
+  (teachingPresenting?teachEl('teachingFieldInset'):teachEl('teachingFieldPanel')).append(teachEl('teachingFieldContent'));
   resizeView();teachingHistoryReset();
 }
 function teachingPresentReadout(){
@@ -6409,6 +6427,7 @@ function teachingSyncRenderer(){
 function teachingRFReadout(){
   if(!teachingPresentation)return;
   teachEl('teachingRF').textContent=sim.rfOn?'Switch RF off':'Switch RF on';
+  teachEl('teachingPresentRF').textContent=sim.rfOn?'RF on · switch off':'RF off · switch on';
   const backend=visible3D()?'3D WebGPU':'2D schematic — camera/relief/potential/clouds/FX are 3D only';
   teachEl('teachingRFStatus').textContent=(sim.rfOn?'RF on':'RF off')+' · '+(sim.ne>0?'discharge active':'no discharge')+' · '+backend;
 }
@@ -6509,7 +6528,7 @@ function initTeachingUI(){
     const row=document.createElement('div');row.className='teaching-layer';
     const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.layer=key;
     label.append(input,labelText);teachingInputs.set(key,input);
-    input.onchange=()=>{teachingPresentation.layers[key]=input.checked;teachingHistoryReset();};
+    input.onchange=()=>{teachingPresentation.layers[key]=input.checked;teachingHistoryReset();teachingLastAnnotationFrame=-1;};
     const solo=document.createElement('button');solo.type='button';solo.textContent='Solo';solo.setAttribute('aria-label','Solo '+labelText);solo.dataset.solo=key;solo.onclick=()=>teachingSetLayers([key]);
     row.append(label,solo);teachEl('teachingLayers').append(row);
   }
@@ -6522,6 +6541,8 @@ function initTeachingUI(){
   teachEl('teachingResetThumb').onclick=()=>{teachingPendingThumb=null;teachingLiveThumbs.delete(teachingGallery.steps[teachingIndex].id);teachingRenderList();};
   teachEl('teachingPresentToggle').onclick=()=>teachingPresent(!teachingPresenting);
   teachEl('teachingPresentExit').onclick=()=>teachingPresent(false);
+  teachEl('teachingPresentRF').onclick=()=>{teachEl('toggleRF').click();teachingRFReadout();};
+  for(const id of ['teachingFieldPlane','teachingFieldPolarity'])teachEl(id).onchange=()=>{teachingFieldDrawn=false;teachingFieldRender();};
   teachEl('teachingPresentPrev').onclick=()=>teachingApply(teachingIndex-1);
   teachEl('teachingPresentNext').onclick=()=>teachingApply(teachingIndex+1);
   teachEl('presentationMode').onchange=e=>teachingSetMode(e.target.value);

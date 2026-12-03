@@ -112,3 +112,39 @@ test('actual 2D renderer suppresses only the overlay draw during teaching and re
   assert.deepEqual(frames.map(f=>f.draws),[model.particleCount,0,model.particleCount,0]);
   assert.ok(frames.every(f=>f.dispatches===Math.ceil(model.particleCount/64)&&f.particleUpdates===model.particleCount));
 });
+
+// Version-2 lesson instrumentation: legacy migration, bounded annotations,
+// deterministic camera motion, reorder identity and winding-only field reference.
+test('v1 imports migrate to v2 with defaults; annotations round-trip and are detached',()=>{
+  const current=gallery(),legacy=structuredClone(current);legacy.schema='prettyplasma.gallery/1';
+  for(const step of legacy.steps){delete step.annotations;delete step.fieldStudy;}
+  assert.deepEqual(validate(legacy),current);
+  const copy=JSON.parse(run('JSON.stringify(teachingCopyStep(seedTeachingGallery().steps[0]))'));
+  assert.ok(copy.annotations.length>0);copy.annotations[0].text='changed';
+  assert.notEqual(gallery().steps[0].annotations[0].text,'changed');
+  for(const edit of [g=>g.steps[0].annotations.push({layer:'coil',text:'duplicate'}),g=>g.steps[0].annotations=[{layer:'unknown',text:'bad'}],g=>g.steps[0].annotations=[{layer:['coil'],text:'bad'}],g=>g.steps[0].annotations=[{layer:'coil',text:'x'.repeat(101)}],g=>g.steps[0].fieldStudy=1,g=>delete g.steps[0].annotations]){
+    const g=gallery();edit(g);assert.throws(()=>validate(g));
+  }
+});
+test('camera interpolates the shortest yaw path, preserves endpoints and projects finite clip coordinates',()=>{
+  const r=JSON.parse(run("JSON.stringify([teachingCameraPose([6.2,.1,300,0],[.1,.3,180,20],0),teachingCameraPose([6.2,.1,300,0],[.1,.3,180,20],.5),teachingCameraPose([6.2,.1,300,0],[.1,.3,180,20],1),teachingProjectPoint([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],[0,0,.5]),teachingProjectPoint([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1],[2,0,.5])])"));
+  assert.deepEqual(r[0],[6.2,.1,300,0]);assert.ok(r[1][0]>6.2&&r[1][0]<6.4);assert.equal(r[1][2],240);assert.deepEqual(r[2],[.1,.3,180,20]);assert.deepEqual(r[3],[.5,.5]);assert.equal(r[4],null);
+});
+test('drag reorder preserves stable IDs and rejects foreign or same-step targets',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const g=seedTeachingGallery();return [teachingMoveStep(g.steps,'anatomy','magnetic').map(s=>s.id),g.steps.map(s=>s.id),teachingMoveStep(g.steps,'missing','magnetic'),teachingMoveStep(g.steps,'anatomy','anatomy')];})())"));
+  assert.equal(r[0][3],'anatomy');assert.equal(r[1][0],'anatomy');assert.equal(new Set(r[0]).size,11);assert.equal(r[2],null);assert.equal(r[3],null);
+});
+test('actual winding segment field is finite, reverses with current and converges away from copper',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const a=teachingFieldSegments(96),b=teachingFieldSegments(192),p=[0,42,0],u=teachingWindingField(p,a),v=teachingWindingField(p,b),rev=teachingWindingField(p,a,-1);return {n:a.length,u,v,rev,near:teachingWindingField(icpFrame(.5).center,a),samples:teachingFieldSamples().length};})())"));
+  assert.equal(r.n,384);assert.ok(r.u.every(Number.isFinite));assert.ok(Math.abs(r.u[1])>0);
+  assert.ok(Math.hypot(...r.u.map((x,i)=>x+r.rev[i]))<1e-12);
+  assert.ok(Math.hypot(...r.u.map((x,i)=>x-r.v[i]))/Math.hypot(...r.v)<.005);
+  assert.equal(r.near,null);assert.ok(r.samples>200&&r.samples<=247);
+});
+
+test('all four winding sections are bounded, finite and directionally distinct',()=>{
+  const r=JSON.parse(run("JSON.stringify([0,45,90,135].map(d=>{const a=teachingFieldSamples(d*Math.PI/180);return {count:a.length,finite:a.every(p=>p.b.every(Number.isFinite)&&Number.isFinite(p.magnitude)),probe:a.find(p=>p.x===30&&p.y===45)?.b};}))"));
+  assert.ok(r.every(x=>x.count>200&&x.count<=247&&x.finite&&x.probe));
+  assert.notDeepEqual(r[0].probe,r[1].probe);
+  assert.throws(()=>run('teachingFieldSamples(.2)'));
+});

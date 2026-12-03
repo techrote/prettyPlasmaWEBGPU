@@ -207,6 +207,39 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
   .proc-cloud-window { width: calc(100vw - 8px); min-width: 300px; }
   .proc-cloud-param { grid-template-columns: 115px minmax(65px,1fr) 54px; }
 }
+
+/* Teaching layout is an independent presentation, not a rewrite of window positions. */
+#presentationMode { min-width:105px; }
+#teachingPanel { display:none; position:absolute; left:8px; top:calc(var(--bar-height,40px) + 8px); bottom:50px; width:min(360px,38vw); padding:12px; overflow:auto; z-index:12; background:#091720; border:1px solid #345364; font-size:12px; line-height:1.4; }
+body.mode-teaching #teachingPanel { display:block; }
+body.mode-teaching #viewport { left:calc(min(360px,38vw) + 16px); }
+body.mode-teaching .window, body.mode-teaching #dock, body.mode-teaching .global-stack, body.mode-teaching #uiSettingsMenu, body.mode-teaching .header-number, body.mode-teaching #layoutReset, body.mode-teaching #hidePanels, body.mode-teaching #openFX, body.mode-teaching .view-tools a, body.mode-teaching #exportProject, body.mode-teaching #importProject { display:none!important; }
+body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #dock button:not([data-window="vizPanel"]):not([data-window="turbPanel"]) { display:none!important; }
+#teachingPanel h2 { font-size:17px; color:#a8fff1; margin:0 0 4px; }
+#teachingPanel h3 { font-size:13px; margin:13px 0 5px; }
+#teachingPanel p { margin:6px 0; }
+#teachingPanel button,#teachingPanel select,#teachingPanel input,#teachingPanel textarea { font-size:12px; min-height:30px; }
+#teachingPanel input[type=checkbox] { min-height:0; width:17px; height:17px; }
+#teachingPanel textarea { width:100%; min-height:65px; resize:vertical; color:var(--fg); background:#04121b; border:1px solid #345364; }
+#teachingPanel input[type=text],#teachingPanel select { width:100%; }
+.teaching-actions { display:flex; flex-wrap:wrap; gap:5px; margin:5px 0; }
+.teaching-actions button { flex:1; }
+#teachingLayers { display:grid; gap:3px; }
+.teaching-layer { display:flex; justify-content:space-between; align-items:center; gap:5px; border-bottom:1px solid #18333f; }
+.teaching-layer label { display:flex; align-items:center; gap:6px; }
+.teaching-layer button { min-width:43px; }
+#teachingStepList { display:flex; gap:5px; overflow-x:auto; padding:4px 0; }
+.teaching-thumb { display:flex; flex-direction:column; align-items:flex-start; min-width:100px; max-width:100px; gap:4px; text-align:left; }
+.teaching-thumb[aria-current=true] { border-color:#72e8de; color:#a8fff1; }
+.teaching-schematic { display:grid; grid-template-columns:repeat(5,1fr); gap:2px; width:100%; }
+.teaching-schematic i { height:5px; background:#26404b; }
+.teaching-schematic i.on { background:#74d5c6; }
+#teachingStatus,#teachingRFStatus { font-size:11px; color:#adc8d2; }
+#teachingDescription { white-space:pre-wrap; overflow-wrap:anywhere; }
+@media(max-width:720px){
+ body.mode-teaching #viewport { left:8px; bottom:calc(48dvh + 50px); }
+ #teachingPanel { top:auto; bottom:50px; height:46dvh; width:calc(100vw - 16px); box-sizing:border-box; }
+}
 </style>
 </head>
 <body>
@@ -241,6 +274,7 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
       <select id="globalPreset" aria-label="Chamber effect preset"></select>
       <button id="resetFX" title="Clear temporal and feedback images without changing the process">Clear history</button>
     </div>
+    <label for="presentationMode" class="header-number" style="display:flex">MODE</label><select id="presentationMode" aria-label="Presentation mode"><option value="laboratory">Laboratory</option><option value="teaching">Teaching</option><option value="creative">Creative</option></select>
     <nav id="dock" aria-label="WINDOW CONTROLS"></nav>
     <span class="bar-spacer"></span>
     <details id="uiSettingsMenu" class="ui-menu"><summary>UI SETTINGS</summary><div><label class="check-row"><input id="tooltipsEnabled" type="checkbox" checked> TOOLTIPS</label><label class="check-row"><input id="highDPI" type="checkbox"> HIGH DPI</label><label class="check-row"><input id="showStats" type="checkbox" checked> GPU STATS</label></div></details>
@@ -250,6 +284,30 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
     <button id="capture">PNG</button>
   </div>
 
+  <aside id="teachingPanel" aria-label="Teaching gallery">
+    <h2>Plasma fundamentals</h2>
+    <p id="teachingStatus" role="status">Presentation only · process continues</p>
+    <label for="teachingSelect">Lesson step</label><select id="teachingSelect"></select>
+    <div id="teachingStepList" aria-label="Lesson thumbnails (schematic layer indicators)"></div>
+    <div class="teaching-actions"><button id="teachingPrev">◀ Previous</button><button id="teachingNext">Next ▶</button></div>
+    <h3 id="teachingTitle"></h3><p id="teachingDescription"></p>
+    <p id="teachingRFStatus"></p><div class="teaching-actions"><button id="teachingRF">Switch RF</button></div>
+    <p class="panel-note">Qualitative illustration, not a calibrated reactor. Magnetic guide loops are schematic, even when RF is off. Plasma and charged tracers require a discharge.</p>
+    <h3>Scene layers</h3>
+    <div class="teaching-actions"><button id="teachingAll">Show all</button><button id="teachingNone">Hide all</button><button id="teachingRestore">Restore step</button></div>
+    <div id="teachingLayers"></div>
+    <details open><summary>EDIT AND ARRANGE GALLERY</summary>
+      <p class="panel-note">Orbit, zoom or isolate layers, then save the working view. Navigation reloads the saved step. Layer indicators are schematic thumbnails.</p>
+      <label for="teachingEditTitle">Title</label><input type="text" id="teachingEditTitle" maxlength="96">
+      <label for="teachingEditDescription">Explanation</label><textarea id="teachingEditDescription" maxlength="1200"></textarea>
+      <label for="teachingEditNotes">Teacher notes</label><textarea id="teachingEditNotes" maxlength="1200"></textarea>
+      <label for="teachingLook">Optical preset override</label><select id="teachingLook"><option value="inherit">Laboratory look</option><option>Chamber spectrum</option><option>Classic glow</option></select>
+      <div class="teaching-actions"><button id="teachingSave">Save step</button><button id="teachingCapture">Capture as new</button><button id="teachingDuplicate">Duplicate saved</button></div>
+      <div class="teaching-actions"><button id="teachingUp">Move earlier</button><button id="teachingDown">Move later</button><button id="teachingDelete">Delete step</button></div>
+      <div class="teaching-actions"><button id="teachingExport">Export gallery</button><button id="teachingImport">Import gallery</button></div>
+      <input id="teachingFile" type="file" accept=".json,application/json" hidden>
+    </details>
+  </aside>
   <div id="identity"><b>PLASMA CHAMBER</b><span>ICP-RIE</span><p>SILICON WAFER PROCESSING SIMULATION</p></div>
   <div id="status" role="status">Chamber ready · Canvas preview</div>
   <div id="notification" role="alert" class="hidden"></div>
@@ -3307,11 +3365,83 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
 // The wafer, chamber fittings, particle transport and field geometry share one
 // world space. SceneAux uses exactly the visible opaque surfaces, so a glass
 // wall transmits the plasma while the chuck occludes it.
+// plasma-teaching-core:start
+// The gallery owns presentation data only; never serialize it as process state.
+const TEACHING_SCHEMA='prettyplasma.gallery/1';
+const TEACHING_LIMIT=64;
+const TEACHING_LAYERS=Object.freeze([
+  ['base','Lower flange'],['chuck','Wafer chuck'],['top','Upper flange / fasteners'],
+  ['showerhead','Showerhead'],['supports','Support bars'],['glass','Quartz envelope'],
+  ['coil','ICP winding'],['field','Magnetic guide loops'],['gas','Gas flow'],
+  ['neutral','Neutral tracers'],['ions','Ion tracers'],['electrons','Electron tracers'],['products','Etch-product tracers'],
+  ['volume','Plasma volume'],['sheath','Sheath boundary'],['potential','Potential contours (3D)'],
+  ['wafer','Wafer'],['etch','Etch relief (3D)'],['clouds','Artistic clouds (3D)'],['optics','Optical effects (3D)']
+].map(x=>Object.freeze(x)));
+const TEACHING_KEYS=Object.freeze(TEACHING_LAYERS.map(x=>x[0]));
+const TEACHING_LOOKS=Object.freeze(['inherit','Chamber spectrum','Classic glow']);
+let teachingPresentation=null;
+function teachingMask(keys){return Object.fromEntries(TEACHING_KEYS.map(k=>[k,keys.includes(k)]));}
+function teachingVisible(key,legacy=true){return teachingPresentation?teachingPresentation.layers[key]===true:legacy;}
+function teachingOrbit(){return teachingPresentation?.orbit??sim.orbit;}
+function teachingRecord(v,keys,label){
+  if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==keys.length||keys.some(k=>!Object.hasOwn(v,k)))throw Error('Invalid '+label+' fields');
+}
+function teachingText(v,max,required=false){
+  if(typeof v!=='string'||v.length>max||(required&&!v.trim()))throw Error('Invalid gallery text');
+  return v;
+}
+function validateTeachingGallery(data){
+  teachingRecord(data,['schema','title','steps'],'gallery');
+  if(data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
+  if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
+  const ids=new Set();
+  const steps=data.steps.map(step=>{
+    teachingRecord(step,['id','title','description','notes','layers','orbit','look'],'step');
+    if(typeof step.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(step.id)||ids.has(step.id))throw Error('Invalid or duplicate step ID');
+    ids.add(step.id);
+    teachingRecord(step.layers,TEACHING_KEYS,'layer');
+    if(TEACHING_KEYS.some(k=>typeof step.layers[k]!=='boolean'))throw Error('Layer flags must be boolean');
+    const o=step.orbit;
+    if(!Array.isArray(o)||o.length!==4||!o.every(Number.isFinite)||Math.abs(o[0])>Math.PI*2+.01||Math.abs(o[1])>1.35||o[2]<64||o[2]>750||Math.abs(o[3])>180)throw Error('Invalid camera pose');
+    if(!TEACHING_LOOKS.includes(step.look))throw Error('Unsupported gallery look');
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),look:step.look};
+  });
+  return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
+}
+function teachingPose(orbit){
+  const o=orbit.slice();o[0]=((o[0]%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return o;
+}
+function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),look:step.look};}
+function teachingNextId(gallery){
+  const ids=new Set(gallery.steps.map(s=>s.id));let i=1;
+  while(ids.has('step-'+i))i++;
+  return 'step-'+i;
+}
+function seedTeachingGallery(){
+  const anatomy=['base','chuck','top','showerhead','supports','glass','wafer','coil'];
+  const defs=[
+    ['anatomy','Chamber anatomy','The chamber holds a low-pressure gas. The wafer sits on the chuck below the source.',anatomy,'chamber'],
+    ['quartz','Quartz and support structure','The dielectric envelope separates the external winding from the gas. Supports and flanges hold the chamber.', ['base','top','supports','glass'],'chamber'],
+    ['winding','Continuous ICP winding','Follow the single copper helix between its two terminals. RF current generates an alternating magnetic field.', ['coil','glass'],'fields'],
+    ['magnetic','Magnetic circulation','Small loops encircle the local conductor and larger loops surround the winding bundle. These are geometric teaching guides, not calculated magnetic field lines or induced electric-field lines.', ['coil','field'],'fields'],
+    ['gas','Gas injection','Gas enters through the showerhead and moves towards the exhaust. The visible paths are illustrative, not CFD streamlines.', ['showerhead','glass','gas','neutral'],'chamber'],
+    ['electron','Electrons and ionisation','RF excitation can energise electrons, which may ionise neutral gas. Switch RF on to observe the illustrative charged tracers.', ['coil','field','neutral','electrons'],'plasma'],
+    ['plasma','Bulk plasma','The glowing volume represents the discharge qualitatively. It is not a measured electron-density map.', ['glass','volume','electrons','ions','neutral'],'plasma'],
+    ['sheath','Sheath and wafer bias','Near the wafer a sheath separates the plasma bulk from the surface. Bias can influence ion energy; the contours are qualitative.', ['wafer','chuck','sheath','potential','ions'],'sheath'],
+    ['ions','Ion transport','Ions can accelerate through the sheath towards the wafer. Orange traces represent illustrative ions, not resolved individual trajectories.', ['wafer','ions','sheath'],'particles'],
+    ['etch','Wafer interaction and etching','Ion bombardment and reactive species can modify the surface. Etch relief is exaggerated; the current model is not a predictive fabrication recipe.', ['wafer','etch','ions','products','sheath'],'wafer'],
+    ['complete','Complete reactor','Combine the hardware, gas, plasma, sheath and surface. Optical effects are separate from physical quantities.',TEACHING_KEYS,'chamber']
+  ];
+  return validateTeachingGallery({schema:TEACHING_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),look:'inherit'}))});
+}
+// plasma-teaching-core:end
+
 const chamberUniforms = /* wgsl */ `
 struct View {
   vp: mat4x4f, eye: vec4f, right: vec4f, up: vec4f, forward: vec4f,
   plasma: vec4f, mixGas: vec4f, wafer: vec4f, clock: vec4f,
-  grade: vec4f, screen: vec4f, overlays: vec4f, ions: vec4f, tint: vec4f, material:vec4f
+  grade: vec4f, screen: vec4f, overlays: vec4f, ions: vec4f, tint: vec4f, material:vec4f,
+  tracerVisibility:vec4f, teaching:vec4f
 }
 @group(0) @binding(0) var<uniform> u: View;
 struct LayerOut { @location(0) radiance:vec4f, @location(1) layers:vec4f }
@@ -3504,9 +3634,9 @@ struct LightSprite { @builtin(position) clip:vec4f,@location(0) uv:vec2f,@locati
   if(kind==3u){color=vec3f(.29,1.40,.65);}
   let brightness=.16+1.7*pow(random(i+37u),8.);
   let strike=select(1.,1.+1.2*exp(-abs(p.pos.y+48.)*.2)*u.ions.x,kind==1u);
-  let shown=select(1.,u.material.z,kind==1u);
+  let shown=u.tracerVisibility[min(kind,3u)];
   return LightSprite(u.vp*vec4f(pos,1.),corner,color*brightness*strike*shown,
-                     vec2f(select(0.,shown,kind==1u),select(0.,1.,kind==0u)));
+                     vec2f(select(0.,shown,kind==1u),select(0.,shown,kind==0u)));
 }
 @fragment fn sparkle(s:LightSprite)->LayerOut{
   let falloff=exp(-3.7*dot(s.uv,s.uv));
@@ -3580,7 +3710,7 @@ fn path(i:u32,t:f32)->vec3f {
   var width=.28;var col=mix(vec3f(.08,.58,1.15),vec3f(.3,1.,1.),u.mixGas.w);
   var wave=pow(.5+.5*cos(TAU*(t*2.1-u.eye.w*(.35+u.plasma.w*.9))),8.);
   if(i<16u){col*=u.plasma.w*(.13+1.85*wave);width+=wave*.24;}
-  else if(i<40u){wave=.5+.5*cos(t*TAU*2.-u.clock.x+f32(i));col=vec3f(.69,.19,1.25)*u.plasma.x*(.15+1.2*wave*wave);width=select(.30+.35*wave,.18+.12*wave,i<32u);}
+  else if(i<40u){wave=.5+.5*cos(t*TAU*2.-u.clock.x+f32(i));col=vec3f(.69,.19,1.25)*max(u.plasma.x,u.teaching.x*.65)*(.15+1.2*wave*wave);width=select(.30+.35*wave,.18+.12*wave,i<32u);}
   else{col=mix(vec3f(.15,.87,1.03),vec3f(.61,.29,1.),f32(i-40u)/7.)*(.28+u.plasma.y*.72);width=.25;}
   return Ribbon(u.vp*vec4f(pos+normal*side*width,1.),vec2f(select(0.,1.,i<16u),select(0.,1.,i>=16u&&i<40u)),side,col);
 }
@@ -3611,13 +3741,14 @@ struct Pixel { @builtin(position) clip:vec4f, @location(0) uv:vec2f }
 `;
 
 function chamberGeometry() {
-  const vertices = [], ranges = [];
+  const vertices = [], ranges = [], teachingParts = [];
   const tau = Math.PI * 2;
   function part(name, build) {
     const start = vertices.length / 7;
     build();
     ranges.push({ name, start, count: vertices.length / 7 - start });
   }
+  function teachingPart(name,build){const start=vertices.length/7;build();teachingParts.push({name,start,count:vertices.length/7-start});}
   // Lathe a section in radius/height coordinates. Each profile edge gets its
   // own normal so machined bevels and flat faces have distinct highlights.
   function lathe(profile, material, segments = 96, x = 0, z = 0) {
@@ -3639,18 +3770,23 @@ function chamberGeometry() {
     lathe(Array.from({length:9},(_,i)=>[r+tube*Math.cos(i*tau/8),y+tube*Math.sin(i*tau/8)]),m);
   }
   part('body', () => {
-    lathe([[0,-70],[90,-70],[99,-67],[101,-64],[101,-60],[98,-58],[77,-58],[74,-54],[0,-54]],0);
-    lathe([[74,-59],[74,-53],[72,-51],[0,-51]],1);
-    torus(99,-63,.65,1); torus(99,-60.3,.48,4);
-    lathe([[77,55],[95,55],[101,57],[101,61],[99,64],[76,64],[75,62],[75,56],[77,55]],0);
-    lathe([[0,54],[76,54],[78,56],[0,56]],6);
-    torus(100.4,59,.68,1); torus(77,63.5,.55,4);
-    for(let j=0;j<16;j++) {
-      const a=tau*j/16, c=Math.cos(a), s=Math.sin(a);
-      lathe([[0,63.8],[2.5,63.8],[2.5,65.3],[1.8,65.8],[0,65.8]],1,6,89*c,89*s);
-      lathe([[2.6,54],[2.6,50.5],[1.6,50],[1.4,54]],0,12,57*c,57*s);
-      if(j%4===0) lathe([[2,-59],[2,55]],0,12,97*c,97*s);
-    }
+    teachingPart('base',()=>{
+      lathe([[0,-70],[90,-70],[99,-67],[101,-64],[101,-60],[98,-58],[77,-58],[74,-54],[0,-54]],0);
+      torus(99,-63,.65,1); torus(99,-60.3,.48,4);
+    });
+    teachingPart('chuck',()=>lathe([[74,-59],[74,-53],[72,-51],[0,-51]],1));
+    teachingPart('top',()=>{
+      lathe([[77,55],[95,55],[101,57],[101,61],[99,64],[76,64],[75,62],[75,56],[77,55]],0);
+      torus(100.4,59,.68,1); torus(77,63.5,.55,4);
+      for(let j=0;j<16;j++){const a=tau*j/16;lathe([[0,63.8],[2.5,63.8],[2.5,65.3],[1.8,65.8],[0,65.8]],1,6,89*Math.cos(a),89*Math.sin(a));}
+    });
+    teachingPart('showerhead',()=>{
+      lathe([[0,54],[76,54],[78,56],[0,56]],6);
+      for(let j=0;j<16;j++){const a=tau*j/16;lathe([[2.6,54],[2.6,50.5],[1.6,50],[1.4,54]],0,12,57*Math.cos(a),57*Math.sin(a));}
+    });
+    teachingPart('supports',()=>{
+      for(let j=0;j<4;j++){const a=tau*j/4;lathe([[2,-59],[2,55]],0,12,97*Math.cos(a),97*Math.sin(a));}
+    });
   });
   part('coil', () => {
     // Sweep one continuous conductor, with no overlapping ring/vertical link.
@@ -3681,7 +3817,7 @@ function chamberGeometry() {
     lathe([[95,-58],[95,55]],5);
     lathe([[0,62],[75,62]],5);
   });
-  return {vertices:new Float32Array(vertices),ranges};
+  return {vertices:new Float32Array(vertices),ranges,teachingParts};
 }
 
 const fullStack = Object.freeze({
@@ -3724,8 +3860,8 @@ const viewPoses = {
   chamber:[.62,.35,326,0], wafer:[.5,.27,165,-48], plasma:[.82,.10,215,3],
   sheath:[.51,.13,180,-40], particles:[1.1,.04,170,5], fields:[.51,.28,264,22]
 };
-function selectedStack() {
-  const demo = XenoField.KINETIC_DEMOS[sim.fxPreset];
+function selectedStack(name=sim.fxPreset,overrides=sim.fxOverrides) {
+  const demo = XenoField.KINETIC_DEMOS[name];
   const defaults = {...XenoField.DEFAULTS, sceneMode:'mesh', textureBudgetMB:320, maxRenderMP:3,
     depthNear:130,depthFar:480,volumeSize:188,volumeOffsetY:0,volumeColor:'936CFF'};
   if (demo) {
@@ -3737,8 +3873,8 @@ function selectedStack() {
     defaults.temporalEnabled = defaults.temporalSamples !== 'off';
     defaults.textureBudgetMB = 320;
     defaults.maxRenderMP = 3;
-  } else Object.assign(defaults, chamberLooks[sim.fxPreset] || lookPresets[sim.fxPreset] || fullStack);
-  return Object.assign(defaults,sim.fxOverrides);
+  } else Object.assign(defaults, chamberLooks[name] || lookPresets[name] || fullStack);
+  return Object.assign(defaults,overrides);
 }
 
 function mixHex(a,b,t) {
@@ -3818,6 +3954,7 @@ class ChamberRenderer3D {
     this.hits=PlasmaProfile.allocate(d,'buffer',{label:'ion hits per wafer cell',size:64*64*4,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
     this.impact=PlasmaProfile.allocate(d,'buffer',{label:'wafer excitation and integrated dose',size:64*64*8,usage:GPUBufferUsage.STORAGE|GPUBufferUsage.COPY_DST});
     const mesh=chamberGeometry(); this.opaqueRanges=mesh.ranges.filter(p=>p.name!=='glass');
+    this.teachingRanges=[...mesh.teachingParts,...this.opaqueRanges.filter(p=>p.name!=='body')];
     this.glassRange=mesh.ranges.find(p=>p.name==='glass');
     this.meshBuffer=PlasmaProfile.allocate(d,'buffer',{label:'reactor solid geometry',size:mesh.vertices.byteLength,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
     d.queue.writeBuffer(this.meshBuffer,0,mesh.vertices);
@@ -3902,8 +4039,10 @@ class ChamberRenderer3D {
     this.impactsClearPending=true;
   }
   settings() {
-    const s={...this.base};
-    if(sim.fxTarget!=='preset'){
+    const look=teachingPresentation?.look;
+    if(look&&look!=='inherit'&&this.teachingLook!==look){this.teachingLook=look;this.teachingBase=selectedStack(look,{});}
+    const s={...(look&&look!=='inherit'?this.teachingBase:this.base)};
+    if(sim.fxTarget!=='preset'&&(!look||look==='inherit')){
       for(const key of ['depthMask','distortionMask','feedbackMask','positiveMask','darkMask','colourMask']) s[key]=sim.fxTarget;
     }
     const power=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? clamp(sim.icpPower/1200,0,2.5) : 0;
@@ -3936,7 +4075,16 @@ class ChamberRenderer3D {
       procCloudLightSteps:sim.turbLight,procCloudShadowDark:sim.turbShadow,procCloudSunIntensity:sim.turbSun,
       procCloudEditActive:sim.turbEditMode,procCloudShowBounds:sim.turbEditMode,procCloudWindSpeed:sim.turbTempFreq*.13,
       paused:!sim.turbAnimate});
-    if(!sim.fxEnabled||!this.kinetic){
+    if(teachingPresentation){
+      // Presentation switches do not affect power, transport, or wafer accumulation.
+      s.volumeEnabled=teachingVisible('volume')&&power>0&&!!this.kinetic;
+      s.procCloudEnabled=teachingVisible('clouds')&&power>0&&!!this.kinetic;
+      s.procCloudEditActive=false;s.procCloudShowBounds=false;
+      if(!teachingVisible('optics')||!this.kinetic){
+        for(const key of Object.keys(fxSwitches))if(key!=='volumeEnabled'&&key!=='procCloudEnabled')s[key]=false;
+        s.temporalSamples='off';s.kineticDebug='final';s.maskEnabled=false;
+      }
+    }else if(!sim.fxEnabled||!this.kinetic){
       for(const key of Object.keys(fxSwitches)) s[key]=false;
       s.temporalSamples='off';s.kineticDebug='final';s.maskEnabled=false;
     }
@@ -3972,7 +4120,7 @@ class ChamberRenderer3D {
     this.readGroup=this.device.createBindGroup({layout:this.readLayout,entries:[{binding:1,resource:{buffer:this.particles}}]});
   }
   updateCamera(s,dt,count) {
-    const [yaw,pitch,dist,focus]=sim.orbit;
+    const [yaw,pitch,dist,focus]=teachingOrbit();
     const aspect=this.width/this.height, distance=dist/Math.min(1,aspect);
     const eye=[Math.sin(yaw)*Math.cos(pitch)*distance,focus+Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance];
     const forward=[-eye[0]/distance,(focus-eye[1])/distance,-eye[2]/distance];
@@ -3990,10 +4138,12 @@ class ChamberRenderer3D {
       sim.time*(1+sim.biasFreq*.16),this.kinetic?.time??sim.time,dt,count,
       sim.lutHue*Math.PI/180,sim.lutSat,sim.gamma,sim.exposure,
       this.width,this.height,sim.trailLength,sim.lutContrast,
-      +sim.showEtchProfile,+sim.showTemp,+sim.showPotential,+sim.showDensity,
+      +teachingVisible('etch',sim.showEtchProfile),+sim.showTemp,+teachingVisible('potential',sim.showPotential),+sim.showDensity,
       sim.ionEnergy/150,sim.running&&sim.etchRate>0?1:0,sim.sheathWidth,0,
       ...[0,2,4].map(i=>parseInt(s.volumeColor.slice(i,i+2),16)/255),sim.turbEnabled?sim.turbDensity:0],32);
     a.set([+(s.textureFilter==='manual32'),({oxide:1.4,nitride:3.2,pr:.3,amorphous_c:4.6})[sim.maskType]||0,+sim.showIons,+(sim.fxPreset===classicGlowName)],68);
+    a.set(['neutral','ions','electrons','products'].map(k=>+teachingVisible(k,sim.showParticles&&(k!=='ions'||sim.showIons))),72);
+    a.set([+(!!teachingPresentation&&teachingVisible('field')),0,0,0],76);
     a.set([-.41,.85,.33],136);
     this.device.queue.writeBuffer(this.buffer,0,a);
   }
@@ -4022,8 +4172,8 @@ class ChamberRenderer3D {
   drawOpaque(pass,auxiliary) {
     pass.setPipeline(auxiliary?this.auxPipeline:this.pipelines[this.sampleCount].opaque);
     pass.setBindGroup(0,this.sceneGroup);pass.setVertexBuffer(0,this.meshBuffer);
-    for(const p of this.opaqueRanges){
-      if((p.name==='wafer'&&!sim.showWafer)||(p.name==='coil'&&!sim.showCoil)) continue;
+    for(const p of (teachingPresentation?this.teachingRanges:this.opaqueRanges)){
+      if(!teachingVisible(p.name,p.name==='wafer'?sim.showWafer:p.name==='coil'?sim.showCoil:true)) continue;
       PlasmaProfile.draw(pass,p.count,1,p.start);
     }
   }
@@ -4059,14 +4209,17 @@ class ChamberRenderer3D {
     this.drawOpaque(pass,false);
     const pipelines=this.pipelines[this.sampleCount];
     pass.setPipeline(pipelines.paths);pass.setBindGroup(0,this.cameraGroup);
-    if(sim.showGasFlow&&totalFlow()>0) PlasmaProfile.draw(pass,130,16);
-    if(sim.showFieldLines&&this.power>0) PlasmaProfile.draw(pass,130,24,0,16);
-    if(sim.showSheath&&this.power>0) PlasmaProfile.draw(pass,130,sim.showPotential?7:2,0,40);
-    if(sim.showParticles){
+    if(teachingVisible('gas',sim.showGasFlow)&&totalFlow()>0) PlasmaProfile.draw(pass,130,16);
+    if(teachingVisible('field',sim.showFieldLines)&&(this.power>0||teachingPresentation)) PlasmaProfile.draw(pass,130,24,0,16);
+    if(teachingPresentation){
+      if(this.power>0&&teachingVisible('sheath'))PlasmaProfile.draw(pass,130,2,0,40);
+      if(this.power>0&&teachingVisible('potential'))PlasmaProfile.draw(pass,130,5,0,42);
+    }else if(sim.showSheath&&this.power>0) PlasmaProfile.draw(pass,130,sim.showPotential?7:2,0,40);
+    if(teachingPresentation?['neutral','ions','electrons','products'].some(k=>teachingVisible(k)):sim.showParticles){
       pass.setPipeline(pipelines.tracers);pass.setBindGroup(0,this.cameraGroup);pass.setBindGroup(1,this.readGroup);PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
     }
     pass.setPipeline(pipelines.glass);pass.setBindGroup(0,this.sceneGroup);pass.setVertexBuffer(0,this.meshBuffer);
-    PlasmaProfile.draw(pass,this.glassRange.count,1,this.glassRange.start);pass.end();
+    if(teachingVisible('glass'))PlasmaProfile.draw(pass,this.glassRange.count,1,this.glassRange.start);pass.end();
     const result=this.kinetic?.afterScene(encoder,s)||this.hdr;
     if(result!==this.displayTexture){
       this.displayTexture=result;
@@ -4258,13 +4411,18 @@ function drawChamber() {
   for (const [at, color] of [[0,'#243b49'], [.09,'#a9bdcb'], [.19,'#405766'], [.47,'#162331'], [.77,'#576b7b'], [.93,'#a5b9c7'], [1,'#283d4b']]) {
     metal.addColorStop(at, color);
   }
-  ctx.fillStyle = '#081522';
-  ctx.fillRect(79, 103, 562, 257);
-  ctx.strokeStyle = '#547382';
-  ctx.strokeRect(79, 103, 562, 257);
-  ellipse(360, 361, 282, 44, metal, '#5f7b89');
-  ellipse(360, 352, 278, 36, '#14232f', '#809aa8');
-  if (sim.showWafer) {
+  if(teachingVisible('glass')){
+    ctx.fillStyle='#081522';ctx.fillRect(79,103,562,257);
+    ctx.strokeStyle='#547382';ctx.strokeRect(79,103,562,257);
+  }
+  if(teachingVisible('base'))ellipse(360,361,282,44,metal,'#5f7b89');
+  if(teachingVisible('chuck'))ellipse(360,352,teachingPresentation?218:278,36,'#14232f','#809aa8');
+  if(teachingPresentation&&teachingVisible('supports')){
+    ctx.save();ctx.strokeStyle='#a0b4c0';ctx.lineWidth=5;
+    for(const x of [90,270,450,630]){ctx.beginPath();ctx.moveTo(x,107);ctx.lineTo(x,351);ctx.stroke();}
+    ctx.restore();
+  }
+  if (teachingVisible('wafer',sim.showWafer)) {
     const silicon = ctx.createLinearGradient(145, 324, 567, 374);
     silicon.addColorStop(0, '#778ca7');
     silicon.addColorStop(.35, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#86f2e8' : '#bac7d1');
@@ -4283,7 +4441,7 @@ function drawChamber() {
     ctx.stroke();
     ctx.restore();
   }
-  if (sim.showGasFlow && totalFlow()>0) {
+  if (teachingVisible('gas',sim.showGasFlow) && totalFlow()>0) {
     ctx.save(); ctx.setLineDash([3,7]);
     ctx.lineDashOffset=-sim.time*Math.sqrt(totalFlow()/170)*16;
     ctx.strokeStyle='#5ab6f052';
@@ -4294,15 +4452,24 @@ function drawChamber() {
     }
     ctx.restore();
   }
-  if (sim.ne>0) {
+  if (sim.ne>0&&teachingVisible('volume')) {
     const glow = ctx.createRadialGradient(360, 238, 8, 360, 238, 250);
     glow.addColorStop(0, '#9483fa63');
     glow.addColorStop(.55, '#5444be42');
     glow.addColorStop(1, '#2daed700');
     ellipse(360, 228, 270, 117, glow);
-    if (sim.showSheath) ellipse(360, 331-Math.min(15,sim.sheathWidth*8), 217, 10, null, '#b493ef8c');
   }
-  if (!gpu && sim.showParticles) {
+  if(sim.ne>0&&teachingVisible('sheath',sim.showSheath))ellipse(360,331-Math.min(15,sim.sheathWidth*8),217,10,null,'#b493ef8c');
+  if(teachingPresentation){
+    // The untyped GPU 2D overlay cannot isolate species. Draw a bounded schematic instead.
+    const active=sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0;
+    const kinds=['neutral','ions','electrons','products'],colors=['#7693a2','#e9b679','#66f2f2','#74f3af'];
+    for(let i=1;i<=(active?360:85);i++){
+      const k=active?i%4:0;if(!teachingVisible(kinds[k]))continue;
+      const x=100+(i*83.13%519)+7*Math.sin(sim.time+i),y=130+(i*17.9+sim.time*(7+i%30))%187;
+      ctx.fillStyle=colors[k];ctx.fillRect(x,y,1.5,1.5);
+    }
+  }else if (!gpu && sim.showParticles) {
     for (let i = 1; i <= ((sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? 360 : 85); i++) {
       const x = 100 + (i * 83.13 % 519) + 7 * Math.sin(sim.time + i);
       const y = 130 + (i * 17.9 + sim.time * (7 + i % 30)) % 187;
@@ -4310,9 +4477,10 @@ function drawChamber() {
       ctx.fillRect(x, y, 1.5, 1.5);
     }
   }
-  ctx.fillStyle = metal;
-  ctx.fillRect(78, 95, 564, 18);
-  ellipse(360, 95, 282, 41, metal, '#8ca9bc');
+  if(teachingVisible('top')){ctx.fillStyle=metal;ctx.fillRect(78,95,564,18);ellipse(360,95,282,41,metal,'#8ca9bc');}
+  if(teachingPresentation&&teachingVisible('showerhead')){
+    ellipse(360,119,212,14,'#334653','#8ca9bc');ctx.fillStyle='#5e8393';for(let i=0;i<12;i++)ctx.fillRect(148+i*38,119,5,6);
+  }
   // Schematic projection of the same 3D winding, rather than independent rings.
   const projectICP=([x,y,z])=>[360+x*2.78,95+(55-y)*2.35+z*.40];
   function strokeICP(point,steps){
@@ -4324,12 +4492,12 @@ function drawChamber() {
     ctx.stroke();
   }
   const discharge=sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0;
-  if(sim.showFieldLines&&discharge){
+  if(teachingVisible('field',sim.showFieldLines)&&(discharge||teachingPresentation)){
     ctx.save();ctx.strokeStyle='#bca0ff80';ctx.lineWidth=1;
     for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
     ctx.restore();
   }
-  if (sim.showCoil) {
+  if (teachingVisible('coil',sim.showCoil)) {
     ctx.save();ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.strokeStyle=discharge?'#ffb57f':'#aa795c';
     strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
@@ -4337,8 +4505,8 @@ function drawChamber() {
   }
   ctx.font = '12px monospace';
   ctx.fillStyle = '#9bb2bf';
-  ctx.fillText('ICP SOURCE', 79, 39);
-  ctx.fillText(`${sim.waferSize} mm Si  /  ${sim.etchDepth.toFixed(4)} µm`, 79, 435);
+  if(teachingVisible('coil'))ctx.fillText('ICP SOURCE',79,39);
+  if(teachingVisible('wafer',true))ctx.fillText(`${sim.waferSize} mm Si${teachingVisible('etch')?'  /  '+sim.etchDepth.toFixed(4)+' µm':''}`,79,435);
 }
 
 function resizeView() {
@@ -4460,7 +4628,7 @@ async function makeParticleRenderer(device, format) {
         view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
         clearValue: { r: 0, g: 0, b: 0, a: 0 }
       }] });
-      if (sim.showParticles) {
+      if (!teachingPresentation&&sim.showParticles) {
         pass.setPipeline(render); pass.setBindGroup(0, drawGroup); PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
       }
       pass.end();
@@ -4483,10 +4651,10 @@ function showRenderer() {
   document.getElementById('view2d').setAttribute('aria-pressed', sim.dimension === '2d');
   const fxInfo = document.getElementById('fxInfo');
   if (!gpu) { fxInfo.textContent = '2D preview · XenoField requires WebGPU'; return; }
-  document.getElementById('orbitHint').textContent=sim.turbEditMode?'Drag to edit cloud':'Drag to orbit · Scroll to zoom';
+  document.getElementById('orbitHint').textContent=!teachingPresentation&&sim.turbEditMode?'Drag to edit cloud':'Drag to orbit · Scroll to zoom';
   let detail = '2D cross-section';
   if (chamber) {
-    detail = !sim.fxEnabled ? '3D · FX bypassed' : chamber.kinetic ? '3D · XenoField 4.4b' :
+    detail = !teachingVisible('optics',sim.fxEnabled) ? '3D · FX bypassed' : chamber.kinetic ? '3D · XenoField 4.4b' :
       chamber.effectWarning ? '3D · Base HDR' : '3D · Preparing XenoField effects';
     if (chamber.effectWarning) detail += ' · '+chamber.effectWarning;
   } else if (sim.dimension === '3d') {
@@ -4656,7 +4824,7 @@ function renderLoop(timestamp) {
     } else gpu?.useCanvas(error.message);
   }
   if (timestamp - lastReadout > 200) {
-    updateUI();
+    updateUI();teachingRFReadout();
     lastReadout = timestamp;
   }
   requestAnimationFrame(renderLoop);
@@ -5186,6 +5354,7 @@ document.getElementById('view2d').onclick=()=>setDimension('2d');
 document.getElementById('view3d').onclick=()=>setDimension('3d');
 document.getElementById('openFX').onclick=()=>toggleWindow('vizPanel');
 function resetView() {
+  if(teachingPresentation){teachingPresentation.orbit=[...viewPoses.chamber];return;}
   document.getElementById('viewMode').value=sim.viewMode='chamber';
   sim.orbit=[...viewPoses.chamber];
 }
@@ -5388,7 +5557,7 @@ for(const tool of ['Move','Scale','Rotate']) document.getElementById('turbTool'+
     };
   }
 });
-function zoom(factor){sim.orbit[2]=clamp(sim.orbit[2]*factor,64,750);}
+function zoom(factor){const o=teachingOrbit();o[2]=clamp(o[2]*factor,64,750);}
 let orbitGesture=null;
 canvas3D.addEventListener('pointerdown',e=>{
   if(e.button!==0 || orbitGesture) return;
@@ -5398,8 +5567,8 @@ canvas3D.addEventListener('pointermove',e=>{
   if(orbitGesture?.id!==e.pointerId)return;
   const dx=e.clientX-orbitGesture.x,dy=e.clientY-orbitGesture.y;
   orbitGesture.x=e.clientX;orbitGesture.y=e.clientY;
-  if(!sim.turbEditMode){
-    sim.orbit[0]-=dx*.007;sim.orbit[1]=clamp(sim.orbit[1]+dy*.006,-1.35,1.35);return;
+  if(teachingPresentation||!sim.turbEditMode){
+    const o=teachingOrbit();o[0]-=dx*.007;o[1]=clamp(o[1]+dy*.006,-1.35,1.35);return;
   }
   const vector=sim.cloudTool==='move'?sim.cloudPosition:sim.cloudTool==='rotate'?sim.cloudRotation:sim.cloudScale;
   for(const [i,axis] of ['x','y','z'].entries()){
@@ -5412,10 +5581,11 @@ canvas3D.addEventListener('pointermove',e=>{
 canvas3D.addEventListener('lostpointercapture',()=>orbitGesture=null);
 canvas3D.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-500,500)*.0012));},{passive:false});
 canvas3D.addEventListener('keydown',e=>{
+  const o=teachingOrbit();
   switch(e.key){
-    case 'ArrowLeft':sim.orbit[0]-=.12;break;case 'ArrowRight':sim.orbit[0]+=.12;break;
-    case 'ArrowUp':sim.orbit[1]=clamp(sim.orbit[1]+.08,-1.35,1.35);break;
-    case 'ArrowDown':sim.orbit[1]=clamp(sim.orbit[1]-.08,-1.35,1.35);break;
+    case 'ArrowLeft':o[0]-=.12;break;case 'ArrowRight':o[0]+=.12;break;
+    case 'ArrowUp':o[1]=clamp(o[1]+.08,-1.35,1.35);break;
+    case 'ArrowDown':o[1]=clamp(o[1]-.08,-1.35,1.35);break;
     case '+':case '=':zoom(.9);break;case '-':zoom(1.1);break;case 'Home':resetView();break;
     default:return;
   } e.preventDefault();
@@ -5649,7 +5819,9 @@ for(const id of ['profileDetail','profileTimestamps'])document.getElementById(id
 const profileFmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):'N/A';
 function profileConfig(){
   const dynamic=new Set(['time','dt','frame','ne','ni','Te','ionEnergy','dcBias','sheathWidth','plasmaPot','floatPot','species','etchDepth','etchRate','uniformity','maskRemain','processTime','gpuTimings','fps','currentStep','stepStartTime']);
-  return Object.fromEntries(Object.entries(sim).filter(([k])=>!dynamic.has(k)));
+  const config=Object.fromEntries(Object.entries(sim).filter(([k])=>!dynamic.has(k)));
+  if(typeof teachingPresentation!=='undefined'&&teachingPresentation)config.teachingPresentation=structuredClone(teachingPresentation);
+  return config;
 }
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
@@ -5983,6 +6155,140 @@ for(const option of document.getElementById('gasRecipe').options){
   if(['sio2','sin','pr_strip','clean'].includes(option.value))
     option.textContent+=' · VISUAL ONLY';
 }
+// plasma-teaching-ui:start
+let teachingGallery=seedTeachingGallery(),teachingIndex=0,teachingImportGeneration=0;
+let presentationMode='laboratory';
+const teachEl=id=>document.getElementById(id);
+const teachingInputs=new Map();
+function teachingHistoryReset(){
+  const graph=gpu?.chamber?.kinetic;
+  if(graph){graph.temporal?.reset(null,'teaching presentation changed');graph.historyValid=false;graph.previousImageValid=false;}
+}
+function teachingRFReadout(){
+  if(!teachingPresentation)return;
+  teachEl('teachingRF').textContent=sim.rfOn?'Switch RF off':'Switch RF on';
+  const backend=visible3D()?'3D WebGPU':'2D schematic — camera/relief/potential/clouds/FX are 3D only';
+  teachEl('teachingRFStatus').textContent=(sim.rfOn?'RF on':'RF off')+' · '+(sim.ne>0?'discharge active':'no discharge')+' · '+backend;
+}
+function teachingRenderLayers(){
+  for(const [key,input] of teachingInputs)input.checked=teachingPresentation.layers[key];
+}
+function teachingSetLayers(keys){
+  teachingPresentation.layers=teachingMask(keys);
+  teachingRenderLayers();teachingHistoryReset();
+}
+function teachingRenderList(){
+  const select=teachEl('teachingSelect'),list=teachEl('teachingStepList');
+  select.replaceChildren();list.replaceChildren();
+  teachingGallery.steps.forEach((step,i)=>{
+    const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+step.title;select.append(opt);
+    const thumb=document.createElement('button');thumb.type='button';thumb.className='teaching-thumb';thumb.setAttribute('aria-current',String(i===teachingIndex));thumb.setAttribute('aria-label','Step '+(i+1)+': '+step.title);
+    const glyph=document.createElement('span');glyph.className='teaching-schematic';glyph.setAttribute('aria-hidden','true');
+    for(const key of TEACHING_KEYS){const dot=document.createElement('i');dot.classList.toggle('on',step.layers[key]);glyph.append(dot);}
+    const title=document.createElement('span');title.textContent=(i+1)+'. '+step.title;thumb.append(glyph,title);thumb.onclick=()=>teachingApply(i);list.append(thumb);
+  });
+  select.value=String(teachingIndex);
+  teachEl('teachingPrev').disabled=teachEl('teachingUp').disabled=teachingIndex===0;
+  teachEl('teachingNext').disabled=teachEl('teachingDown').disabled=teachingIndex===teachingGallery.steps.length-1;
+  teachEl('teachingDelete').disabled=teachingGallery.steps.length===1;
+  teachEl('teachingCapture').disabled=teachEl('teachingDuplicate').disabled=teachingGallery.steps.length>=TEACHING_LIMIT;
+}
+function teachingApply(index){
+  if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length)return;
+  teachingIndex=index;
+  const step=teachingGallery.steps[index];
+  teachingPresentation=teachingCopyStep(step);
+  teachEl('teachingTitle').textContent=step.title;
+  teachEl('teachingDescription').textContent=step.description;
+  teachEl('teachingEditTitle').value=step.title;
+  teachEl('teachingEditDescription').value=step.description;
+  teachEl('teachingEditNotes').value=step.notes;
+  teachEl('teachingLook').value=step.look;
+  teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;
+  teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
+  teachingRenderLayers();teachingRenderList();teachingRFReadout();teachingHistoryReset();
+}
+function teachingSetMode(mode){
+  if(!['laboratory','teaching','creative'].includes(mode))return;
+  if(mode!==presentationMode)teachingImportGeneration++;
+  presentationMode=mode;
+  document.body.classList.toggle('mode-teaching',mode==='teaching');
+  document.body.classList.toggle('mode-creative',mode==='creative');
+  teachEl('presentationMode').value=mode;
+  if(mode==='teaching'){if(!teachingPresentation)teachingApply(teachingIndex);}
+  else{teachingPresentation=null;teachingHistoryReset();if(mode==='creative'&&teachEl('vizPanel').style.display==='none')toggleWindow('vizPanel');}
+  resizeView();showRenderer();teachingRFReadout();
+}
+function teachingWorkingStep(id){
+  return {id,title:teachEl('teachingEditTitle').value.trim(),description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
+    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingPresentation.orbit),look:teachingPresentation.look};
+}
+function teachingCommit(steps,index){
+  // Validation precedes all live gallery changes; only presentation data is accepted.
+  const next=validateTeachingGallery({schema:TEACHING_SCHEMA,title:teachingGallery.title,steps});
+  teachingGallery=next;teachingApply(index);
+}
+function teachingEdit(action){
+  try{
+    const steps=teachingGallery.steps.slice(),i=teachingIndex,current=steps[i];let target=i;
+    if(action==='save')steps[i]=teachingWorkingStep(current.id);
+    else if(action==='capture'){
+      if(steps.length>=TEACHING_LIMIT)throw Error('Gallery is full');
+      steps.splice(i+1,0,teachingWorkingStep(teachingNextId(teachingGallery)));target=i+1;
+    }else if(action==='duplicate'){
+      if(steps.length>=TEACHING_LIMIT)throw Error('Gallery is full');
+      const copy=structuredClone(current);copy.id=teachingNextId(teachingGallery);copy.title=(copy.title.slice(0,89)+' copy');steps.splice(i+1,0,copy);target=i+1;
+    }else if(action==='up'||action==='down'){
+      target=i+(action==='up'?-1:1);if(target<0||target>=steps.length)return;
+      [steps[i],steps[target]]=[steps[target],steps[i]];
+    }else if(action==='delete'){
+      if(steps.length<=1)return;steps.splice(i,1);target=Math.min(i,steps.length-1);
+    }else return;
+    teachingCommit(steps,target);showNotification('Gallery step updated');
+  }catch(e){teachEl('teachingStatus').textContent='Gallery edit rejected: '+e.message;}
+}
+function initTeachingUI(){
+  for(const [key,labelText] of TEACHING_LAYERS){
+    const row=document.createElement('div');row.className='teaching-layer';
+    const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.layer=key;
+    label.append(input,labelText);teachingInputs.set(key,input);
+    input.onchange=()=>{teachingPresentation.layers[key]=input.checked;teachingHistoryReset();};
+    const solo=document.createElement('button');solo.type='button';solo.textContent='Solo';solo.setAttribute('aria-label','Solo '+labelText);solo.dataset.solo=key;solo.onclick=()=>teachingSetLayers([key]);
+    row.append(label,solo);teachEl('teachingLayers').append(row);
+  }
+  teachEl('presentationMode').onchange=e=>teachingSetMode(e.target.value);
+  teachEl('teachingSelect').onchange=e=>teachingApply(Number(e.target.value));
+  teachEl('teachingPrev').onclick=()=>teachingApply(teachingIndex-1);
+  teachEl('teachingNext').onclick=()=>teachingApply(teachingIndex+1);
+  teachEl('teachingAll').onclick=()=>teachingSetLayers(TEACHING_KEYS);
+  teachEl('teachingNone').onclick=()=>teachingSetLayers([]);
+  teachEl('teachingRestore').onclick=()=>teachingApply(teachingIndex);
+  teachEl('teachingRF').onclick=()=>{teachEl('toggleRF').click();teachingRFReadout();};
+  teachEl('teachingLook').onchange=e=>{if(TEACHING_LOOKS.includes(e.target.value)){teachingPresentation.look=e.target.value;teachingHistoryReset();}};
+  for(const [id,action] of [['teachingSave','save'],['teachingCapture','capture'],['teachingDuplicate','duplicate'],['teachingUp','up'],['teachingDown','down'],['teachingDelete','delete']])teachEl(id).onclick=()=>teachingEdit(action);
+  teachEl('teachingExport').onclick=()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(teachingGallery,null,2)],{type:'application/json'})),a=document.createElement('a');
+    a.href=url;a.download='plasma-teaching-gallery.json';a.click();URL.revokeObjectURL(url);
+  };
+  teachEl('teachingImport').onclick=()=>teachEl('teachingFile').click();
+  teachEl('teachingFile').onchange=async e=>{
+    const file=e.target.files?.[0];e.target.value='';if(!file)return;
+    const generation=++teachingImportGeneration;
+    try{
+      if(file.size>524288)throw Error('Gallery exceeds 512 KiB');
+      const next=validateTeachingGallery(JSON.parse(await file.text()));
+      if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
+      teachingGallery=next;teachingApply(0);showNotification('Gallery imported');
+    }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}
+  };
+  document.addEventListener('keydown',e=>{
+    if(!teachingPresentation||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.target===canvas3D||e.target.closest?.('input,textarea,select,button,[contenteditable]'))return;
+    if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();teachingApply(teachingIndex+(e.key==='PageDown'?1:-1));}
+  });
+}
+// plasma-teaching-ui:end
+
+initTeachingUI();
 syncUIFromSim();
 syncVisualUI();
 resizeView();

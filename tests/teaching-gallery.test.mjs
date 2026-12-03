@@ -51,7 +51,7 @@ test('renderer species masks are display only and teaching guides can be shown w
   assert.match(shader,/u\.tracerVisibility\[min\(kind,3u\)\]/);
   assert.doesNotMatch(shader.slice(shader.indexOf('fn advance'),shader.indexOf('struct LightSprite')),/tracerVisibility|teachingVisible/);
   assert.match(guide,/max\(u\.plasma\.x,u\.teaching\.x\*\.65\)/);
-  assert.match(html,/if\(!teachingPresentation&&sim\.showParticles\)/);
+  // The 2D route is exercised by the actual renderer command test below.
 });
 
 // Actual process model and teaching render settings: no duplicated physics.
@@ -85,4 +85,30 @@ test('actual compositor settings separate bulk plasma and optical display; teach
     return JSON.stringify([a.volumeEnabled,a.procCloudEnabled,a.depthEnabled,b.volumeEnabled,b.depthEnabled,dim,cam,teachingDimension(),before===JSON.stringify(sim)]);
   })()`));
   assert.deepEqual(result,[true,false,false,false,true,'2d',2,'3d',true]);
+});
+
+test('actual 2D renderer suppresses only the overlay draw during teaching and restores it afterwards',async()=>{
+  const model=JSON.parse(run('JSON.stringify(initialSim)'));
+  model.rfOn=true;model.ne=1e10;model.showParticles=true;
+  const frames=[];let frame;
+  const profile={
+    allocate(_device,_kind,desc){return {size:desc.size};},destroy(){},
+    encoder(){frame={draws:0,dispatches:0,particleUpdates:0};return frame;},
+    beginPass(){return {setPipeline(){},setBindGroup(){},end(){}};},
+    dispatch(_pass,n){frame.dispatches+=n;},draw(_pass,_verts,n){frame.draws+=n;},
+    count(_enc,key,n){if(key==='particleUpdates')frame.particleUpdates+=n;},
+    submit(){frames.push(frame);}
+  };
+  const device={createShaderModule(){return {};},async createComputePipelineAsync(){return {getBindGroupLayout(){return {};}};},
+    async createRenderPipelineAsync(){return {getBindGroupLayout(){return {};}};},createBindGroup(){return {};},queue:{writeBuffer(){}}};
+  const context={getCurrentTexture(){return {createView(){return {};}};}};
+  const api=new Function('sim','PlasmaProfile','GPUBufferUsage','clamp','totalFlow',
+    'let teachingPresentation=null;\n'+sourcePart('const particleShader =','function visible3D()')+
+    '\nreturn {makeParticleRenderer,setTeaching(v){teachingPresentation=v;}};')(
+    model,profile,{UNIFORM:1,COPY_DST:2,STORAGE:4},(x,a,b)=>Math.max(a,Math.min(b,x)),()=>Object.values(model.flows).reduce((a,b)=>a+b,0));
+  const renderer=await api.makeParticleRenderer(device,'bgra8unorm');
+  renderer.draw(context,1/60);api.setTeaching({});renderer.draw(context,1/60);
+  api.setTeaching(null);renderer.draw(context,1/60);model.showParticles=false;renderer.draw(context,1/60);
+  assert.deepEqual(frames.map(f=>f.draws),[model.particleCount,0,model.particleCount,0]);
+  assert.ok(frames.every(f=>f.dispatches===Math.ceil(model.particleCount/64)&&f.particleUpdates===model.particleCount));
 });

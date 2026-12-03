@@ -102,10 +102,30 @@ test('no etch is accumulated with zero power during an active process',()=>{
   assert.equal(m.sim.etchDepth,0);assert.equal(m.sim.etchRate,0);
 });
 test('visible chamber looks and inherited demonstrations resolve',()=>{
-  assert.match(html,/chamberLooks\[sim\.fxPreset\] \|\| lookPresets\[sim\.fxPreset\]/);
+  // Run the actual embedded vendor and named-look resolver, rather than match
+  // the spelling of a parameterized function's source.
+  const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  const app=scripts.findIndex(s=>s.includes('const sim = {'));
+  assert.ok(app>=4);
+  const ctx=vm.createContext({console,performance,structuredClone,atob});
+  for(let i=0;i<app;i++)vm.runInContext(scripts[i],ctx);
+  vm.runInContext(between('const sim = {','const preview ='),ctx);
+  const run=expr=>vm.runInContext(expr,ctx);
   for(const name of ['Chamber spectrum','Classic glow','Plasma aurora','Ion storm',
-    'Deep trench etch','Neon nebula','VOXEL SPRAY'])
-    assert.ok(html.includes("'"+name+"'")||html.includes('"'+name+'"'),name);
+    'Deep trench etch','Neon nebula','VOXEL SPRAY']){
+    assert.equal(run('Object.hasOwn(chamberLooks,'+JSON.stringify(name)+')||Object.hasOwn(lookPresets,'+JSON.stringify(name)+')||Object.hasOwn(XenoField.KINETIC_DEMOS,'+JSON.stringify(name)+')'),true,name);
+    assert.ok(run('selectedStack('+JSON.stringify(name)+',{}).volumeEnabled'),name);
+  }
+  assert.equal(run("selectedStack('Plasma aurora',{}).volumeColor"),'00FFB3');
+  assert.equal(run("selectedStack('Ion storm',{}).volumeColor"),'FF6B35');
+  assert.equal(run("selectedStack('Classic glow',{}).maskSourceA"),'surface-energy');
+  assert.equal(run("selectedStack('VOXEL SPRAY',{}).volumeSize"),188);
+  assert.equal(run("selectedStack('VOXEL SPRAY',{}).volumeSource"),run("XenoField.KINETIC_DEMOS['VOXEL SPRAY'].settings.volumeSource ?? XenoField.DEFAULTS.volumeSource"));
+  run("sim.fxPreset='Ion storm';sim.fxOverrides={volumeEnabled:false}");
+  const before=run('JSON.stringify(sim)');
+  assert.equal(run('selectedStack().volumeEnabled'),false);
+  assert.equal(run("selectedStack('Chamber spectrum',{}).volumeEnabled"),true);
+  assert.equal(run('JSON.stringify(sim)'),before,'teaching look must not mutate laboratory state');
 });
 const validSource=between('const PROJECT_SCHEMA=','// Export/Import');
 const validateProject=new Function('initialSim','lookNames','viewPoses','XenoField',

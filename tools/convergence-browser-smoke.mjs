@@ -75,7 +75,12 @@ try{
   const before=await run("JSON.stringify({orbit:sim.orbit,dimension:sim.dimension,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})");
   await run("(()=>{const m=document.getElementById('presentationMode');m.value='teaching';m.dispatchEvent(new Event('change'));return true;})()");
   assert.equal(await run("teachingGallery.steps.length"),11);
+  assert.equal(await run("document.querySelectorAll(\'#teachingStepList img\').length"),11);
+  assert.ok(await run("Array.from(document.querySelectorAll(\'#teachingStepList img\')).every(i=>i.src.startsWith(\'data:image/png\'))"));
   assert.equal(await run("teachingPresentation.layers.coil"),true);
+  await run("document.getElementById('teachingPresentToggle').click();true");assert.equal(await run("document.body.classList.contains('teaching-present')"),true);
+  await run("document.getElementById('teachingPresentNext').click();document.getElementById('teachingPresentExit').click();teachingApply(0);true");
+  assert.equal(await run("document.body.classList.contains('teaching-present')"),false);
   await run("document.getElementById('teachingNone').click();true");
   assert.equal(await run("Object.values(teachingPresentation.layers).some(Boolean)"),false);
   assert.deepEqual(await run(`(()=>{const calls={stroke:0,fill:0,fillRect:0,fillText:0},saved={};
@@ -89,6 +94,9 @@ try{
   await run("document.getElementById('teachingEditTitle').value='Solo coil';document.getElementById('teachingCapture').click();true");
   assert.equal(await run("teachingGallery.steps.length"),12);
   assert.equal(await run("teachingGallery.steps[teachingIndex].title"),'Solo coil');
+  await run("document.getElementById('teachingAnnotationLayer').value='coil';document.getElementById('teachingAnnotationText').value='Continuous winding';document.getElementById('teachingAnnotationAdd').click();document.getElementById('teachingSave').click();true");
+  assert.equal(await run("teachingGallery.steps[teachingIndex].annotations.find(a=>a.layer==='coil').text"),'Continuous winding');
+  await run("document.getElementById('teachingLiveThumb').click();true");await until(()=>run("teachingLiveThumbs.has(teachingGallery.steps[teachingIndex].id)"));
   await run("document.getElementById('teachingUp').click();document.getElementById('teachingDuplicate').click();true");
   assert.equal(await run("teachingGallery.steps.length"),13);
   await run("document.getElementById('teachingDelete').click();true");
@@ -97,7 +105,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/1');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/2');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].layers.coil='yes';
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));

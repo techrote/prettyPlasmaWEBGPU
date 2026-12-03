@@ -240,6 +240,34 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
  body.mode-teaching #viewport { left:8px; bottom:calc(48dvh + 50px); }
  #teachingPanel { top:auto; bottom:50px; height:46dvh; width:calc(100vw - 16px); box-sizing:border-box; }
 }
+
+/* TEACHING-INSTRUMENT-002: bounded thumbnails, callouts and lecture view. */
+.teaching-thumb { min-width:132px; max-width:132px; overflow-wrap:anywhere; }
+.teaching-thumb img { width:120px; height:80px; object-fit:contain; background:#06111a; border:1px solid #294653; }
+.teaching-thumb small { font-size:10px; color:#b1c9d4; }
+.teaching-thumb.drag-over { outline:2px solid #a8fff1; }
+#teachingAnnotationOverlay { position:absolute; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
+.teaching-callout { position:absolute; max-width:min(180px,34vw); transform:translate(-50%,-112%); padding:4px 6px; border:1px solid #78c9c4; background:#06151eed; color:#d4f8f5; border-radius:4px; font:12px/1.3 system-ui,sans-serif; overflow-wrap:anywhere; text-align:center; }
+.teaching-callout::after { content:''; position:absolute; left:50%; top:100%; height:7px; border-left:1px solid #78c9c4; }
+#teachingFieldCanvas { width:100%; height:auto; background:#06111a; border:1px solid #294653; }
+#teachingPresentToggle,#teachingPresenter { display:none; }
+body.mode-teaching #teachingPresentToggle { display:inline-block; }
+body.mode-teaching.teaching-present #teachingPanel { display:none; }
+body.mode-teaching.teaching-present #viewport { left:8px; bottom:150px; }
+body.mode-teaching.teaching-present #teachingPresenter { position:absolute; display:flex; gap:12px; align-items:center; left:8px; right:8px; bottom:48px; height:94px; z-index:12; background:#091720; border:1px solid #345364; padding:10px; box-sizing:border-box; }
+#teachingPresenter > div { flex:1; min-width:0; max-height:100%; overflow:auto; }
+#teachingPresenter h3 { color:#a8fff1; font-size:16px; margin:0 0 3px; }
+#teachingPresenter p { font:13px/1.4 system-ui,sans-serif; margin:0; white-space:pre-wrap; overflow-wrap:anywhere; }
+#teachingPresenter button { min-height:32px; }
+#teachingAnnotationList { display:grid; gap:4px; }
+.teaching-annotation-row { display:flex; align-items:center; gap:6px; overflow-wrap:anywhere; }
+.teaching-annotation-row span { flex:1; min-width:0; }
+#teachingPanel details { margin-bottom:7px; }
+@media(max-width:720px){
+ .teaching-callout { font-size:10px; max-width:120px; }
+ body.mode-teaching.teaching-present #teachingPresenter { height:110px; gap:5px; padding:6px; }
+ body.mode-teaching.teaching-present #viewport { bottom:166px; }
+}
 </style>
 </head>
 <body>
@@ -255,6 +283,7 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
       <button id="openFX">XenoField FX</button>
       <a href="#look=classic-glow&amp;rf=on" target="_blank" rel="noopener" title="Open the earlier, lit 3D chamber in a separate tab">Classic glow ↗</a>
     </div>
+    <div id="teachingAnnotationOverlay" aria-label="Component annotations"></div>
     <div class="scene-key" aria-label="3D layer colors">
       <span style="--key:#68c7fb"><i></i>Gas flow</span><span style="--key:#ffb05e"><i></i>Ions</span>
       <span style="--key:#66f2f2"><i></i>Electrons</span><span style="--key:#cf8aff"><i></i>RF flux</span>
@@ -275,6 +304,7 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
       <button id="resetFX" title="Clear temporal and feedback images without changing the process">Clear history</button>
     </div>
     <label for="presentationMode" class="header-number" style="display:flex">MODE</label><select id="presentationMode" aria-label="Presentation mode"><option value="laboratory">Laboratory</option><option value="teaching">Teaching</option><option value="creative">Creative</option></select>
+    <button id="teachingPresentToggle" aria-pressed="false">Present lesson</button>
     <nav id="dock" aria-label="WINDOW CONTROLS"></nav>
     <span class="bar-spacer"></span>
     <details id="uiSettingsMenu" class="ui-menu"><summary>UI SETTINGS</summary><div><label class="check-row"><input id="tooltipsEnabled" type="checkbox" checked> TOOLTIPS</label><label class="check-row"><input id="highDPI" type="checkbox"> HIGH DPI</label><label class="check-row"><input id="showStats" type="checkbox" checked> GPU STATS</label></div></details>
@@ -288,27 +318,33 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
     <h2>Plasma fundamentals</h2>
     <p id="teachingStatus" role="status">Presentation only · process continues</p>
     <label for="teachingSelect">Lesson step</label><select id="teachingSelect"></select>
-    <div id="teachingStepList" aria-label="Lesson thumbnails (schematic layer indicators)"></div>
+    <div id="teachingStepList" aria-label="Rendered lesson thumbnails"></div>
+    <p class="panel-note">Rendered 2D previews of saved layers · drag a card onto another to move it.</p>
     <div class="teaching-actions"><button id="teachingPrev">◀ Previous</button><button id="teachingNext">Next ▶</button></div>
     <h3 id="teachingTitle"></h3><p id="teachingDescription"></p>
     <p id="teachingRFStatus"></p><div class="teaching-actions"><button id="teachingRF">Switch RF</button></div>
     <p class="panel-note">Qualitative illustration, not a calibrated reactor. Magnetic guide loops are schematic, even when RF is off. Plasma and charged tracers require a discharge.</p>
+    <div class="teaching-actions"><label><input type="checkbox" id="teachingAnimateCamera" checked> Smooth camera</label><label><input type="checkbox" id="teachingShowLabels" checked> Component labels</label></div>
+    <details id="teachingFieldPanel"><summary>WINDING FIELD STUDY</summary><label><input id="teachingFieldStudy" type="checkbox"> Show calculated cross-section for this step</label><div id="teachingFieldContent" class="hidden"><canvas id="teachingFieldCanvas" width="320" height="210" aria-label="Relative magnetic vector field in a central section of the helical winding"></canvas><p class="panel-note">Fixed positive-current reference. Arrows show projected direction; brightness shows relative magnitude. Midpoint Biot–Savart sum over the winding only. No return leads, plasma response, RF phase solution or absolute field units.</p></div></details>
     <h3>Scene layers</h3>
     <div class="teaching-actions"><button id="teachingAll">Show all</button><button id="teachingNone">Hide all</button><button id="teachingRestore">Restore step</button></div>
     <div id="teachingLayers"></div>
     <details open><summary>EDIT AND ARRANGE GALLERY</summary>
-      <p class="panel-note">Orbit, zoom or isolate layers, then save the working view. Navigation reloads the saved step. Layer indicators are schematic thumbnails.</p>
+      <p class="panel-note">Orbit, zoom or isolate layers, then save the working view. Navigation reloads the saved step. Use the live thumbnail button after saving; live captures are session-only.</p>
       <label for="teachingGalleryTitle">Gallery title</label><input type="text" id="teachingGalleryTitle" maxlength="96"><div class="teaching-actions"><button id="teachingRename">Save gallery title</button></div>
       <label for="teachingEditTitle">Title</label><input type="text" id="teachingEditTitle" maxlength="96">
       <label for="teachingEditDescription">Explanation</label><textarea id="teachingEditDescription" maxlength="1200"></textarea>
       <label for="teachingEditNotes">Teacher notes</label><textarea id="teachingEditNotes" maxlength="1200"></textarea>
+      <h3>Component annotations</h3><div id="teachingAnnotationList"></div><label for="teachingAnnotationLayer">Component</label><select id="teachingAnnotationLayer"></select><label for="teachingAnnotationText">Callout text</label><input id="teachingAnnotationText" type="text" maxlength="100"><div class="teaching-actions"><button id="teachingAnnotationAdd">Add / replace callout</button></div>
       <label for="teachingLook">Optical preset override</label><select id="teachingLook"><option value="inherit">Laboratory look</option><option>Chamber spectrum</option><option>Classic glow</option></select>
       <div class="teaching-actions"><button id="teachingSave">Save step</button><button id="teachingCapture">Capture as new</button><button id="teachingDuplicate">Duplicate saved</button></div>
+      <div class="teaching-actions"><button id="teachingLiveThumb">Capture live thumbnail</button><button id="teachingResetThumb">Use 2D preview</button></div>
       <div class="teaching-actions"><button id="teachingUp">Move earlier</button><button id="teachingDown">Move later</button><button id="teachingDelete">Delete step</button></div>
       <div class="teaching-actions"><button id="teachingExport">Export gallery</button><button id="teachingImport">Import gallery</button></div>
       <input id="teachingFile" type="file" accept=".json,application/json" hidden>
     </details>
   </aside>
+  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle"></h3><p id="teachingPresentText"></p></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentExit">Exit</button></aside>
   <div id="identity"><b>PLASMA CHAMBER</b><span>ICP-RIE</span><p>SILICON WAFER PROCESSING SIMULATION</p></div>
   <div id="status" role="status">Chamber ready · Canvas preview</div>
   <div id="notification" role="alert" class="hidden"></div>
@@ -3368,7 +3404,8 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
 // wall transmits the plasma while the chuck occludes it.
 // plasma-teaching-core:start
 // The gallery owns presentation data only; never serialize it as process state.
-const TEACHING_SCHEMA='prettyplasma.gallery/1';
+const TEACHING_SCHEMA='prettyplasma.gallery/2';
+const TEACHING_LEGACY_SCHEMA='prettyplasma.gallery/1';
 const TEACHING_LIMIT=64;
 const TEACHING_LAYERS=Object.freeze([
   ['base','Lower flange'],['chuck','Wafer chuck'],['top','Upper flange / fasteners'],
@@ -3381,6 +3418,38 @@ const TEACHING_LAYERS=Object.freeze([
 const TEACHING_KEYS=Object.freeze(TEACHING_LAYERS.map(x=>x[0]));
 const TEACHING_LOOKS=Object.freeze(['inherit','Chamber spectrum','Classic glow']);
 let teachingPresentation=null;
+let teachingCameraTransition=null;
+const TEACHING_ANCHORS=Object.freeze({
+  base:[78,-63,0,566,360],chuck:[42,-53,0,480,351],top:[88,60,0,600,95],showerhead:[38,54,0,470,120],supports:[97,0,0,630,230],glass:[95,-4,0,640,250],
+  coil:[105,42,0,652,135],field:[119,40,0,687,145],gas:[42,32,0,460,155],neutral:[-35,9,0,235,222],ions:[42,-34,0,465,299],electrons:[-48,25,0,220,176],products:[-44,-39,0,230,310],volume:[0,8,0,360,225],sheath:[52,-45,0,510,330],potential:[-52,-43,0,210,328],wafer:[0,-49.4,0,360,347],etch:[35,-49.4,0,457,345]
+});
+function teachingDefaultAnnotations(step){
+  const preferred={anatomy:['top','coil','wafer'],quartz:['glass','supports'],winding:['coil'],magnetic:['coil','field'],gas:['showerhead','gas'],electron:['electrons'],plasma:['volume'],sheath:['sheath','wafer'],ions:['ions'],etch:['wafer','etch'],complete:['coil','volume','wafer']}[step.id]||[];
+  return preferred.filter(k=>step.layers[k]).map(layer=>({layer,text:TEACHING_LAYERS.find(x=>x[0]===layer)[1]}));
+}
+function teachingCameraPose(from,to,t){
+  const q=Math.min(1,Math.max(0,t)),w=q*q*(3-2*q),tau=2*Math.PI;
+  const delta=((to[0]-from[0]+Math.PI)%tau+tau)%tau-Math.PI;
+  return q===1?to.slice():from.map((v,i)=>v+(i===0?delta:to[i]-v)*w);
+}
+function teachingCancelCamera(){teachingCameraTransition=null;}
+function teachingAdvanceCamera(timestamp){
+  if(!teachingCameraTransition||!teachingPresentation)return;
+  const a=teachingCameraTransition,t=(timestamp-a.start)/a.duration;
+  teachingPresentation.orbit=teachingCameraPose(a.from,a.to,t);
+  if(t>=1)teachingCameraTransition=null;
+}
+function teachingProjectPoint(matrix,point){
+  const [x,y,z]=point,at=i=>matrix[i]*x+matrix[i+4]*y+matrix[i+8]*z+matrix[i+12];
+  const w=at(3);if(!(w>0))return null;
+  const a=at(0)/w,b=at(1)/w,d=at(2)/w;
+  return [a,b,d].every(Number.isFinite)&&Math.abs(a)<=1&&Math.abs(b)<=1&&d>=0&&d<=1?[(a+1)/2,(1-b)/2]:null;
+}
+function teachingMoveStep(steps,fromId,toId){
+  const from=steps.findIndex(x=>x.id===fromId),to=steps.findIndex(x=>x.id===toId);
+  if(from<0||to<0||from===to)return null;
+  const next=steps.slice();next.splice(to,0,next.splice(from,1)[0]);return next;
+}
 function teachingMask(keys){return Object.fromEntries(TEACHING_KEYS.map(k=>[k,keys.includes(k)]));}
 function teachingVisible(key,legacy=true){return teachingPresentation?teachingPresentation.layers[key]===true:legacy;}
 function teachingOrbit(){return teachingPresentation?.orbit??sim.orbit;}
@@ -3394,11 +3463,13 @@ function teachingText(v,max,required=false){
 }
 function validateTeachingGallery(data){
   teachingRecord(data,['schema','title','steps'],'gallery');
-  if(data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
+  const legacy=data.schema===TEACHING_LEGACY_SCHEMA;
+  if(!legacy&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
   if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
   const ids=new Set();
   const steps=data.steps.map(step=>{
-    teachingRecord(step,['id','title','description','notes','layers','orbit','dimension','look'],'step');
+    const keys=['id','title','description','notes','layers','orbit','dimension','look'];
+    teachingRecord(step,legacy?keys:[...keys,'annotations','fieldStudy'],'step');
     if(typeof step.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(step.id)||ids.has(step.id))throw Error('Invalid or duplicate step ID');
     ids.add(step.id);
     teachingRecord(step.layers,TEACHING_KEYS,'layer');
@@ -3407,14 +3478,19 @@ function validateTeachingGallery(data){
     if(!Array.isArray(o)||o.length!==4||!o.every(Number.isFinite)||Math.abs(o[0])>Math.PI*2+.01||Math.abs(o[1])>1.35||o[2]<64||o[2]>750||Math.abs(o[3])>180)throw Error('Invalid camera pose');
     if(!['2d','3d'].includes(step.dimension))throw Error('Unsupported gallery view');
     if(!TEACHING_LOOKS.includes(step.look))throw Error('Unsupported gallery look');
-    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look};
+    const raw=legacy?teachingDefaultAnnotations(step):step.annotations,seen=new Set();
+    if(!Array.isArray(raw)||raw.length>6)throw Error('At most six component annotations');
+    const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
+    const fieldStudy=legacy?step.id==='magnetic':step.fieldStudy;
+    if(typeof fieldStudy!=='boolean')throw Error('Invalid field study switch');
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
 function teachingPose(orbit){
   const o=orbit.slice();o[0]=((o[0]%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return o;
 }
-function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),dimension:step.dimension,look:step.look};}
+function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),dimension:step.dimension,look:step.look,annotations:step.annotations.map(a=>({...a})),fieldStudy:step.fieldStudy};}
 function teachingNextId(gallery){
   const ids=new Set(gallery.steps.map(s=>s.id));let i=1;
   while(ids.has('step-'+i))i++;
@@ -3435,7 +3511,7 @@ function seedTeachingGallery(){
     ['etch','Wafer interaction and etching','Ion bombardment and reactive species can modify the surface. Etch relief is exaggerated; the current model is not a predictive fabrication recipe.', ['wafer','etch','ions','products','sheath'],'wafer'],
     ['complete','Complete reactor','Combine the hardware, gas, plasma, sheath and surface. Optical effects are separate from physical quantities.',TEACHING_KEYS,'chamber']
   ];
-  return validateTeachingGallery({schema:TEACHING_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),dimension:'3d',look:'inherit'}))});
+  return validateTeachingGallery({schema:TEACHING_LEGACY_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),dimension:'3d',look:'inherit'}))});
 }
 // plasma-teaching-core:end
 
@@ -3673,6 +3749,43 @@ function icpFluxPoint(index,t) {
   const r=c.radius+c.bundleRadial*Math.cos(a);
   return [r*Math.cos(phi),c.startY+c.pitch*c.turns/2+c.bundleVertical*Math.sin(a),r*Math.sin(phi)];
 }
+
+// Winding-only, fixed-current reference, in scene units. The common mu0*I/(4*pi)
+// factor is deliberately omitted; relative directions/magnitudes are not tesla.
+function teachingFieldSegments(perTurn=96){
+  if(!Number.isInteger(perTurn)||perTurn<24||perTurn>192)throw Error('Invalid field sampling');
+  const n=ICP_WINDING.turns*perTurn,segments=[];
+  for(let i=0;i<n;i++){
+    const a=icpFrame(i/n).center,b=icpFrame((i+1)/n).center;
+    segments.push([...(a.map((x,j)=>(x+b[j])*.5)),...(b.map((x,j)=>x-a[j]))]);
+  }
+  return segments;
+}
+function teachingWindingField(point,segments,polarity=1){
+  if(!Array.isArray(point)||point.length!==3||!point.every(Number.isFinite)||![-1,1].includes(polarity))throw Error('Invalid field query');
+  let x=0,y=0,z=0;
+  // Exclude the finite conductor neighborhood. No artificial singular arrows.
+  const near=(ICP_WINDING.tube+1.5)**2;
+  for(const [px,py,pz,dx,dy,dz] of segments){
+    const rx=point[0]-px,ry=point[1]-py,rz=point[2]-pz;
+    const d2=rx*rx+ry*ry+rz*rz;
+    const length2=dx*dx+dy*dy+dz*dz;
+    const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/length2));
+    if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
+    const w=polarity/(d2*Math.sqrt(d2));
+    x+=(dy*rz-dz*ry)*w;y+=(dz*rx-dx*rz)*w;z+=(dx*ry-dy*rx)*w;
+  }
+  return [x,y,z];
+}
+function teachingFieldSamples(){
+  const segments=teachingFieldSegments(),samples=[];
+  for(let y=-90;y<=90;y+=15)for(let x=-135;x<=135;x+=15){
+    const b=teachingWindingField([x,y,0],segments);
+    if(b)samples.push({x,y,b,magnitude:Math.hypot(...b)});
+  }
+  return samples;
+}
+
 const icpF32 = x=>x.toFixed(8);
 
 const fluxShader = chamberUniforms + /* wgsl */ `
@@ -4399,9 +4512,11 @@ function clamp(value, min, max) {
 
 // Both layers use the same 720 × 480 chamber coordinates. Painting the vessel
 // and the low-density preview never depends on an adapter, shader or GPU fence.
-function drawChamber() {
-  const ctx = preview;
-  ctx.setTransform(fallbackCanvas.width / 720, 0, 0, fallbackCanvas.height / 480, 0, 0);
+function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,state=sim,readouts=true) {
+  const ctx=target===fallbackCanvas?preview:target.getContext('2d');
+  const layer=(key,legacy=true)=>presentation?presentation.layers[key]===true:legacy;
+  const flow=Object.values(state.flows).reduce((a,b)=>a+b,0);
+  ctx.setTransform(target.width/720,0,0,target.height/480,0,0);
   ctx.clearRect(0, 0, 720, 480);
   function ellipse(x, y, rx, ry, fill, edge) {
     ctx.beginPath();
@@ -4414,21 +4529,21 @@ function drawChamber() {
   for (const [at, color] of [[0,'#243b49'], [.09,'#a9bdcb'], [.19,'#405766'], [.47,'#162331'], [.77,'#576b7b'], [.93,'#a5b9c7'], [1,'#283d4b']]) {
     metal.addColorStop(at, color);
   }
-  if(teachingVisible('glass')){
+  if(layer('glass')){
     ctx.fillStyle='#081522';ctx.fillRect(79,103,562,257);
     ctx.strokeStyle='#547382';ctx.strokeRect(79,103,562,257);
   }
-  if(teachingVisible('base'))ellipse(360,361,282,44,metal,'#5f7b89');
-  if(teachingVisible('chuck'))ellipse(360,352,teachingPresentation?218:278,36,'#14232f','#809aa8');
-  if(teachingPresentation&&teachingVisible('supports')){
+  if(layer('base'))ellipse(360,361,282,44,metal,'#5f7b89');
+  if(layer('chuck'))ellipse(360,352,presentation?218:278,36,'#14232f','#809aa8');
+  if(presentation&&layer('supports')){
     ctx.save();ctx.strokeStyle='#a0b4c0';ctx.lineWidth=5;
     for(const x of [90,270,450,630]){ctx.beginPath();ctx.moveTo(x,107);ctx.lineTo(x,351);ctx.stroke();}
     ctx.restore();
   }
-  if (teachingVisible('wafer',sim.showWafer)) {
+  if (layer('wafer',state.showWafer)) {
     const silicon = ctx.createLinearGradient(145, 324, 567, 374);
     silicon.addColorStop(0, '#778ca7');
-    silicon.addColorStop(.35, (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#86f2e8' : '#bac7d1');
+    silicon.addColorStop(.35, (state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0) ? '#86f2e8' : '#bac7d1');
     silicon.addColorStop(.53, '#455473');
     silicon.addColorStop(.8, '#947caa');
     silicon.addColorStop(1, '#405266');
@@ -4444,9 +4559,9 @@ function drawChamber() {
     ctx.stroke();
     ctx.restore();
   }
-  if (teachingVisible('gas',sim.showGasFlow) && totalFlow()>0) {
+  if (layer('gas',state.showGasFlow) && flow>0) {
     ctx.save(); ctx.setLineDash([3,7]);
-    ctx.lineDashOffset=-sim.time*Math.sqrt(totalFlow()/170)*16;
+    ctx.lineDashOffset=-state.time*Math.sqrt(flow/170)*16;
     ctx.strokeStyle='#5ab6f052';
     for(let inlet=0;inlet<12;inlet++){
       const x=142+inlet*39;
@@ -4455,33 +4570,33 @@ function drawChamber() {
     }
     ctx.restore();
   }
-  if (sim.ne>0&&teachingVisible('volume')) {
+  if (state.ne>0&&layer('volume')) {
     const glow = ctx.createRadialGradient(360, 238, 8, 360, 238, 250);
     glow.addColorStop(0, '#9483fa63');
     glow.addColorStop(.55, '#5444be42');
     glow.addColorStop(1, '#2daed700');
     ellipse(360, 228, 270, 117, glow);
   }
-  if(sim.ne>0&&teachingVisible('sheath',sim.showSheath))ellipse(360,331-Math.min(15,sim.sheathWidth*8),217,10,null,'#b493ef8c');
-  if(teachingPresentation){
+  if(state.ne>0&&layer('sheath',state.showSheath))ellipse(360,331-Math.min(15,state.sheathWidth*8),217,10,null,'#b493ef8c');
+  if(presentation){
     // The untyped GPU 2D overlay cannot isolate species. Draw a bounded schematic instead.
-    const active=sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0;
+    const active=state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0;
     const kinds=['neutral','ions','electrons','products'],colors=['#7693a2','#e9b679','#66f2f2','#74f3af'];
     for(let i=1;i<=(active?360:85);i++){
-      const k=active?i%4:0;if(!teachingVisible(kinds[k]))continue;
-      const x=100+(i*83.13%519)+7*Math.sin(sim.time+i),y=130+(i*17.9+sim.time*(7+i%30))%187;
+      const k=active?i%4:0;if(!layer(kinds[k]))continue;
+      const x=100+(i*83.13%519)+7*Math.sin(state.time+i),y=130+(i*17.9+state.time*(7+i%30))%187;
       ctx.fillStyle=colors[k];ctx.fillRect(x,y,1.5,1.5);
     }
-  }else if (!gpu && sim.showParticles) {
-    for (let i = 1; i <= ((sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? 360 : 85); i++) {
-      const x = 100 + (i * 83.13 % 519) + 7 * Math.sin(sim.time + i);
-      const y = 130 + (i * 17.9 + sim.time * (7 + i % 30)) % 187;
-      ctx.fillStyle = !(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? '#7693a2' : ['#e9b679', '#b0dfff', '#b59be2'][i % 3];
+  }else if (!gpu && state.showParticles) {
+    for (let i = 1; i <= ((state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0) ? 360 : 85); i++) {
+      const x = 100 + (i * 83.13 % 519) + 7 * Math.sin(state.time + i);
+      const y = 130 + (i * 17.9 + state.time * (7 + i % 30)) % 187;
+      ctx.fillStyle = !(state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0) ? '#7693a2' : ['#e9b679', '#b0dfff', '#b59be2'][i % 3];
       ctx.fillRect(x, y, 1.5, 1.5);
     }
   }
-  if(teachingVisible('top')){ctx.fillStyle=metal;ctx.fillRect(78,95,564,18);ellipse(360,95,282,41,metal,'#8ca9bc');}
-  if(teachingPresentation&&teachingVisible('showerhead')){
+  if(layer('top')){ctx.fillStyle=metal;ctx.fillRect(78,95,564,18);ellipse(360,95,282,41,metal,'#8ca9bc');}
+  if(presentation&&layer('showerhead')){
     ellipse(360,119,212,14,'#334653','#8ca9bc');ctx.fillStyle='#5e8393';for(let i=0;i<12;i++)ctx.fillRect(148+i*38,119,5,6);
   }
   // Schematic projection of the same 3D winding, rather than independent rings.
@@ -4494,13 +4609,13 @@ function drawChamber() {
     }
     ctx.stroke();
   }
-  const discharge=sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0;
-  if(teachingVisible('field',sim.showFieldLines)&&(discharge||teachingPresentation)){
+  const discharge=state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0;
+  if(layer('field',state.showFieldLines)&&(discharge||presentation)){
     ctx.save();ctx.strokeStyle='#bca0ff80';ctx.lineWidth=1;
     for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
     ctx.restore();
   }
-  if (teachingVisible('coil',sim.showCoil)) {
+  if (layer('coil',state.showCoil)) {
     ctx.save();ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.strokeStyle=discharge?'#ffb57f':'#aa795c';
     strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
@@ -4508,8 +4623,8 @@ function drawChamber() {
   }
   ctx.font = '12px monospace';
   ctx.fillStyle = '#9bb2bf';
-  if(teachingVisible('coil'))ctx.fillText('ICP SOURCE',79,39);
-  if(teachingVisible('wafer',true))ctx.fillText(`${sim.waferSize} mm Si${teachingVisible('etch')?'  /  '+sim.etchDepth.toFixed(4)+' µm':''}`,79,435);
+  if(readouts&&layer('coil'))ctx.fillText('ICP SOURCE',79,39);
+  if(readouts&&layer('wafer',true))ctx.fillText(`${state.waferSize} mm Si${layer('etch')?'  /  '+state.etchDepth.toFixed(4)+' µm':''}`,79,435);
 }
 
 function resizeView() {
@@ -4804,18 +4919,19 @@ function renderLoop(timestamp) {
   sim.fps += .06 * (1 / Math.max(frameTime, .001) - sim.fps);
   sim.time += dt;
   sim.frame++;
+  teachingAdvanceCamera(timestamp);
   const updateStart=performance.now();
   updatePhysics(dt);
   PlasmaProfile.event('simulationSteps');PlasmaProfile.cpu('update',performance.now()-updateStart);
   const chamber = visible3D();
   try {
     // Bound steady-state submissions in both views; process stays independent.
-    if(!chamber)drawChamber();
+    if(!chamber){drawChamber();teachingFinishThumbnail(fallbackCanvas,'2D capture');}
     if(gpu){
       if(PlasmaProfile.busy()){PlasmaProfile.event('skipped');PlasmaProfile.event('backpressure');}
       else {
         const drawStart=performance.now();
-        if(chamber)chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15));
+        if(chamber){chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15));teachingFinishThumbnail(canvas3D,'3D capture');}
         else gpu.renderer.draw(gpu.context,clamp(sim.time-gpu.renderer.lastFrameTime,0,.15));
         PlasmaProfile.cpu('draw',performance.now()-drawStart);
       }
@@ -4826,6 +4942,7 @@ function renderLoop(timestamp) {
       gpu.chamberError=error.message; gpu.chamber=null; showRenderer();
     } else gpu?.useCanvas(error.message);
   }
+  teachingPositionAnnotations(chamber);
   if (timestamp - lastReadout > 200) {
     updateUI();teachingRFReadout();
     lastReadout = timestamp;
@@ -5348,7 +5465,7 @@ function syncUIFromSim() {
 
 function setDimension(value) {
   if(teachingPresentation){
-    teachingPresentation.dimension=value;teachingSyncRenderer();teachingHistoryReset();return;
+    teachingCancelCamera();teachingPresentation.dimension=value;teachingSyncRenderer();teachingHistoryReset();return;
   }
   sim.dimension=value;
   rememberLook();
@@ -5360,7 +5477,7 @@ document.getElementById('view2d').onclick=()=>setDimension('2d');
 document.getElementById('view3d').onclick=()=>setDimension('3d');
 document.getElementById('openFX').onclick=()=>toggleWindow('vizPanel');
 function resetView() {
-  if(teachingPresentation){teachingPresentation.orbit=[...viewPoses.chamber];return;}
+  if(teachingPresentation){teachingCancelCamera();teachingPresentation.orbit=[...viewPoses.chamber];return;}
   document.getElementById('viewMode').value=sim.viewMode='chamber';
   sim.orbit=[...viewPoses.chamber];
 }
@@ -5563,10 +5680,11 @@ for(const tool of ['Move','Scale','Rotate']) document.getElementById('turbTool'+
     };
   }
 });
-function zoom(factor){const o=teachingOrbit();o[2]=clamp(o[2]*factor,64,750);}
+function zoom(factor){teachingCancelCamera();const o=teachingOrbit();o[2]=clamp(o[2]*factor,64,750);}
 let orbitGesture=null;
 canvas3D.addEventListener('pointerdown',e=>{
   if(e.button!==0 || orbitGesture) return;
+  teachingCancelCamera();
   orbitGesture={id:e.pointerId,x:e.clientX,y:e.clientY};canvas3D.setPointerCapture(e.pointerId);canvas3D.focus();
 });
 canvas3D.addEventListener('pointermove',e=>{
@@ -5587,7 +5705,7 @@ canvas3D.addEventListener('pointermove',e=>{
 canvas3D.addEventListener('lostpointercapture',()=>orbitGesture=null);
 canvas3D.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(clamp(e.deltaY,-500,500)*.0012));},{passive:false});
 canvas3D.addEventListener('keydown',e=>{
-  const o=teachingOrbit();
+  teachingCancelCamera();const o=teachingOrbit();
   switch(e.key){
     case 'ArrowLeft':o[0]-=.12;break;case 'ArrowRight':o[0]+=.12;break;
     case 'ArrowUp':o[1]=clamp(o[1]+.08,-1.35,1.35);break;
@@ -6166,6 +6284,119 @@ let teachingGallery=seedTeachingGallery(),teachingIndex=0,teachingImportGenerati
 let presentationMode='laboratory';
 const teachEl=id=>document.getElementById(id);
 const teachingInputs=new Map();
+
+const teachingThumbCache=new Map(),teachingLiveThumbs=new Map();
+let teachingDragId=null,teachingPendingThumb=null,teachingFieldDrawn=false,teachingPresenting=false;
+let teachingCallouts=[],teachingLastAnnotationFrame=-1;
+function teachingSignature(step){return JSON.stringify([step.layers,teachingPose(step.orbit),step.dimension,step.look]);}
+function teachingThumbnail(step){
+  const saved=teachingLiveThumbs.get(step.id),sig=teachingSignature(step);
+  if(saved?.sig===sig)return saved;
+  const key=JSON.stringify(step.layers);
+  if(teachingThumbCache.has(key))return teachingThumbCache.get(key);
+  const c=document.createElement('canvas');c.width=180;c.height=120;
+  // Static, explicitly illustrative reference state, not a process snapshot.
+  const reference={...initialSim,rfOn:true,ne:1,sheathWidth:1,time:0};
+  drawChamber(c,teachingCopyStep(step),reference,false);
+  const result={src:c.toDataURL('image/png'),kind:'2D preview'};
+  if(teachingThumbCache.size>=64)teachingThumbCache.delete(teachingThumbCache.keys().next().value);
+  teachingThumbCache.set(key,result);return result;
+}
+function teachingRequestThumbnail(){
+  const step=teachingGallery.steps[teachingIndex];
+  if(teachingCameraTransition||teachingSignature(step)!==teachingSignature(teachingPresentation)){
+    teachEl('teachingStatus').textContent='Save the working view and let the camera settle before capturing.';return;
+  }
+  teachingPendingThumb={id:step.id,sig:teachingSignature(step),deadline:performance.now()+2500};
+  teachEl('teachingStatus').textContent='Live thumbnail requested';
+}
+function teachingFinishThumbnail(source,kind){
+  const request=teachingPendingThumb;if(!request)return;
+  if(!teachingPresentation||performance.now()>request.deadline||teachingGallery.steps[teachingIndex].id!==request.id||teachingSignature(teachingPresentation)!==request.sig){teachingPendingThumb=null;return;}
+  teachingPendingThumb=null;
+  try{
+    const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d');
+    ctx.fillStyle='#06111a';ctx.fillRect(0,0,180,120);
+    const scale=Math.min(180/source.width,120/source.height),w=source.width*scale,h=source.height*scale;
+    ctx.drawImage(source,(180-w)/2,(120-h)/2,w,h);
+    // A completely empty/constant frame is not a successful capture.
+    const pixels=ctx.getImageData(0,0,180,120).data;
+    let lo=255,hi=0;
+    for(let i=0;i<pixels.length;i+=4){const v=Math.max(pixels[i],pixels[i+1],pixels[i+2]);lo=Math.min(lo,v);hi=Math.max(hi,v);}
+    if(hi-lo<8)throw Error('Empty or unavailable render; use the 2D preview');
+    teachingLiveThumbs.set(request.id,{src:c.toDataURL('image/png'),kind,sig:request.sig});
+    if(teachingLiveThumbs.size>64)teachingLiveThumbs.delete(teachingLiveThumbs.keys().next().value);
+    teachingRenderList();teachEl('teachingStatus').textContent=kind+' saved for this session';
+  }catch(e){teachEl('teachingStatus').textContent='Thumbnail not captured: '+e.message;}
+}
+function teachingFieldRender(){
+  const on=!!teachingPresentation?.fieldStudy;
+  teachEl('teachingFieldStudy').checked=on;
+  teachEl('teachingFieldContent').classList.toggle('hidden',!on);
+  if(on)teachEl('teachingFieldPanel').open=true;
+  if(!on||teachingFieldDrawn)return;
+  const ctx=teachEl('teachingFieldCanvas').getContext('2d');
+  const samples=teachingFieldSamples(),ref=Math.max(...samples.map(p=>p.magnitude)),px=x=>160+x*1.03,py=y=>105-y*1.03;
+  ctx.fillStyle='#07151f';ctx.fillRect(0,0,320,210);
+  ctx.strokeStyle='#345365';ctx.lineWidth=1;
+  ctx.beginPath();ctx.moveTo(px(0),py(-95));ctx.lineTo(px(0),py(95));ctx.moveTo(px(-140),py(0));ctx.lineTo(px(140),py(0));ctx.stroke();
+  for(const p of samples){
+    const [bx,by]=p.b,mag=Math.hypot(bx,by);if(mag<1e-10)continue;
+    const dx=bx/mag,dy=-by/mag,x=px(p.x),y=py(p.y);
+    const length=4+4*Math.sqrt(p.magnitude/ref),alpha=.25+.75*Math.sqrt(p.magnitude/ref);
+    ctx.strokeStyle='rgba(124,219,255,'+alpha+')';ctx.beginPath();
+    ctx.moveTo(x-dx*length*.5,y-dy*length*.5);ctx.lineTo(x+dx*length*.5,y+dy*length*.5);
+    ctx.lineTo(x+dx*(length*.5-3)-dy*2,y+dy*(length*.5-3)+dx*2);
+    ctx.moveTo(x+dx*length*.5,y+dy*length*.5);ctx.lineTo(x+dx*(length*.5-3)+dy*2,y+dy*(length*.5-3)-dx*2);ctx.stroke();
+  }
+  // Mark exact intersections of the helical centreline with z=0.
+  ctx.fillStyle='#df9962';
+  for(let k=1;k<=8;k++){const t=(k*Math.PI-ICP_WINDING.startAngle)/(2*Math.PI*ICP_WINDING.turns),p=icpFrame(t).center;ctx.beginPath();ctx.arc(px(p[0]),py(p[1]),3,0,2*Math.PI);ctx.fill();}
+  teachingFieldDrawn=true;
+}
+function teachingRenderAnnotations(){
+  const overlay=teachEl('teachingAnnotationOverlay'),list=teachEl('teachingAnnotationList');
+  overlay.replaceChildren();list.replaceChildren();teachingCallouts=[];
+  if(!teachingPresentation)return;
+  for(const annotation of teachingPresentation.annotations){
+    const label=document.createElement('span');label.className='teaching-callout';label.textContent=annotation.text;label.hidden=true;overlay.append(label);
+    teachingCallouts.push({layer:annotation.layer,label});
+    const row=document.createElement('div');row.className='teaching-annotation-row';const name=document.createElement('span');name.textContent=annotation.text;
+    const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+annotation.text);remove.onclick=()=>{teachingPresentation.annotations=teachingPresentation.annotations.filter(a=>a.layer!==annotation.layer);teachingRenderAnnotations();};
+    row.append(name,remove);list.append(row);
+  }
+  teachingLastAnnotationFrame=-1;
+}
+function teachingPositionAnnotations(chamber){
+  if(!teachingPresentation||!teachingCallouts.length)return;
+  // Position at most 15 Hz, using the same last submitted camera matrix.
+  const now=performance.now();if(teachingLastAnnotationFrame>=0&&now-teachingLastAnnotationFrame<66)return;
+  teachingLastAnnotationFrame=now;
+  const show=teachEl('teachingShowLabels').checked,w=viewport.clientWidth,h=viewport.clientHeight;
+  const scale=Math.min(w/720,h/480),ox=(w-720*scale)/2,oy=(h-480*scale)/2;
+  for(const {layer,label} of teachingCallouts){
+    const a=TEACHING_ANCHORS[layer];
+    const p=chamber?teachingProjectPoint(chamber.uniforms,a):[(ox+a[3]*scale)/w,(oy+a[4]*scale)/h];
+    const available=show&&teachingVisible(layer)&&!!p&&w>0&&h>0&&(!['potential','etch'].includes(layer)||!!chamber);
+    label.hidden=!available;if(!available)continue;
+    label.style.left=Math.max(10,Math.min(90,p[0]*100))+'%';label.style.top=Math.max(16,Math.min(95,p[1]*100))+'%';
+  }
+}
+function teachingPresent(value){
+  teachingPresenting=!!value&&!!teachingPresentation;
+  document.body.classList.toggle('teaching-present',teachingPresenting);
+  teachEl('teachingPresentToggle').setAttribute('aria-pressed',String(teachingPresenting));
+  teachEl('teachingPresentToggle').textContent=teachingPresenting?'Exit presentation':'Present lesson';
+  resizeView();teachingHistoryReset();
+}
+function teachingPresentReadout(){
+  const step=teachingGallery.steps[teachingIndex];
+  teachEl('teachingPresentTitle').textContent=(teachingIndex+1)+' / '+teachingGallery.steps.length+' · '+step.title;
+  teachEl('teachingPresentText').textContent=step.description;
+  teachEl('teachingPresentPrev').disabled=teachingIndex===0;
+  teachEl('teachingPresentNext').disabled=teachingIndex===teachingGallery.steps.length-1;
+}
+
 function teachingHistoryReset(){
   const graph=gpu?.chamber?.kinetic;
   if(graph){graph.temporal?.reset(null,'teaching presentation changed');graph.historyValid=false;graph.previousImageValid=false;}
@@ -6186,7 +6417,7 @@ function teachingRenderLayers(){
 }
 function teachingSetLayers(keys){
   teachingPresentation.layers=teachingMask(keys);
-  teachingRenderLayers();teachingHistoryReset();
+  teachingRenderLayers();teachingHistoryReset();teachingLastAnnotationFrame=-1;
 }
 function teachingRenderList(){
   const select=teachEl('teachingSelect'),list=teachEl('teachingStepList');
@@ -6194,21 +6425,35 @@ function teachingRenderList(){
   teachingGallery.steps.forEach((step,i)=>{
     const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+step.title;select.append(opt);
     const thumb=document.createElement('button');thumb.type='button';thumb.className='teaching-thumb';thumb.setAttribute('aria-current',String(i===teachingIndex));thumb.setAttribute('aria-label','Step '+(i+1)+': '+step.title);
-    const glyph=document.createElement('span');glyph.className='teaching-schematic';glyph.setAttribute('aria-hidden','true');
-    for(const key of TEACHING_KEYS){const dot=document.createElement('i');dot.classList.toggle('on',step.layers[key]);glyph.append(dot);}
-    const title=document.createElement('span');title.textContent=(i+1)+'. '+step.title;thumb.append(glyph,title);thumb.onclick=()=>teachingApply(i);list.append(thumb);
+    const image=document.createElement('img'),view=teachingThumbnail(step);
+    image.src=view.src;image.alt='';image.draggable=false;
+    const tag=document.createElement('small');tag.textContent=view.kind;
+    const title=document.createElement('span');title.textContent=(i+1)+'. '+step.title;thumb.append(image,title,tag);thumb.onclick=()=>teachingApply(i);thumb.draggable=true;
+    thumb.ondragstart=e=>{teachingDragId=step.id;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',step.id);};
+    thumb.ondragover=e=>{if(teachingDragId&&teachingDragId!==step.id){e.preventDefault();thumb.classList.add('drag-over');}};
+    thumb.ondragleave=()=>thumb.classList.remove('drag-over');
+    thumb.ondragend=()=>{teachingDragId=null;thumb.classList.remove('drag-over');};
+    thumb.ondrop=e=>{e.preventDefault();thumb.classList.remove('drag-over');const from=teachingDragId;teachingDragId=null;
+      const next=teachingMoveStep(teachingGallery.steps,from,step.id);if(next){const id=teachingGallery.steps[teachingIndex].id;teachingCommit(next,next.findIndex(x=>x.id===id));}};
+    list.append(thumb);
   });
   select.value=String(teachingIndex);
   teachEl('teachingPrev').disabled=teachEl('teachingUp').disabled=teachingIndex===0;
   teachEl('teachingNext').disabled=teachEl('teachingDown').disabled=teachingIndex===teachingGallery.steps.length-1;
   teachEl('teachingDelete').disabled=teachingGallery.steps.length===1;
   teachEl('teachingCapture').disabled=teachEl('teachingDuplicate').disabled=teachingGallery.steps.length>=TEACHING_LIMIT;
+  teachingPresentReadout();
 }
-function teachingApply(index){
+function teachingApply(index,animate=true){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length)return;
+  const previous=teachingPresentation,oldIndex=teachingIndex;teachingCancelCamera();teachingPendingThumb=null;
   teachingIndex=index;
   const step=teachingGallery.steps[index];
   teachingPresentation=teachingCopyStep(step);
+  if(animate&&index!==oldIndex&&previous?.dimension==='3d'&&step.dimension==='3d'&&visible3D()&&teachEl('teachingAnimateCamera').checked&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    teachingCameraTransition={from:teachingPose(previous.orbit),to:step.orbit.slice(),start:performance.now(),duration:550};
+    teachingPresentation.orbit=teachingCameraTransition.from.slice();
+  }
   teachEl('teachingTitle').textContent=step.title;
   teachEl('teachingDescription').textContent=step.description;
   teachEl('teachingEditTitle').value=step.title;
@@ -6218,7 +6463,7 @@ function teachingApply(index){
   teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;
   teachEl('teachingGalleryTitle').value=teachingGallery.title;
   teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
-  teachingRenderLayers();teachingRenderList();teachingSyncRenderer();teachingHistoryReset();
+  teachingRenderLayers();teachingRenderList();teachingRenderAnnotations();teachingFieldRender();teachingSyncRenderer();teachingHistoryReset();
 }
 function teachingSetMode(mode){
   if(!['laboratory','teaching','creative'].includes(mode))return;
@@ -6228,17 +6473,17 @@ function teachingSetMode(mode){
   document.body.classList.toggle('mode-creative',mode==='creative');
   teachEl('presentationMode').value=mode;
   if(mode==='teaching'){if(!teachingPresentation)teachingApply(teachingIndex);}
-  else{teachingPresentation=null;teachingHistoryReset();if(mode==='creative'&&teachEl('vizPanel').style.display==='none')toggleWindow('vizPanel');}
+  else{teachingCancelCamera();teachingPendingThumb=null;teachingPresentation=null;teachingPresent(false);teachingRenderAnnotations();teachingHistoryReset();if(mode==='creative'&&teachEl('vizPanel').style.display==='none')toggleWindow('vizPanel');}
   resizeView();teachingSyncRenderer();
 }
 function teachingWorkingStep(id){
   return {id,title:teachEl('teachingEditTitle').value.trim(),description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
-    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look};
+    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingCameraTransition?.to??teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look,annotations:teachingPresentation.annotations.map(a=>({...a})),fieldStudy:teachingPresentation.fieldStudy};
 }
 function teachingCommit(steps,index){
   // Validation precedes all live gallery changes; only presentation data is accepted.
   const next=validateTeachingGallery({schema:TEACHING_SCHEMA,title:teachingGallery.title,steps});
-  teachingGallery=next;teachingApply(index);
+  teachingGallery=next;const ids=new Set(next.steps.map(s=>s.id));for(const id of teachingLiveThumbs.keys())if(!ids.has(id))teachingLiveThumbs.delete(id);teachingApply(index,false);
 }
 function teachingEdit(action){
   try{
@@ -6268,6 +6513,17 @@ function initTeachingUI(){
     const solo=document.createElement('button');solo.type='button';solo.textContent='Solo';solo.setAttribute('aria-label','Solo '+labelText);solo.dataset.solo=key;solo.onclick=()=>teachingSetLayers([key]);
     row.append(label,solo);teachEl('teachingLayers').append(row);
   }
+  for(const [key,label] of TEACHING_LAYERS){if(!Object.hasOwn(TEACHING_ANCHORS,key))continue;const o=document.createElement('option');o.value=key;o.textContent=label;teachEl('teachingAnnotationLayer').append(o);}
+  teachEl('teachingAnnotationAdd').onclick=()=>{try{const layer=teachEl('teachingAnnotationLayer').value,text=teachingText(teachEl('teachingAnnotationText').value.trim(),100,true);if(!Object.hasOwn(TEACHING_ANCHORS,layer))throw Error('Unsupported component');const next=teachingPresentation.annotations.filter(a=>a.layer!==layer);if(next.length>=6)throw Error('At most six component annotations');teachingPresentation.annotations=[...next,{layer,text}];teachEl('teachingAnnotationText').value='';teachingRenderAnnotations();}catch(e){teachEl('teachingStatus').textContent='Annotation rejected: '+e.message;}};
+  teachEl('teachingFieldStudy').onchange=e=>{teachingPresentation.fieldStudy=e.target.checked;teachingFieldRender();};
+  teachEl('teachingShowLabels').onchange=()=>{teachingLastAnnotationFrame=-1;teachingPositionAnnotations(visible3D());};
+  teachEl('teachingAnimateCamera').onchange=e=>{if(!e.target.checked&&teachingCameraTransition){teachingPresentation.orbit=teachingCameraTransition.to.slice();teachingCancelCamera();}};
+  teachEl('teachingLiveThumb').onclick=teachingRequestThumbnail;
+  teachEl('teachingResetThumb').onclick=()=>{teachingPendingThumb=null;teachingLiveThumbs.delete(teachingGallery.steps[teachingIndex].id);teachingRenderList();};
+  teachEl('teachingPresentToggle').onclick=()=>teachingPresent(!teachingPresenting);
+  teachEl('teachingPresentExit').onclick=()=>teachingPresent(false);
+  teachEl('teachingPresentPrev').onclick=()=>teachingApply(teachingIndex-1);
+  teachEl('teachingPresentNext').onclick=()=>teachingApply(teachingIndex+1);
   teachEl('presentationMode').onchange=e=>teachingSetMode(e.target.value);
   teachEl('teachingSelect').onchange=e=>teachingApply(Number(e.target.value));
   teachEl('teachingPrev').onclick=()=>teachingApply(teachingIndex-1);
@@ -6294,10 +6550,11 @@ function initTeachingUI(){
       if(file.size>524288)throw Error('Gallery exceeds 512 KiB');
       const next=validateTeachingGallery(JSON.parse(await file.text()));
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
-      teachingGallery=next;teachingApply(0);showNotification('Gallery imported');
+      teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachingApply(0,false);showNotification('Gallery imported');
     }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}
   };
   document.addEventListener('keydown',e=>{
+    if(teachingPresenting&&e.key==='Escape'){e.preventDefault();teachingPresent(false);return;}
     if(!teachingPresentation||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.defaultPrevented||e.target===canvas3D||e.target.closest?.('input,textarea,select,button,[contenteditable]'))return;
     if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();teachingApply(teachingIndex+(e.key==='PageDown'?1:-1));}
   });

@@ -298,6 +298,7 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
     <div id="teachingLayers"></div>
     <details open><summary>EDIT AND ARRANGE GALLERY</summary>
       <p class="panel-note">Orbit, zoom or isolate layers, then save the working view. Navigation reloads the saved step. Layer indicators are schematic thumbnails.</p>
+      <label for="teachingGalleryTitle">Gallery title</label><input type="text" id="teachingGalleryTitle" maxlength="96"><div class="teaching-actions"><button id="teachingRename">Save gallery title</button></div>
       <label for="teachingEditTitle">Title</label><input type="text" id="teachingEditTitle" maxlength="96">
       <label for="teachingEditDescription">Explanation</label><textarea id="teachingEditDescription" maxlength="1200"></textarea>
       <label for="teachingEditNotes">Teacher notes</label><textarea id="teachingEditNotes" maxlength="1200"></textarea>
@@ -3383,6 +3384,7 @@ let teachingPresentation=null;
 function teachingMask(keys){return Object.fromEntries(TEACHING_KEYS.map(k=>[k,keys.includes(k)]));}
 function teachingVisible(key,legacy=true){return teachingPresentation?teachingPresentation.layers[key]===true:legacy;}
 function teachingOrbit(){return teachingPresentation?.orbit??sim.orbit;}
+function teachingDimension(){return teachingPresentation?.dimension??sim.dimension;}
 function teachingRecord(v,keys,label){
   if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).length!==keys.length||keys.some(k=>!Object.hasOwn(v,k)))throw Error('Invalid '+label+' fields');
 }
@@ -3396,22 +3398,23 @@ function validateTeachingGallery(data){
   if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
   const ids=new Set();
   const steps=data.steps.map(step=>{
-    teachingRecord(step,['id','title','description','notes','layers','orbit','look'],'step');
+    teachingRecord(step,['id','title','description','notes','layers','orbit','dimension','look'],'step');
     if(typeof step.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(step.id)||ids.has(step.id))throw Error('Invalid or duplicate step ID');
     ids.add(step.id);
     teachingRecord(step.layers,TEACHING_KEYS,'layer');
     if(TEACHING_KEYS.some(k=>typeof step.layers[k]!=='boolean'))throw Error('Layer flags must be boolean');
     const o=step.orbit;
     if(!Array.isArray(o)||o.length!==4||!o.every(Number.isFinite)||Math.abs(o[0])>Math.PI*2+.01||Math.abs(o[1])>1.35||o[2]<64||o[2]>750||Math.abs(o[3])>180)throw Error('Invalid camera pose');
+    if(!['2d','3d'].includes(step.dimension))throw Error('Unsupported gallery view');
     if(!TEACHING_LOOKS.includes(step.look))throw Error('Unsupported gallery look');
-    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),look:step.look};
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
 function teachingPose(orbit){
   const o=orbit.slice();o[0]=((o[0]%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return o;
 }
-function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),look:step.look};}
+function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),dimension:step.dimension,look:step.look};}
 function teachingNextId(gallery){
   const ids=new Set(gallery.steps.map(s=>s.id));let i=1;
   while(ids.has('step-'+i))i++;
@@ -3432,7 +3435,7 @@ function seedTeachingGallery(){
     ['etch','Wafer interaction and etching','Ion bombardment and reactive species can modify the surface. Etch relief is exaggerated; the current model is not a predictive fabrication recipe.', ['wafer','etch','ions','products','sheath'],'wafer'],
     ['complete','Complete reactor','Combine the hardware, gas, plasma, sheath and surface. Optical effects are separate from physical quantities.',TEACHING_KEYS,'chamber']
   ];
-  return validateTeachingGallery({schema:TEACHING_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),look:'inherit'}))});
+  return validateTeachingGallery({schema:TEACHING_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),dimension:'3d',look:'inherit'}))});
 }
 // plasma-teaching-core:end
 
@@ -3710,7 +3713,7 @@ fn path(i:u32,t:f32)->vec3f {
   var width=.28;var col=mix(vec3f(.08,.58,1.15),vec3f(.3,1.,1.),u.mixGas.w);
   var wave=pow(.5+.5*cos(TAU*(t*2.1-u.eye.w*(.35+u.plasma.w*.9))),8.);
   if(i<16u){col*=u.plasma.w*(.13+1.85*wave);width+=wave*.24;}
-  else if(i<40u){wave=.5+.5*cos(t*TAU*2.-u.clock.x+f32(i));col=vec3f(.69,.19,1.25)*max(u.plasma.x,u.teaching.x*.65)*(.15+1.2*wave*wave);width=select(.30+.35*wave,.18+.12*wave,i<32u);}
+  else if(i<40u){wave=select(.5+.5*cos(t*TAU*2.-u.clock.x+f32(i)),.65,u.teaching.x>0.&&u.plasma.x<=0.);col=vec3f(.69,.19,1.25)*max(u.plasma.x,u.teaching.x*.65)*(.15+1.2*wave*wave);width=select(.30+.35*wave,.18+.12*wave,i<32u);}
   else{col=mix(vec3f(.15,.87,1.03),vec3f(.61,.29,1.),f32(i-40u)/7.)*(.28+u.plasma.y*.72);width=.25;}
   return Ribbon(u.vp*vec4f(pos+normal*side*width,1.),vec2f(select(0.,1.,i<16u),select(0.,1.,i>=16u&&i<40u)),side,col);
 }
@@ -4638,7 +4641,7 @@ async function makeParticleRenderer(device, format) {
 }
 
 function visible3D() {
-  return sim.dimension === '3d' && gpu?.chamber;
+  return teachingDimension() === '3d' && gpu?.chamber;
 }
 
 function showRenderer() {
@@ -4647,8 +4650,8 @@ function showRenderer() {
   document.getElementById('orbitHint').classList.toggle('hidden', !chamber);
   fallbackCanvas.classList.toggle('hidden', !!chamber);
   canvas.classList.toggle('hidden', !!chamber || !gpu);
-  document.getElementById('view3d').setAttribute('aria-pressed', sim.dimension === '3d');
-  document.getElementById('view2d').setAttribute('aria-pressed', sim.dimension === '2d');
+  document.getElementById('view3d').setAttribute('aria-pressed', teachingDimension() === '3d');
+  document.getElementById('view2d').setAttribute('aria-pressed', teachingDimension() === '2d');
   const fxInfo = document.getElementById('fxInfo');
   if (!gpu) { fxInfo.textContent = '2D preview · XenoField requires WebGPU'; return; }
   document.getElementById('orbitHint').textContent=!teachingPresentation&&sim.turbEditMode?'Drag to edit cloud':'Drag to orbit · Scroll to zoom';
@@ -4657,7 +4660,7 @@ function showRenderer() {
     detail = !teachingVisible('optics',sim.fxEnabled) ? '3D · FX bypassed' : chamber.kinetic ? '3D · XenoField 4.4b' :
       chamber.effectWarning ? '3D · Base HDR' : '3D · Preparing XenoField effects';
     if (chamber.effectWarning) detail += ' · '+chamber.effectWarning;
-  } else if (sim.dimension === '3d') {
+  } else if (teachingDimension() === '3d') {
     detail += gpu.chamberError ? ` · ${gpu.chamberError}` : ' · Preparing 3D';
   }
   statusEl.textContent = 'WebGPU active · '+detail;
@@ -4786,7 +4789,7 @@ async function startGPU() {
     gpu = { renderer, context, useCanvas, report };
     showRenderer();
     performance.mark('chamber-gpu-ready');
-    if (sim.dimension==='3d') prepare3D(gpu, session.signal);
+    if (teachingDimension()==='3d') prepare3D(gpu, session.signal);
   } catch (error) {
     useCanvas(error.message || 'WebGPU initialization failed');
   }
@@ -5344,6 +5347,9 @@ function syncUIFromSim() {
 }
 
 function setDimension(value) {
+  if(teachingPresentation){
+    teachingPresentation.dimension=value;teachingSyncRenderer();teachingHistoryReset();return;
+  }
   sim.dimension=value;
   rememberLook();
   gpu?.chamber?.kinetic?.temporal?.reset(null,'view switched');
@@ -6164,6 +6170,11 @@ function teachingHistoryReset(){
   const graph=gpu?.chamber?.kinetic;
   if(graph){graph.temporal?.reset(null,'teaching presentation changed');graph.historyValid=false;graph.previousImageValid=false;}
 }
+function teachingSyncRenderer(){
+  showRenderer();
+  if(teachingDimension()==='3d'&&gpu)prepare3D(gpu,gpuSession.signal);
+  teachingRFReadout();
+}
 function teachingRFReadout(){
   if(!teachingPresentation)return;
   teachEl('teachingRF').textContent=sim.rfOn?'Switch RF off':'Switch RF on';
@@ -6205,8 +6216,9 @@ function teachingApply(index){
   teachEl('teachingEditNotes').value=step.notes;
   teachEl('teachingLook').value=step.look;
   teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;
+  teachEl('teachingGalleryTitle').value=teachingGallery.title;
   teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
-  teachingRenderLayers();teachingRenderList();teachingRFReadout();teachingHistoryReset();
+  teachingRenderLayers();teachingRenderList();teachingSyncRenderer();teachingHistoryReset();
 }
 function teachingSetMode(mode){
   if(!['laboratory','teaching','creative'].includes(mode))return;
@@ -6217,11 +6229,11 @@ function teachingSetMode(mode){
   teachEl('presentationMode').value=mode;
   if(mode==='teaching'){if(!teachingPresentation)teachingApply(teachingIndex);}
   else{teachingPresentation=null;teachingHistoryReset();if(mode==='creative'&&teachEl('vizPanel').style.display==='none')toggleWindow('vizPanel');}
-  resizeView();showRenderer();teachingRFReadout();
+  resizeView();teachingSyncRenderer();
 }
 function teachingWorkingStep(id){
   return {id,title:teachEl('teachingEditTitle').value.trim(),description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
-    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingPresentation.orbit),look:teachingPresentation.look};
+    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look};
 }
 function teachingCommit(steps,index){
   // Validation precedes all live gallery changes; only presentation data is accepted.
@@ -6266,6 +6278,10 @@ function initTeachingUI(){
   teachEl('teachingRF').onclick=()=>{teachEl('toggleRF').click();teachingRFReadout();};
   teachEl('teachingLook').onchange=e=>{if(TEACHING_LOOKS.includes(e.target.value)){teachingPresentation.look=e.target.value;teachingHistoryReset();}};
   for(const [id,action] of [['teachingSave','save'],['teachingCapture','capture'],['teachingDuplicate','duplicate'],['teachingUp','up'],['teachingDown','down'],['teachingDelete','delete']])teachEl(id).onclick=()=>teachingEdit(action);
+  teachEl('teachingRename').onclick=()=>{
+    try{teachingGallery=validateTeachingGallery({...teachingGallery,title:teachEl('teachingGalleryTitle').value.trim()});teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;showNotification('Gallery title saved');}
+    catch(e){teachEl('teachingStatus').textContent='Gallery title rejected: '+e.message;}
+  };
   teachEl('teachingExport').onclick=()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(teachingGallery,null,2)],{type:'application/json'})),a=document.createElement('a');
     a.href=url;a.download='plasma-teaching-gallery.json';a.click();URL.revokeObjectURL(url);

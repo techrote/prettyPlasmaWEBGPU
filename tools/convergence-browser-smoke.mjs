@@ -72,12 +72,18 @@ try{
   await until(()=>run("notificationEl.textContent.includes('IMPORT FAILED')"));
   assert.equal(await run("sim.particleCount"),saved.sim.particleCount);
   // Teaching is a separate presentation: actual controls, saved steps, and import rollback.
-  const before=await run("JSON.stringify({orbit:sim.orbit,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})");
+  const before=await run("JSON.stringify({orbit:sim.orbit,dimension:sim.dimension,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})");
   await run("(()=>{const m=document.getElementById('presentationMode');m.value='teaching';m.dispatchEvent(new Event('change'));return true;})()");
   assert.equal(await run("teachingGallery.steps.length"),11);
   assert.equal(await run("teachingPresentation.layers.coil"),true);
   await run("document.getElementById('teachingNone').click();true");
   assert.equal(await run("Object.values(teachingPresentation.layers).some(Boolean)"),false);
+  assert.deepEqual(await run(`(()=>{const calls={stroke:0,fill:0,fillRect:0,fillText:0},saved={};
+    for(const k of Object.keys(calls)){saved[k]=preview[k];preview[k]=function(...a){calls[k]++;return saved[k].apply(this,a)};}
+    try{drawChamber();return calls;}finally{for(const k of Object.keys(saved))preview[k]=saved[k];}})()`),{stroke:0,fill:0,fillRect:0,fillText:0});
+  await run("document.getElementById('view2d').click();true");
+  assert.equal(await run("teachingPresentation.dimension"),'2d');
+  await run("document.getElementById('teachingGalleryTitle').value='Custom laboratory lesson';document.getElementById('teachingRename').click();true");
   await run("document.querySelector('[data-solo=coil]').click();true");
   assert.equal(await run("Object.values(teachingPresentation.layers).filter(Boolean).length"),1);
   await run("document.getElementById('teachingEditTitle').value='Solo coil';document.getElementById('teachingCapture').click();true");
@@ -91,7 +97,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/1');
+  assert.equal(gallery.schema,'prettyplasma.gallery/1');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].layers.coil='yes';
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));
@@ -100,7 +106,7 @@ try{
   assert.equal(await run("JSON.stringify(teachingGallery)"),JSON.stringify(gallery));
   await run("document.getElementById('teachingNext').click();document.getElementById('teachingPrev').click();teachingSetMode('laboratory');true");
   assert.equal(await run("teachingPresentation===null"),true);
-  assert.equal(await run("JSON.stringify({orbit:sim.orbit,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})"),before);
+  assert.equal(await run("JSON.stringify({orbit:sim.orbit,dimension:sim.dimension,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})"),before);
   console.log('PASS teaching layer isolation, gallery authoring, reorder, import rollback, export and laboratory restoration');
   // The exact application is still usable after repeated renderer restart in fallback.
   await run("document.getElementById('restartRenderer').click();document.getElementById('restartRenderer').click();true");

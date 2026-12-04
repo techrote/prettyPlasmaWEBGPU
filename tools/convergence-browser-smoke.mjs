@@ -99,6 +99,14 @@ try{
   await run("(()=>{const el=document.querySelector('[data-phys=offset]');el.value='30';el.dispatchEvent(new Event('change'));return true;})()");
   assert.equal(await run("referenceBuilds"),gridBefore+1);
   const shot=async name=>{const r=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(name,Buffer.from(r.data,'base64'));};
+  // Real-browser CPU update/submit timing (Canvas calls, not GPU execution or presentation time).
+  const timing=await run(`(()=>{const p=teachingPresentation.physical,phase=[],planes=[],count=referenceBuilds;
+    for(let i=0;i<30;i++){p.phase=(i*13)%360;const t=performance.now();physicalReferenceRender();phase.push(performance.now()-t);}
+    const phaseBuilds=referenceBuilds-count;for(const offset of [5,10,15,20,25,30]){p.offset=offset;const t=performance.now();physicalReferenceRender();planes.push(performance.now()-t);}
+    return {phaseMs:phase,planeMs:planes,phaseBuilds,planeBuilds:referenceBuilds-count-phaseBuilds,renderer:'Canvas fallback',scope:'CPU synchronous update and Canvas command submission only'};
+  })()`);
+  assert.equal(timing.phaseBuilds,0);assert.equal(timing.planeBuilds,6);assert.ok([...timing.phaseMs,...timing.planeMs].every(t=>Number.isFinite(t)&&t>=0));
+  fs.writeFileSync('plasma-reference-cpu.json',JSON.stringify(timing,null,2)+'\n');
   await shot('plasma-reference-fields.png');
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
   assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));

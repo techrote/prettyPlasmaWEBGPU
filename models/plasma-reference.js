@@ -1,0 +1,136 @@
+// plasma-reference-core:start
+// Vacuum, prescribed-current MQS reference; geometry in scene units.
+// No plasma/chamber loading, terminal voltage, electrostatic field or process feedback.
+function createPlasmaReference(winding,frame){
+  const C=Object.freeze({mu:4*Math.PI*1e-7,e:1.602176634e-19,me:9.1093837e-31,eps:8.8541878128e-12,mi:39.948*1.6605390666e-27,frequency:1e6,current:1,nu:1e6,light:299792458});
+  const tau=2*Math.PI, norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  function segment(a,b){
+    const d=sub(b,a), len2=dot(d,d);
+    if(!(len2>0))throw Error('Zero-length segment');
+    return {a:a.slice(),b:b.slice(),m:mul(add(a,b),.5),d,len2};
+  }
+  function polyline(points,maxLength){
+    const out=[];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],d=sub(b,a),n=Math.max(1,Math.ceil(norm(d)/maxLength));
+      for(let j=0;j<n;j++)out.push(segment(add(a,mul(d,j/n)),add(a,mul(d,(j+1)/n))));
+    }
+    return out;
+  }
+  function coil(perTurn=96,closed=true){
+    if(!Number.isInteger(perTurn)||perTurn<24||perTurn>384)throw Error('Invalid winding refinement');
+    const n=winding.turns*perTurn, points=Array.from({length:n+1},(_,i)=>frame(i/n).center);
+    const wire=points.slice(1).map((p,i)=>segment(points[i],p));
+    if(!closed)return wire;
+    // Explicit fictitious external return: radial outward from upper terminal,
+    // axial down at radius 175 scene units, inward to the lower terminal.
+    // It closes the prescribed current; does NOT depict actual RF leads.
+    const a=points[0],b=points[n],out=p=>[p[0]*175/winding.radius,p[1],p[2]*175/winding.radius];
+    return wire.concat(polyline([b,out(b),out(a),a],tau*winding.radius/perTurn));
+  }
+  // Midpoint filament sums, with an exclusion distance to each finite chord.
+  // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
+  function geometry(p,segments,exclude){
+    if(!p.every(Number.isFinite)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    const near=exclude*exclude;
+    for(const {m,d,len2} of segments){
+      const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
+      const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
+      if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
+      const r2=rx*rx+ry*ry+rz*rz, w=1/Math.sqrt(r2),v=w/r2;
+      bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
+      ax+=dx*w;ay+=dy*w;az+=dz*w;
+    }
+    return {B:[bx,by,bz],A:[ax,ay,az]};
+  }
+  function drive(phase,polarity=1,mode='rf'){
+    if(!Number.isFinite(phase)||![-1,1].includes(polarity)||!['rf','dc','off'].includes(mode))throw Error('Invalid reference drive');
+    const I=polarity*C.current,omega=tau*C.frequency;
+    return mode==='off'?{I:0,dI:0}:mode==='dc'?{I,dI:0}:{I:I*Math.cos(phase),dI:-I*omega*Math.sin(phase)};
+  }
+  function fields(g,scale,phase,polarity=1,mode='rf'){
+    if(!g)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),factor=C.mu/(4*Math.PI);
+    return {B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+  }
+  // Unmagnetized, constant-collision-frequency Drude reference, per electron.
+  // Cycle-average only, not an instantaneous force or reactor power estimate.
+  function heating(peakE,nu=C.nu){
+    if(!Number.isFinite(nu)||nu<0||!peakE.every(Number.isFinite))throw Error('Invalid heating reference');
+    const omega=tau*C.frequency;
+    return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
+  }
+  function loop(radius,y,n){
+    const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
+    return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
+  }
+  function loopAxis(radius,y,I=1){return C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));}
+  // Actual 3-D integral curve of normalized B, independent of RF amplitude.
+  // RK4 with bounded arc length, stopping on excluded geometry or domain exit.
+  function trace(seed,segments,{step=1,maxSteps=350,extent=165,exclude=winding.tube+1.5,sign=1}={}){
+    const tangent=p=>{if(p.some(v=>Math.abs(v)>extent))return null;const g=geometry(p,segments,exclude),m=g?norm(g.B):0;return m>1e-12?mul(g.B,sign/m):null;};
+    let p=seed.slice();const path=[];
+    for(let i=0;i<maxSteps;i++){
+      const a=tangent(p);if(!a)break;path.push(p);
+      const b=tangent(add(p,mul(a,step/2)));if(!b)break;
+      const c=tangent(add(p,mul(b,step/2)));if(!c)break;
+      const d=tangent(add(p,mul(c,step)));if(!d)break;
+      const next=add(p,mul(add(add(a,mul(b,2)),add(mul(c,2),d)),step/6));
+      if(!tangent(next))break;p=next;
+    }
+    return path;
+  }
+  // Normalized quasineutral global population: g=neutral, p=ion=electron.
+  // dg/dt=(1-g)/tauG-k*g*p; dp/dt=k*g*p-loss*p.
+  // Exact subflows + symmetric splitting. No arbitrary density-to-glow mapping.
+  function populationStep(state,dt,{k,loss,tauG}){
+    if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
+    let {g,p}=state;
+    const feed=Math.exp(-dt/(2*tauG)), survive=Math.exp(-loss*dt/2);
+    g=g*feed+(1-feed);p*=survive;
+    const total=g+p;
+    if(p>0&&g>0&&k>0){
+      const rem=g*Math.exp(-k*total*dt), den=p+rem;
+      // Exact conservative ionization flow, avoid subtractive neutral loss.
+      g=total*(rem/den);p=total*(p/den);
+    }
+    g=g*feed+(1-feed);p*=survive;
+    return {g,p};
+  }
+  function equilibrium({k,loss,tauG}){
+    if(k<=loss)return {g:1,p:0};
+    const g=loss/k;return {g,p:(1-g)/(tauG*loss)};
+  }
+  function populationCurve(params,{duration=20,dt=.025,seed=.04}={}){
+    if(!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
+    let s={g:1,p:seed},t=0;const out=[{t,...s}];
+    while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
+    return out;
+  }
+  // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
+  function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
+  // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
+  // psi=(Vedge-V)/Te, xi=x/lambda_D, M=entry ion speed / Bohm speed.
+  // Integrate first integral of Poisson with an explicitly nonzero edge field.
+  function sheath({Te=2,ns=1e15,M=1,edgeField=.05,drop=null,steps=256}={}){
+    if(![Te,ns,M,edgeField].every(Number.isFinite)||Te<=0||ns<=0||M<1||M>3||edgeField<=0||!Number.isInteger(steps)||steps<32||steps>4096)throw Error('Invalid sheath reference');
+    const floating=Math.log(Math.sqrt(C.mi/(2*Math.PI*C.me))/M),wall=drop===null?floating:drop;
+    if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
+    const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
+    const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
+    const data=[];let xi=0;const h=wall/steps;
+    for(let i=0;i<=steps;i++){
+      const psi=i*h;
+      if(i>0)xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+      const speed=Math.sqrt(M*M+2*psi);
+      data.push({xi,psi,ni:M/speed,ne:Math.exp(-psi),speed,field:w(psi),ionEV:Te*speed*speed/2});
+    }
+    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
+    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
+  }
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
+}
+// plasma-reference-core:end

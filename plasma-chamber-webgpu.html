@@ -254,7 +254,21 @@ body.mode-creative .window:not(#vizPanel):not(#turbPanel), body.mode-creative #d
 .teaching-field-options label { display:flex; flex-direction:column; flex:1; }
 #teachingFieldInset { display:none; }
 body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:block; position:absolute; left:8px; top:44px; z-index:3; width:min(280px,42vw); background:#091720e8; padding:6px; border:1px solid #345364; max-height:calc(100% - 48px); overflow:auto; }
-#teachingFieldInset:has(> .hidden) { display:none!important; }
+
+#physicalRefContent { padding:7px; background:#08151e; border:1px solid #345364; font:11px/1.4 system-ui,sans-serif; color:#d8eaf0; }
+#physicalRefContent h4 { margin:8px 0 3px; color:#a8fff1; font-size:12px; }
+#physicalRefContent label { display:flex; align-items:center; gap:5px; min-width:0; }
+#physicalRefContent .physical-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; }
+#physicalRefContent .physical-range { display:grid; grid-template-columns:minmax(0,1fr) 46px; gap:2px; margin:4px 0; }
+#physicalRefContent .physical-range input { grid-column:1/-1; width:100%; min-width:0; }
+#physicalRefContent canvas { display:block; width:100%; height:auto; background:#08131b; border:1px solid #294653; }
+#physicalRefContent output { display:block; font:11px/1.5 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+#physicalRefContent .physical-grid select { min-width:0; width:100%; }
+#physicalRefContent .physical-view { margin:5px 0 9px; }
+#physicalRefContent p { margin:5px 0; overflow-wrap:anywhere; }
+body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { width:min(365px,46vw); }
+#teachingFieldInset:not(:has(> :not(.hidden))) { display:none!important; }
+
 #teachingFieldInset .panel-note { font-size:10px; }
 #teachingPresentToggle,#teachingPresenter { display:none; }
 body.mode-teaching #teachingPresentToggle { display:inline-block; }
@@ -333,6 +347,32 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
     <p class="panel-note">Qualitative illustration, not a calibrated reactor. Magnetic guide loops are schematic, even when RF is off. Plasma and charged tracers require a discharge.</p>
     <div class="teaching-actions"><label><input type="checkbox" id="teachingAnimateCamera" checked> Smooth camera</label><label><input type="checkbox" id="teachingShowLabels" checked> Component labels</label></div>
     <details id="teachingFieldPanel"><summary>WINDING FIELD STUDY</summary><label><input id="teachingFieldStudy" type="checkbox"> Show calculated cross-section for this step</label><div id="teachingFieldContent" class="hidden"><div class="teaching-field-options"><label>Section angle <select id="teachingFieldPlane"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option></select></label><label>Reference current <select id="teachingFieldPolarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label></div><canvas id="teachingFieldCanvas" width="320" height="210" aria-label="Relative magnetic vector field in a central section of the helical winding"></canvas><p class="panel-note">Fixed reference current (not live RF phase). Arrows show in-plane direction; brightness shows relative magnitude. Midpoint Biot–Savart sum over the winding only. No return leads, plasma response, RF phase solution or absolute field units.</p></div></details>
+    <details id="physicalRefPanel"><summary>PHYSICAL REFERENCE LAB · experimental</summary><label><input id="physicalRefEnabled" type="checkbox"> Show reference lab for this lesson</label>
+      <div id="physicalRefContent" class="hidden">
+        <p class="panel-note">Three independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
+        <div id="physicalRefFlags" class="physical-grid"></div>
+        <h4>Prescribed-current vacuum field</h4>
+        <div class="physical-grid">
+          <label>Drive <select data-phys="mode"><option value="rf">RF</option><option value="dc">Steady DC</option><option value="off">Off</option></select></label>
+          <label>Sign <select data-phys="polarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label>
+          <label>Cut <select data-phys="plane"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label>
+          <label>Units <select data-phys="units"><option value="SI">SI reference</option><option value="relative">Relative</option></select></label>
+        </div>
+        <div id="physicalRefFieldRanges"></div>
+        <button id="physicalRefPlay" type="button" aria-pressed="false">Play slowed RF phase</button>
+        <p>1 A peak, 1 MHz reference; prescribed current only. Synthetic closed return at r=175 scene units. No chamber loading or electrostatic E. Dark conductor-near samples excluded. No true process setting.</p>
+        <div id="physicalRefBView" class="physical-view"><h4>Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
+        <div id="physicalRefEView" class="physical-view"><h4>Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
+        <div id="physicalRefHeatView" class="physical-view"><h4>Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
+        <div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
+        <output id="physicalRefProbe" aria-live="off"></output>
+        <p>Each map uses its own peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; seed=0.04. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion / electron density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Te=2 eV, edge density 10¹⁵ m⁻³, Bohm entry, nonzero edge field 0.05 in Debye units. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <output id="physicalRefCost"></output>
+        <details><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ)⁻¹/²−exp(−ψ), ξ=x/λ_D. No coupling between these three references.</p></details>
+      </div>
+    </details>
     <h3>Scene layers</h3>
     <div class="teaching-actions"><button id="teachingAll">Show all</button><button id="teachingNone">Hide all</button><button id="teachingRestore">Restore step</button></div>
     <div id="teachingLayers"></div>
@@ -3411,7 +3451,8 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
 // wall transmits the plasma while the chuck occludes it.
 // plasma-teaching-core:start
 // The gallery owns presentation data only; never serialize it as process state.
-const TEACHING_SCHEMA='prettyplasma.gallery/2';
+const TEACHING_SCHEMA='prettyplasma.gallery/3';
+const TEACHING_V2_SCHEMA='prettyplasma.gallery/2';
 const TEACHING_LEGACY_SCHEMA='prettyplasma.gallery/1';
 const TEACHING_LIMIT=64;
 const TEACHING_LAYERS=Object.freeze([
@@ -3469,15 +3510,50 @@ function teachingText(v,max,required=false){
   if(typeof v!=='string'||v.length>max||(required&&!v.trim()))throw Error('Invalid gallery text');
   return v;
 }
+const PHYSICAL_FLAGS=Object.freeze([['B','Magnetic B'],['E','Induced E'],['heat','Electron heating'],['trace','Integrated B paths'],['neutral','Neutral density'],['electron','Electron density'],['ion','Ion density'],['production','Ionization source'],['potential','Sheath potential'],['sheath','Sheath charge separation'],['impact','Ion energy at surface']]);
+const PHYSICAL_KEYS=Object.freeze(PHYSICAL_FLAGS.map(x=>x[0]));
+const PHYSICAL_NUMBERS=Object.freeze({
+  phase:[0,360,1],angle:[0,165,15],offset:[-60,60,5],scale:[.5,2,.1],vectors:[.5,2,.1],opacity:[.1,1,.1],
+  probeU:[-135,135,15],probeV:[-90,90,15],collision:[0,10,.5],rate:[0,4,.1],loss:[.25,2,.05],popTime:[0,20,.1],wallDrop:[0,8,.25]
+});
+function physicalReferenceDefault(id){
+  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI'};
+  const preset={
+    magnetic:['B'], 'static-field':['B','trace'],'rf-cycle':['B','E'],'flux-evolution':['B','trace'],faraday:['B','E'],'electric-field':['E'],
+    heating:['E','heat'],electron:['heat','production'],'population-balance':['neutral','electron','ion','production'],plasma:['neutral','electron','ion'],
+    equilibrium:['neutral','electron','ion','production'],diffusion:['neutral','electron','ion'], 'plasma-potential':['potential','sheath'],
+    sheath:['potential','sheath'],ions:['sheath','impact'],etch:['impact'],limitations:['B','E','neutral','ion','potential']
+  };
+  if(Object.hasOwn(preset,id)){
+    p.enabled=true;for(const k of preset[id])p[k]=true;
+    if(id==='static-field')p.mode='dc';
+    if(['faraday','electric-field','heating','electron'].includes(id)){p.phase=90;p.plane='horizontal';p.offset=25;}
+    if(id==='diffusion')p.loss=1.8;
+    if(id==='equilibrium')p.popTime=20;
+  }
+  return p;
+}
+function validatePhysicalReference(value){
+  const def=physicalReferenceDefault('');
+  teachingRecord(value,Object.keys(def),'physical reference');
+  for(const key of ['enabled',...PHYSICAL_KEYS])if(typeof value[key]!=='boolean')throw Error('Invalid reference layer');
+  for(const [key,[lo,hi,step]] of Object.entries(PHYSICAL_NUMBERS)){
+    const v=value[key];if(!Number.isFinite(v)||v<lo-1e-9||v>hi+1e-9||Math.abs((v-lo)/step-Math.round((v-lo)/step))>1e-7)throw Error('Invalid reference '+key);
+  }
+  if(![-1,1].includes(value.polarity)||!['rf','dc','off'].includes(value.mode)||!['vertical','horizontal'].includes(value.plane)||!['SI','relative'].includes(value.units))throw Error('Invalid reference mode');
+  return Object.fromEntries(Object.keys(def).map(k=>[k,value[k]]));
+}
+
 function validateTeachingGallery(data){
   teachingRecord(data,['schema','title','steps'],'gallery');
   const legacy=data.schema===TEACHING_LEGACY_SCHEMA;
-  if(!legacy&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
+  const v2=data.schema===TEACHING_V2_SCHEMA;
+  if(!legacy&&!v2&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
   if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
   const ids=new Set();
   const steps=data.steps.map(step=>{
     const keys=['id','title','description','notes','layers','orbit','dimension','look'];
-    teachingRecord(step,legacy?keys:[...keys,'annotations','fieldStudy'],'step');
+    teachingRecord(step,legacy?keys:v2?[...keys,'annotations','fieldStudy']:[...keys,'annotations','fieldStudy','physical'],'step');
     if(typeof step.id!=='string'||!/^[a-zA-Z0-9_-]{1,64}$/.test(step.id)||ids.has(step.id))throw Error('Invalid or duplicate step ID');
     ids.add(step.id);
     teachingRecord(step.layers,TEACHING_KEYS,'layer');
@@ -3491,14 +3567,14 @@ function validateTeachingGallery(data){
     const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(typeof a.layer!=='string'||!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
     const fieldStudy=legacy?step.id==='magnetic':step.fieldStudy;
     if(typeof fieldStudy!=='boolean')throw Error('Invalid field study switch');
-    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy};
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical)};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
 function teachingPose(orbit){
   const o=orbit.slice();o[0]=((o[0]%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return o;
 }
-function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),dimension:step.dimension,look:step.look,annotations:step.annotations.map(a=>({...a})),fieldStudy:step.fieldStudy};}
+function teachingCopyStep(step){return {layers:{...step.layers},orbit:step.orbit.slice(),dimension:step.dimension,look:step.look,annotations:step.annotations.map(a=>({...a})),fieldStudy:step.fieldStudy,physical:{...step.physical}};}
 function teachingNextId(gallery){
   const ids=new Set(gallery.steps.map(s=>s.id));let i=1;
   while(ids.has('step-'+i))i++;
@@ -3519,6 +3595,20 @@ function seedTeachingGallery(){
     ['etch','Wafer interaction and etching','Ion bombardment and reactive species can modify the surface. Etch relief is exaggerated; the current model is not a predictive fabrication recipe.', ['wafer','etch','ions','products','sheath'],'wafer'],
     ['complete','Complete reactor','Combine the hardware, gas, plasma, sheath and surface. Optical effects are separate from physical quantities.',TEACHING_KEYS,'chamber']
   ];
+  // Preserve the original first four lessons and all eleven stable IDs.
+  defs.splice(4,0,
+    ['static-field','Static magnetic field','A prescribed steady current creates a magnetic field. The cyan paths are 3-D integrations of B, projected into the section; the original guide loops are separately selectable.',['coil','glass'],'fields'],
+    ['rf-cycle','RF current and phase','Scrub the slowed reference phase. Current and B follow cos(phase); the inductive E component follows sin(phase). The model drive is separate from the laboratory RF switch.',['coil','glass'],'fields'],
+    ['flux-evolution','Changing magnetic flux','Magnetic field changes direction across the RF cycle. Compare integrated field paths at nonzero current with vector glyphs and their magnitude. A short coil is not a long ideal solenoid.',['coil'],'fields'],
+    ['faraday','Faraday induction','Changing magnetic flux induces electric circulation. At a current extremum the inductive E is zero; near a zero crossing it peaks. Inspect both sections and the phase graph.',['coil','glass'],'fields'],
+    ['electric-field','Induced electric field','The horizontal cut reveals an azimuthal component. E is not B and is not a particle trajectory. The field omits electrostatic boundary effects and plasma loading.',['coil','glass'],'fields'],
+    ['heating','Electron energy absorption','A collisional harmonic Drude reference estimates cycle-average absorbed energy per electron. It assumes an unmagnetized electron response and fixed collision frequency; this is not ionization or plasma density.',['coil','electrons'],'plasma']);
+  const after=(id,row)=>defs.splice(defs.findIndex(d=>d[0]===id)+1,0,row);
+  after('electron',['population-balance','Neutral and charged-particle balance','A normalized global model counts neutrals, electrons and ions. Ionization converts one neutral to one pair; paired wall loss preserves quasineutrality. The effective ionization coefficient is not inferred from the heating reference.',['neutral','electrons','ions'],'particles']);
+  after('plasma',['equilibrium','Formation and equilibrium','Compare the integrated densities with their analytical equilibrium. A seed grows only if ionization exceeds losses at the reservoir density; no seed is created by this model.',['neutral','electrons','ions','volume'],'plasma']);
+  after('equilibrium',['diffusion','Ambipolar transport and loss','Increase the paired loss rate to explore extinction. In a separate ideal absorbing slab the fundamental diffusion loss scales as D times pi squared over L squared. No local chamber diffusion field is solved.',['glass','neutral','ions','electrons'],'particles']);
+  after('diffusion',['plasma-potential','Plasma potential relative to a wall','A floating surface balances incoming ion and electron flux. The sheath reference takes its edge potential as zero, not as a measured absolute reactor potential.',['wafer','chuck','potential'],'sheath']);
+  after('etch',['limitations','What is calculated and what is illustrative','The vacuum current reference, global particle balance, and planar sheath are independent. Chamber loading, chemistry, RF bias, local transport and wafer reaction yield are unsolved. Optical layers and tracers are illustrations.',['coil','wafer','glass'],'chamber']);
   return validateTeachingGallery({schema:TEACHING_LEGACY_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),dimension:'3d',look:'inherit'}))});
 }
 // plasma-teaching-core:end
@@ -3757,6 +3847,145 @@ function icpFluxPoint(index,t) {
   const r=c.radius+c.bundleRadial*Math.cos(a);
   return [r*Math.cos(phi),c.startY+c.pitch*c.turns/2+c.bundleVertical*Math.sin(a),r*Math.sin(phi)];
 }
+
+// plasma-reference-core:start
+// Vacuum, prescribed-current MQS reference; geometry in scene units.
+// No plasma/chamber loading, terminal voltage, electrostatic field or process feedback.
+function createPlasmaReference(winding,frame){
+  const C=Object.freeze({mu:4*Math.PI*1e-7,e:1.602176634e-19,me:9.1093837e-31,eps:8.8541878128e-12,mi:39.948*1.6605390666e-27,frequency:1e6,current:1,nu:1e6,light:299792458});
+  const tau=2*Math.PI, norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  function segment(a,b){
+    const d=sub(b,a), len2=dot(d,d);
+    if(!(len2>0))throw Error('Zero-length segment');
+    return {a:a.slice(),b:b.slice(),m:mul(add(a,b),.5),d,len2};
+  }
+  function polyline(points,maxLength){
+    const out=[];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],d=sub(b,a),n=Math.max(1,Math.ceil(norm(d)/maxLength));
+      for(let j=0;j<n;j++)out.push(segment(add(a,mul(d,j/n)),add(a,mul(d,(j+1)/n))));
+    }
+    return out;
+  }
+  function coil(perTurn=96,closed=true){
+    if(!Number.isInteger(perTurn)||perTurn<24||perTurn>384)throw Error('Invalid winding refinement');
+    const n=winding.turns*perTurn, points=Array.from({length:n+1},(_,i)=>frame(i/n).center);
+    const wire=points.slice(1).map((p,i)=>segment(points[i],p));
+    if(!closed)return wire;
+    // Explicit fictitious external return: radial outward from upper terminal,
+    // axial down at radius 175 scene units, inward to the lower terminal.
+    // It closes the prescribed current; does NOT depict actual RF leads.
+    const a=points[0],b=points[n],out=p=>[p[0]*175/winding.radius,p[1],p[2]*175/winding.radius];
+    return wire.concat(polyline([b,out(b),out(a),a],tau*winding.radius/perTurn));
+  }
+  // Midpoint filament sums, with an exclusion distance to each finite chord.
+  // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
+  function geometry(p,segments,exclude){
+    if(!p.every(Number.isFinite)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    const near=exclude*exclude;
+    for(const {m,d,len2} of segments){
+      const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
+      const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
+      if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
+      const r2=rx*rx+ry*ry+rz*rz, w=1/Math.sqrt(r2),v=w/r2;
+      bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
+      ax+=dx*w;ay+=dy*w;az+=dz*w;
+    }
+    return {B:[bx,by,bz],A:[ax,ay,az]};
+  }
+  function drive(phase,polarity=1,mode='rf'){
+    if(!Number.isFinite(phase)||![-1,1].includes(polarity)||!['rf','dc','off'].includes(mode))throw Error('Invalid reference drive');
+    const I=polarity*C.current,omega=tau*C.frequency;
+    return mode==='off'?{I:0,dI:0}:mode==='dc'?{I,dI:0}:{I:I*Math.cos(phase),dI:-I*omega*Math.sin(phase)};
+  }
+  function fields(g,scale,phase,polarity=1,mode='rf'){
+    if(!g)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),factor=C.mu/(4*Math.PI);
+    return {B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+  }
+  // Unmagnetized, constant-collision-frequency Drude reference, per electron.
+  // Cycle-average only, not an instantaneous force or reactor power estimate.
+  function heating(peakE,nu=C.nu){
+    if(!Number.isFinite(nu)||nu<0||!peakE.every(Number.isFinite))throw Error('Invalid heating reference');
+    const omega=tau*C.frequency;
+    return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
+  }
+  function loop(radius,y,n){
+    const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
+    return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
+  }
+  function loopAxis(radius,y,I=1){return C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));}
+  // Actual 3-D integral curve of normalized B, independent of RF amplitude.
+  // RK4 with bounded arc length, stopping on excluded geometry or domain exit.
+  function trace(seed,segments,{step=1,maxSteps=350,extent=165,exclude=winding.tube+1.5,sign=1}={}){
+    const tangent=p=>{if(p.some(v=>Math.abs(v)>extent))return null;const g=geometry(p,segments,exclude),m=g?norm(g.B):0;return m>1e-12?mul(g.B,sign/m):null;};
+    let p=seed.slice();const path=[];
+    for(let i=0;i<maxSteps;i++){
+      const a=tangent(p);if(!a)break;path.push(p);
+      const b=tangent(add(p,mul(a,step/2)));if(!b)break;
+      const c=tangent(add(p,mul(b,step/2)));if(!c)break;
+      const d=tangent(add(p,mul(c,step)));if(!d)break;
+      const next=add(p,mul(add(add(a,mul(b,2)),add(mul(c,2),d)),step/6));
+      if(!tangent(next))break;p=next;
+    }
+    return path;
+  }
+  // Normalized quasineutral global population: g=neutral, p=ion=electron.
+  // dg/dt=(1-g)/tauG-k*g*p; dp/dt=k*g*p-loss*p.
+  // Exact subflows + symmetric splitting. No arbitrary density-to-glow mapping.
+  function populationStep(state,dt,{k,loss,tauG}){
+    if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
+    let {g,p}=state;
+    const feed=Math.exp(-dt/(2*tauG)), survive=Math.exp(-loss*dt/2);
+    g=g*feed+(1-feed);p*=survive;
+    const total=g+p;
+    if(p>0&&g>0&&k>0){
+      const rem=g*Math.exp(-k*total*dt), den=p+rem;
+      // Exact conservative ionization flow, avoid subtractive neutral loss.
+      g=total*(rem/den);p=total*(p/den);
+    }
+    g=g*feed+(1-feed);p*=survive;
+    return {g,p};
+  }
+  function equilibrium({k,loss,tauG}){
+    if(k<=loss)return {g:1,p:0};
+    const g=loss/k;return {g,p:(1-g)/(tauG*loss)};
+  }
+  function populationCurve(params,{duration=20,dt=.025,seed=.04}={}){
+    if(!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
+    let s={g:1,p:seed},t=0;const out=[{t,...s}];
+    while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
+    return out;
+  }
+  // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
+  function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
+  // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
+  // psi=(Vedge-V)/Te, xi=x/lambda_D, M=entry ion speed / Bohm speed.
+  // Integrate first integral of Poisson with an explicitly nonzero edge field.
+  function sheath({Te=2,ns=1e15,M=1,edgeField=.05,drop=null,steps=256}={}){
+    if(![Te,ns,M,edgeField].every(Number.isFinite)||Te<=0||ns<=0||M<1||M>3||edgeField<=0||!Number.isInteger(steps)||steps<32||steps>4096)throw Error('Invalid sheath reference');
+    const floating=Math.log(Math.sqrt(C.mi/(2*Math.PI*C.me))/M),wall=drop===null?floating:drop;
+    if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
+    const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
+    const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
+    const data=[];let xi=0;const h=wall/steps;
+    for(let i=0;i<=steps;i++){
+      const psi=i*h;
+      if(i>0)xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+      const speed=Math.sqrt(M*M+2*psi);
+      data.push({xi,psi,ni:M/speed,ne:Math.exp(-psi),speed,field:w(psi),ionEV:Te*speed*speed/2});
+    }
+    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
+    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
+  }
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
+}
+// plasma-reference-core:end
+
+const PlasmaReference=createPlasmaReference(ICP_WINDING,icpFrame);
 
 // Winding-only, fixed-current reference, in scene units. The common mu0*I/(4*pi)
 // factor is deliberately omitted; relative directions/magnitudes are not tesla.
@@ -6405,6 +6634,7 @@ function teachingPresent(value){
   teachEl('teachingPresentToggle').setAttribute('aria-pressed',String(teachingPresenting));
   teachEl('teachingPresentToggle').textContent=teachingPresenting?'Exit presentation':'Present lesson';
   (teachingPresenting?teachEl('teachingFieldInset'):teachEl('teachingFieldPanel')).append(teachEl('teachingFieldContent'));
+  (teachingPresenting?teachEl('teachingFieldInset'):teachEl('physicalRefPanel')).append(teachEl('physicalRefContent'));
   resizeView();teachingHistoryReset();
 }
 function teachingPresentReadout(){
@@ -6466,7 +6696,7 @@ function teachingRenderList(){
 function teachingApply(index,animate=true){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length)return;
   const previous=teachingPresentation,oldIndex=teachingIndex;teachingCancelCamera();teachingPendingThumb=null;
-  teachingIndex=index;
+  referenceStop();teachingIndex=index;
   const step=teachingGallery.steps[index];
   teachingPresentation=teachingCopyStep(step);
   if(animate&&index!==oldIndex&&previous?.dimension==='3d'&&step.dimension==='3d'&&visible3D()&&teachEl('teachingAnimateCamera').checked&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -6482,7 +6712,7 @@ function teachingApply(index,animate=true){
   teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;
   teachEl('teachingGalleryTitle').value=teachingGallery.title;
   teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
-  teachingRenderLayers();teachingRenderList();teachingRenderAnnotations();teachingFieldRender();teachingSyncRenderer();teachingHistoryReset();
+  teachingRenderLayers();teachingRenderList();teachingRenderAnnotations();teachingFieldRender();physicalReferenceRender();teachingSyncRenderer();teachingHistoryReset();
 }
 function teachingSetMode(mode){
   if(!['laboratory','teaching','creative'].includes(mode))return;
@@ -6492,12 +6722,12 @@ function teachingSetMode(mode){
   document.body.classList.toggle('mode-creative',mode==='creative');
   teachEl('presentationMode').value=mode;
   if(mode==='teaching'){if(!teachingPresentation)teachingApply(teachingIndex);}
-  else{teachingCancelCamera();teachingPendingThumb=null;teachingPresentation=null;teachingPresent(false);teachingRenderAnnotations();teachingHistoryReset();if(mode==='creative'&&teachEl('vizPanel').style.display==='none')toggleWindow('vizPanel');}
+  else{referenceStop();teachingCancelCamera();teachingPendingThumb=null;teachingPresentation=null;physicalReferenceRender();teachingPresent(false);teachingRenderAnnotations();teachingHistoryReset();if(mode==='creative'&&teachEl('vizPanel').style.display==='none')toggleWindow('vizPanel');}
   resizeView();teachingSyncRenderer();
 }
 function teachingWorkingStep(id){
   return {id,title:teachEl('teachingEditTitle').value.trim(),description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
-    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingCameraTransition?.to??teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look,annotations:teachingPresentation.annotations.map(a=>({...a})),fieldStudy:teachingPresentation.fieldStudy};
+    layers:{...teachingPresentation.layers},orbit:teachingPose(teachingCameraTransition?.to??teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look,annotations:teachingPresentation.annotations.map(a=>({...a})),fieldStudy:teachingPresentation.fieldStudy,physical:validatePhysicalReference(teachingPresentation.physical)};
 }
 function teachingCommit(steps,index){
   // Validation precedes all live gallery changes; only presentation data is accepted.
@@ -6580,9 +6810,205 @@ function initTeachingUI(){
     if(e.key==='PageDown'||e.key==='PageUp'){e.preventDefault();teachingApply(teachingIndex+(e.key==='PageDown'?1:-1));}
   });
 }
+// plasma-reference-ui:start
+// Presentation-only CPU Canvas instrumentation; never writes sim, GPU state or process config.
+const PHYSICAL_RANGE_LABELS={phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
+const referenceInputs=new Map(),referenceValues=new Map();
+let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceTimer=null;
+let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
+const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
+let referenceSegments=null;
+function referenceBasis(p){
+  if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0]};
+  const a=p.angle*Math.PI/180;return {u:[Math.cos(a),0,Math.sin(a)],v:[0,1,0],n:[-Math.sin(a),0,Math.cos(a)]};
+}
+function referencePoint(b,u,v,offset){return R.add(R.add(R.mul(b.u,u),R.mul(b.v,v)),R.mul(b.n,offset));}
+function referenceSamples(p){
+  const key=[p.plane,p.plane==='horizontal'?0:p.angle,p.offset].join('/');
+  if(referenceGrid?.key===key)return referenceGrid;
+  const start=performance.now();referenceSegments??=R.coil(96);
+  const b=referenceBasis(p),samples=[];
+  for(let v=-90;v<=90;v+=15)for(let u=-135;u<=135;u+=15){
+    const point=referencePoint(b,u,v,p.offset);samples.push({u,v,point,g:R.geometry(point,referenceSegments,R.exclude)});
+  }
+  const max={B:Math.max(1e-30,...samples.map(s=>s.g?R.norm(s.g.B):0)),A:Math.max(1e-30,...samples.map(s=>s.g?R.norm(s.g.A):0))};
+  referenceGrid={key,b,samples,max};referenceBuilds++;referenceGeometryMs=performance.now()-start;return referenceGrid;
+}
+function referencePaths(grid,p){
+  if(referenceTrace?.key===grid.key)return referenceTrace.paths;
+  const start=performance.now(),paths=[];
+  for(const [u,v] of [[-65,30],[-25,35],[25,35],[65,30]]){
+    const seed=referencePoint(grid.b,u,v,p.offset);
+    const back=R.trace(seed,referenceSegments,{sign:-1,maxSteps:220}),front=R.trace(seed,referenceSegments,{sign:1,maxSteps:220});
+    paths.push([...back.slice(1).reverse(),...front]);
+  }
+  referenceTrace={key:grid.key,paths};referenceTraceMs=performance.now()-start;return paths;
+}
+function refCanvas(id){
+  const c=teachEl(id),ctx=c.getContext('2d');ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle='#08131b';ctx.fillRect(0,0,c.width,c.height);ctx.font='10px system-ui';return {c,ctx};
+}
+function refShow(id,on){teachEl(id).classList.toggle('hidden',!on);}
+function refArrow(ctx,x,y,dx,dy,normal,color,len){
+  const m=Math.hypot(dx,dy);ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=1.2;
+  if(m>1e-10&&len>.4){
+    const a=dx/m,b=-dy/m,xx=x+a*len/2,yy=y+b*len/2;
+    ctx.beginPath();ctx.moveTo(x-a*len/2,y-b*len/2);ctx.lineTo(xx,yy);
+    ctx.lineTo(xx-a*3-b*2,yy-b*3+a*2);ctx.moveTo(xx,yy);ctx.lineTo(xx-a*3+b*2,yy-b*3-a*2);ctx.stroke();
+  }
+  if(Math.abs(normal)>m&&Math.abs(normal)>1e-10){
+    ctx.beginPath();ctx.arc(x,y,2.5,0,2*Math.PI);ctx.stroke();
+    if(normal>0){ctx.beginPath();ctx.arc(x,y,.8,0,2*Math.PI);ctx.fill();}
+    else{ctx.beginPath();ctx.moveTo(x-1.5,y-1.5);ctx.lineTo(x+1.5,y+1.5);ctx.moveTo(x+1.5,y-1.5);ctx.lineTo(x-1.5,y+1.5);ctx.stroke();}
+  }
+}
+function referenceMap(id,p,grid,kind){
+  const {ctx}=refCanvas(id),px=u=>160+u*1.03,py=v=>106-v*1.03;
+  const drive=R.drive(p.phase*Math.PI/180,p.polarity,p.mode);
+  const factor=R.C.mu/(4*Math.PI),Bpeak=factor*R.C.current/(p.scale*.001)*grid.max.B,Epeak=factor*R.C.current*2*Math.PI*R.C.frequency*grid.max.A;
+  const heatPeak=R.heating([Epeak,0,0],p.collision*1e6);
+  const peak=kind==='B'?Bpeak:kind==='E'?Epeak:heatPeak;
+  ctx.save();ctx.beginPath();ctx.rect(12,8,296,195);ctx.clip();
+  if(kind!=='B'||p.B)for(const s of grid.samples){
+    const x=px(s.u),y=py(s.v);
+    if(!s.g){ctx.fillStyle='#572d27';ctx.fillRect(x-5,y-5,10,10);continue;}
+    const f=R.fields(s.g,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),vec=kind==='B'?f.B:f.E;
+    const value=kind==='heat'?R.heating(f.peakE,p.collision*1e6):R.norm(vec),fraction=Math.min(1,value/Math.max(peak,1e-30));
+    ctx.globalAlpha=Math.sqrt(fraction)*p.opacity*.65;ctx.fillStyle=refColor[kind];ctx.fillRect(x-7.5,y-7.5,15,15);ctx.globalAlpha=1;
+    if(kind!=='heat'&&fraction>1e-8){
+      const u=R.dot(vec,grid.b.u)/peak,v=R.dot(vec,grid.b.v)/peak,n=R.dot(vec,grid.b.n)/peak;
+      ctx.globalAlpha=p.opacity;refArrow(ctx,x,y,u,v,n,refColor[kind],Math.min(13,Math.hypot(u,v)*26*p.vectors));ctx.globalAlpha=1;
+    }
+  }
+  if(kind==='B'&&p.trace&&Math.abs(drive.I)>1e-9){
+    ctx.strokeStyle='#c1f7ff';ctx.lineWidth=1;ctx.globalAlpha=p.opacity;
+    for(const path of referencePaths(grid,p)){ctx.beginPath();path.forEach((v,i)=>{const x=px(R.dot(v,grid.b.u)),y=py(R.dot(v,grid.b.v));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
+    ctx.globalAlpha=1;
+  }
+  ctx.strokeStyle='#4b7180';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px(0),8);ctx.lineTo(px(0),202);ctx.moveTo(12,py(0));ctx.lineTo(308,py(0));ctx.stroke();
+  ctx.strokeStyle='#ffffff';ctx.strokeRect(px(p.probeU)-5,py(p.probeV)-5,10,10);ctx.restore();
+  ctx.fillStyle='#c6dce2';ctx.fillText(p.plane==='vertical'?'u radial / v vertical':'u x / v z',12,215);ctx.textAlign='right';ctx.fillText('±135 × ±90 scene units',308,215);ctx.textAlign='left';
+  return peak;
+}
+function refPlot(id,series,{xmin=0,xmax=1,ymin=0,ymax=1,cursor=null,axis='',ylabel=''}={}){
+  const {c,ctx}=refCanvas(id),left=42,right=c.width-8,top=10,bottom=c.height-28,px=x=>left+(x-xmin)/(xmax-xmin)*(right-left),py=y=>bottom-(y-ymin)/(ymax-ymin)*(bottom-top);
+  ctx.strokeStyle='#34505d';ctx.fillStyle='#bdd1d8';
+  for(let i=0;i<=4;i++){const y=ymin+(ymax-ymin)*i/4;ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();ctx.fillText(y.toPrecision(2),2,py(y)+3);}
+  ctx.fillText(String(xmin),left,bottom+12);ctx.textAlign='right';ctx.fillText(String(Number(xmax.toPrecision(3))),right,bottom+12);ctx.textAlign='center';ctx.fillText(axis,(left+right)/2,c.height-3);ctx.textAlign='left';
+  if(ylabel)ctx.fillText(ylabel,2,8);
+  ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
+  for(const s of series){ctx.strokeStyle=s.color;ctx.lineWidth=1.8;ctx.setLineDash(s.dash||[]);ctx.beginPath();s.points.forEach(([x,y],i)=>{if(i===0)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y));});ctx.stroke();}
+  ctx.setLineDash([]);if(cursor!==null){ctx.strokeStyle='#eee';ctx.beginPath();ctx.moveTo(px(cursor),top);ctx.lineTo(px(cursor),bottom);ctx.stroke();}
+  ctx.restore();
+}
+function referenceStop(){
+  if(referenceTimer!==null){clearInterval(referenceTimer);referenceTimer=null;}
+  const button=teachEl('physicalRefPlay');button.textContent='Play slowed RF phase';button.setAttribute('aria-pressed','false');
+}
+function referenceSyncInputs(p){
+  teachEl('physicalRefEnabled').checked=p.enabled;
+  for(const [k,e] of referenceInputs){if(e.type==='checkbox')e.checked=p[k];else e.value=String(p[k]);}
+  for(const [k,e] of referenceValues)e.textContent=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));
+  teachEl('physicalRefPlay').disabled=p.mode!=='rf'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function physicalReferenceRender(){
+  const p=teachingPresentation?.physical;
+  if(!p||!p.enabled){referenceStop();refShow('physicalRefContent',false);teachEl('physicalRefEnabled').checked=false;return;}
+  const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
+  const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace;
+  refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase);
+  refShow('physicalRefFieldRanges',fields);refShow('physicalRefProbe',fields);
+  if(fields){
+    const grid=referenceSamples(p),peaks={};
+    if(p.B||p.trace)peaks.B=referenceMap('physicalRefB',p,grid,'B');
+    if(p.E)peaks.E=referenceMap('physicalRefE',p,grid,'E');
+    if(p.heat)peaks.heat=referenceMap('physicalRefHeat',p,grid,'heat');
+    const s=grid.samples.find(s=>s.u===p.probeU&&s.v===p.probeV);
+    const f=R.fields(s?.g,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode);
+    const relative=p.units==='relative',fmt=n=>n.toExponential(3),tuple=v=>'('+v.map(fmt).join(', ')+')';
+    const bmax=1e-7*R.C.current*grid.max.B/(p.scale*.001),emax=1e-7*R.C.current*2*Math.PI*R.C.frequency*grid.max.A;
+    const heat=R.heating([emax,0,0],p.collision*1e6),lines=['Probe ('+p.probeU+', '+p.probeV+') · '+p.plane+' · offset '+p.offset];
+    if(!f)lines.push('Excluded conductor-near point');
+    else{
+      if(p.B||p.trace)lines.push('B xyz '+tuple(relative?R.mul(f.B,1/bmax):f.B)+(relative?' / peak':' T'));
+      if(p.E)lines.push('E_ind xyz '+tuple(relative?R.mul(f.E,1/emax):f.E)+(relative?' / peak':' V/m'));
+      if(p.heat){const q=R.heating(f.peakE,p.collision*1e6);lines.push('Mean heating '+fmt(relative?(heat?q/heat:0):q/R.C.e)+(relative?' / peak':' eV/s per electron'));}
+    }
+    if(!relative)lines.push('Section peak: '+Object.entries(peaks).map(([k,v])=>k+' '+fmt(k==='heat'?v/R.C.e:v)+(k==='B'?' T':k==='E'?' V/m':' eV/s')).join(' · '));
+    lines.push('ω·scene extent/c ≈ '+fmt(2*Math.PI*R.C.frequency*.35*p.scale/R.C.light)+' (vacuum MQS scale indicator)');
+    teachEl('physicalRefProbe').textContent=lines.join('\n');
+    if(phase){
+      const points=k=>Array.from({length:73},(_,i)=>{const d=R.drive(i*5*Math.PI/180,p.polarity,p.mode);return [i*5,k==='B'?d.I/R.C.current:-d.dI/(2*Math.PI*R.C.frequency*R.C.current)];});
+      refPlot('physicalRefPhasePlot',[{color:refColor.B,points:points('B')},{color:refColor.E,points:points('E')}],{xmax:360,ymin:-1,ymax:1,cursor:p.phase,axis:'RF phase (degrees)'});
+    }
+  }
+  const pop=p.neutral||p.electron||p.ion||p.production;
+  refShow('physicalRefPopulationView',pop);
+  if(pop){
+    const params={k:p.rate,loss:p.loss,tauG:2},key=[p.rate,p.loss].join('/');
+    if(referencePop?.key!==key)referencePop={key,rows:R.populationCurve(params),eq:R.equilibrium(params)};
+    const rows=referencePop.rows,series=[];
+    for(const k of ['neutral','electron','ion','production'])if(p[k])series.push({color:refColor[k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
+    refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
+    const s=rows[Math.min(rows.length-1,Math.round(p.popTime/.025))],eq=referencePop.eq;
+    teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nEquilibrium g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
+  }
+  const sheath=p.potential||p.sheath||p.impact;
+  refShow('physicalRefSheathView',sheath);refShow('physicalRefPotentialView',p.potential);refShow('physicalRefDensityView',p.sheath);refShow('physicalRefImpactView',p.impact);
+  if(sheath){
+    if(referenceSheath?.key!==p.wallDrop)referenceSheath={key:p.wallDrop,data:R.sheath({drop:p.wallDrop||null})};
+    const s=referenceSheath.data,rows=s.data,end=rows.at(-1),xmax=end.xi,axis='distance from sheath edge (Debye lengths)',points=k=>rows.map(r=>[r.xi,k==='potential'?-2*r.psi:r[k]]);
+    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,points:points('potential')}],{xmax,ymin:-2*s.wall,ymax:0,axis});
+    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,points:points('ni')},{color:refColor.electron,points:points('ne')}],{xmax,ymax:1,axis});
+    if(p.impact)refPlot('physicalRefImpact',[{color:refColor.impact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis});
+    teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(2*s.wall).toFixed(3)+' V\nFloating drop: '+(2*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nAmber ions · blue electrons; prescribed drop need not float.';
+  }
+  teachEl('physicalRefCost').textContent='Reference CPU draw/update '+(performance.now()-start).toFixed(2)+' ms · grid last build '+referenceGeometryMs.toFixed(2)+' ms (#'+referenceBuilds+') · path last build '+referenceTraceMs.toFixed(2)+' ms. Canvas only; no extra WebGPU submission.';
+}
+function initPhysicalReferenceUI(){
+  for(const [key,label] of PHYSICAL_FLAGS){
+    const l=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.phys=key;l.append(input,label);teachEl('physicalRefFlags').append(l);
+  }
+  for(const [key,[min,max,step]] of Object.entries(PHYSICAL_NUMBERS)){
+    const l=document.createElement('label'),out=document.createElement('span'),input=document.createElement('input');l.className='physical-range';input.type='range';input.min=min;input.max=max;input.step=step;input.dataset.phys=key;input.setAttribute('aria-label',PHYSICAL_RANGE_LABELS[key]);l.append(PHYSICAL_RANGE_LABELS[key],out,input);referenceValues.set(key,out);
+    teachEl(['rate','loss','popTime'].includes(key)?'physicalRefPopulationRanges':key==='wallDrop'?'physicalRefSheathRanges':'physicalRefFieldRanges').append(l);
+  }
+  for(const e of teachEl('physicalRefContent').querySelectorAll('[data-phys]')){
+    const k=e.dataset.phys;referenceInputs.set(k,e);
+    const change=()=>{
+      const p=teachingPresentation?.physical;if(!p)return;
+      const value=e.type==='checkbox'?e.checked:Object.hasOwn(PHYSICAL_NUMBERS,k)||k==='polarity'?Number(e.value):e.value;
+      p[k]=value;
+      if(k==='mode'||k==='phase')referenceStop();
+      physicalReferenceRender();
+    };
+    if(e.type==='range'&&['phase','popTime','vectors','opacity'].includes(k))e.oninput=change;
+    else e.onchange=change;
+  }
+  teachEl('physicalRefEnabled').onchange=e=>{if(teachingPresentation){teachingPresentation.physical.enabled=e.target.checked;physicalReferenceRender();}};
+  teachEl('physicalRefPlay').onclick=()=>{
+    if(referenceTimer!==null){referenceStop();return;}
+    const p=teachingPresentation?.physical;if(!p||!p.enabled||p.mode!=='rf'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const t=performance.now(),phase=p.phase;teachEl('physicalRefPlay').textContent='Pause slowed RF phase';teachEl('physicalRefPlay').setAttribute('aria-pressed','true');
+    referenceTimer=setInterval(()=>{
+      if(document.hidden||teachingPresentation?.physical!==p||!p.enabled||p.mode!=='rf'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){referenceStop();return;}
+      p.phase=Math.round((phase+(performance.now()-t)*.09)%360);physicalReferenceRender();
+    },80);
+  };
+  for(const id of ['physicalRefB','physicalRefE','physicalRefHeat']){
+    const canvas=teachEl(id);canvas.onclick=e=>{
+      const p=teachingPresentation?.physical;if(!p)return;const r=canvas.getBoundingClientRect();
+      p.probeU=Math.max(-135,Math.min(135,15*Math.round(((e.clientX-r.left)*320/r.width-160)/1.03/15)));
+      p.probeV=Math.max(-90,Math.min(90,15*Math.round((106-(e.clientY-r.top)*220/r.height)/1.03/15)));physicalReferenceRender();
+    };
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)referenceStop();});
+}
+// plasma-reference-ui:end
+
 // plasma-teaching-ui:end
 
 initTeachingUI();
+initPhysicalReferenceUI();
 syncUIFromSim();
 syncVisualUI();
 resizeView();

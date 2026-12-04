@@ -74,8 +74,8 @@ try{
   // Teaching is a separate presentation: actual controls, saved steps, and import rollback.
   const before=await run("JSON.stringify({orbit:sim.orbit,dimension:sim.dimension,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})");
   await run("(()=>{const m=document.getElementById('presentationMode');m.value='teaching';m.dispatchEvent(new Event('change'));return true;})()");
-  assert.equal(await run("teachingGallery.steps.length"),11);
-  assert.equal(await run("document.querySelectorAll(\'#teachingStepList img\').length"),11);
+  assert.equal(await run("teachingGallery.steps.length"),22);
+  assert.equal(await run("document.querySelectorAll(\'#teachingStepList img\').length"),22);
   assert.ok(await run("Array.from(document.querySelectorAll(\'#teachingStepList img\')).every(i=>i.src.startsWith(\'data:image/png\'))"));
   assert.equal(await run("teachingPresentation.layers.coil"),true);
   await run("document.getElementById('teachingPresentToggle').click();true");assert.equal(await run("document.body.classList.contains('teaching-present')"),true);
@@ -83,6 +83,28 @@ try{
   assert.equal(await run("teachingPresentation.fieldStudy"),true);
   await run("(()=>{const el=document.getElementById('teachingFieldPlane');el.value='90';el.dispatchEvent(new Event('change'));return true;})()");
   assert.ok(await run("teachingFieldCache.has(90)"));
+  // Physical reference: exact integrated lesson, actual controls, independent Canvas.
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));true");
+  assert.equal(await run("teachingPresentation.physical.phase"),90);
+  assert.equal(await run("document.getElementById('physicalRefContent').parentElement.id"),'teachingFieldInset');
+  assert.equal(await run("document.getElementById('physicalRefContent').classList.contains('hidden')"),false);
+  const gridBefore=await run("referenceBuilds");
+  await run("(()=>{const el=document.querySelector('[data-phys=phase]');el.value='180';el.dispatchEvent(new Event('input'));return true;})()");
+  assert.equal(await run("referenceBuilds"),gridBefore);
+  assert.equal(await run("teachingPresentation.physical.phase"),180);
+  assert.ok(await run("document.getElementById('physicalRefProbe').textContent.includes('V/m')"));
+  await run("(()=>{const el=document.querySelector('[data-phys=offset]');el.value='30';el.dispatchEvent(new Event('change'));return true;})()");
+  assert.equal(await run("referenceBuilds"),gridBefore+1);
+  const shot=async name=>{const r=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(name,Buffer.from(r.data,'base64'));};
+  await shot('plasma-reference-fields.png');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
+  assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));
+  await shot('plasma-reference-sheath.png');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='equilibrium'));true");
+  assert.ok(await run("document.getElementById('physicalRefPopulationReadout').textContent.includes('Equilibrium')"));
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
+  assert.equal(await run("teachingGallery.steps.find(s=>s.id==='faraday').physical.phase"),125);
+  console.log('PASS physical reference controls, geometry cache, population and sheath readouts, saved reference state');
   await run("document.getElementById('teachingPresentNext').click();document.getElementById('teachingPresentExit').click();teachingApply(0);true");
   assert.equal(await run("document.body.classList.contains('teaching-present')"),false);
   await run("document.getElementById('teachingNone').click();true");
@@ -96,24 +118,24 @@ try{
   await run("document.querySelector('[data-solo=coil]').click();true");
   assert.equal(await run("Object.values(teachingPresentation.layers).filter(Boolean).length"),1);
   await run("document.getElementById('teachingEditTitle').value='Solo coil';document.getElementById('teachingCapture').click();true");
-  assert.equal(await run("teachingGallery.steps.length"),12);
+  assert.equal(await run("teachingGallery.steps.length"),23);
   assert.equal(await run("teachingGallery.steps[teachingIndex].title"),'Solo coil');
   await run("document.getElementById('teachingAnnotationLayer').value='coil';document.getElementById('teachingAnnotationText').value='Continuous winding';document.getElementById('teachingAnnotationAdd').click();document.getElementById('teachingSave').click();true");
   assert.equal(await run("teachingGallery.steps[teachingIndex].annotations.find(a=>a.layer==='coil').text"),'Continuous winding');
   await run("document.getElementById('teachingLiveThumb').click();true");await until(()=>run("teachingLiveThumbs.has(teachingGallery.steps[teachingIndex].id)"));
   await run("document.getElementById('teachingUp').click();document.getElementById('teachingDuplicate').click();true");
-  assert.equal(await run("teachingGallery.steps.length"),13);
+  assert.equal(await run("teachingGallery.steps.length"),24);
   await run("document.getElementById('teachingDelete').click();true");
-  assert.equal(await run("teachingGallery.steps.length"),12);
+  assert.equal(await run("teachingGallery.steps.length"),23);
   const gallery=await run(`(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/2');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/3');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
-  const invalid=structuredClone(gallery);invalid.steps[0].layers.coil='yes';
+  const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));
-  assert.equal(await run("teachingGallery.steps.length"),12);
+  assert.equal(await run("teachingGallery.steps.length"),23);
   await importGallery(gallery);await until(()=>run("teachingIndex===0&&document.getElementById('teachingStatus').textContent.startsWith('1 /')"));
   assert.equal(await run("JSON.stringify(teachingGallery)"),JSON.stringify(gallery));
   await run("document.getElementById('teachingNext').click();document.getElementById('teachingPrev').click();teachingSetMode('laboratory');true");

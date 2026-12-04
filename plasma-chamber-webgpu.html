@@ -268,6 +268,17 @@ body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:bl
 #physicalRefContent .physical-grid select { min-width:0; width:100%; }
 #physicalRefContent .physical-view { margin:5px 0 9px; }
 #physicalRefContent p { margin:5px 0; overflow-wrap:anywhere; }
+#physicalRefContent details { margin:5px 0; padding:4px 6px; }
+#physicalRefContent summary { cursor:pointer; }
+#physicalRefPhasePlot { max-width:430px; }
+@media (min-width:1280px) {
+ body.mode-teaching.teaching-present #teachingFieldInset:has(#physicalRefContent:not(.hidden)) { width:min(690px,46vw); }
+ body.mode-teaching.teaching-present #physicalRefMaps:has(> :not(.hidden) ~ :not(.hidden)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ body.mode-teaching.teaching-present #physicalRefSheathPlots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+ body.mode-teaching.teaching-present #physicalRefPopulation { max-width:500px; }
+ body.mode-teaching.teaching-present #physicalRefTelemetry { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:8px; align-items:start; }
+ body.mode-teaching.teaching-present #physicalRefProbe { margin-top:24px; }
+}
 body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { width:min(365px,46vw); }
 #teachingFieldInset:not(:has(> :not(.hidden))) { display:none!important; }
 
@@ -352,7 +363,8 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
     <details id="physicalRefPanel"><summary>PHYSICAL REFERENCE LAB · experimental</summary><label><input id="physicalRefEnabled" type="checkbox"> Show reference lab for this lesson</label>
       <div id="physicalRefContent" class="hidden">
         <p class="panel-note">Three independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
-        <div id="physicalRefFlags" class="physical-grid"></div>
+        <details><summary>Reference layers &amp; opacity</summary><div id="physicalRefFlags" class="physical-grid"></div></details>
+        <div id="physicalRefFieldControls">
         <h4>Prescribed-current vacuum field</h4>
         <div class="physical-grid">
           <label>Drive <select data-phys="mode"><option value="rf">RF</option><option value="dc">Steady DC</option><option value="off">Off</option></select></label>
@@ -360,17 +372,21 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <label>Cut <select data-phys="plane"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label>
           <label>Units <select data-phys="units"><option value="SI">SI reference</option><option value="relative">Relative</option></select></label>
         </div>
-        <div id="physicalRefFieldRanges"></div>
+        <div id="physicalRefPhaseRange"></div>
+        <details><summary>Section, vector scale &amp; probe controls</summary><div id="physicalRefFieldRanges"></div></details>
         <button id="physicalRefPlay" type="button" aria-pressed="false">Play slowed RF phase</button>
         <p>1 A peak, 1 MHz reference; prescribed current only. Synthetic closed return at r=175 scene units. No chamber loading or electrostatic E. Dark conductor-near samples excluded. No true process setting.</p>
+        </div>
+        <div id="physicalRefMaps">
         <div id="physicalRefBView" class="physical-view"><h4>Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
         <div id="physicalRefEView" class="physical-view"><h4>Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
         <div id="physicalRefHeatView" class="physical-view"><h4>Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
-        <div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
-        <output id="physicalRefProbe" aria-live="off"></output>
-        <p>Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
+        </div>
+        <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
+        <output id="physicalRefProbe" aria-live="off"></output></div>
+        <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
         <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; seed=0.04. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion / electron density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Te=2 eV, edge density 10¹⁵ m⁻³, Bohm entry, nonzero edge field 0.05 in Debye units. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion / electron density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Te=2 eV, edge density 10¹⁵ m⁻³, Bohm entry, nonzero edge field 0.05 in Debye units. No RF bias, collisions, emission, or reaction yield.</p></section>
         <output id="physicalRefCost"></output>
         <details><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ)⁻¹/²−exp(−ψ), ξ=x/λ_D. No coupling between these three references.</p></details>
       </div>
@@ -6919,7 +6935,7 @@ function physicalReferenceRender(){
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace;
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase);
-  refShow('physicalRefFieldRanges',fields);refShow('physicalRefProbe',fields);
+  refShow('physicalRefFieldControls',fields);refShow('physicalRefProbe',fields);refShow('physicalRefMaps',fields);refShow('physicalRefFieldNotes',fields);
   if(fields){
     const grid=referenceSamples(p),peaks={};
     if(p.B||p.trace)peaks.B=referenceMap('physicalRefB',p,grid,'B');
@@ -6974,7 +6990,7 @@ function initPhysicalReferenceUI(){
   for(const [key,[min,max,step]] of Object.entries(PHYSICAL_NUMBERS)){
     if(key.startsWith('alpha'))continue;
     const l=document.createElement('label'),out=document.createElement('span'),input=document.createElement('input');l.className='physical-range';input.type='range';input.min=min;input.max=max;input.step=step;input.dataset.phys=key;input.setAttribute('aria-label',PHYSICAL_RANGE_LABELS[key]);l.append(PHYSICAL_RANGE_LABELS[key],out,input);referenceValues.set(key,out);
-    teachEl(['rate','loss','popTime'].includes(key)?'physicalRefPopulationRanges':key==='wallDrop'?'physicalRefSheathRanges':'physicalRefFieldRanges').append(l);
+    teachEl(['rate','loss','popTime'].includes(key)?'physicalRefPopulationRanges':key==='wallDrop'?'physicalRefSheathRanges':key==='phase'?'physicalRefPhaseRange':'physicalRefFieldRanges').append(l);
   }
   for(const e of teachEl('physicalRefContent').querySelectorAll('[data-phys]')){
     const k=e.dataset.phys;referenceInputs.set(k,e);

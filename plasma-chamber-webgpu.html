@@ -263,6 +263,8 @@ body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:bl
 #physicalRefContent .physical-range input { grid-column:1/-1; width:100%; min-width:0; }
 #physicalRefContent canvas { display:block; width:100%; height:auto; background:#08131b; border:1px solid #294653; }
 #physicalRefContent output { display:block; font:11px/1.5 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
+#physicalRefContent .physical-layer-control { display:grid; grid-template-columns:minmax(0,1fr); gap:1px; border-bottom:1px solid #203540; padding-bottom:3px; }
+#physicalRefContent .physical-layer-control input[type=range] { width:100%; min-width:0; margin:0; }
 #physicalRefContent .physical-grid select { min-width:0; width:100%; }
 #physicalRefContent .physical-view { margin:5px 0 9px; }
 #physicalRefContent p { margin:5px 0; overflow-wrap:anywhere; }
@@ -366,7 +368,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
         <div id="physicalRefHeatView" class="physical-view"><h4>Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
         <div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output>
-        <p>Each map uses its own peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
+        <p>Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
         <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; seed=0.04. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion / electron density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Te=2 eV, edge density 10¹⁵ m⁻³, Bohm entry, nonzero edge field 0.05 in Debye units. No RF bias, collisions, emission, or reaction yield.</p></section>
         <output id="physicalRefCost"></output>
@@ -3514,10 +3516,11 @@ const PHYSICAL_FLAGS=Object.freeze([['B','Magnetic B'],['E','Induced E'],['heat'
 const PHYSICAL_KEYS=Object.freeze(PHYSICAL_FLAGS.map(x=>x[0]));
 const PHYSICAL_NUMBERS=Object.freeze({
   phase:[0,360,1],angle:[0,165,15],offset:[-60,60,5],scale:[.5,2,.1],vectors:[.5,2,.1],opacity:[.1,1,.1],
-  probeU:[-135,135,15],probeV:[-90,90,15],collision:[0,10,.5],rate:[0,4,.1],loss:[.25,2,.05],popTime:[0,20,.1],wallDrop:[0,8,.25]
+  probeU:[-135,135,15],probeV:[-90,90,15],collision:[0,10,.5],rate:[0,4,.1],loss:[.25,2,.05],popTime:[0,20,.1],wallDrop:[0,8,.25],
+  ...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,[0,1,.1]]))
 });
 function physicalReferenceDefault(id){
-  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI'};
+  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI'};
   const preset={
     magnetic:['B'], 'static-field':['B','trace'],'rf-cycle':['B','E'],'flux-evolution':['B','trace'],faraday:['B','E'],'electric-field':['E'],
     heating:['E','heat'],electron:['heat','production'],'population-balance':['neutral','electron','ion','production'],plasma:['neutral','electron','ion'],
@@ -6819,8 +6822,8 @@ let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
 const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
 let referenceSegments=null;
 function referenceBasis(p){
-  if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0]};
-  const a=p.angle*Math.PI/180;return {u:[Math.cos(a),0,Math.sin(a)],v:[0,1,0],n:[-Math.sin(a),0,Math.cos(a)]};
+  if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0],viewN:[0,-1,0]};
+  const a=p.angle*Math.PI/180,n=[-Math.sin(a),0,Math.cos(a)];return {u:[Math.cos(a),0,Math.sin(a)],v:[0,1,0],n,viewN:n};
 }
 function referencePoint(b,u,v,offset){return R.add(R.add(R.mul(b.u,u),R.mul(b.v,v)),R.mul(b.n,offset));}
 function referenceSamples(p){
@@ -6866,21 +6869,21 @@ function referenceMap(id,p,grid,kind){
   const drive=R.drive(p.phase*Math.PI/180,p.polarity,p.mode);
   const factor=R.C.mu/(4*Math.PI),Bpeak=factor*R.C.current/(p.scale*.001)*grid.max.B,Epeak=factor*R.C.current*2*Math.PI*R.C.frequency*grid.max.A;
   const heatPeak=R.heating([Epeak,0,0],p.collision*1e6);
-  const peak=kind==='B'?Bpeak:kind==='E'?Epeak:heatPeak;
+  const peak=kind==='B'?Bpeak:kind==='E'?Epeak:heatPeak,alpha=p.opacity*p['alpha'+kind];
   ctx.save();ctx.beginPath();ctx.rect(12,8,296,195);ctx.clip();
   if(kind!=='B'||p.B)for(const s of grid.samples){
     const x=px(s.u),y=py(s.v);
     if(!s.g){ctx.fillStyle='#572d27';ctx.fillRect(x-5,y-5,10,10);continue;}
     const f=R.fields(s.g,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),vec=kind==='B'?f.B:f.E;
     const value=kind==='heat'?R.heating(f.peakE,p.collision*1e6):R.norm(vec),fraction=Math.min(1,value/Math.max(peak,1e-30));
-    ctx.globalAlpha=Math.sqrt(fraction)*p.opacity*.65;ctx.fillStyle=refColor[kind];ctx.fillRect(x-7.5,y-7.5,15,15);ctx.globalAlpha=1;
+    ctx.globalAlpha=Math.sqrt(fraction)*alpha*.65;ctx.fillStyle=refColor[kind];ctx.fillRect(x-7.5,y-7.5,15,15);ctx.globalAlpha=1;
     if(kind!=='heat'&&fraction>1e-8){
-      const u=R.dot(vec,grid.b.u)/peak,v=R.dot(vec,grid.b.v)/peak,n=R.dot(vec,grid.b.n)/peak;
-      ctx.globalAlpha=p.opacity;refArrow(ctx,x,y,u,v,n,refColor[kind],Math.min(13,Math.hypot(u,v)*26*p.vectors));ctx.globalAlpha=1;
+      const u=R.dot(vec,grid.b.u)/peak,v=R.dot(vec,grid.b.v)/peak,n=R.dot(vec,grid.b.viewN)/peak;
+      ctx.globalAlpha=alpha;refArrow(ctx,x,y,u,v,n,refColor[kind],Math.min(13,Math.hypot(u,v)*26*p.vectors));ctx.globalAlpha=1;
     }
   }
   if(kind==='B'&&p.trace&&Math.abs(drive.I)>1e-9){
-    ctx.strokeStyle='#c1f7ff';ctx.lineWidth=1;ctx.globalAlpha=p.opacity;
+    ctx.strokeStyle='#c1f7ff';ctx.lineWidth=1;ctx.globalAlpha=p.opacity*p.alphatrace;
     for(const path of referencePaths(grid,p)){ctx.beginPath();path.forEach((v,i)=>{const x=px(R.dot(v,grid.b.u)),y=py(R.dot(v,grid.b.v));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
     ctx.globalAlpha=1;
   }
@@ -6896,8 +6899,8 @@ function refPlot(id,series,{xmin=0,xmax=1,ymin=0,ymax=1,cursor=null,axis='',ylab
   ctx.fillText(String(xmin),left,bottom+12);ctx.textAlign='right';ctx.fillText(String(Number(xmax.toPrecision(3))),right,bottom+12);ctx.textAlign='center';ctx.fillText(axis,(left+right)/2,c.height-3);ctx.textAlign='left';
   if(ylabel)ctx.fillText(ylabel,2,8);
   ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
-  for(const s of series){ctx.strokeStyle=s.color;ctx.lineWidth=1.8;ctx.setLineDash(s.dash||[]);ctx.beginPath();s.points.forEach(([x,y],i)=>{if(i===0)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y));});ctx.stroke();}
-  ctx.setLineDash([]);if(cursor!==null){ctx.strokeStyle='#eee';ctx.beginPath();ctx.moveTo(px(cursor),top);ctx.lineTo(px(cursor),bottom);ctx.stroke();}
+  for(const s of series){ctx.globalAlpha=s.alpha??1;ctx.strokeStyle=s.color;ctx.lineWidth=1.8;ctx.setLineDash(s.dash||[]);ctx.beginPath();s.points.forEach(([x,y],i)=>{if(i===0)ctx.moveTo(px(x),py(y));else ctx.lineTo(px(x),py(y));});ctx.stroke();}
+  ctx.globalAlpha=1;ctx.setLineDash([]);if(cursor!==null){ctx.strokeStyle='#eee';ctx.beginPath();ctx.moveTo(px(cursor),top);ctx.lineTo(px(cursor),bottom);ctx.stroke();}
   ctx.restore();
 }
 function referenceStop(){
@@ -6908,7 +6911,7 @@ function referenceSyncInputs(p){
   teachEl('physicalRefEnabled').checked=p.enabled;
   for(const [k,e] of referenceInputs){if(e.type==='checkbox')e.checked=p[k];else e.value=String(p[k]);}
   for(const [k,e] of referenceValues)e.textContent=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));
-  teachEl('physicalRefPlay').disabled=p.mode!=='rf'||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  teachEl('physicalRefPlay').disabled=p.mode!=='rf'||!(p.B||p.E||p.trace)||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
@@ -6933,12 +6936,12 @@ function physicalReferenceRender(){
       if(p.E)lines.push('E_ind xyz '+tuple(relative?R.mul(f.E,1/emax):f.E)+(relative?' / peak':' V/m'));
       if(p.heat){const q=R.heating(f.peakE,p.collision*1e6);lines.push('Mean heating '+fmt(relative?(heat?q/heat:0):q/R.C.e)+(relative?' / peak':' eV/s per electron'));}
     }
-    if(!relative)lines.push('Section peak: '+Object.entries(peaks).map(([k,v])=>k+' '+fmt(k==='heat'?v/R.C.e:v)+(k==='B'?' T':k==='E'?' V/m':' eV/s')).join(' · '));
+    if(!relative)lines.push('Reference map scale: '+Object.entries(peaks).map(([k,v])=>k+' '+fmt(k==='heat'?v/R.C.e:v)+(k==='B'?' T':k==='E'?' V/m':' eV/s')).join(' · '));
     lines.push('ω·scene extent/c ≈ '+fmt(2*Math.PI*R.C.frequency*.35*p.scale/R.C.light)+' (vacuum MQS scale indicator)');
     teachEl('physicalRefProbe').textContent=lines.join('\n');
     if(phase){
       const points=k=>Array.from({length:73},(_,i)=>{const d=R.drive(i*5*Math.PI/180,p.polarity,p.mode);return [i*5,k==='B'?d.I/R.C.current:-d.dI/(2*Math.PI*R.C.frequency*R.C.current)];});
-      refPlot('physicalRefPhasePlot',[{color:refColor.B,points:points('B')},{color:refColor.E,points:points('E')}],{xmax:360,ymin:-1,ymax:1,cursor:p.phase,axis:'RF phase (degrees)'});
+      refPlot('physicalRefPhasePlot',[{color:refColor.B,points:points('B'),alpha:p.alphaB},{color:refColor.E,points:points('E'),alpha:p.alphaE}],{xmax:360,ymin:-1,ymax:1,cursor:p.phase,axis:'RF phase (degrees)'});
     }
   }
   const pop=p.neutral||p.electron||p.ion||p.production;
@@ -6947,7 +6950,7 @@ function physicalReferenceRender(){
     const params={k:p.rate,loss:p.loss,tauG:2},key=[p.rate,p.loss].join('/');
     if(referencePop?.key!==key)referencePop={key,rows:R.populationCurve(params),eq:R.equilibrium(params)};
     const rows=referencePop.rows,series=[];
-    for(const k of ['neutral','electron','ion','production'])if(p[k])series.push({color:refColor[k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
+    for(const k of ['neutral','electron','ion','production'])if(p[k])series.push({color:refColor[k],alpha:p['alpha'+k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
     refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
     const s=rows[Math.min(rows.length-1,Math.round(p.popTime/.025))],eq=referencePop.eq;
     teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nEquilibrium g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
@@ -6957,18 +6960,19 @@ function physicalReferenceRender(){
   if(sheath){
     if(referenceSheath?.key!==p.wallDrop)referenceSheath={key:p.wallDrop,data:R.sheath({drop:p.wallDrop||null})};
     const s=referenceSheath.data,rows=s.data,end=rows.at(-1),xmax=end.xi,axis='distance from sheath edge (Debye lengths)',points=k=>rows.map(r=>[r.xi,k==='potential'?-2*r.psi:r[k]]);
-    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,points:points('potential')}],{xmax,ymin:-2*s.wall,ymax:0,axis});
-    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,points:points('ni')},{color:refColor.electron,points:points('ne')}],{xmax,ymax:1,axis});
-    if(p.impact)refPlot('physicalRefImpact',[{color:refColor.impact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis});
+    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-2*s.wall,ymax:0,axis});
+    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')}],{xmax,ymax:1,axis});
+    if(p.impact)refPlot('physicalRefImpact',[{color:refColor.impact,alpha:p.alphaimpact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis});
     teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(2*s.wall).toFixed(3)+' V\nFloating drop: '+(2*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nAmber ions · blue electrons; prescribed drop need not float.';
   }
   teachEl('physicalRefCost').textContent='Reference CPU draw/update '+(performance.now()-start).toFixed(2)+' ms · grid last build '+referenceGeometryMs.toFixed(2)+' ms (#'+referenceBuilds+') · path last build '+referenceTraceMs.toFixed(2)+' ms. Canvas only; no extra WebGPU submission.';
 }
 function initPhysicalReferenceUI(){
   for(const [key,label] of PHYSICAL_FLAGS){
-    const l=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.phys=key;l.append(input,label);teachEl('physicalRefFlags').append(l);
+    const wrap=document.createElement('div'),l=document.createElement('label'),input=document.createElement('input'),alpha=document.createElement('input');wrap.className='physical-layer-control';input.type='checkbox';input.dataset.phys=key;l.append(input,label);alpha.type='range';alpha.min=0;alpha.max=1;alpha.step=.1;alpha.dataset.phys='alpha'+key;alpha.setAttribute('aria-label',label+' opacity');wrap.append(l,alpha);teachEl('physicalRefFlags').append(wrap);
   }
   for(const [key,[min,max,step]] of Object.entries(PHYSICAL_NUMBERS)){
+    if(key.startsWith('alpha'))continue;
     const l=document.createElement('label'),out=document.createElement('span'),input=document.createElement('input');l.className='physical-range';input.type='range';input.min=min;input.max=max;input.step=step;input.dataset.phys=key;input.setAttribute('aria-label',PHYSICAL_RANGE_LABELS[key]);l.append(PHYSICAL_RANGE_LABELS[key],out,input);referenceValues.set(key,out);
     teachEl(['rate','loss','popTime'].includes(key)?'physicalRefPopulationRanges':key==='wallDrop'?'physicalRefSheathRanges':'physicalRefFieldRanges').append(l);
   }
@@ -6981,16 +6985,16 @@ function initPhysicalReferenceUI(){
       if(k==='mode'||k==='phase')referenceStop();
       physicalReferenceRender();
     };
-    if(e.type==='range'&&['phase','popTime','vectors','opacity'].includes(k))e.oninput=change;
+    if(e.type==='range'&&(['phase','popTime','vectors','opacity'].includes(k)||k.startsWith('alpha')))e.oninput=change;
     else e.onchange=change;
   }
   teachEl('physicalRefEnabled').onchange=e=>{if(teachingPresentation){teachingPresentation.physical.enabled=e.target.checked;physicalReferenceRender();}};
   teachEl('physicalRefPlay').onclick=()=>{
     if(referenceTimer!==null){referenceStop();return;}
-    const p=teachingPresentation?.physical;if(!p||!p.enabled||p.mode!=='rf'||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const p=teachingPresentation?.physical;if(!p||!p.enabled||p.mode!=='rf'||!(p.B||p.E||p.trace)||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
     const t=performance.now(),phase=p.phase;teachEl('physicalRefPlay').textContent='Pause slowed RF phase';teachEl('physicalRefPlay').setAttribute('aria-pressed','true');
     referenceTimer=setInterval(()=>{
-      if(document.hidden||teachingPresentation?.physical!==p||!p.enabled||p.mode!=='rf'||window.matchMedia('(prefers-reduced-motion: reduce)').matches){referenceStop();return;}
+      if(document.hidden||teachingPresentation?.physical!==p||!p.enabled||p.mode!=='rf'||!(p.B||p.E||p.trace)||window.matchMedia('(prefers-reduced-motion: reduce)').matches){referenceStop();return;}
       p.phase=Math.round((phase+(performance.now()-t)*.09)%360);physicalReferenceRender();
     },80);
   };

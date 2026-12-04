@@ -92,6 +92,9 @@ try{
   await run("(()=>{const el=document.querySelector('[data-phys=phase]');el.value='180';el.dispatchEvent(new Event('input'));return true;})()");
   assert.equal(await run("referenceBuilds"),gridBefore);
   assert.equal(await run("teachingPresentation.physical.phase"),180);
+  await run("(()=>{const el=document.querySelector('[data-phys=alphaE]');el.value='0.4';el.dispatchEvent(new Event('input'));return true;})()");
+  assert.equal(await run("teachingPresentation.physical.alphaE"),0.4);
+  assert.equal(await run("referenceBuilds"),gridBefore);
   assert.ok(await run("document.getElementById('physicalRefProbe').textContent.includes('V/m')"));
   await run("(()=>{const el=document.querySelector('[data-phys=offset]');el.value='30';el.dispatchEvent(new Event('change'));return true;})()");
   assert.equal(await run("referenceBuilds"),gridBefore+1);

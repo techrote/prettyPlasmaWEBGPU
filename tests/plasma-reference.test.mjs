@@ -21,7 +21,7 @@ test('gallery v3 round-trip, migration, copy and strict bounds',()=>{
     for(const step of old.steps){delete step.physical;if(schema.endsWith('/1')){delete step.annotations;delete step.fieldStudy;}}
     assert.deepEqual(v(old),g);
   }
-  for(const edit of [p=>p.phase=361,p=>p.phase='90',p=>p.offset=Infinity,p=>p.enabled=1,p=>p.polarity=0,p=>p.rate=-1,p=>p.scale=0,p=>p.plane='diagonal',p=>p.extra=1,p=>delete p.units]){
+  for(const edit of [p=>p.phase=361,p=>p.phase='90',p=>p.offset=Infinity,p=>p.enabled=1,p=>p.polarity=0,p=>p.rate=-1,p=>p.scale=0,p=>p.alphaB=2,p=>p.plane='diagonal',p=>p.extra=1,p=>delete p.units]){
     const bad=structuredClone(g);edit(bad.steps[0].physical);assert.throws(()=>v(bad));
   }
   assert.ok(run('(()=>{const g=seedTeachingGallery(),c=teachingCopyStep(g.steps[0]);c.physical.B=true;return !g.steps[0].physical.B;})()'));

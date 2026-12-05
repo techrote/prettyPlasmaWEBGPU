@@ -142,6 +142,77 @@ function createPlasmaReference(winding,frame){
     while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
     return out;
   }
+  // Energy-aware global reference; NIST Ar I threshold, IDEALIZED step cross section.
+  const IONIZATION_EV=15.7596119,PROBE_TIME_S=1e-4,ENERGY_HEATING_MAX=80;
+  function thresholdRate(Te,kappa=6){
+    if(!Number.isFinite(Te)||Te<0||!Number.isFinite(kappa)||kappa<0||kappa>8)throw Error('Invalid Maxwellian rate');
+    if(Te===0||kappa===0)return 0;
+    const x=IONIZATION_EV/Te;
+    return x>700?0:kappa*Math.sqrt(Te/IONIZATION_EV)*(1+x)*Math.exp(-x);
+  }
+  function probeEnergyInput(g,scale,collision,mode){
+    const f=fields(g,scale,0,1,mode);
+    if(!f)return {status:'excluded',heating:null,rawEVPerS:null};
+    const rawEVPerS=heating(f.peakE,collision)/C.e,H=rawEVPerS*PROBE_TIME_S,ok=Number.isFinite(H)&&H<=ENERGY_HEATING_MAX;
+    return {status:ok?'ok':'outside',heating:ok?H:null,rawEVPerS};
+  }
+  function energyParams({H=30,kappa=6,loss=.6,cooling=1.5}={}){
+    if(![H,kappa,loss,cooling].every(Number.isFinite)||H<0||H>ENERGY_HEATING_MAX||kappa<0||kappa>8||loss<.25||loss>2||cooling<.5||cooling>4)throw Error('Energy reference outside domain');
+    return {H,kappa,loss,cooling};
+  }
+  // g,p normalized to arbitrary n_ref; U=p*(3Te/2) eV per reference density.
+  // dg=(1-g)/2-S; dp=S-loss*p; dU=Hp-Ei*S-(loss+cooling)U.
+  // Ledger fluxes share the exact same time quadrature as the state.
+  function energyRates(a,q){
+    const [g,p,U]=a,Te=p>0?2*U/(3*p):0,k=thresholdRate(Te,q.kappa);
+    const S=k*g*p,feed=(1-g)/2,wall=q.loss*p,absorb=q.H*p,cold=q.cooling*U,wallEnergy=q.loss*U;
+    return {d:[feed-S,S-wall,absorb-IONIZATION_EV*S-cold-wallEnergy,feed,wall,absorb,S,cold,wallEnergy],
+      Te:p>0?Te:null,k,S,wall,absorb,cold,wallEnergy,limit:Math.max(.5+k*p,q.loss,q.loss+q.cooling+(U>0?IONIZATION_EV*S/U:0))};
+  }
+  function energyEquilibrium(params){
+    const q=energyParams(params),w=(q.H-IONIZATION_EV*q.loss)/(q.cooling+q.loss);
+    if(w<=0)return null;
+    const Te=2*w/3,k=thresholdRate(Te,q.kappa);
+    if(k<=q.loss)return null;
+    const g=q.loss/k,p=(1-g)/(2*q.loss);
+    return {g,p,Te,U:p*w,k};
+  }
+  function energyCurve(params,{duration=20,dt=.01,seed=.04,Te0=3}={}){
+    const q=energyParams(params);
+    if(![duration,dt,seed,Te0].every(Number.isFinite)||duration<0||duration>100||dt<.0005||dt>.05||duration/dt>200000||seed<0||seed>.2||Te0<.5||Te0>10)throw Error('Invalid energy integration domain');
+    const U0=1.5*seed*Te0;
+    let a=[1,seed,U0,0,0,0,0,0,0],t=0,steps=0,retries=0,minState=0,maxParticleResidual=0,maxEnergyResidual=0;
+    const out=[];
+    const push=()=>{
+      const r=energyRates(a,q),[g,p,U,feed,wall,absorb,ion,cold,wallEnergy]=a;
+      const particleResidual=g+p+wall-(1+seed+feed),energyResidual=U+IONIZATION_EV*ion+cold+wallEnergy-(U0+absorb);
+      maxParticleResidual=Math.max(maxParticleResidual,Math.abs(particleResidual));maxEnergyResidual=Math.max(maxEnergyResidual,Math.abs(energyResidual));
+      out.push({t,g,p,U,Te:r.Te,k:r.k,S:r.S,wallRate:r.wall,absorbRate:r.absorb,ionRateEV:IONIZATION_EV*r.S,coldRate:r.cold,wallEnergyRate:r.wallEnergy,feed,wall,absorb,ion,cold,wallEnergy,particleResidual,energyResidual});
+    };
+    push();
+    // Positivity-limited SSPRK2: retry rather than clip. Exact 0.1 τ sample times.
+    while(t<duration-1e-10){
+      const target=Math.min(duration,out.length*.1);
+      while(t<target-1e-12){
+        const r=energyRates(a,q);let h=Math.min(dt,target-t,.8/r.limit),next=null;
+        for(let retry=0;retry<32;retry++){
+          const b=a.map((x,i)=>x+h*r.d[i]);
+          if(b.slice(0,3).every(x=>Number.isFinite(x)&&x>=0)){
+            const s=energyRates(b,q);
+            if(h*s.limit<=.8){
+              const c=a.map((x,i)=>(x+b[i]+h*s.d[i])*.5);
+              if(c.every(Number.isFinite)&&c.slice(0,3).every(x=>x>=0)){next=c;break;}
+            }
+          }
+          h*=.5;retries++;
+        }
+        if(!next||++steps>400000||h<1e-14)throw Error('Energy integration bound exhausted');
+        a=next;t+=h;minState=Math.min(minState,a[0],a[1],a[2]);
+      }
+      t=target;push();
+    }
+    return {rows:out,steps,retries,minState,maxParticleResidual,maxEnergyResidual,equilibrium:energyEquilibrium(q),params:q};
+  }
   // Independent, source-free, constant-D ambipolar slab.
   // x/L in [0,1], theta=D*t/L^2; density normalized to an arbitrary n_ref.
   // Cell-average initial condition from two analytic sine modes.
@@ -206,6 +277,6 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

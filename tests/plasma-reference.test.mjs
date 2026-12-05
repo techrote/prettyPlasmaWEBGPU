@@ -11,7 +11,7 @@ const run=s=>vm.runInContext(s,ctx);
 test('offline HTML embeds the exact model source',()=>assert.ok(html.includes(core)));
 const rows=JSON.parse(run('JSON.stringify(plasmaReferenceChecks(PlasmaReference,ICP_WINDING,icpFrame))'));
 for(const row of rows)test(row.name,()=>assert.ok(row.pass,JSON.stringify(row)));
-test('gallery v4 round-trip, migration, copy and strict bounds',()=>{
+test('gallery v5 round-trip, migration, copy and strict bounds',()=>{
   const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())'));
   assert.equal(g.steps.length,22);
   const v=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
@@ -55,12 +55,12 @@ test('cached projected field components reproduce dimensioned field fractions ov
 });
 
 test('v3 galleries preserve all old values and strictly migrate only the new fields',()=>{
-  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify(PHYSICAL_V4_FIELDS)')),old=structuredClone(g);
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify([...PHYSICAL_V4_FIELDS,...PHYSICAL_V5_FIELDS])')),old=structuredClone(g);
   old.schema='prettyplasma.gallery/3';
   for(const s of old.steps)for(const k of keys)delete s.physical[k];
   old.steps[0].physical.phase=143;
   const migrate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
-  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/4');assert.equal(next.steps[0].physical.phase,143);
+  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/5');assert.equal(next.steps[0].physical.phase,143);
   for(let i=0;i<old.steps.length;i++)for(const k of Object.keys(old.steps[i].physical))assert.equal(next.steps[i].physical[k],old.steps[i].physical[k]);
   assert.equal(next.steps.find(s=>s.id==='diffusion').physical.slab,true);
   const bad=structuredClone(old);bad.steps[0].physical.slab=true;assert.throws(()=>migrate(bad));
@@ -92,4 +92,51 @@ test('sheath adjustable parameters preserve normalized physics and dimensional s
 test('section geometry intersections distinguish winding, return, coplanar and absent segments',()=>{
   const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,b={u:[1,0,0],v:[0,1,0],n:[0,0,1]};return P.sectionConductor([P.segment([1,2,-1],[1,2,1]),P.segment([0,0,0],[2,0,0]),P.segment([4,3,-1],[4,3,1]),P.segment([0,0,1],[1,1,1])],b,0,2)})())"));
   assert.equal(r.length,3);assert.deepEqual(r[0],{kind:'winding',point:[1,2]});assert.deepEqual(r[1],{kind:'winding',line:[[0,0],[2,0]]});assert.deepEqual(r[2],{kind:'return',point:[4,3]});
+});
+
+test('v4 gallery migration preserves each prior physical value and rejects extra fields',()=>{
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify(PHYSICAL_V5_FIELDS)')),old=structuredClone(g);old.schema='prettyplasma.gallery/4';
+  for(const s of old.steps)for(const k of keys)delete s.physical[k];
+  old.steps[0].physical.phase=153;
+  const migrate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
+  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/5');
+  for(let i=0;i<old.steps.length;i++)for(const k of Object.keys(old.steps[i].physical))assert.equal(next.steps[i].physical[k],old.steps[i].physical[k]);
+  assert.ok(next.steps.find(s=>s.id==='electron').physical.energy);
+  const bad=structuredClone(old);bad.steps[0].physical.energy=true;assert.throws(()=>migrate(bad));
+  for(const [k,v] of [['energy',1],['energyUseProbe','yes'],['energyH',81],['energyK',9],['energyLoss',0],['energyCooling',0],['energySeed',.25],['energyTe0',0],['energyTime',21]]){const b=structuredClone(next);b.steps[0].physical[k]=v;assert.throws(()=>migrate(b));}
+});
+test('Maxwellian step-cross-section rate matches independent quadrature and is monotonic',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference;return [.5,1,2,5,10,40].map(T=>{const x=P.IONIZATION_EV/T,h=.005;let sum=0;for(let i=0;i<12000;i++){const z=x+(i+.5)*h;sum+=z*Math.exp(-z)*h;}return {T,analytic:P.thresholdRate(T,6),quadrature:6*Math.sqrt(T/P.IONIZATION_EV)*sum}})})())"));
+  for(let i=0;i<r.length;i++){assert.ok(Math.abs(r[i].analytic/r[i].quadrature-1)<2e-6,'quadrature');if(i)assert.ok(r[i].analytic>r[i-1].analytic,'monotonic');}
+  assert.equal(run('PlasmaReference.thresholdRate(0,6)'),0);assert.equal(run('PlasmaReference.thresholdRate(5,0)'),0);
+});
+test('coupled energy and particle ledger balances, positive branch and time refinement',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,q={H:30,kappa:6,loss:.6,cooling:1.5},curves=[.04,.02,.01,.005].map(dt=>P.energyCurve(q,{dt,duration:10})),long=P.energyCurve(q,{duration:80});return {curves:curves.map(c=>({end:c.rows.at(-1),particle:c.maxParticleResidual,energy:c.maxEnergyResidual,min:c.minState,finite:c.rows.every(r=>r.g>=0&&r.p>=0&&r.U>=0&&r.Te>=0&&Number.isFinite(r.Te))})),steady:long.rows.at(-1),eq:long.equilibrium}})())"));
+  for(const c of r.curves){assert.ok(c.finite&&c.min>=0&&c.particle<1e-10&&c.energy<1e-9,'ledger');}
+  const d=(a,b)=>Math.hypot(a.end.g-b.end.g,a.end.p-b.end.p,a.end.U-b.end.U);
+  assert.ok(d(r.curves[1],r.curves[2])<d(r.curves[0],r.curves[1])/3,'second-order 1');
+  assert.ok(d(r.curves[2],r.curves[3])<d(r.curves[1],r.curves[2])/3,'second-order 2');
+  for(const k of ['g','p','Te','U'])assert.ok(Math.abs(r.steady[k]-r.eq[k])<1e-4,k);
+});
+test('energy model zero seed, no heating extinction, and exact no-ionization thermal limit',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference;return {zero:P.energyCurve({H:80},{seed:0}),off:P.energyCurve({H:0},{duration:40}),linear:P.energyCurve({H:12,kappa:0,loss:.6,cooling:1.5},{duration:4,dt:.0025})}})())"));
+  assert.ok(r.zero.rows.every(s=>s.g===1&&s.p===0&&s.U===0&&s.Te===null&&s.absorb===0),'zero seed');
+  assert.ok(r.off.rows.at(-1).p<1e-8&&r.off.rows.at(-1).U<1e-12&&r.off.equilibrium===null,'extinction');
+  const s=r.linear.rows.at(-1),w=12/1.5+(4.5-12/1.5)*Math.exp(-1.5*4);
+  assert.ok(Math.abs(s.p/.04/Math.exp(-.6*4)-1)<1e-5,'analytic pair decay');
+  assert.ok(Math.abs(s.Te/(2*w/3)-1)<1e-5,'analytic temperature');assert.equal(s.ion,0);
+});
+test('one-way probe power is scale invariant, off/DC zero, excluded and overrange explicit',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,g=P.geometry([30,25,30],P.coil(96),P.exclude);return {rf:P.probeEnergyInput(g,.001,1e6,'rf'),scaled:P.probeEnergyInput(g,.002,1e6,'rf'),dc:P.probeEnergyInput(g,.001,1e6,'dc'),off:P.probeEnergyInput(g,.001,1e6,'off'),zero:P.probeEnergyInput(g,.001,0,'rf'),excluded:P.probeEnergyInput(null,.001,1e6,'rf'),high:P.probeEnergyInput({B:[0,0,0],A:[1e6,0,0]},.001,1e6,'rf')}})())"));
+  assert.equal(r.rf.status,'ok');assert.ok(r.rf.heating>0,'RF heating');assert.equal(r.rf.heating,r.scaled.heating);
+  for(const x of [r.dc,r.off,r.zero])assert.equal(x.heating,0);
+  assert.equal(r.excluded.status,'excluded');assert.equal(r.excluded.heating,null);assert.equal(r.high.status,'outside');assert.equal(r.high.heating,null);
+});
+test('energy reference bounded parameter and duration rejection',()=>{
+  for(const expr of ["{H:81}","{H:-1}","{kappa:9}","{loss:0}","{cooling:0}"])assert.throws(()=>run("PlasmaReference.energyCurve("+expr+")"));
+  for(const expr of ["{dt:0}","{duration:101}","{seed:.21}","{Te0:0}"])assert.throws(()=>run("PlasmaReference.energyCurve({},"+expr+")"));
+});
+test('96 energy-model edge and mixed parameter combinations close both ledgers',()=>{
+  const r=run("(()=>{const P=PlasmaReference;let count=0,maxP=0,maxU=0;for(const H of [0,10,30,80])for(const kappa of [0,4,8])for(const loss of [.25,2])for(const cooling of [.5,4])for(const seed of [0,.2]){const c=P.energyCurve({H,kappa,loss,cooling},{seed,Te0:10});if(!c.rows.every(s=>s.g>=0&&s.p>=0&&s.U>=0&&Number.isFinite(s.U)&&(s.Te===null||Number.isFinite(s.Te))))throw Error('nonfinite/negative');count++;maxP=Math.max(maxP,c.maxParticleResidual);maxU=Math.max(maxU,c.maxEnergyResidual);}return {count,maxP,maxU}})()");
+  assert.equal(r.count,96);assert.ok(r.maxP<1e-10&&r.maxU<1e-9,'sweep ledger');
 });

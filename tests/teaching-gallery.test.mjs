@@ -115,7 +115,7 @@ test('actual 2D renderer suppresses only the overlay draw during teaching and re
 
 // Version-2 lesson instrumentation: legacy migration, bounded annotations,
 // deterministic camera motion, reorder identity and winding-only field reference.
-test('v1 and v2 imports migrate to v4 with defaults; annotations round-trip and are detached',()=>{
+test('v1 and v2 imports migrate to v5 with defaults; annotations round-trip and are detached',()=>{
   const current=gallery(),legacy=structuredClone(current);legacy.schema='prettyplasma.gallery/1';
   for(const step of legacy.steps){delete step.annotations;delete step.fieldStudy;delete step.physical;}
   assert.deepEqual(validate(legacy),current);

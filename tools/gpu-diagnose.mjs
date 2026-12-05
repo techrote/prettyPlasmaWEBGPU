@@ -134,11 +134,11 @@ try{
     try{
       routeWitness=await evaluate("(async()=>{const c=typeof visible3D==='function'?visible3D():null;if(!c)return null;const before=c.frames,raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>0;await new Promise(r=>raf(()=>raf(r)));await c.device.queue.onSubmittedWorkDone();const canvas=document.getElementById('scene3d'),r=canvas.getBoundingClientRect();return {framesBefore:before,framesAfter:c.frames,visible:!canvas.classList.contains('hidden'),rect:{x:Math.floor(r.left+r.width*.15),y:Math.floor(r.top+r.height*.15),width:Math.floor(r.width*.7),height:Math.floor(r.height*.7),scale:1},status:document.getElementById('status').textContent,epoch:typeof PlasmaProfile==='undefined'?null:PlasmaProfile.epoch()};})()");
       if(routeWitness?.visible&&routeWitness.framesAfter>0){
-        // Independent canvas snapshot (no DOM toolbar/legend pixels). Existing
-        // live capture path also uses drawImage, but we inspect the raw pixels.
+        // Direct copy from the actual current GPU texture in the same submitted
+        // render encoder; no expired canvas image or DOM toolbar pixels.
         try{
-          const snapshot=await evaluate("(()=>{const source=document.getElementById('scene3d'),c=document.createElement('canvas');c.width=source.width;c.height=source.height;const x=c.getContext('2d');x.drawImage(source,0,0);return c.toDataURL('image/png').split(',')[1];})()");
-          if(snapshot){const stats=pngPixels(snapshot).stats();applicationCanvas={...stats,nonblank:stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.canvas.png',Buffer.from(snapshot,'base64'));}
+          const snapshot=await evaluate("(async()=>{if(typeof gpuReadbackCanvas!=='function')return null;const c=visible3D(),frame=await c.draw(0,'capture',true);return gpuReadbackCanvas(frame).toDataURL('image/png').split(',')[1];})()");
+          if(snapshot){const stats=pngPixels(snapshot).stats();applicationCanvas={...stats,method:'current GPU texture copyTextureToBuffer',nonblank:stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.canvas.png',Buffer.from(snapshot,'base64'));}
         }catch(e){applicationCanvas={error:e.message};}
         // Capture only the central scene region, excluding toolbar and legend.
         try{

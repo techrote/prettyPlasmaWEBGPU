@@ -4462,6 +4462,42 @@ const palettes3D = {
   falsecolor:['111441','2f40ac','21c9da','ffdf58','ee577f','ece6ff']
 };
 
+// plasma-gpu-capture:start
+// Explicit on-demand readback from the actual current presentation texture.
+// Never sample an expired swap-chain image through Canvas2D drawImage.
+function unpackGPUCanvas(bytes,width,height,stride,format,premultiplied=false){
+  if(!['rgba8unorm','bgra8unorm'].includes(format)||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||!Number.isInteger(stride)||stride<width*4||bytes.length<stride*height)throw Error('Invalid GPU canvas readback layout');
+  const pixels=new Uint8ClampedArray(width*height*4),bgra=format==='bgra8unorm';
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    const s=y*stride+x*4,t=(y*width+x)*4,a=bytes[s+3],f=premultiplied&&a?255/a:1;
+    pixels[t]=a||!premultiplied?bytes[s+(bgra?2:0)]*f:0;
+    pixels[t+1]=a||!premultiplied?bytes[s+1]*f:0;
+    pixels[t+2]=a||!premultiplied?bytes[s+(bgra?0:2)]*f:0;
+    pixels[t+3]=a;
+  }
+  return {width,height,pixels};
+}
+function encodeGPUCanvasReadback(device,encoder,texture,format,premultiplied=false){
+  const width=texture.width,height=texture.height,stride=Math.ceil(width*4/256)*256,size=stride*height;
+  if(!['rgba8unorm','bgra8unorm'].includes(format)||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||!Number.isSafeInteger(size)||size>64*1024*1024||size>(device.limits?.maxBufferSize??Infinity))throw Error('GPU capture exceeds bounded readback domain');
+  let buffer=PlasmaProfile.allocate(device,'buffer',{label:'explicit GPU canvas capture',size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+  const discard=()=>{if(buffer){const b=buffer;buffer=null;PlasmaProfile.destroy(b);}};
+  try{encoder.copyTextureToBuffer({texture},{buffer,bytesPerRow:stride,rowsPerImage:height},{width,height,depthOrArrayLayers:1});}
+  catch(error){discard();throw error;}
+  return {discard,async read(){
+    if(!buffer)throw Error('GPU capture retired');
+    const b=buffer;
+    try{await b.mapAsync(GPUMapMode.READ);const result=unpackGPUCanvas(new Uint8Array(b.getMappedRange()),width,height,stride,format,premultiplied);b.unmap();return result;}
+    finally{discard();}
+  }};
+}
+function gpuReadbackCanvas(frame){
+  const c=document.createElement('canvas');c.width=frame.width;c.height=frame.height;
+  c.getContext('2d').putImageData(new ImageData(frame.pixels,frame.width,frame.height),0,0);
+  return c;
+}
+// plasma-gpu-capture:end
+
 class ChamberRenderer3D {
   constructor(device, canvas, format) {
     this.device=device; this.canvas=canvas; this.format=format;
@@ -4484,7 +4520,7 @@ class ChamberRenderer3D {
     const d=this.device, stages=GPUShaderStage;
     this.context=this.canvas.getContext('webgpu');
     if (!this.context) throw new Error('3D canvas context unavailable');
-    this.context.configure({device:d,format:this.format,alphaMode:'opaque'});
+    this.context.configure({device:d,format:this.format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC,alphaMode:'opaque'});
     this.buffer=PlasmaProfile.allocate(d,'buffer',{label:'chamber camera and process',size:this.uniforms.byteLength,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
     this.cameraLayout=d.createBindGroupLayout({entries:[{binding:0,visibility:stages.COMPUTE|stages.VERTEX|stages.FRAGMENT,buffer:{type:'uniform'}}]});
     this.cameraGroup=d.createBindGroup({layout:this.cameraLayout,entries:[{binding:0,resource:{buffer:this.buffer}}]});
@@ -4748,7 +4784,7 @@ class ChamberRenderer3D {
       PlasmaProfile.draw(pass,p.count,1,p.start);
     }
   }
-  draw(dt,kind='frame') {
+  draw(dt,kind='frame',capture=false) {
     const d=this.device,s=this.settings();
     this.resize(s);
     const count=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0)?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
@@ -4797,15 +4833,19 @@ class ChamberRenderer3D {
       this.displayGroup=d.createBindGroup({layout:this.display.getBindGroupLayout(0),entries:[
         {binding:0,resource:{buffer:this.buffer}},{binding:1,resource:this.sampler},{binding:2,resource:result.createView()}]});
     }
+    const target=this.context.getCurrentTexture();
     const out=PlasmaProfile.beginPass(encoder,'render',{label:'display 3D chamber',colorAttachments:[{
-      view:this.context.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
+      view:target.createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
     out.setPipeline(this.display);out.setBindGroup(0,this.displayGroup);PlasmaProfile.draw(out,3);out.end();
-    PlasmaProfile.submit(d,encoder);
+    let readback,captureError;
+    if(capture)try{readback=encodeGPUCanvasReadback(d,encoder,target,this.format);}catch(e){captureError=e;}
+    try{PlasmaProfile.submit(d,encoder);}catch(e){readback?.discard();throw e;}
     if(clearImpacts)this.impactsClearPending=false;
     for(const resource of this.pendingDestroy) PlasmaProfile.destroy(resource);
     this.pendingDestroy.length=0;
     this.frames++;this.lastFrameTime=sim.time;
     this.passStats=this.kinetic?.passCounts||{};
+    if(capture)return captureError?Promise.reject(captureError):readback.read();
   }
 }
 
@@ -5172,7 +5212,7 @@ async function makeParticleRenderer(device, format) {
     device,
     get bytes() { return capacity * 16 + uniform.size; },
     get lastFrameTime(){return lastFrameTime;},
-    draw(context, dt,kind='frame') {
+    draw(context, dt,kind='frame',capture=false) {
       const requested = clamp(Math.floor(sim.particleCount) || 1000, 1000, 500000);
       const count = (sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0) ? requested : Math.min(800, requested);
       if (count > capacity) {
@@ -5197,15 +5237,19 @@ async function makeParticleRenderer(device, format) {
       const step = PlasmaProfile.beginPass(encoder,'compute',{label:'Particle transport'});
       step.setPipeline(compute); step.setBindGroup(0, stepGroup);
       PlasmaProfile.dispatch(step,Math.ceil(count / 64)); step.end();PlasmaProfile.count(encoder,'particleUpdates',count);
+      const target=context.getCurrentTexture();
       const pass = PlasmaProfile.beginPass(encoder,'render',{ label:'2D particle overlay',colorAttachments: [{
-        view: context.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store',
+        view: target.createView(), loadOp: 'clear', storeOp: 'store',
         clearValue: { r: 0, g: 0, b: 0, a: 0 }
       }] });
       if (!teachingPresentation&&sim.showParticles) {
         pass.setPipeline(render); pass.setBindGroup(0, drawGroup); PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
       }
       pass.end();
-      PlasmaProfile.submit(device,encoder);lastFrameTime=sim.time;
+      let readback,captureError;
+      if(capture)try{readback=encodeGPUCanvasReadback(device,encoder,target,format,true);}catch(e){captureError=e;}
+      try{PlasmaProfile.submit(device,encoder);}catch(e){readback?.discard();throw e;}lastFrameTime=sim.time;
+      if(capture)return captureError?Promise.reject(captureError):readback.read();
     }
   };
 }
@@ -5346,7 +5390,7 @@ async function startGPU() {
     report('2d-canvas-context','begin');
     context = canvas.getContext('webgpu');
     if(!context)throw new Error('2D WebGPU canvas context unavailable');
-    context.configure({ device, format, alphaMode: 'premultiplied' });
+    context.configure({ device, format, usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC, alphaMode: 'premultiplied' });
     report('2d-canvas-context','pass',canvas.width+'x'+canvas.height+' '+format);
     report('2d-first-submit','begin');
     renderer.draw(context, 0,'startup');
@@ -5386,7 +5430,11 @@ function renderLoop(timestamp) {
       if(PlasmaProfile.busy()){PlasmaProfile.event('skipped');PlasmaProfile.event('backpressure');}
       else {
         const drawStart=performance.now();
-        if(chamber){chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15));teachingFinishThumbnail(canvas3D,'3D capture');}
+        if(chamber){
+          const request=!teachingGPUThumbInFlight?teachingPendingThumb:null;
+          const readback=chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15),'frame',!!request);
+          if(request){teachingGPUThumbInFlight=true;readback.then(frame=>teachingFinishThumbnail(gpuReadbackCanvas(frame),'3D capture',request)).catch(e=>{if(teachingPendingThumb===request){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail not captured: '+e.message;}}).finally(()=>{teachingGPUThumbInFlight=false;});}
+        }
         else gpu.renderer.draw(gpu.context,clamp(sim.time-gpu.renderer.lastFrameTime,0,.15));
         PlasmaProfile.cpu('draw',performance.now()-drawStart);
       }
@@ -6352,27 +6400,25 @@ document.getElementById('importProject').addEventListener('click', () => {
   input.click();
 });
 
-// PNG Capture
-document.getElementById('capture').addEventListener('click', () => {
-  if(gpu&&PlasmaProfile.busy()){showNotification('GPU busy; retry capture');return;}
-  const link = document.createElement('a');
-  link.download = `plasma-chamber-${Date.now()}.png`;
-  const capture = document.createElement('canvas');
-  const chamber=visible3D();
-  capture.width = chamber?canvas3D.width:fallbackCanvas.width;
-  capture.height = chamber?canvas3D.height:fallbackCanvas.height;
-  const ctx = capture.getContext('2d');
-  if(chamber){
-    chamber.draw(0,'capture');
-    ctx.drawImage(canvas3D,0,0);
-  }else ctx.drawImage(fallbackCanvas, 0, 0);
-  if (gpu && !chamber) {
-    gpu.renderer.draw(gpu.context, 0,'capture');
-    ctx.drawImage(canvas, 0, 0);
-  }
-  link.href = capture.toDataURL('image/png');
-  link.click();
-  showNotification('PNG CAPTURED');
+// PNG capture: explicit current-texture copy in the same render submission.
+// Canvas fallback and 2D overlay compositing remain separate.
+let pngCapturePending=false;
+document.getElementById('capture').addEventListener('click', async () => {
+  if(pngCapturePending||teachingGPUThumbInFlight||gpu&&PlasmaProfile.busy()){showNotification('GPU busy; retry capture');return;}
+  pngCapturePending=true;
+  try{
+    const link=document.createElement('a');link.download='plasma-chamber-'+Date.now()+'.png';
+    const chamber=visible3D(),owner=gpu;
+    let capture;
+    if(chamber)capture=gpuReadbackCanvas(await chamber.draw(0,'capture',true));
+    else{
+      capture=document.createElement('canvas');capture.width=fallbackCanvas.width;capture.height=fallbackCanvas.height;
+      const ctx=capture.getContext('2d');ctx.drawImage(fallbackCanvas,0,0);
+      if(owner){const overlay=gpuReadbackCanvas(await owner.renderer.draw(owner.context,0,'capture',true));ctx.drawImage(overlay,0,0);}
+    }
+    link.href=capture.toDataURL('image/png');link.click();showNotification('PNG CAPTURED');
+  }catch(e){showNotification('PNG CAPTURE FAILED: '+e.message,'error');}
+  finally{pngCapturePending=false;}
 });
 
 document.getElementById('restartRenderer').addEventListener('click', startGPU);
@@ -6742,7 +6788,7 @@ const teachEl=id=>document.getElementById(id);
 const teachingInputs=new Map();
 
 const teachingThumbCache=new Map(),teachingLiveThumbs=new Map();
-let teachingDragId=null,teachingPendingThumb=null,teachingFieldDrawn=false,teachingPresenting=false;
+let teachingDragId=null,teachingPendingThumb=null,teachingGPUThumbInFlight=false,teachingFieldDrawn=false,teachingPresenting=false;
 let teachingCallouts=[],teachingLastAnnotationFrame=-1;
 function teachingSignature(step){return JSON.stringify([step.layers,teachingPose(step.orbit),step.dimension,step.look]);}
 function teachingThumbnail(step){
@@ -6763,11 +6809,11 @@ function teachingRequestThumbnail(){
   if(teachingCameraTransition||teachingSignature(step)!==teachingSignature(teachingPresentation)){
     teachEl('teachingStatus').textContent='Save the working view and let the camera settle before capturing.';return;
   }
-  teachingPendingThumb={id:step.id,sig:teachingSignature(step),deadline:performance.now()+2500};
+  teachingPendingThumb={id:step.id,sig:teachingSignature(step),deadline:performance.now()+10000};
   teachEl('teachingStatus').textContent='Live thumbnail requested';
 }
-function teachingFinishThumbnail(source,kind){
-  const request=teachingPendingThumb;if(!request)return;
+function teachingFinishThumbnail(source,kind,expected=teachingPendingThumb){
+  const request=teachingPendingThumb;if(!request||request!==expected)return;
   if(!teachingPresentation||teachingGallery.steps[teachingIndex].id!==request.id||teachingSignature(teachingPresentation)!==request.sig){teachingPendingThumb=null;return;}
   if(performance.now()>request.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';return;}
   teachingPendingThumb=null;

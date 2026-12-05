@@ -108,6 +108,26 @@ try{
   assert.equal(timing.phaseBuilds,0);assert.equal(timing.planeBuilds,6);assert.ok([...timing.phaseMs,...timing.planeMs].every(t=>Number.isFinite(t)&&t>=0));
   fs.writeFileSync('plasma-reference-cpu.json',JSON.stringify(timing,null,2)+'\n');
   await shot('plasma-reference-fields.png');
+  // Actual independent flux and circulation teaching witness, once-built disk.
+  const integral=await run(`(()=>{const p=teachingPresentation.physical,el=document.getElementById('physicalRefFaraday');el.open=true;p.phase=90;physicalReferenceRender();const first=referenceFaradayBuilds,a=R.inductionAt(referenceDisk,p.scale*.001,Math.PI/2,p.polarity,p.mode);p.phase=270;physicalReferenceRender();const b=R.inductionAt(referenceDisk,p.scale*.001,3*Math.PI/2,p.polarity,p.mode);return {first,last:referenceFaradayBuilds,a,b,label:document.getElementById('physicalRefBLabel').textContent,readout:document.getElementById('physicalRefFaradayReadout').textContent}})()`);
+  assert.equal(integral.first,1);assert.equal(integral.last,1);assert.ok(integral.a.relativeGap<.002);
+  assert.ok(Math.abs(integral.a.emf+integral.b.emf)<1e-12);assert.match(integral.label,/zero now/);assert.match(integral.readout,/Wb/);assert.match(integral.readout,/V/);
+  await run("document.getElementById('physicalRefFaraday').open=false;true");
+  // Exhaustive new reference masks, real Canvas and DOM; original scene tested separately below.
+  const allMasks=[];
+  for(let start=0;start<2048;start+=64){
+    const rows=await run(`(()=>{const saved=teachingPresentation.physical,rows=[];
+      try{for(let n=${start};n<${start+64};n++){const p=physicalReferenceDefault('');p.enabled=true;p.phase=45;
+        PHYSICAL_KEYS.forEach((k,i)=>p[k]=!!(n&(1<<i)));teachingPresentation.physical=p;physicalReferenceRender();
+        const pairs=[['physicalRefBView',p.B||p.trace],['physicalRefEView',p.E],['physicalRefHeatView',p.heat],['physicalRefPopulationView',p.neutral||p.electron||p.ion||p.production],['physicalRefSheathView',p.potential||p.sheath||p.impact],['physicalRefPotentialView',p.potential],['physicalRefDensityView',p.sheath],['physicalRefImpactView',p.impact]];
+        rows.push(pairs.every(([id,on])=>document.getElementById(id).classList.contains('hidden')===!on)&&!['physicalRefProbe','physicalRefPopulationReadout','physicalRefSheathReadout','physicalRefCost'].some(id=>!document.getElementById(id).closest('.hidden')&&/NaN|Infinity/.test(document.getElementById(id).textContent)));
+      }}finally{teachingPresentation.physical=saved;}return rows;})()`);
+    allMasks.push(...rows);
+  }
+  assert.equal(allMasks.length,2048);assert.ok(allMasks.every(Boolean));
+  await run("physicalReferenceRender();true");
+  fs.writeFileSync('plasma-reference-browser-masks.json',JSON.stringify({passed:allMasks.filter(Boolean).length,total:allMasks.length,renderer:'real Chromium Canvas fallback',faraday:integral},null,2)+'\n');
+  console.log('PASS Faraday integral witness, 2048 real browser reference masks');
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
   assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));
   await shot('plasma-reference-sheath.png');

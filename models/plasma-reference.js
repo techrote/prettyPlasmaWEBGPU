@@ -63,6 +63,38 @@ function createPlasmaReference(winding,frame){
     const omega=tau*C.frequency;
     return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
   }
+  // Section components normalized to the spatial geometry peak, before applying drive.
+  // Reusable across phase, polarity, dimensional scale, opacity and camera changes.
+  function sectionProjection(v,basis,peak){
+    if(!(Number.isFinite(peak)&&peak>0))throw Error('Invalid projection scale');
+    return {u:dot(v,basis.u)/peak,v:dot(v,basis.v)/peak,n:dot(v,basis.viewN)/peak,magnitude:norm(v)/peak};
+  }
+  // Fixed horizontal disk with oriented normal +y and matching positively oriented
+  // contour [r cos(theta), y, -r sin(theta)]. Independent B surface and A line
+  // quadratures; a conductor-excluded sample invalidates the complete reference.
+  function faradayIntegrals(segments,{radius=40,y=5,nt=64,nr=16,exclude=winding.tube+1.5}={}){
+    if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(y)||!Number.isInteger(nt)||nt<8||nt>512||!Number.isInteger(nr)||nr<4||nr>128)throw Error('Invalid Faraday disk');
+    const dtheta=tau/nt,dr=radius/nr;
+    let surface=0,contour=0;
+    for(let j=0;j<nt;j++){
+      const t=(j+.5)*dtheta,c=Math.cos(t),s=Math.sin(t);
+      const a=geometry([radius*c,y,-radius*s],segments,exclude);
+      if(!a)return null;
+      contour+=(-a.A[0]*s-a.A[2]*c)*radius*dtheta;
+      for(let i=0;i<nr;i++){
+        const r=(i+.5)*dr,b=geometry([r*c,y,-r*s],segments,exclude);
+        if(!b)return null;
+        surface+=b.B[1]*r*dr*dtheta;
+      }
+    }
+    return {surface,contour,radius,y,nt,nr,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
+  }
+  function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
+    if(!disk)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
+    return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+  }
   function loop(radius,y,n){
     const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
     return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
@@ -131,6 +163,6 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

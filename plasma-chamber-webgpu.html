@@ -378,12 +378,17 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
         <p>1 A peak, 1 MHz reference; prescribed current only. Synthetic closed return at r=175 scene units. No chamber loading or electrostatic E. Dark conductor-near samples excluded. No true process setting.</p>
         </div>
         <div id="physicalRefMaps">
-        <div id="physicalRefBView" class="physical-view"><h4>Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
-        <div id="physicalRefEView" class="physical-view"><h4>Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
-        <div id="physicalRefHeatView" class="physical-view"><h4>Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
+        <div id="physicalRefBView" class="physical-view"><h4 id="physicalRefBLabel">Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
+        <div id="physicalRefEView" class="physical-view"><h4 id="physicalRefELabel">Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
+        <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
         </div>
         <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output></div>
+        <details id="physicalRefFaraday"><summary>Faraday integral witness · flux and circulation</summary>
+          <p>Fixed horizontal disk, +y normal, radius 40 scene units at y=5. Independent B surface and A contour quadratures (64 azimuth × 16 radial samples; contour 64). This disk is not the movable section. SI reference units.</p>
+          <output id="physicalRefFaradayReadout"></output>
+          <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
+        </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
         <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; seed=0.04. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion / electron density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Te=2 eV, edge density 10¹⁵ m⁻³, Bohm entry, nonzero edge field 0.05 in Debye units. No RF bias, collisions, emission, or reaction yield.</p></section>
@@ -3619,7 +3624,7 @@ function seedTeachingGallery(){
     ['static-field','Static magnetic field','A prescribed steady current creates a magnetic field. The cyan paths are 3-D integrations of B, projected into the section; the original guide loops are separately selectable.',['coil','glass'],'fields'],
     ['rf-cycle','RF current and phase','Scrub the slowed reference phase. Current and B follow cos(phase); the inductive E component follows sin(phase). The model drive is separate from the laboratory RF switch.',['coil','glass'],'fields'],
     ['flux-evolution','Changing magnetic flux','Magnetic field changes direction across the RF cycle. Compare integrated field paths at nonzero current with vector glyphs and their magnitude. A short coil is not a long ideal solenoid.',['coil'],'fields'],
-    ['faraday','Faraday induction','Changing magnetic flux induces electric circulation. At a current extremum the inductive E is zero; near a zero crossing it peaks. Inspect both sections and the phase graph.',['coil','glass'],'fields'],
+    ['faraday','Faraday induction','Changing magnetic flux induces electric circulation. At a current extremum the inductive E is zero; near a zero crossing it peaks. Inspect both sections, the phase graph and the Faraday integral witness.',['coil','glass'],'fields'],
     ['electric-field','Induced electric field','The horizontal cut reveals an azimuthal component. E is not B and is not a particle trajectory. The field omits electrostatic boundary effects and plasma loading.',['coil','glass'],'fields'],
     ['heating','Electron energy absorption','A collisional harmonic Drude reference estimates cycle-average absorbed energy per electron. It assumes an unmagnetized electron response and fixed collision frequency; this is not ionization or plasma density.',['coil','electrons'],'plasma']);
   const after=(id,row)=>defs.splice(defs.findIndex(d=>d[0]===id)+1,0,row);
@@ -3932,6 +3937,38 @@ function createPlasmaReference(winding,frame){
     const omega=tau*C.frequency;
     return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
   }
+  // Section components normalized to the spatial geometry peak, before applying drive.
+  // Reusable across phase, polarity, dimensional scale, opacity and camera changes.
+  function sectionProjection(v,basis,peak){
+    if(!(Number.isFinite(peak)&&peak>0))throw Error('Invalid projection scale');
+    return {u:dot(v,basis.u)/peak,v:dot(v,basis.v)/peak,n:dot(v,basis.viewN)/peak,magnitude:norm(v)/peak};
+  }
+  // Fixed horizontal disk with oriented normal +y and matching positively oriented
+  // contour [r cos(theta), y, -r sin(theta)]. Independent B surface and A line
+  // quadratures; a conductor-excluded sample invalidates the complete reference.
+  function faradayIntegrals(segments,{radius=40,y=5,nt=64,nr=16,exclude=winding.tube+1.5}={}){
+    if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(y)||!Number.isInteger(nt)||nt<8||nt>512||!Number.isInteger(nr)||nr<4||nr>128)throw Error('Invalid Faraday disk');
+    const dtheta=tau/nt,dr=radius/nr;
+    let surface=0,contour=0;
+    for(let j=0;j<nt;j++){
+      const t=(j+.5)*dtheta,c=Math.cos(t),s=Math.sin(t);
+      const a=geometry([radius*c,y,-radius*s],segments,exclude);
+      if(!a)return null;
+      contour+=(-a.A[0]*s-a.A[2]*c)*radius*dtheta;
+      for(let i=0;i<nr;i++){
+        const r=(i+.5)*dr,b=geometry([r*c,y,-r*s],segments,exclude);
+        if(!b)return null;
+        surface+=b.B[1]*r*dr*dtheta;
+      }
+    }
+    return {surface,contour,radius,y,nt,nr,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
+  }
+  function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
+    if(!disk)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
+    return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+  }
   function loop(radius,y,n){
     const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
     return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
@@ -4000,7 +4037,7 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end
 
@@ -6836,7 +6873,7 @@ const referenceInputs=new Map(),referenceValues=new Map();
 let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceTimer=null;
 let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
 const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
-let referenceSegments=null;
+let referenceSegments=null,referenceDisk=null,referenceFaradayBuilds=0,referencePhaseCurves=null;
 function referenceBasis(p){
   if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0],viewN:[0,-1,0]};
   const a=p.angle*Math.PI/180,n=[-Math.sin(a),0,Math.cos(a)];return {u:[Math.cos(a),0,Math.sin(a)],v:[0,1,0],n,viewN:n};
@@ -6851,6 +6888,7 @@ function referenceSamples(p){
     const point=referencePoint(b,u,v,p.offset);samples.push({u,v,point,g:R.geometry(point,referenceSegments,R.exclude)});
   }
   const max={B:Math.max(1e-30,...samples.map(s=>s.g?R.norm(s.g.B):0)),A:Math.max(1e-30,...samples.map(s=>s.g?R.norm(s.g.A):0))};
+  for(const s of samples)if(s.g)s.projected={B:R.sectionProjection(s.g.B,b,max.B),E:R.sectionProjection(s.g.A,b,max.A)};
   referenceGrid={key,b,samples,max};referenceBuilds++;referenceGeometryMs=performance.now()-start;return referenceGrid;
 }
 function referencePaths(grid,p){
@@ -6859,7 +6897,7 @@ function referencePaths(grid,p){
   for(const [u,v] of [[-65,30],[-25,35],[25,35],[65,30]]){
     const seed=referencePoint(grid.b,u,v,p.offset);
     const back=R.trace(seed,referenceSegments,{sign:-1,maxSteps:220}),front=R.trace(seed,referenceSegments,{sign:1,maxSteps:220});
-    paths.push([...back.slice(1).reverse(),...front]);
+    paths.push([...back.slice(1).reverse(),...front].map(v=>[R.dot(v,grid.b.u),R.dot(v,grid.b.v)]));
   }
   referenceTrace={key:grid.key,paths};referenceTraceMs=performance.now()-start;return paths;
 }
@@ -6886,21 +6924,23 @@ function referenceMap(id,p,grid,kind){
   const factor=R.C.mu/(4*Math.PI),Bpeak=factor*R.C.current/(p.scale*.001)*grid.max.B,Epeak=factor*R.C.current*2*Math.PI*R.C.frequency*grid.max.A;
   const heatPeak=R.heating([Epeak,0,0],p.collision*1e6);
   const peak=kind==='B'?Bpeak:kind==='E'?Epeak:heatPeak,alpha=p.opacity*p['alpha'+kind];
+  const gain=kind==='B'?drive.I/R.C.current:-drive.dI/(2*Math.PI*R.C.frequency*R.C.current);
+  const heatGain=p.mode==='rf'?heatPeak/Math.max(heatPeak,1e-30):0;
   ctx.save();ctx.beginPath();ctx.rect(12,8,296,195);ctx.clip();
   if(kind!=='B'||p.B)for(const s of grid.samples){
     const x=px(s.u),y=py(s.v);
     if(!s.g){ctx.fillStyle='#572d27';ctx.fillRect(x-5,y-5,10,10);continue;}
-    const f=R.fields(s.g,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),vec=kind==='B'?f.B:f.E;
-    const value=kind==='heat'?R.heating(f.peakE,p.collision*1e6):R.norm(vec),fraction=Math.min(1,value/Math.max(peak,1e-30));
+    const proj=s.projected[kind==='B'?'B':'E'];
+    const fraction=Math.min(1,kind==='heat'?heatGain*proj.magnitude*proj.magnitude:Math.abs(gain)*proj.magnitude);
     ctx.globalAlpha=Math.sqrt(fraction)*alpha*.65;ctx.fillStyle=refColor[kind];ctx.fillRect(x-7.5,y-7.5,15,15);ctx.globalAlpha=1;
     if(kind!=='heat'&&fraction>1e-8){
-      const u=R.dot(vec,grid.b.u)/peak,v=R.dot(vec,grid.b.v)/peak,n=R.dot(vec,grid.b.viewN)/peak;
+      const u=proj.u*gain,v=proj.v*gain,n=proj.n*gain;
       ctx.globalAlpha=alpha;refArrow(ctx,x,y,u,v,n,refColor[kind],Math.min(13,Math.hypot(u,v)*26*p.vectors));ctx.globalAlpha=1;
     }
   }
   if(kind==='B'&&p.trace&&Math.abs(drive.I)>1e-9){
     ctx.strokeStyle='#c1f7ff';ctx.lineWidth=1;ctx.globalAlpha=p.opacity*p.alphatrace;
-    for(const path of referencePaths(grid,p)){ctx.beginPath();path.forEach((v,i)=>{const x=px(R.dot(v,grid.b.u)),y=py(R.dot(v,grid.b.v));if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
+    for(const path of referencePaths(grid,p)){ctx.beginPath();path.forEach((v,i)=>{const x=px(v[0]),y=py(v[1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
     ctx.globalAlpha=1;
   }
   ctx.strokeStyle='#4b7180';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px(0),8);ctx.lineTo(px(0),202);ctx.moveTo(12,py(0));ctx.lineTo(308,py(0));ctx.stroke();
@@ -6925,9 +6965,26 @@ function referenceStop(){
 }
 function referenceSyncInputs(p){
   teachEl('physicalRefEnabled').checked=p.enabled;
-  for(const [k,e] of referenceInputs){if(e.type==='checkbox')e.checked=p[k];else e.value=String(p[k]);}
-  for(const [k,e] of referenceValues)e.textContent=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));
+  for(const [k,e] of referenceInputs){if(e.type==='checkbox'){if(e.checked!==p[k])e.checked=p[k];}else{const v=String(p[k]);if(e.value!==v)e.value=v;}}
+  for(const [k,e] of referenceValues){const v=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));if(e.textContent!==v)e.textContent=v;}
   teachEl('physicalRefPlay').disabled=p.mode!=='rf'||!(p.B||p.E||p.trace)||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function referenceFaradayRender(p){
+  const panel=teachEl('physicalRefFaraday');
+  if(!p?.enabled||!(p.B||p.E||p.trace)||!panel.open)return;
+  if(referenceFaradayBuilds===0){referenceSegments??=R.coil(96);referenceDisk=R.faradayIntegrals(referenceSegments);referenceFaradayBuilds++;}
+  const q=R.inductionAt(referenceDisk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),fmt=n=>n.toExponential(4);
+  teachEl('physicalRefFaradayReadout').textContent=q?[
+    'Disk radius '+(40*p.scale).toFixed(1)+' mm · height '+(5*p.scale).toFixed(1)+' mm',
+    'I = '+fmt(q.I)+' A  ·  dI/dt = '+fmt(q.dI)+' A/s',
+    'Φ_B = '+fmt(q.flux)+' Wb',
+    '−dΦ_B/dt = '+fmt(q.minusFluxRate)+' V',
+    '∮ E_ind·dl = '+fmt(q.emf)+' V',
+    'Independent integral gap = '+(100*q.relativeGap).toFixed(5)+'% of larger amplitude (phase-independent)'
+  ].join('\n'):'Disk intersects the excluded conductor region; integral unavailable.';
+}
+function referenceSignedLabel(value){
+  return Math.abs(value)<1e-8?'zero now':(value>0?'+':'')+(100*value).toFixed(1)+'% peak';
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
@@ -6935,9 +6992,12 @@ function physicalReferenceRender(){
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace;
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase);
-  refShow('physicalRefFieldControls',fields);refShow('physicalRefProbe',fields);refShow('physicalRefMaps',fields);refShow('physicalRefFieldNotes',fields);
+  refShow('physicalRefFieldControls',fields);refShow('physicalRefProbe',fields);refShow('physicalRefMaps',fields);refShow('physicalRefFieldNotes',fields);refShow('physicalRefFaraday',phase);
   if(fields){
-    const grid=referenceSamples(p),peaks={};
+    const grid=referenceSamples(p),peaks={},drive=R.drive(p.phase*Math.PI/180,p.polarity,p.mode);
+    teachEl('physicalRefBLabel').textContent='Magnetic B · '+referenceSignedLabel(drive.I/R.C.current);
+    teachEl('physicalRefELabel').textContent='Inductive E · '+referenceSignedLabel(-drive.dI/(2*Math.PI*R.C.frequency*R.C.current));
+    teachEl('physicalRefHeatLabel').textContent='Cycle-average heating · '+(p.mode==='rf'&&p.collision>0?'RF absorption reference':'zero absorption');
     if(p.B||p.trace)peaks.B=referenceMap('physicalRefB',p,grid,'B');
     if(p.E)peaks.E=referenceMap('physicalRefE',p,grid,'E');
     if(p.heat)peaks.heat=referenceMap('physicalRefHeat',p,grid,'heat');
@@ -6956,10 +7016,12 @@ function physicalReferenceRender(){
     lines.push('ω·scene extent/c ≈ '+fmt(2*Math.PI*R.C.frequency*.35*p.scale/R.C.light)+' (vacuum MQS scale indicator)');
     teachEl('physicalRefProbe').textContent=lines.join('\n');
     if(phase){
-      const points=k=>Array.from({length:73},(_,i)=>{const d=R.drive(i*5*Math.PI/180,p.polarity,p.mode);return [i*5,k==='B'?d.I/R.C.current:-d.dI/(2*Math.PI*R.C.frequency*R.C.current)];});
-      refPlot('physicalRefPhasePlot',[{color:refColor.B,points:points('B'),alpha:p.alphaB},{color:refColor.E,points:points('E'),alpha:p.alphaE}],{xmax:360,ymin:-1,ymax:1,cursor:p.phase,axis:'RF phase (degrees)'});
+      const key=[p.mode,p.polarity].join('/');
+      if(referencePhaseCurves?.key!==key){const points=k=>Array.from({length:73},(_,i)=>{const d=R.drive(i*5*Math.PI/180,p.polarity,p.mode);return [i*5,k==='B'?d.I/R.C.current:-d.dI/(2*Math.PI*R.C.frequency*R.C.current)];});referencePhaseCurves={key,B:points('B'),E:points('E')};}
+      refPlot('physicalRefPhasePlot',[{color:refColor.B,points:referencePhaseCurves.B,alpha:p.alphaB},{color:refColor.E,points:referencePhaseCurves.E,alpha:p.alphaE}],{xmax:360,ymin:-1,ymax:1,cursor:p.phase,axis:'RF phase (degrees)'});
     }
   }
+  if(phase)referenceFaradayRender(p);
   const pop=p.neutral||p.electron||p.ion||p.production;
   refShow('physicalRefPopulationView',pop);
   if(pop){
@@ -7004,6 +7066,7 @@ function initPhysicalReferenceUI(){
     if(e.type==='range'&&(['phase','popTime','vectors','opacity'].includes(k)||k.startsWith('alpha')))e.oninput=change;
     else e.onchange=change;
   }
+  teachEl('physicalRefFaraday').ontoggle=()=>{if(teachEl('physicalRefFaraday').open)referenceFaradayRender(teachingPresentation?.physical);};
   teachEl('physicalRefEnabled').onchange=e=>{if(teachingPresentation){teachingPresentation.physical.enabled=e.target.checked;physicalReferenceRender();}};
   teachEl('physicalRefPlay').onclick=()=>{
     if(referenceTimer!==null){referenceStop();return;}

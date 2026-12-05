@@ -53,6 +53,7 @@ jobs:
             dist/extracted/plasma-reference-fields.png
             dist/extracted/plasma-reference-sheath.png
             dist/extracted/plasma-reference-cpu.json
+            dist/extracted/plasma-reference-browser-masks.json
           if-no-files-found: error
           retention-days: 14
   software-diagnostics:

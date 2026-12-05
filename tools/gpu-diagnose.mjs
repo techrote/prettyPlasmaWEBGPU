@@ -149,9 +149,60 @@ try{
       }
     }catch(e){routeWitness={error:e.message};}
   }
-  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,exceptions:errors,stderr};
+  // Real 3D teaching route: actual renderer, signed world-field layers and live
+  // thumbnail capture. The diagnostic has already drained and paused rAF;
+  // explicit renderLoop calls exercise the real app frame path without a swarm.
+  let teachingGPU=null;
+  if(process.env.REQUIRE_TEACHING_GPU==='1'&&applicationCanvas?.nonblank){
+    try{
+      const check=await evaluate(`(async()=>{
+        const before={orbit:sim.orbit.slice(),dimension:sim.dimension,rfOn:sim.rfOn,icpPower:sim.icpPower},idx=teachingGallery.steps.findIndex(s=>s.id==='static-field');
+        teachingSetMode('teaching');teachingApply(idx,false);
+        const p=teachingPresentation.physical,c=visible3D();
+        if(!c)throw Error('Teaching 3D renderer unavailable');
+        // Real saved lesson state with decorative guides disabled.
+        p.worldFields=true;p.mode='dc';p.B=true;p.E=false;p.trace=true;
+        teachingPresentation.layers=teachingMask(['coil','glass','base','chuck','top','wafer']);
+        teachingCommit(teachingGallery.steps.map((s,i)=>i===idx?teachingWorkingStep(s.id):s),idx);
+        const base=visible3D(),active=teachingPresentation.physical;
+        const frame=async()=>{const f=await base.draw(0,'capture',true);return {image:gpuReadbackCanvas(f).toDataURL('image/png').split(',')[1],stats:{...base.worldReferenceStats}};};
+        const on=await frame(),again=await frame();
+        active.worldFields=false;const off=await frame();
+        active.worldFields=true;active.polarity=-1;const reverse=await frame();
+        active.polarity=1;active.mode='rf';active.phase=90;active.E=true;const electric=await frame();
+        active.mode='off';const zero=await frame();
+        teachingApply(idx,false);
+        return {before,on,again:again.stats,off,reverse,electric,zero:zero.stats,active:teachingPresentation.physical.worldFields,idx,lessonId:teachingGallery.steps[idx].id};
+      })()`);
+      const good=(img)=>{const s=pngPixels(img).stats();return s.colors>32&&s.nonblack>100;};
+      const {on,off,reverse,electric,zero}=check;
+      assert.ok(on.stats.B>0&&on.stats.trace>0&&on.stats.E===0,'B world layer');
+      assert.equal(check.again.uploads,on.stats.uploads,'stationary field cache');
+      assert.ok(off.stats.B===0&&off.stats.E===0&&off.stats.trace===0,'world layer off');
+      assert.ok(reverse.stats.B===on.stats.B&&reverse.stats.trace===on.stats.trace,'reversal');
+      assert.ok(electric.stats.B===0&&electric.stats.trace===0&&electric.stats.E>0,'RF quadrature E');
+      assert.ok(zero.B===0&&zero.E===0&&zero.trace===0,'zero drive');
+      for(const [name,row] of Object.entries({on,off,reverse,electric})){
+        assert.ok(good(row.image),name+' nonblank');
+        fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.teaching-'+name+'.png',Buffer.from(row.image,'base64'));
+      }
+      assert.notEqual(on.image,off.image,'actual raster changed by computed geometry');assert.notEqual(on.image,reverse.image,'actual raster changed by signed current');
+      // Same saved lesson; issue the real live-thumbnail action and one frame.
+      await until(()=>evaluate("!PlasmaProfile.busy()"),30000);
+      await evaluate("document.getElementById('teachingLiveThumb').click();renderLoop(performance.now());true");
+      const thumb=await until(()=>evaluate("teachingLiveThumbs.get(teachingGallery.steps[teachingIndex].id)??null"),30000);
+      assert.equal(thumb.kind,'3D capture');assert.ok(good(thumb.src.split(',')[1]));
+      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.teaching-thumbnail.png',Buffer.from(thumb.src.split(',')[1],'base64'));
+      const restore=await evaluate("(()=>{setDimension('2d');const two=profileEnvironment().backend;setDimension('3d');const three=profileEnvironment().backend;teachingSetMode('laboratory');return {two,three,orbit:sim.orbit.slice(),dimension:sim.dimension,rfOn:sim.rfOn,icpPower:sim.icpPower};})()");
+      assert.equal(restore.two,'WebGPU 2D overlay');assert.equal(restore.three,'WebGPU 3D');
+      for(const key of ['orbit','dimension','rfOn','icpPower'])assert.deepEqual(restore[key],check.before[key]);
+      teachingGPU={pass:true,lesson:check.lessonId,on:on.stats,off:off.stats,reverse:reverse.stats,electric:electric.stats,zero,cache:check.again,thumbnail:{kind:thumb.kind,stats:pngPixels(thumb.src.split(',')[1]).stats()},restore};
+      console.log('PASS real 3D teaching geometry, signed drive, cached geometry, live thumbnail and laboratory restoration');
+    }catch(e){teachingGPU={pass:false,error:e.message};console.log('FAIL real 3D teaching '+e.stack);}
+  }
+  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,exceptions:errors,stderr};
   fs.writeFileSync(process.argv[3]??'plasma-software-diagnostics.json',JSON.stringify(out,null,2)+'\n');
-  const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&routeWitness?.visible&&routeWitness.framesAfter>0&&applicationCanvas?.nonblank&&applicationPixels?.nonblank&&errors.length===0);
+  const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&routeWitness?.visible&&routeWitness.framesAfter>0&&applicationCanvas?.nonblank&&applicationPixels?.nonblank&&errors.length===0&&(process.env.REQUIRE_TEACHING_GPU!=='1'||teachingGPU?.pass));
   console.log((presented?'SOFTWARE 3D PRESENTATION WITNESSED (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));
   if(process.env.REQUIRE_PRESENTATION==='1'&&!presented)process.exitCode=1;
 }finally{

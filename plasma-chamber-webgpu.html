@@ -399,6 +399,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <label>Units <select data-phys="units"><option value="SI">SI reference</option><option value="relative">Relative</option></select></label>
         </div>
         <div id="physicalRefPhaseRange"></div>
+        <label><input type="checkbox" data-phys="worldFields"> Calculated field geometry in 3D chamber</label><p id="physicalRefWorldStatus" role="status">3D field layer: off</p>
         <details><summary>Section, vector scale &amp; probe controls</summary><div id="physicalRefFieldRanges"></div><label><input type="checkbox" data-phys="sectionGeometry"> Show model conductor section markers</label></details>
         <button id="physicalRefPlay" type="button" aria-pressed="false">Play slowed RF phase</button>
         <p>1 A peak, 1 MHz reference; prescribed current only. Synthetic closed return at r=175 scene units. No chamber loading or electrostatic E. Dark conductor-near samples excluded. No true process setting.</p>
@@ -415,7 +416,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <output id="physicalRefFaradayReadout"></output>
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
-        <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe.</p>
+        <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
         <div id="physicalRefTransport">
         <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
@@ -3508,7 +3509,8 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
 // wall transmits the plasma while the chuck occludes it.
 // plasma-teaching-core:start
 // The gallery owns presentation data only; never serialize it as process state.
-const TEACHING_SCHEMA='prettyplasma.gallery/5';
+const TEACHING_SCHEMA='prettyplasma.gallery/6';
+const TEACHING_V5_SCHEMA='prettyplasma.gallery/5';
 const TEACHING_V4_SCHEMA='prettyplasma.gallery/4';
 const TEACHING_V3_SCHEMA='prettyplasma.gallery/3';
 const TEACHING_V2_SCHEMA='prettyplasma.gallery/2';
@@ -3580,8 +3582,9 @@ const PHYSICAL_NUMBERS=Object.freeze({
 });
 const PHYSICAL_V4_FIELDS=Object.freeze(['sectionGeometry','slab','popSeed','slabTheta','slabWidth','slabD','sheathTe','sheathLogN','sheathM','sheathEdge','sheathPhysicalX']);
 const PHYSICAL_V5_FIELDS=Object.freeze(['energy','energyUseProbe','energyH','energyK','energyLoss','energyCooling','energySeed','energyTe0','energyTime']);
+const PHYSICAL_V6_FIELDS=Object.freeze(['worldFields']);
 function physicalReferenceDefault(id){
-  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI',sectionGeometry:true,slab:false,popSeed:.04,slabTheta:.08,slabWidth:100,slabD:1,sheathTe:2,sheathLogN:15,sheathM:1,sheathEdge:.05,sheathPhysicalX:false,energy:false,energyUseProbe:false,energyH:30,energyK:6,energyLoss:.6,energyCooling:1.5,energySeed:.04,energyTe0:3,energyTime:10};
+  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI',sectionGeometry:true,slab:false,popSeed:.04,slabTheta:.08,slabWidth:100,slabD:1,sheathTe:2,sheathLogN:15,sheathM:1,sheathEdge:.05,sheathPhysicalX:false,energy:false,energyUseProbe:false,energyH:30,energyK:6,energyLoss:.6,energyCooling:1.5,energySeed:.04,energyTe0:3,energyTime:10,worldFields:false};
   const preset={
     magnetic:['B'], 'static-field':['B','trace'],'rf-cycle':['B','E'],'flux-evolution':['B','trace'],faraday:['B','E'],'electric-field':['E'],
     heating:['E','heat'],electron:['heat','production'],'population-balance':['neutral','electron','ion','production'],plasma:['neutral','electron','ion'],
@@ -3595,14 +3598,15 @@ function physicalReferenceDefault(id){
     if(id==='diffusion'){p.loss=1.8;p.slab=true;}
     if(id==='equilibrium')p.popTime=20;
     if(id==='electron')p.energy=true;
+    if(['static-field','flux-evolution','faraday','electric-field','rf-cycle'].includes(id))p.worldFields=true;
   }
   return p;
 }
-function validatePhysicalReference(value,version=5,id=''){
+function validatePhysicalReference(value,version=6,id=''){
   const def=physicalReferenceDefault(id);
-  if(version===3||version===4){const omitted=version===3?[...PHYSICAL_V4_FIELDS,...PHYSICAL_V5_FIELDS]:PHYSICAL_V5_FIELDS;teachingRecord(value,Object.keys(def).filter(k=>!omitted.includes(k)),'legacy physical reference');value={...def,...value};}
+  if(version>=3&&version<=5){const omitted=[...(version===3?PHYSICAL_V4_FIELDS:[]),...(version<=4?PHYSICAL_V5_FIELDS:[]),...PHYSICAL_V6_FIELDS];teachingRecord(value,Object.keys(def).filter(k=>!omitted.includes(k)),'legacy physical reference');value={...def,...value};}
   teachingRecord(value,Object.keys(def),'physical reference');
-  for(const key of ['enabled','sectionGeometry','slab','sheathPhysicalX','energy','energyUseProbe',...PHYSICAL_KEYS])if(typeof value[key]!=='boolean')throw Error('Invalid reference layer');
+  for(const key of ['enabled','sectionGeometry','slab','sheathPhysicalX','energy','energyUseProbe','worldFields',...PHYSICAL_KEYS])if(typeof value[key]!=='boolean')throw Error('Invalid reference layer');
   for(const [key,[lo,hi,step]] of Object.entries(PHYSICAL_NUMBERS)){
     const v=value[key];if(!Number.isFinite(v)||v<lo-1e-9||v>hi+1e-9||Math.abs((v-lo)/step-Math.round((v-lo)/step))>1e-7)throw Error('Invalid reference '+key);
   }
@@ -3616,7 +3620,8 @@ function validateTeachingGallery(data){
   const v2=data.schema===TEACHING_V2_SCHEMA;
   const v3=data.schema===TEACHING_V3_SCHEMA;
   const v4=data.schema===TEACHING_V4_SCHEMA;
-  if(!legacy&&!v2&&!v3&&!v4&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
+  const v5=data.schema===TEACHING_V5_SCHEMA;
+  if(!legacy&&!v2&&!v3&&!v4&&!v5&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
   if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
   const ids=new Set();
   const steps=data.steps.map(step=>{
@@ -3635,7 +3640,7 @@ function validateTeachingGallery(data){
     const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(typeof a.layer!=='string'||!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
     const fieldStudy=legacy?step.id==='magnetic':step.fieldStudy;
     if(typeof fieldStudy!=='boolean')throw Error('Invalid field study switch');
-    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical,v3?3:v4?4:5,step.id)};
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical,v3?3:v4?4:v5?5:6,step.id)};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
@@ -4498,6 +4503,61 @@ function gpuReadbackCanvas(frame){
 }
 // plasma-gpu-capture:end
 
+// plasma-world-reference:start
+// Bounded line-list geometry in actual chamber world coordinates. The field
+// model remains the prescribed-current reference, not the legacy guide shader.
+const WORLD_FIELD_MAX_VERTICES=8192;
+function worldFieldKey(p,gridKey){
+  return JSON.stringify([gridKey,p.B,p.E,p.trace,p.phase,p.polarity,p.mode,p.vectors,p.opacity,p.alphaB,p.alphaE,p.alphatrace]);
+}
+function buildReferenceWorldVertices(p,grid,paths=[]){
+  const R=PlasmaReference,rows=[],counts={B:0,E:0,trace:0},gain=R.drive(p.phase*Math.PI/180,p.polarity,p.mode);
+  const Bgain=gain.I/R.C.current,Egain=-gain.dI/(2*Math.PI*R.C.frequency*R.C.current);
+  const colors={B:[.15,1.3,2.5,p.opacity*p.alphaB],E:[2.8,1.15,.12,p.opacity*p.alphaE],trace:[.75,1.8,2.7,p.opacity*p.alphatrace]};
+  const line=(a,b,kind)=>{
+    const c=colors[kind];
+    if(c[3]<=0||rows.length/7+2>WORLD_FIELD_MAX_VERTICES||![...a,...b,...c].every(Number.isFinite))return;
+    rows.push(...a,...c,...b,...c);counts[kind]+=2;
+  };
+  const head=(tip,direction,len,kind)=>{
+    const m=R.norm(direction);if(m<1e-12)return;
+    const u=R.mul(direction,1/m);
+    let v=R.cross(u,grid.b.n);if(R.norm(v)<.01)v=R.cross(u,Math.abs(u[0])<.8?[1,0,0]:[0,1,0]);
+    v=R.mul(v,1/R.norm(v));
+    const heel=R.sub(tip,R.mul(u,len));
+    line(tip,R.add(heel,R.mul(v,len*.48)),kind);line(tip,R.sub(heel,R.mul(v,len*.48)),kind);
+  };
+  if(!p.enabled||!p.worldFields)return {vertices:new Float32Array(),counts};
+  for(const s of grid.samples){
+    if(!s.g||s.u%30!==0||s.v%30!==0)continue;
+    for(const [kind,raw,g,peak] of [['B',s.g.B,Bgain,grid.max.B],['E',s.g.A,Egain,grid.max.A]]){
+      if(!p[kind]||Math.abs(g)<1e-8)continue;
+      const mag=R.norm(raw),fraction=Math.min(1,Math.abs(g)*mag/Math.max(peak,1e-30));
+      if(fraction<.001||mag<1e-15)continue;
+      const u=R.mul(raw,Math.sign(g)/mag),len=18*p.vectors*Math.sqrt(fraction);
+      const a=R.sub(s.point,R.mul(u,len*.5)),b=R.add(s.point,R.mul(u,len*.5));
+      line(a,b,kind);head(b,u,Math.min(4,len*.32),kind);
+    }
+  }
+  if(p.trace&&Math.abs(Bgain)>1e-8){
+    for(const path of paths){
+      for(let i=1;i<path.length;i++)line(path[i-1],path[i],'trace');
+      for(let i=16;i+2<path.length;i+=44)head(path[i],R.mul(R.sub(path[i+2],path[i-2]),Math.sign(Bgain)),3.4,'trace');
+    }
+  }
+  return {vertices:new Float32Array(rows),counts};
+}
+// plasma-world-reference:end
+
+const worldReferenceShader=chamberUniforms + /* wgsl */ `
+struct WorldFieldVertex { @builtin(position) position:vec4f, @location(0) color:vec4f }
+@vertex fn worldFieldVertex(@location(0) point:vec3f,@location(1) color:vec4f)->WorldFieldVertex{
+  var out:WorldFieldVertex;out.position=u.vp*vec4f(point,1.0);out.color=color;return out;
+}
+@fragment fn worldFieldFragment(v:WorldFieldVertex)->LayerOut{
+  var out:LayerOut;out.radiance=v.color;out.layers=vec4f(0.0);return out;
+}
+`;
 class ChamberRenderer3D {
   constructor(device, canvas, format) {
     this.device=device; this.canvas=canvas; this.format=format;
@@ -4505,6 +4565,7 @@ class ChamberRenderer3D {
     this.width=0; this.height=0; this.sampleCount=1; this.capacity=0;
     this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;this.impactsClearPending=false;
     this.camera={orbit:307}; this.passStats={};
+    this.worldReferenceStats={B:0,E:0,trace:0,uploads:0};this.worldReferenceKey=null;this.worldReferenceBuffer=null;
   }
   retire(resources) {
     // A history resize may retire a texture referenced by an earlier pass in
@@ -4535,6 +4596,7 @@ class ChamberRenderer3D {
     this.surfaceModule=d.createShaderModule({label:'chamber, coil, etched silicon and quartz',code:chamberSurface});
     this.transportModule=d.createShaderModule({label:'3D discharge transport',code:transportShader});
     this.fluxModule=d.createShaderModule({label:'RF flux and showerhead streamlines',code:fluxShader});
+    this.worldReferenceModule=d.createShaderModule({label:'calculated physical field geometry',code:worldReferenceShader});
     const display=d.createShaderModule({label:'chamber HDR display',code:chamberDisplay});
     const synth=d.createShaderModule({label:'XenoField SkySynth',code:XenoField.SKYSYNTH_GPU});
     const dynamics=d.createPipelineLayout({bindGroupLayouts:[this.cameraLayout,this.writeLayout]});
@@ -4605,12 +4667,17 @@ class ChamberRenderer3D {
       vertex:{module,entryPoint:vs},fragment:{module,entryPoint:fs,targets:[
         {format:'rgba16float',blend:add},{format:'rgba8unorm',blend:{color:{srcFactor:'one',dstFactor:'one'},alpha:{srcFactor:'one',dstFactor:'one'}}}]},
       primitive:{topology:'triangle-strip'},multisample:{count},depthStencil:{format:'depth24plus',depthCompare:'less-equal',depthWriteEnabled:false}});
-    const [opaque,glass,paths,tracers]=await Promise.all([
+    const fieldBlend={color:{srcFactor:'src-alpha',dstFactor:'one-minus-src-alpha'},alpha:{srcFactor:'zero',dstFactor:'one'}};
+    const world=d.createRenderPipelineAsync({label:'calculated B/E teaching geometry '+count+'x',layout:d.createPipelineLayout({bindGroupLayouts:[this.cameraLayout]}),
+      vertex:{module:this.worldReferenceModule,entryPoint:'worldFieldVertex',buffers:[{arrayStride:28,attributes:[{shaderLocation:0,offset:0,format:'float32x3'},{shaderLocation:1,offset:12,format:'float32x4'}]}]},
+      fragment:{module:this.worldReferenceModule,entryPoint:'worldFieldFragment',targets:[{format:'rgba16float',blend:fieldBlend},{format:'rgba8unorm',writeMask:0}]},
+      primitive:{topology:'line-list'},multisample:{count},depthStencil:{format:'depth24plus',depthCompare:'less-equal',depthWriteEnabled:false}});
+    const [opaque,glass,paths,tracers,reference]=await Promise.all([
       this.meshPipeline(count,'shade',['rgba16float','rgba8unorm']),this.meshPipeline(count,'glass',['rgba16float','rgba8unorm'],glassBlend),
       luminous(this.fluxModule,'ribbon','filament',[this.cameraLayout],'3D field streamlines'),
-      luminous(this.transportModule,'tracer','sparkle',[this.cameraLayout,this.readLayout],'3D particle trails')
+      luminous(this.transportModule,'tracer','sparkle',[this.cameraLayout,this.readLayout],'3D particle trails'),world
     ]);
-    return {opaque,glass,paths,tracers};
+    return {opaque,glass,paths,tracers,reference};
   }
   async initEffects(signal,report=()=>{}) {
     report('XenoField FFT','begin');
@@ -4784,11 +4851,27 @@ class ChamberRenderer3D {
       PlasmaProfile.draw(pass,p.count,1,p.start);
     }
   }
+  prepareWorldReference(){
+    const p=teachingPresentation?.physical,stats=this.worldReferenceStats;
+    if(!p?.enabled||!p.worldFields||!(p.B||p.E||p.trace)){stats.B=stats.E=stats.trace=0;this.worldReferenceKey=null;return 0;}
+    const grid=referenceSamples(p),key=worldFieldKey(p,grid.key);
+    if(this.worldReferenceKey!==key){
+      let paths=[];if(p.trace){referencePaths(grid,p);paths=referenceTrace.worldPaths;}
+      const data=buildReferenceWorldVertices(p,grid,paths);
+      if(data.vertices.length){
+        if(!this.worldReferenceBuffer)this.worldReferenceBuffer=PlasmaProfile.allocate(this.device,'buffer',{label:'bounded calculated teaching field vertices',size:WORLD_FIELD_MAX_VERTICES*28,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
+        this.device.queue.writeBuffer(this.worldReferenceBuffer,0,data.vertices);stats.uploads++;
+      }
+      Object.assign(stats,data.counts);this.worldReferenceKey=key;
+    }
+    return stats.B+stats.E+stats.trace;
+  }
   draw(dt,kind='frame',capture=false) {
     const d=this.device,s=this.settings();
     this.resize(s);
     const count=(sim.rfOn&&sim.ne>0&&sim.icpPower>0&&totalFlow()>0&&sim.pressure>0)?clamp(Math.floor(sim.particleCount)||1000,1000,500000):800;
     this.prepareParticles(count);this.updateCamera(s,dt,count);
+    const worldVertices=this.prepareWorldReference();
     const encoder=PlasmaProfile.encoder(d,{label:'chamber → XenoField → display'},kind);
     const clearImpacts=this.impactsClearPending;
     if(clearImpacts){encoder.clearBuffer(this.hits);encoder.clearBuffer(this.impact);PlasmaProfile.count(encoder,'waferClears');}
@@ -4825,6 +4908,7 @@ class ChamberRenderer3D {
     if(teachingPresentation?['neutral','ions','electrons','products'].some(k=>teachingVisible(k)):sim.showParticles){
       pass.setPipeline(pipelines.tracers);pass.setBindGroup(0,this.cameraGroup);pass.setBindGroup(1,this.readGroup);PlasmaProfile.draw(pass,4,count);PlasmaProfile.count(encoder,'particlesDrawn',count);
     }
+    if(worldVertices){pass.setPipeline(pipelines.reference);pass.setBindGroup(0,this.cameraGroup);pass.setVertexBuffer(0,this.worldReferenceBuffer);PlasmaProfile.draw(pass,worldVertices);}
     pass.setPipeline(pipelines.glass);pass.setBindGroup(0,this.sceneGroup);pass.setVertexBuffer(0,this.meshBuffer);
     if(teachingVisible('glass'))PlasmaProfile.draw(pass,this.glassRange.count,1,this.glassRange.start);pass.end();
     const result=this.kinetic?.afterScene(encoder,s)||this.hdr;
@@ -5354,6 +5438,7 @@ async function startGPU() {
   session.signal.addEventListener('abort', () => {
     clearTimeout(deadline);
     gpu?.pendingChamber?.context?.unconfigure();
+    teachingPendingThumb=null;
     gpu = null;
     showRenderer();
     context?.unconfigure();
@@ -5431,7 +5516,7 @@ function renderLoop(timestamp) {
       else {
         const drawStart=performance.now();
         if(chamber){
-          const request=!teachingGPUThumbInFlight?teachingPendingThumb:null;
+          const request=!teachingGPUThumbInFlight&&!pngCapturePending?teachingPendingThumb:null;
           const readback=chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15),'frame',!!request);
           if(request){teachingGPUThumbInFlight=true;readback.then(frame=>teachingFinishThumbnail(gpuReadbackCanvas(frame),'3D capture',request)).catch(e=>{if(teachingPendingThumb===request){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail not captured: '+e.message;}}).finally(()=>{teachingGPUThumbInFlight=false;});}
         }
@@ -6410,11 +6495,11 @@ document.getElementById('capture').addEventListener('click', async () => {
     const link=document.createElement('a');link.download='plasma-chamber-'+Date.now()+'.png';
     const chamber=visible3D(),owner=gpu;
     let capture;
-    if(chamber)capture=gpuReadbackCanvas(await chamber.draw(0,'capture',true));
+    if(chamber){capture=gpuReadbackCanvas(await chamber.draw(0,'capture',true));if(gpu!==owner||visible3D()!==chamber)throw Error('Renderer changed during capture');}
     else{
       capture=document.createElement('canvas');capture.width=fallbackCanvas.width;capture.height=fallbackCanvas.height;
       const ctx=capture.getContext('2d');ctx.drawImage(fallbackCanvas,0,0);
-      if(owner){const overlay=gpuReadbackCanvas(await owner.renderer.draw(owner.context,0,'capture',true));ctx.drawImage(overlay,0,0);}
+      if(owner){const overlay=gpuReadbackCanvas(await owner.renderer.draw(owner.context,0,'capture',true));if(gpu!==owner||visible3D())throw Error('Renderer changed during capture');ctx.drawImage(overlay,0,0);}
     }
     link.href=capture.toDataURL('image/png');link.click();showNotification('PNG CAPTURED');
   }catch(e){showNotification('PNG CAPTURE FAILED: '+e.message,'error');}
@@ -6790,7 +6875,7 @@ const teachingInputs=new Map();
 const teachingThumbCache=new Map(),teachingLiveThumbs=new Map();
 let teachingDragId=null,teachingPendingThumb=null,teachingGPUThumbInFlight=false,teachingFieldDrawn=false,teachingPresenting=false;
 let teachingCallouts=[],teachingLastAnnotationFrame=-1;
-function teachingSignature(step){return JSON.stringify([step.layers,teachingPose(step.orbit),step.dimension,step.look]);}
+function teachingSignature(step){const p=step.physical,field=p?.enabled&&p.worldFields&&step.dimension==='3d'&& (p.B||p.E||p.trace)?worldFieldKey(p,[p.plane,p.angle,p.offset].join('/')):null;return JSON.stringify([step.layers,teachingPose(step.orbit),step.dimension,step.look,field]);}
 function teachingThumbnail(step){
   const saved=teachingLiveThumbs.get(step.id),sig=teachingSignature(step);
   if(saved?.sig===sig)return saved;
@@ -6805,6 +6890,7 @@ function teachingThumbnail(step){
   teachingThumbCache.set(key,result);return result;
 }
 function teachingRequestThumbnail(){
+  if(teachingGPUThumbInFlight||pngCapturePending){teachEl('teachingStatus').textContent='Capture already in progress; retry when finished.';return;}
   const step=teachingGallery.steps[teachingIndex];
   if(teachingCameraTransition||teachingSignature(step)!==teachingSignature(teachingPresentation)){
     teachEl('teachingStatus').textContent='Save the working view and let the camera settle before capturing.';return;
@@ -7097,13 +7183,13 @@ function referenceSamples(p){
 }
 function referencePaths(grid,p){
   if(referenceTrace?.key===grid.key)return referenceTrace.paths;
-  const start=performance.now(),paths=[];
+  const start=performance.now(),paths=[],worldPaths=[];
   for(const [u,v] of [[-65,30],[-25,35],[25,35],[65,30]]){
     const seed=referencePoint(grid.b,u,v,p.offset);
     const back=R.trace(seed,referenceSegments,{sign:-1,maxSteps:220}),front=R.trace(seed,referenceSegments,{sign:1,maxSteps:220});
-    paths.push([...back.slice(1).reverse(),...front].map(v=>[R.dot(v,grid.b.u),R.dot(v,grid.b.v)]));
+    const world=[...back.slice(1).reverse(),...front];worldPaths.push(world);paths.push(world.map(v=>[R.dot(v,grid.b.u),R.dot(v,grid.b.v)]));
   }
-  referenceTrace={key:grid.key,paths};referenceTraceMs=performance.now()-start;return paths;
+  referenceTrace={key:grid.key,paths,worldPaths};referenceTraceMs=performance.now()-start;return paths;
 }
 function refCanvas(id){
   const c=teachEl(id),ctx=c.getContext('2d');ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle='#08131b';ctx.fillRect(0,0,c.width,c.height);ctx.font='10px system-ui';return {c,ctx};
@@ -7257,6 +7343,7 @@ function physicalReferenceRender(){
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace;
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase);
+  teachEl('physicalRefWorldStatus').textContent=p.worldFields?'3D geometry requested · requires WebGPU 3D; same selected section and signed drive.':'3D field layer: off';
   refShow('physicalRefFieldControls',fields);refShow('physicalRefProbe',fields);refShow('physicalRefMaps',fields);refShow('physicalRefFieldNotes',fields);refShow('physicalRefFaraday',phase);
   if(fields){
     const grid=referenceSamples(p),peaks={},drive=R.drive(p.phase*Math.PI/180,p.polarity,p.mode);

@@ -151,6 +151,8 @@ try{
   assert.ok(await run("teachingPresentation.physical.energy&&referenceEnergy.data.maxEnergyResidual<1e-9"));
   const eManual=await run("(()=>{const d=referenceEnergy.data;return {p:d.rows.at(-1).p,Te:d.rows.at(-1).Te,energy:d.maxEnergyResidual}})()");
   assert.ok(eManual.p>0&&eManual.Te>0&&eManual.energy<1e-9);
+  await run("document.getElementById('physicalRefEnergyToField').click();document.getElementById('physicalRefFieldToEnergy').click();true");
+  assert.ok(await run("!document.getElementById('physicalRefFieldToEnergy').classList.contains('hidden')"));
   await shot('plasma-reference-energy.png');
   const eProbe=await run(`(()=>{const p=teachingPresentation.physical,e=document.querySelector('[data-phys=energyUseProbe]');e.checked=true;e.dispatchEvent(new Event('change'));const first=referenceEnergyBuilds,H=referenceEnergy.data.params.H;p.phase=270;physicalReferenceRender();return {first,last:referenceEnergyBuilds,H,after:referenceEnergy.data.params.H,info:document.getElementById('physicalRefEnergyInput').textContent}})()`);
   assert.equal(eProbe.first,eProbe.last);assert.equal(eProbe.H,eProbe.after);assert.ok(eProbe.H>0);assert.match(eProbe.info,/Prescribed RF probe/);

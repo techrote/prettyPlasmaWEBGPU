@@ -373,8 +373,25 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
       <div id="physicalRefContent" class="hidden">
         <p class="panel-note">Independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
         <details><summary>Reference layers &amp; opacity</summary><div id="physicalRefFlags" class="physical-grid"></div><div id="physicalRefSlabToggle"><label><input type="checkbox" data-phys="slab"> Show independent absorbing-slab diffusion</label><label><input type="checkbox" data-phys="energy"> Show energy-aware global balance</label></div></details>
+        <section id="physicalRefEnergyView" class="physical-view">
+          <h4>Energy-aware global balance · experimental</h4>
+          <label><input type="checkbox" data-phys="energyUseProbe"> Use calculated RF probe absorption (one-way reference)</label>
+          <output id="physicalRefEnergyInput"></output>
+          <button id="physicalRefEnergyToField" type="button">Inspect calculated field / probe</button>
+          <details><summary>Energy model parameters</summary><div id="physicalRefEnergyRanges"></div></details>
+          <div id="physicalRefEnergyTimeRange"></div>
+          <div id="physicalRefEnergyPlots">
+            <div><h4>Neutral / charged inventory</h4><canvas id="physicalRefEnergyPopulation" width="320" height="145" aria-label="Energy dependent global particle populations"></canvas></div>
+            <div><h4>Electron temperature (eV)</h4><canvas id="physicalRefEnergyTemperature" width="320" height="145" aria-label="Electron temperature versus normalized time"></canvas></div>
+            <div><h4>Electron energy rates</h4><canvas id="physicalRefEnergyRates" width="320" height="145" aria-label="Electron heating, ionization, cooling and wall energy rates"></canvas></div>
+            <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="145" aria-label="Ionization pair production and pair loss rates"></canvas></div>
+          </div>
+          <output id="physicalRefEnergyReadout"></output>
+          <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
+        </section>
         <div id="physicalRefFieldControls">
         <h4>Prescribed-current vacuum field</h4>
+        <button id="physicalRefFieldToEnergy" type="button" class="hidden">Return to energy balance</button>
         <div class="physical-grid">
           <label>Drive <select data-phys="mode"><option value="rf">RF</option><option value="dc">Steady DC</option><option value="off">Off</option></select></label>
           <label>Sign <select data-phys="polarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label>
@@ -399,21 +416,6 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe.</p>
-        <section id="physicalRefEnergyView" class="physical-view">
-          <h4>Energy-aware global balance · experimental</h4>
-          <label><input type="checkbox" data-phys="energyUseProbe"> Use calculated RF probe absorption (one-way reference)</label>
-          <output id="physicalRefEnergyInput"></output>
-          <details><summary>Energy model parameters</summary><div id="physicalRefEnergyRanges"></div></details>
-          <div id="physicalRefEnergyTimeRange"></div>
-          <div id="physicalRefEnergyPlots">
-            <div><h4>Neutral / charged inventory</h4><canvas id="physicalRefEnergyPopulation" width="320" height="165" aria-label="Energy dependent global particle populations"></canvas></div>
-            <div><h4>Electron temperature (eV)</h4><canvas id="physicalRefEnergyTemperature" width="320" height="165" aria-label="Electron temperature versus normalized time"></canvas></div>
-            <div><h4>Electron energy rates</h4><canvas id="physicalRefEnergyRates" width="320" height="165" aria-label="Electron heating, ionization, cooling and wall energy rates"></canvas></div>
-            <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="165" aria-label="Ionization pair production and pair loss rates"></canvas></div>
-          </div>
-          <output id="physicalRefEnergyReadout"></output>
-          <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
-        </section>
         <div id="physicalRefTransport">
         <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
@@ -7162,7 +7164,7 @@ function referenceSignedLabel(value){
   return Math.abs(value)<1e-8?'zero now':(value>0?'+':'')+(100*value).toFixed(1)+'% peak';
 }
 function referenceEnergyRender(p){
-  refShow('physicalRefEnergyView',p.energy);
+  refShow('physicalRefEnergyView',p.energy);refShow('physicalRefFieldToEnergy',p.energy);
   if(!p.energy)return;
   let H=p.energyH,info='Manual heating: '+H.toFixed(1)+' eV/τ per electron; normalized time.';
   const manual=referenceInputs.get('energyH');if(manual)manual.disabled=p.energyUseProbe;
@@ -7304,6 +7306,8 @@ function initPhysicalReferenceUI(){
     if(e.type==='range'&&(['phase','popTime','vectors','opacity','slabTheta','energyTime'].includes(k)||k.startsWith('alpha')))e.oninput=change;
     else e.onchange=change;
   }
+  teachEl('physicalRefEnergyToField').onclick=()=>{const p=teachingPresentation?.physical;if(!p?.energy)return;if(!(p.B||p.E||p.heat||p.trace)){p.heat=true;physicalReferenceRender();}teachEl('physicalRefFieldControls').scrollIntoView({block:'start',behavior:'auto'});};
+  teachEl('physicalRefFieldToEnergy').onclick=()=>teachEl('physicalRefEnergyView').scrollIntoView({block:'start',behavior:'auto'});
   teachEl('physicalRefFaraday').ontoggle=()=>{if(teachEl('physicalRefFaraday').open)referenceFaradayRender(teachingPresentation?.physical);};
   teachEl('physicalRefEnabled').onchange=e=>{if(teachingPresentation){teachingPresentation.physical.enabled=e.target.checked;physicalReferenceRender();}};
   teachEl('physicalRefPlay').onclick=()=>{

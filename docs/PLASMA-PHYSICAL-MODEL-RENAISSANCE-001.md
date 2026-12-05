@@ -90,3 +90,7 @@ Bounded SSPRK2 uses positivity-limited Euler stages, step rejection and shared l
 Manual H is independent. Optional one-way RF probe uses existing selected probe's cycle-averaged Drude power divided by elementary charge (eV/s per electron) times illustrative 100 μs reference time. No fitted timescale, density feedback or loading; κ, ℓ and γ remain normalized. DC/off and zero collisions yield zero heating; excluded and above-80-eV/τ inputs explicitly suppress the trajectory. Cache key excludes RF phase/polarity. Four graphs: populations, Te, energy rates, pair rates. Separate teaching state; unchanged process kernel and GPU pipeline.
 
 Prior head 4ecf3bf8 passed 126 deterministic tests and six CI jobs. New head requires separate qualification. WebGPU software presentation and owner hardware remain unqualified. No merge or public deployment.
+
+### Energy lecture layout checkpoint
+
+The energy instrument is positioned before the electromagnetic views when enabled. Four compact plots and their ledger fit within the 1920×1080 lecture inset in a local Chromium Canvas-fallback test. Explicit Inspect calculated field / probe and Return to energy balance buttons scroll to the corresponding sections. Inspect enables the existing heat display if no field display is selected, as a direct user action; no new process or schema state. Narrower layouts remain scrollable. The model source is unchanged from the energy implementation commit 55b86963, whose three workflows and six CI jobs all passed. Exact changed-head qualification is separate.

@@ -74,8 +74,8 @@ try{
   // Teaching is a separate presentation: actual controls, saved steps, and import rollback.
   const before=await run("JSON.stringify({orbit:sim.orbit,dimension:sim.dimension,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})");
   await run("(()=>{const m=document.getElementById('presentationMode');m.value='teaching';m.dispatchEvent(new Event('change'));return true;})()");
-  assert.equal(await run("teachingGallery.steps.length"),11);
-  assert.equal(await run("document.querySelectorAll(\'#teachingStepList img\').length"),11);
+  assert.equal(await run("teachingGallery.steps.length"),22);
+  assert.equal(await run("document.querySelectorAll(\'#teachingStepList img\').length"),22);
   assert.ok(await run("Array.from(document.querySelectorAll(\'#teachingStepList img\')).every(i=>i.src.startsWith(\'data:image/png\'))"));
   assert.equal(await run("teachingPresentation.layers.coil"),true);
   await run("document.getElementById('teachingPresentToggle').click();true");assert.equal(await run("document.body.classList.contains('teaching-present')"),true);
@@ -83,6 +83,94 @@ try{
   assert.equal(await run("teachingPresentation.fieldStudy"),true);
   await run("(()=>{const el=document.getElementById('teachingFieldPlane');el.value='90';el.dispatchEvent(new Event('change'));return true;})()");
   assert.ok(await run("teachingFieldCache.has(90)"));
+  // Physical reference: exact integrated lesson, actual controls, independent Canvas.
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));true");
+  assert.equal(await run("teachingPresentation.physical.phase"),90);
+  assert.equal(await run("document.getElementById('physicalRefContent').parentElement.id"),'teachingFieldInset');
+  assert.equal(await run("document.getElementById('physicalRefContent').classList.contains('hidden')"),false);
+  const gridBefore=await run("referenceBuilds");
+  await run("(()=>{const el=document.querySelector('[data-phys=phase]');el.value='180';el.dispatchEvent(new Event('input'));return true;})()");
+  assert.equal(await run("referenceBuilds"),gridBefore);
+  assert.equal(await run("teachingPresentation.physical.phase"),180);
+  await run("(()=>{const el=document.querySelector('[data-phys=alphaE]');el.value='0.4';el.dispatchEvent(new Event('input'));return true;})()");
+  assert.equal(await run("teachingPresentation.physical.alphaE"),0.4);
+  assert.equal(await run("referenceBuilds"),gridBefore);
+  assert.ok(await run("document.getElementById('physicalRefProbe').textContent.includes('V/m')"));
+  await run("(()=>{const el=document.querySelector('[data-phys=offset]');el.value='30';el.dispatchEvent(new Event('change'));return true;})()");
+  assert.equal(await run("referenceBuilds"),gridBefore+1);
+  const shot=async name=>{const r=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(name,Buffer.from(r.data,'base64'));};
+  // Real-browser CPU update/submit timing (Canvas calls, not GPU execution or presentation time).
+  const timing=await run(`(()=>{const p=teachingPresentation.physical,phase=[],planes=[],count=referenceBuilds;
+    for(let i=0;i<30;i++){p.phase=(i*13)%360;const t=performance.now();physicalReferenceRender();phase.push(performance.now()-t);}
+    const phaseBuilds=referenceBuilds-count;for(const offset of [5,10,15,20,25,30]){p.offset=offset;const t=performance.now();physicalReferenceRender();planes.push(performance.now()-t);}
+    return {phaseMs:phase,planeMs:planes,phaseBuilds,planeBuilds:referenceBuilds-count-phaseBuilds,renderer:'Canvas fallback',scope:'CPU synchronous update and Canvas command submission only'};
+  })()`);
+  assert.equal(timing.phaseBuilds,0);assert.equal(timing.planeBuilds,6);assert.ok([...timing.phaseMs,...timing.planeMs].every(t=>Number.isFinite(t)&&t>=0));
+  fs.writeFileSync('plasma-reference-cpu.json',JSON.stringify(timing,null,2)+'\n');
+  await shot('plasma-reference-fields.png');
+  // Actual independent flux and circulation teaching witness, once-built disk.
+  const integral=await run(`(()=>{const p=teachingPresentation.physical,el=document.getElementById('physicalRefFaraday');el.open=true;p.phase=90;physicalReferenceRender();const first=referenceFaradayBuilds,a=R.inductionAt(referenceDisk,p.scale*.001,Math.PI/2,p.polarity,p.mode);p.phase=270;physicalReferenceRender();const b=R.inductionAt(referenceDisk,p.scale*.001,3*Math.PI/2,p.polarity,p.mode);return {first,last:referenceFaradayBuilds,a,b,label:document.getElementById('physicalRefBLabel').textContent,readout:document.getElementById('physicalRefFaradayReadout').textContent}})()`);
+  assert.equal(integral.first,1);assert.equal(integral.last,1);assert.ok(integral.a.relativeGap<.002);
+  assert.ok(Math.abs(integral.a.emf+integral.b.emf)<1e-12);assert.match(integral.label,/zero now/);assert.match(integral.readout,/Wb/);assert.match(integral.readout,/V/);
+  await run("document.getElementById('physicalRefFaraday').open=false;true");
+  // Exhaustive new reference masks, real Canvas and DOM; original scene tested separately below.
+  const allMasks=[];
+  for(let start=0;start<2048;start+=64){
+    const rows=await run(`(()=>{const saved=teachingPresentation.physical,rows=[];
+      try{for(let n=${start};n<${start+64};n++){const p=physicalReferenceDefault('');p.enabled=true;p.phase=45;
+        PHYSICAL_KEYS.forEach((k,i)=>p[k]=!!(n&(1<<i)));teachingPresentation.physical=p;physicalReferenceRender();
+        const pairs=[['physicalRefBView',p.B||p.trace],['physicalRefEView',p.E],['physicalRefHeatView',p.heat],['physicalRefPopulationView',p.neutral||p.electron||p.ion||p.production],['physicalRefSheathView',p.potential||p.sheath||p.impact],['physicalRefPotentialView',p.potential],['physicalRefDensityView',p.sheath],['physicalRefImpactView',p.impact]];
+        rows.push(pairs.every(([id,on])=>document.getElementById(id).classList.contains('hidden')===!on)&&!['physicalRefProbe','physicalRefPopulationReadout','physicalRefSheathReadout','physicalRefCost'].some(id=>!document.getElementById(id).closest('.hidden')&&/NaN|Infinity/.test(document.getElementById(id).textContent)));
+      }}finally{teachingPresentation.physical=saved;}return rows;})()`);
+    allMasks.push(...rows);
+  }
+  assert.equal(allMasks.length,2048);assert.ok(allMasks.every(Boolean));
+  await run("physicalReferenceRender();true");
+  fs.writeFileSync('plasma-reference-browser-masks.json',JSON.stringify({passed:allMasks.filter(Boolean).length,total:allMasks.length,renderer:'real Chromium Canvas fallback',faraday:integral},null,2)+'\n');
+  console.log('PASS Faraday integral witness, 2048 real browser reference masks');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
+  assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));
+  await shot('plasma-reference-sheath.png');
+  // Source-matched numerical teaching controls and persisted v4 state.
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='diffusion'));true");
+  assert.equal(await run("teachingPresentation.physical.slab"),true);
+  assert.ok(await run("document.getElementById('physicalRefSlabReadout').textContent.includes('Inventory residual')"));
+  const slab=await run(`(()=>{const p=teachingPresentation.physical,old=referenceSlab.data,ctl=document.querySelector('[data-phys=slabTheta]');ctl.value='0.2';ctl.dispatchEvent(new Event('input'));const now=referenceSlab.data;return {before:old.remaining,after:now.remaining,balance:now.balanceResidual,nonnegative:now.minDensity>=0}})()`);
+  assert.ok(slab.after<slab.before&&slab.nonnegative&&Math.abs(slab.balance)<1e-12);
+  await shot('plasma-reference-diffusion.png');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
+  const scaled=await run(`(()=>{const p=teachingPresentation.physical,old=referenceSheath.data,ctl=document.querySelector('[data-phys=sheathTe]');ctl.value='8';ctl.dispatchEvent(new Event('change'));const now=referenceSheath.data;const x=document.querySelector('[data-phys=sheathPhysicalX]');x.checked=true;x.dispatchEvent(new Event('change'));return {ratio:now.thickness/old.thickness,energy:now.data.at(-1).ionEV/old.data.at(-1).ionEV,mm:p.sheathPhysicalX,readout:document.getElementById('physicalRefSheathReadout').textContent}})()`);
+  assert.ok(Math.abs(scaled.ratio-2)<1e-10&&Math.abs(scaled.energy-4)<1e-10&&scaled.mm);assert.match(scaled.readout,/Wall E normal/);
+  await shot('plasma-reference-sheath-scaled.png');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='equilibrium'));true");
+  await run("(()=>{const e=document.querySelector('[data-phys=popSeed]');e.value='0';e.dispatchEvent(new Event('change'));return true;})()");
+  assert.ok(await run("referencePop.rows.every(s=>s.p===0)"));
+  console.log('PASS finite volume slab balance, sheath dimensional scaling, zero-seed reference controls');
+  // Energy-aware global lesson: actual UI, balance, probe coupling and cached phase.
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='electron'));true");
+  assert.ok(await run("teachingPresentation.physical.energy&&referenceEnergy.data.maxEnergyResidual<1e-9"));
+  const eManual=await run("(()=>{const d=referenceEnergy.data;return {p:d.rows.at(-1).p,Te:d.rows.at(-1).Te,energy:d.maxEnergyResidual}})()");
+  assert.ok(eManual.p>0&&eManual.Te>0&&eManual.energy<1e-9);
+  await run("document.getElementById('physicalRefEnergyToField').click();document.getElementById('physicalRefFieldToEnergy').click();true");
+  assert.ok(await run("!document.getElementById('physicalRefFieldToEnergy').classList.contains('hidden')"));
+  await shot('plasma-reference-energy.png');
+  const eProbe=await run(`(()=>{const p=teachingPresentation.physical,e=document.querySelector('[data-phys=energyUseProbe]');e.checked=true;e.dispatchEvent(new Event('change'));const first=referenceEnergyBuilds,H=referenceEnergy.data.params.H;p.phase=270;physicalReferenceRender();return {first,last:referenceEnergyBuilds,H,after:referenceEnergy.data.params.H,info:document.getElementById('physicalRefEnergyInput').textContent}})()`);
+  assert.equal(eProbe.first,eProbe.last);assert.equal(eProbe.H,eProbe.after);assert.ok(eProbe.H>0);assert.match(eProbe.info,/Prescribed RF probe/);
+  await run("(()=>{const e=document.querySelector('[data-phys=mode]');e.value='off';e.dispatchEvent(new Event('change'));return true;})()");
+  assert.equal(await run("referenceEnergy.data.params.H"),0);
+  await run("(()=>{const e=document.querySelector('[data-phys=energySeed]');e.value='0';e.dispatchEvent(new Event('change'));return true;})()");
+  assert.ok(await run("referenceEnergy.data.rows.every(s=>s.p===0&&s.Te===null)"));
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='electron'));document.querySelector('[data-phys=energyH]').value='42';document.querySelector('[data-phys=energyH]').dispatchEvent(new Event('change'));document.getElementById('teachingSave').click();true");
+  assert.equal(await run("teachingGallery.steps.find(s=>s.id==='electron').physical.energyH"),42);
+  fs.writeFileSync('plasma-reference-energy-browser.json',JSON.stringify({manual:eManual,probe:eProbe,zeroSeed:true,off:true,persistence:true},null,2)+'\n');
+  console.log('PASS energy balance, optional probe source, phase cache, zero seed, v5 lesson persistence');
+
+
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='equilibrium'));true");
+  assert.ok(await run("document.getElementById('physicalRefPopulationReadout').textContent.includes('Nonnegative equilibrium branch')"));
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
+  assert.equal(await run("teachingGallery.steps.find(s=>s.id==='faraday').physical.phase"),125);
+  console.log('PASS physical reference controls, geometry cache, population and sheath readouts, saved reference state');
   await run("document.getElementById('teachingPresentNext').click();document.getElementById('teachingPresentExit').click();teachingApply(0);true");
   assert.equal(await run("document.body.classList.contains('teaching-present')"),false);
   await run("document.getElementById('teachingNone').click();true");
@@ -96,24 +184,24 @@ try{
   await run("document.querySelector('[data-solo=coil]').click();true");
   assert.equal(await run("Object.values(teachingPresentation.layers).filter(Boolean).length"),1);
   await run("document.getElementById('teachingEditTitle').value='Solo coil';document.getElementById('teachingCapture').click();true");
-  assert.equal(await run("teachingGallery.steps.length"),12);
+  assert.equal(await run("teachingGallery.steps.length"),23);
   assert.equal(await run("teachingGallery.steps[teachingIndex].title"),'Solo coil');
   await run("document.getElementById('teachingAnnotationLayer').value='coil';document.getElementById('teachingAnnotationText').value='Continuous winding';document.getElementById('teachingAnnotationAdd').click();document.getElementById('teachingSave').click();true");
   assert.equal(await run("teachingGallery.steps[teachingIndex].annotations.find(a=>a.layer==='coil').text"),'Continuous winding');
   await run("document.getElementById('teachingLiveThumb').click();true");await until(()=>run("teachingLiveThumbs.has(teachingGallery.steps[teachingIndex].id)"));
   await run("document.getElementById('teachingUp').click();document.getElementById('teachingDuplicate').click();true");
-  assert.equal(await run("teachingGallery.steps.length"),13);
+  assert.equal(await run("teachingGallery.steps.length"),24);
   await run("document.getElementById('teachingDelete').click();true");
-  assert.equal(await run("teachingGallery.steps.length"),12);
+  assert.equal(await run("teachingGallery.steps.length"),23);
   const gallery=await run(`(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/2');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/5');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
-  const invalid=structuredClone(gallery);invalid.steps[0].layers.coil='yes';
+  const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));
-  assert.equal(await run("teachingGallery.steps.length"),12);
+  assert.equal(await run("teachingGallery.steps.length"),23);
   await importGallery(gallery);await until(()=>run("teachingIndex===0&&document.getElementById('teachingStatus').textContent.startsWith('1 /')"));
   assert.equal(await run("JSON.stringify(teachingGallery)"),JSON.stringify(gallery));
   await run("document.getElementById('teachingNext').click();document.getElementById('teachingPrev').click();teachingSetMode('laboratory');true");

@@ -24,9 +24,9 @@ jobs:
           set -euo pipefail
           mkdir -p dist/evaluator dist/extracted
           cp plasma-chamber-webgpu.html dist/evaluator/
-          cp docs/PHYSICAL-EVALUATOR.md docs/PROFILING-EVALUATION.md docs/FOUNDATIONS-CONVERGENCE-001-HANDOVER.md docs/TEACHING-GEOMETRY-001.md docs/TEACHING-GALLERY-001.md docs/TEACHING-INSTRUMENT-002.md dist/evaluator/
+          cp docs/PHYSICAL-EVALUATOR.md docs/PROFILING-EVALUATION.md docs/FOUNDATIONS-CONVERGENCE-001-HANDOVER.md docs/TEACHING-GEOMETRY-001.md docs/TEACHING-GALLERY-001.md docs/TEACHING-INSTRUMENT-002.md docs/PLASMA-PHYSICAL-MODEL-RENAISSANCE-001.md docs/plasma-reference-v8-results.json docs/plasma-reference-mock-ui-results.json docs/plasma-reference-continuation-v8.json docs/plasma-reference-spatial-v8.json docs/plasma-reference-energy-v8.json dist/evaluator/
           node tools/profile-identity.mjs > dist/evaluator/identity.json
-          (cd dist/evaluator && sha256sum plasma-chamber-webgpu.html *.md identity.json > SHA256SUMS && zip -q ../prettyPlasmaWEBGPU-v0.2-evaluator.zip *)
+          (cd dist/evaluator && sha256sum plasma-chamber-webgpu.html *.md identity.json plasma-reference-v8-results.json plasma-reference-mock-ui-results.json plasma-reference-continuation-v8.json plasma-reference-spatial-v8.json plasma-reference-energy-v8.json > SHA256SUMS && zip -q ../prettyPlasmaWEBGPU-v0.2-evaluator.zip *)
           (cd dist && sha256sum prettyPlasmaWEBGPU-v0.2-evaluator.zip > package.SHA256)
           unzip -q dist/prettyPlasmaWEBGPU-v0.2-evaluator.zip -d dist/extracted
           (cd dist/extracted && sha256sum -c SHA256SUMS)
@@ -50,6 +50,14 @@ jobs:
             dist/prettyPlasmaWEBGPU-v0.2-evaluator.zip
             dist/package.SHA256
             dist/extracted/plasma-profile-ci-canvas.json
+            dist/extracted/plasma-reference-fields.png
+            dist/extracted/plasma-reference-sheath.png
+            dist/extracted/plasma-reference-cpu.json
+            dist/extracted/plasma-reference-browser-masks.json
+            dist/extracted/plasma-reference-diffusion.png
+            dist/extracted/plasma-reference-sheath-scaled.png
+            dist/extracted/plasma-reference-energy.png
+            dist/extracted/plasma-reference-energy-browser.json
           if-no-files-found: error
           retention-days: 14
   software-diagnostics:

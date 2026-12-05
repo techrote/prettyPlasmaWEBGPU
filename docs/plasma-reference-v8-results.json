@@ -1,0 +1,378 @@
+{
+  "baseline": "3823ff61243f83d5057a28c79576e369b816e465",
+  "execution": "V8 model and exact baseline geometry; not Node or browser",
+  "rows": [
+    {
+      "name": "Loop axis y=0",
+      "value": 0.000013944421195210317,
+      "limit": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "Loop transverse y=0",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Loop axis y=20",
+      "value": 0.000010482316420228271,
+      "limit": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "Loop transverse y=20",
+      "value": 6.287801308876716e-17,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Loop axis y=80",
+      "value": 0.000004104984232763801,
+      "limit": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "Loop transverse y=80",
+      "value": 4.038339898427829e-16,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Long solenoid asymptote",
+      "value": 0.0008910677429783457,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Finite solenoid center",
+      "value": 0.00035703884266013314,
+      "limit": 0.001,
+      "pass": true
+    },
+    {
+      "name": "Closed current path",
+      "value": 2.361953496943366e-13,
+      "limit": 1e-8,
+      "pass": true
+    },
+    {
+      "name": "Winding B 384 to 768 at 0,42,0",
+      "value": 0.0006659672077351812,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding B 768 to 1536 at 0,42,0",
+      "value": 0.00016641764696775905,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases B error at 0,42,0",
+      "value": 0.2498886507245778,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding A 384 to 768 at 0,42,0",
+      "value": 0.000931965796298527,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding A 768 to 1536 at 0,42,0",
+      "value": 0.00023294772824451794,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases A error at 0,42,0",
+      "value": 0.24995308751642234,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding B 384 to 768 at 30,20,20",
+      "value": 0.000664941155223181,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding B 768 to 1536 at 30,20,20",
+      "value": 0.00016611585605749506,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases B error at 30,20,20",
+      "value": 0.24982038598850131,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding A 384 to 768 at 30,20,20",
+      "value": 0.0006316846993503749,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding A 768 to 1536 at 30,20,20",
+      "value": 0.00015792689737578402,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases A error at 30,20,20",
+      "value": 0.250009059168595,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding B 384 to 768 at 70,40,0",
+      "value": 0.0011276685391336748,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding B 768 to 1536 at 70,40,0",
+      "value": 0.0002816254827738354,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases B error at 70,40,0",
+      "value": 0.2497413672551268,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding A 384 to 768 at 70,40,0",
+      "value": 0.0008654977877201823,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding A 768 to 1536 at 70,40,0",
+      "value": 0.000216233737695376,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases A error at 70,40,0",
+      "value": 0.24983742392335836,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding B 384 to 768 at -65,-20,25",
+      "value": 0.00039256063582757524,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding B 768 to 1536 at -65,-20,25",
+      "value": 0.00009813193313750452,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases B error at -65,-20,25",
+      "value": 0.24997904573551563,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Winding A 384 to 768 at -65,-20,25",
+      "value": 0.0001993098944635647,
+      "limit": 0.01,
+      "pass": true
+    },
+    {
+      "name": "Winding A 768 to 1536 at -65,-20,25",
+      "value": 0.00004984940055767013,
+      "limit": 0.003,
+      "pass": true
+    },
+    {
+      "name": "Refinement decreases A error at -65,-20,25",
+      "value": 0.2501100143163387,
+      "limit": 0.5,
+      "pass": true
+    },
+    {
+      "name": "Current reversal B",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Half-phase reversal B",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Current reversal E",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Half-phase reversal E",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "DC electric field",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Off B/E",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "RF current extremum E",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "RF zero crossing B fraction",
+      "value": 6.123233995736766e-17,
+      "limit": 1e-14,
+      "pass": true
+    },
+    {
+      "name": "Copper center excluded",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Return center excluded",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Faraday surface/contour relative error",
+      "value": 0.000008373844701868547,
+      "limit": 0.002,
+      "pass": true
+    },
+    {
+      "name": "Finite integrated field path",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Trace step bound",
+      "value": 0.9999996976014897,
+      "limit": 1.000001,
+      "pass": true
+    },
+    {
+      "name": "Drude zero collisions",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Drude amplitude square",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Population equilibrium g",
+      "value": 0.000006510861713548977,
+      "limit": 0.001,
+      "pass": true
+    },
+    {
+      "name": "Population equilibrium p",
+      "value": 0.00002604166665109986,
+      "limit": 0.001,
+      "pass": true
+    },
+    {
+      "name": "Population dt refinement g",
+      "value": 0.0000012207287161073117,
+      "limit": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "Population dt refinement p",
+      "value": 0.000004882820467833996,
+      "limit": 0.0001,
+      "pass": true
+    },
+    {
+      "name": "Population extinction",
+      "value": 5.045521517161081e-16,
+      "limit": 1e-10,
+      "pass": true
+    },
+    {
+      "name": "Zero seed invariant",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Exact no-ionization decay",
+      "value": 8.850042823844771e-15,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Nonnegative bounded population",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Floating electron/ion flux equality",
+      "value": 4.659097846920406e-16,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Sheath ion continuity",
+      "value": 1.1102230246251565e-16,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Sheath ion energy gain",
+      "value": 0,
+      "limit": 1e-12,
+      "pass": true
+    },
+    {
+      "name": "Sheath monotone profiles",
+      "value": 0,
+      "limit": 0,
+      "pass": true
+    },
+    {
+      "name": "Sheath spatial quadrature refinement",
+      "value": 5.556447331155796e-8,
+      "limit": 0.0005,
+      "pass": true
+    },
+    {
+      "name": "Sheath Poisson residual",
+      "value": 0.000006740238556951313,
+      "limit": 0.0001,
+      "pass": true
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const read=p=>fs.readFileSync(new URL('../'+p,import.meta.url),'utf8').replace(/\r\n?/g,'\n');
+const html=read('plasma-chamber-webgpu.html'),core=read('models/plasma-reference.js');
+const scene=html.split('<!-- chamber-scene:begin -->')[1].split('<!-- chamber-scene:end -->')[0].match(/<script>([\s\S]*?)<\/script>/)[1];
+const ctx=vm.createContext({structuredClone});
+vm.runInContext(scene+'\n'+read('tools/plasma-reference-checks.js'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+test('offline HTML embeds the exact model source',()=>assert.ok(html.includes(core)));
+const rows=JSON.parse(run('JSON.stringify(plasmaReferenceChecks(PlasmaReference,ICP_WINDING,icpFrame))'));
+for(const row of rows)test(row.name,()=>assert.ok(row.pass,JSON.stringify(row)));
+test('gallery v5 round-trip, migration, copy and strict bounds',()=>{
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())'));
+  assert.equal(g.steps.length,22);
+  const v=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
+  assert.deepEqual(v(g),g);
+  for(const schema of ['prettyplasma.gallery/1','prettyplasma.gallery/2']){
+    const old=structuredClone(g);old.schema=schema;
+    for(const step of old.steps){delete step.physical;if(schema.endsWith('/1')){delete step.annotations;delete step.fieldStudy;}}
+    assert.deepEqual(v(old),g);
+  }
+  for(const edit of [p=>p.phase=361,p=>p.phase='90',p=>p.offset=Infinity,p=>p.enabled=1,p=>p.polarity=0,p=>p.rate=-1,p=>p.scale=0,p=>p.alphaB=2,p=>p.plane='diagonal',p=>p.extra=1,p=>delete p.units]){
+    const bad=structuredClone(g);edit(bad.steps[0].physical);assert.throws(()=>v(bad));
+  }
+  assert.ok(run('(()=>{const g=seedTeachingGallery(),c=teachingCopyStep(g.steps[0]);c.physical.B=true;return !g.steps[0].physical.B;})()'));
+  assert.equal(g.steps.find(s=>s.id==='static-field').physical.mode,'dc');
+  assert.equal(g.steps.find(s=>s.id==='faraday').physical.phase,90);
+});
+
+// Physical continuation: compare independently integrated surface and contour,
+// exact length mapping and signed drive, plus cached projections versus fields().
+test('Faraday disk independently integrates B and A and converges',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,s=P.coil(96),a=P.faradayIntegrals(s),b=P.faradayIntegrals(s,{nt:128,nr:32}),c=P.faradayIntegrals(s,{nt:256,nr:64});return {a,b,c};})())"));
+  assert.ok(r.a.relativeGap<.002);assert.ok(r.b.relativeGap<r.a.relativeGap);assert.ok(r.c.relativeGap<r.b.relativeGap);
+  assert.ok(Math.abs(r.a.surface/r.c.surface-1)<.002);
+});
+test('Faraday disk signed phase, polarity, DC/off and dimensional length mapping',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,d=P.faradayIntegrals(P.coil(96)),at=(p,s=.001,sign=1,mode='rf')=>P.inductionAt(d,s,p,sign,mode);return {a:at(0),b:at(Math.PI/2),c:at(3*Math.PI/2),rev:at(Math.PI/2,.001,-1),wide:at(Math.PI/2,.002),dc:at(Math.PI/2,.001,1,'dc'),off:at(0,.001,1,'off')};})())"));
+  const rel=(a,b)=>Math.abs(a-b)/Math.max(1e-30,Math.abs(b));
+  assert.ok(Math.abs(r.b.flux)<Math.abs(r.a.flux)*1e-14);assert.equal(r.a.emf,0);assert.equal(r.a.minusFluxRate,0);
+  assert.ok(rel(r.b.emf,-r.c.emf)<1e-12&&rel(r.b.emf,-r.rev.emf)<1e-12);
+  assert.ok(rel(r.b.emf,r.b.minusFluxRate)<.002&&rel(r.wide.emf,r.b.emf*2)<1e-12);
+  assert.equal(r.dc.flux,r.a.flux);assert.equal(r.dc.emf,0);assert.equal(r.off.flux,0);assert.equal(r.off.emf,0);
+});
+test('invalid disk input and conductor-excluded quadrature reject',()=>{
+  assert.throws(()=>run("PlasmaReference.faradayIntegrals(PlasmaReference.coil(),{nt:0})"));
+  assert.throws(()=>run("PlasmaReference.faradayIntegrals(PlasmaReference.coil(),{radius:NaN})"));
+  assert.equal(run("PlasmaReference.faradayIntegrals(PlasmaReference.coil(),{radius:105,y:42,exclude:10})"),null);
+});
+test('cached projected field components reproduce dimensioned field fractions over phase, sign, scale and mode',()=>{
+  const error=run("(()=>{const P=PlasmaReference,s=P.coil(96),b={u:[1,0,0],v:[0,0,1],viewN:[0,-1,0]},max={B:.2,A:20};let err=0;for(const point of [[0,42,0],[30,20,20],[70,40,0],[-65,-20,25]]){const g=P.geometry(point,s,P.exclude);for(const scale of [.0005,.001,.002])for(const phase of [0,.3,Math.PI/2,Math.PI,3*Math.PI/2])for(const sign of [-1,1])for(const mode of ['rf','dc','off']){const d=P.drive(phase,sign,mode),f=P.fields(g,scale,phase,sign,mode);for(const k of ['B','E']){const ref=k==='B'?max.B:max.A,proj=P.sectionProjection(k==='B'?g.B:g.A,b,ref),peak=k==='B'?1e-7*P.C.current/scale*ref:1e-7*P.C.current*2*Math.PI*P.C.frequency*ref,gain=k==='B'?d.I/P.C.current:-d.dI/(2*Math.PI*P.C.frequency*P.C.current);for(const [v,w] of [[proj.u*gain,P.dot(f[k],b.u)/peak],[proj.v*gain,P.dot(f[k],b.v)/peak],[proj.n*gain,P.dot(f[k],b.viewN)/peak],[proj.magnitude*Math.abs(gain),P.norm(f[k])/peak]])err=Math.max(err,Math.abs(v-w));}}}return err})()");
+  assert.ok(error<1e-12,error);
+});
+
+test('v3 galleries preserve all old values and strictly migrate only the new fields',()=>{
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify([...PHYSICAL_V4_FIELDS,...PHYSICAL_V5_FIELDS])')),old=structuredClone(g);
+  old.schema='prettyplasma.gallery/3';
+  for(const s of old.steps)for(const k of keys)delete s.physical[k];
+  old.steps[0].physical.phase=143;
+  const migrate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
+  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/5');assert.equal(next.steps[0].physical.phase,143);
+  for(let i=0;i<old.steps.length;i++)for(const k of Object.keys(old.steps[i].physical))assert.equal(next.steps[i].physical[k],old.steps[i].physical[k]);
+  assert.equal(next.steps.find(s=>s.id==='diffusion').physical.slab,true);
+  const bad=structuredClone(old);bad.steps[0].physical.slab=true;assert.throws(()=>migrate(bad));
+  const v4bad=structuredClone(next);v4bad.steps[0].physical.sheathTe=0;assert.throws(()=>migrate(v4bad));
+  for(const [k,v] of [['slab',1],['popSeed',.201],['slabTheta',.6],['slabD',0],['sheathM',.9],['sheathEdge',0],['sheathPhysicalX','yes']]){
+    const b=structuredClone(next);b.steps[0].physical[k]=v;assert.throws(()=>migrate(b));
+  }
+});
+test('ambipolar FV slab conserves inventory including absorbed wall flux, converges, and remains nonnegative',()=>{
+  const a=JSON.parse(run("JSON.stringify([24,48,96].map(cells=>PlasmaReference.slabDiffusion({cells,theta:.08})))"));
+  for(const r of a){assert.ok(r.minDensity>=0);assert.ok(r.maxDensity<=1);assert.ok(Math.abs(r.balanceResidual)<1e-12);assert.ok(r.remaining<r.initialMass);assert.ok(Math.abs(r.lostLeft-r.lostRight)<1e-12);assert.ok(r.errorL1<.002);}
+  assert.ok(a[1].errorL1<a[0].errorL1/3);assert.ok(a[2].errorL1<a[1].errorL1/3);
+});
+test('slab zero time, long time, bounded inputs and time-step refinement',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference;return {zero:P.slabDiffusion({theta:0}),a:P.slabDiffusion({theta:.1,cfl:.24}),b:P.slabDiffusion({theta:.1,cfl:.12}),late:P.slabDiffusion({theta:.4})}})())"));
+  assert.deepEqual(r.zero.final,r.zero.initial);assert.equal(r.zero.steps,0);assert.equal(r.zero.lostLeft+r.zero.lostRight,0);
+  assert.ok(r.late.remaining<r.a.remaining&&r.late.remaining<.02);
+  assert.ok(Math.abs(r.a.remaining-r.b.remaining)<.0002);
+  for(const bad of [{cells:0},{cells:129},{theta:-1},{theta:1},{cfl:.3}])assert.throws(()=>run("PlasmaReference.slabDiffusion("+JSON.stringify(bad)+")"));
+});
+test('sheath adjustable parameters preserve normalized physics and dimensional scaling',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference;return {a:P.sheath(),b:P.sheath({Te:8}),c:P.sheath({ns:4e15}),m:P.sheath({M:2}),edge:P.sheath({edgeField:.1}),biased:P.sheath({drop:8})}})())"));
+  const near=(a,b)=>assert.ok(Math.abs(a/b-1)<1e-11);
+  near(r.b.lambda/r.a.lambda,2);near(r.c.lambda/r.a.lambda,.5);near(r.b.thickness/r.a.thickness,2);near(r.c.thickness/r.a.thickness,.5);
+  near(r.b.data.at(-1).ionEV/r.a.data.at(-1).ionEV,4);near(r.b.ionFlux/r.a.ionFlux,2);near(r.c.ionFlux/r.a.ionFlux,4);
+  near(r.a.ionFlux,r.a.electronFlux);near(r.m.ionFlux,r.m.electronFlux);assert.ok(r.m.floating<r.a.floating);assert.ok(r.edge.thickness<r.a.thickness);assert.ok(r.biased.ionFlux>r.biased.electronFlux);
+  for(const s of Object.values(r))assert.ok(s.data.every(q=>q.ni>=q.ne-1e-12&&q.ni>0&&q.ne>0&&Number.isFinite(q.field)));
+});
+test('section geometry intersections distinguish winding, return, coplanar and absent segments',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,b={u:[1,0,0],v:[0,1,0],n:[0,0,1]};return P.sectionConductor([P.segment([1,2,-1],[1,2,1]),P.segment([0,0,0],[2,0,0]),P.segment([4,3,-1],[4,3,1]),P.segment([0,0,1],[1,1,1])],b,0,2)})())"));
+  assert.equal(r.length,3);assert.deepEqual(r[0],{kind:'winding',point:[1,2]});assert.deepEqual(r[1],{kind:'winding',line:[[0,0],[2,0]]});assert.deepEqual(r[2],{kind:'return',point:[4,3]});
+});
+
+test('v4 gallery migration preserves each prior physical value and rejects extra fields',()=>{
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify(PHYSICAL_V5_FIELDS)')),old=structuredClone(g);old.schema='prettyplasma.gallery/4';
+  for(const s of old.steps)for(const k of keys)delete s.physical[k];
+  old.steps[0].physical.phase=153;
+  const migrate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
+  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/5');
+  for(let i=0;i<old.steps.length;i++)for(const k of Object.keys(old.steps[i].physical))assert.equal(next.steps[i].physical[k],old.steps[i].physical[k]);
+  assert.ok(next.steps.find(s=>s.id==='electron').physical.energy);
+  const bad=structuredClone(old);bad.steps[0].physical.energy=true;assert.throws(()=>migrate(bad));
+  for(const [k,v] of [['energy',1],['energyUseProbe','yes'],['energyH',81],['energyK',9],['energyLoss',0],['energyCooling',0],['energySeed',.25],['energyTe0',0],['energyTime',21]]){const b=structuredClone(next);b.steps[0].physical[k]=v;assert.throws(()=>migrate(b));}
+});
+test('Maxwellian step-cross-section rate matches independent quadrature and is monotonic',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference;return [.5,1,2,5,10,40].map(T=>{const x=P.IONIZATION_EV/T,h=.005;let sum=0;for(let i=0;i<12000;i++){const z=x+(i+.5)*h;sum+=z*Math.exp(-z)*h;}return {T,analytic:P.thresholdRate(T,6),quadrature:6*Math.sqrt(T/P.IONIZATION_EV)*sum}})})())"));
+  for(let i=0;i<r.length;i++){assert.ok(Math.abs(r[i].analytic/r[i].quadrature-1)<2e-6,'quadrature');if(i)assert.ok(r[i].analytic>r[i-1].analytic,'monotonic');}
+  assert.equal(run('PlasmaReference.thresholdRate(0,6)'),0);assert.equal(run('PlasmaReference.thresholdRate(5,0)'),0);
+});
+test('coupled energy and particle ledger balances, positive branch and time refinement',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,q={H:30,kappa:6,loss:.6,cooling:1.5},curves=[.04,.02,.01,.005].map(dt=>P.energyCurve(q,{dt,duration:10})),long=P.energyCurve(q,{duration:80});return {curves:curves.map(c=>({end:c.rows.at(-1),particle:c.maxParticleResidual,energy:c.maxEnergyResidual,min:c.minState,finite:c.rows.every(r=>r.g>=0&&r.p>=0&&r.U>=0&&r.Te>=0&&Number.isFinite(r.Te))})),steady:long.rows.at(-1),eq:long.equilibrium}})())"));
+  for(const c of r.curves){assert.ok(c.finite&&c.min>=0&&c.particle<1e-10&&c.energy<1e-9,'ledger');}
+  const d=(a,b)=>Math.hypot(a.end.g-b.end.g,a.end.p-b.end.p,a.end.U-b.end.U);
+  assert.ok(d(r.curves[1],r.curves[2])<d(r.curves[0],r.curves[1])/3,'second-order 1');
+  assert.ok(d(r.curves[2],r.curves[3])<d(r.curves[1],r.curves[2])/3,'second-order 2');
+  for(const k of ['g','p','Te','U'])assert.ok(Math.abs(r.steady[k]-r.eq[k])<1e-4,k);
+});
+test('energy model zero seed, no heating extinction, and exact no-ionization thermal limit',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference;return {zero:P.energyCurve({H:80},{seed:0}),off:P.energyCurve({H:0},{duration:40}),linear:P.energyCurve({H:12,kappa:0,loss:.6,cooling:1.5},{duration:4,dt:.0025})}})())"));
+  assert.ok(r.zero.rows.every(s=>s.g===1&&s.p===0&&s.U===0&&s.Te===null&&s.absorb===0),'zero seed');
+  assert.ok(r.off.rows.at(-1).p<1e-8&&r.off.rows.at(-1).U<1e-12&&r.off.equilibrium===null,'extinction');
+  const s=r.linear.rows.at(-1),w=12/1.5+(4.5-12/1.5)*Math.exp(-1.5*4);
+  assert.ok(Math.abs(s.p/.04/Math.exp(-.6*4)-1)<1e-5,'analytic pair decay');
+  assert.ok(Math.abs(s.Te/(2*w/3)-1)<1e-5,'analytic temperature');assert.equal(s.ion,0);
+});
+test('one-way probe power is scale invariant, off/DC zero, excluded and overrange explicit',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,g=P.geometry([30,25,30],P.coil(96),P.exclude);return {rf:P.probeEnergyInput(g,.001,1e6,'rf'),scaled:P.probeEnergyInput(g,.002,1e6,'rf'),dc:P.probeEnergyInput(g,.001,1e6,'dc'),off:P.probeEnergyInput(g,.001,1e6,'off'),zero:P.probeEnergyInput(g,.001,0,'rf'),excluded:P.probeEnergyInput(null,.001,1e6,'rf'),high:P.probeEnergyInput({B:[0,0,0],A:[1e6,0,0]},.001,1e6,'rf')}})())"));
+  assert.equal(r.rf.status,'ok');assert.ok(r.rf.heating>0,'RF heating');assert.equal(r.rf.heating,r.scaled.heating);
+  for(const x of [r.dc,r.off,r.zero])assert.equal(x.heating,0);
+  assert.equal(r.excluded.status,'excluded');assert.equal(r.excluded.heating,null);assert.equal(r.high.status,'outside');assert.equal(r.high.heating,null);
+});
+test('energy reference bounded parameter and duration rejection',()=>{
+  for(const expr of ["{H:81}","{H:-1}","{kappa:9}","{loss:0}","{cooling:0}"])assert.throws(()=>run("PlasmaReference.energyCurve("+expr+")"));
+  for(const expr of ["{dt:0}","{duration:101}","{seed:.21}","{Te0:0}"])assert.throws(()=>run("PlasmaReference.energyCurve({},"+expr+")"));
+});
+test('96 energy-model edge and mixed parameter combinations close both ledgers',()=>{
+  const r=run("(()=>{const P=PlasmaReference;let count=0,maxP=0,maxU=0;for(const H of [0,10,30,80])for(const kappa of [0,4,8])for(const loss of [.25,2])for(const cooling of [.5,4])for(const seed of [0,.2]){const c=P.energyCurve({H,kappa,loss,cooling},{seed,Te0:10});if(!c.rows.every(s=>s.g>=0&&s.p>=0&&s.U>=0&&Number.isFinite(s.U)&&(s.Te===null||Number.isFinite(s.Te))))throw Error('nonfinite/negative');count++;maxP=Math.max(maxP,c.maxParticleResidual);maxU=Math.max(maxU,c.maxEnergyResidual);}return {count,maxP,maxU}})()");
+  assert.equal(r.count,96);assert.ok(r.maxP<1e-10&&r.maxU<1e-9,'sweep ledger');
+});

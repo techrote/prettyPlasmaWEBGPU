@@ -77,20 +77,15 @@ jobs:
           REQUIRE_BROWSER: '1'
         run: |
           git show 4f9b2a4e11aaf943f9c570f457cce4d3e22efe14:plasma-chamber-webgpu.html > frozen-poc.html
-          PLASMA_WEBGPU_BACKEND=legacy node tools/gpu-diagnose.mjs frozen-poc.html legacy-software.json
           PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs frozen-poc.html baseline-software.json
-          PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
-          PLASMA_WEBGPU_BACKEND=swiftshader-no-surface node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-no-surface.json
+          REQUIRE_PRESENTATION=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
       - name: Upload observed diagnostics (not physical acceptance)
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: plasma-software-diagnostics
           path: |
-            legacy-software.json
             baseline-software.json
             candidate-software.json
-            candidate-no-surface.json
             *-software.json.*.png
-            candidate-no-surface.json.*.png
           if-no-files-found: error

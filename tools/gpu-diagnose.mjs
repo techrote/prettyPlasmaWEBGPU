@@ -69,7 +69,7 @@ try{
     if(msg.method==='Runtime.exceptionThrown')errors.push(msg.params.exceptionDetails.exception?.description??msg.params.exceptionDetails.text);
   });
   function call(method,params={}){
-    return new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{requests.delete(n);reject(Error('CDP timeout '+method));},15000);requests.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
+    return new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{requests.delete(n);reject(Error('CDP timeout '+method));},method==='Page.captureScreenshot'||method==='Runtime.evaluate'?60000:15000);requests.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
   }
   async function evaluate(expression){
     const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});
@@ -125,14 +125,33 @@ try{
       if(status.includes('Canvas mode')||status.includes('3D · Base HDR')||status.includes('3D unavailable')||(status.includes('3D · XenoField')&&(typeof gpuDiagnostics==='undefined'||gpuDiagnostics.some(x=>x.stage==='effects-first-submit'&&x.status==='pass'))))
         return {status,diagnostics:typeof gpuDiagnostics==='undefined'?null:gpuDiagnostics,environment:typeof profileEnvironment==='undefined'?null:profileEnvironment(),ready:typeof visible3D==='function'&&!!visible3D()?.kinetic};return null;})()`),40000);
   }catch(e){state=await evaluate("({status:document.getElementById('status').textContent,diagnostics:typeof gpuDiagnostics==='undefined'?null:gpuDiagnostics,ready:false})");state.timeout=e.message;}
-  let applicationPixels=null;
-  try{
-    const witness=await evaluate("(()=>{const c=document.getElementById('scene3d');if(!c||c.classList.contains('hidden'))return null;const r=c.getBoundingClientRect();return {rect:{x:Math.max(0,Math.floor(r.left+scrollX)),y:Math.max(0,Math.floor(r.top+scrollY)),width:Math.floor(r.width),height:Math.floor(r.height),scale:1},frames:typeof visible3D==='function'?visible3D()?.frames??null:null};})()");
-    if(witness?.rect.width>0&&witness.rect.height>0){await sleep(500);const shot=await call('Page.captureScreenshot',{format:'png',clip:witness.rect,captureBeyondViewport:false});const stats=pngPixels(shot.data).stats();applicationPixels={...stats,frames:witness.frames,nonblank:stats.max-stats.min>8&&stats.colors>16&&stats.nonblack>100};fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.scene.png',Buffer.from(shot.data,'base64'));}
-  }catch(e){applicationPixels={error:e.message};}
-  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,applicationPixels,exceptions:errors,stderr};
+  // Freeze only the diagnostic page's animation scheduling AFTER actual startup
+  // and completed real frames. Drain the submitted queue before capture so CPU
+  // SwiftShader is not continuously competing with its own compositor.
+  // The production renderer and defaults are unchanged.
+  let applicationPixels=null,applicationCanvas=null,routeWitness=null;
+  if(state.ready&&typeof state.status==='string'&&state.status.includes('WebGPU active')){
+    try{
+      routeWitness=await evaluate("(async()=>{const c=typeof visible3D==='function'?visible3D():null;if(!c)return null;const before=c.frames,raf=window.requestAnimationFrame.bind(window);window.requestAnimationFrame=()=>0;await new Promise(r=>raf(()=>raf(r)));await c.device.queue.onSubmittedWorkDone();const canvas=document.getElementById('scene3d'),r=canvas.getBoundingClientRect();return {framesBefore:before,framesAfter:c.frames,visible:!canvas.classList.contains('hidden'),rect:{x:Math.floor(r.left+r.width*.15),y:Math.floor(r.top+r.height*.15),width:Math.floor(r.width*.7),height:Math.floor(r.height*.7),scale:1},status:document.getElementById('status').textContent,epoch:typeof PlasmaProfile==='undefined'?null:PlasmaProfile.epoch()};})()");
+      if(routeWitness?.visible&&routeWitness.framesAfter>0){
+        // Independent canvas snapshot (no DOM toolbar/legend pixels). Existing
+        // live capture path also uses drawImage, but we inspect the raw pixels.
+        try{
+          const snapshot=await evaluate("(()=>{const source=document.getElementById('scene3d'),c=document.createElement('canvas');c.width=source.width;c.height=source.height;const x=c.getContext('2d');x.drawImage(source,0,0);return c.toDataURL('image/png').split(',')[1];})()");
+          if(snapshot){const stats=pngPixels(snapshot).stats();applicationCanvas={...stats,nonblank:stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.canvas.png',Buffer.from(snapshot,'base64'));}
+        }catch(e){applicationCanvas={error:e.message};}
+        // Capture only the central scene region, excluding toolbar and legend.
+        try{
+          const shot=await call('Page.captureScreenshot',{format:'png',clip:routeWitness.rect,captureBeyondViewport:false});
+          const stats=pngPixels(shot.data).stats();applicationPixels={...stats,frames:routeWitness.framesAfter,nonblank:stats.max-stats.min>8&&stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};
+          fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.scene.png',Buffer.from(shot.data,'base64'));
+        }catch(e){applicationPixels={error:e.message};}
+      }
+    }catch(e){routeWitness={error:e.message};}
+  }
+  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,exceptions:errors,stderr};
   fs.writeFileSync(process.argv[3]??'plasma-software-diagnostics.json',JSON.stringify(out,null,2)+'\n');
-  const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&applicationPixels?.nonblank&&errors.length===0);
+  const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&routeWitness?.visible&&routeWitness.framesAfter>0&&applicationCanvas?.nonblank&&applicationPixels?.nonblank&&errors.length===0);
   console.log((presented?'SOFTWARE 3D PRESENTATION WITNESSED (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));
   if(process.env.REQUIRE_PRESENTATION==='1'&&!presented)process.exitCode=1;
 }finally{

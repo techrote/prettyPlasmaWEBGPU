@@ -57,10 +57,12 @@ try{
     const status=await until(()=>evaluate("document.getElementById('status').textContent.includes('WebGPU active')||document.getElementById('status').textContent.includes('Canvas mode')?document.getElementById('status').textContent:''"),20000);
     if(status.includes('Canvas mode')){
       assert.equal(errors.length,0,errors.join('\n'));
+      if(process.env.REQUIRE_PRESENTATION==='1')throw Error('Required software WebGPU unavailable: '+status);
       console.log('SKIP software WebGPU qualification: '+status);
     }else{
-      await evaluate("setDimension('2d');document.getElementById('profileTimestamps').click();true");
-      const w=await until(()=>evaluate("profileHistory.findLast(w=>w.counts.frameSubmitted>0&&w.counts.frameCompleted>0)??null"),20000);
+      await evaluate("setDimension('2d');profileHistory.length=0;document.getElementById('profileTimestamps').click();true");
+      await until(()=>evaluate("profileEnvironment().backend==='WebGPU 2D overlay'"),20000);
+      const w=await until(()=>evaluate("profileHistory.findLast(w=>w.counts.frameSubmitted>0&&w.counts.frameCompleted>0&&w.counts.waferDispatches===0&&w.counts.volumeGenerations===0&&w.counts.particleUpdates>0)??null"),30000);
       assert.ok(w.counts.dispatches>0);assert.ok(w.counts.particleUpdates>0);
       const mode=await evaluate("PlasmaProfile.mode()");
       if(mode.available){

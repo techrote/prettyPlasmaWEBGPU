@@ -148,7 +148,7 @@ try{
   console.log('PASS finite volume slab balance, sheath dimensional scaling, zero-seed reference controls');
 
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='equilibrium'));true");
-  assert.ok(await run("document.getElementById('physicalRefPopulationReadout').textContent.includes('Equilibrium')"));
+  assert.ok(await run("document.getElementById('physicalRefPopulationReadout').textContent.includes('Nonnegative equilibrium branch')"));
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
   assert.equal(await run("teachingGallery.steps.find(s=>s.id==='faraday').physical.phase"),125);
   console.log('PASS physical reference controls, geometry cache, population and sheath readouts, saved reference state');

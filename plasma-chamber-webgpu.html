@@ -271,11 +271,17 @@ body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:bl
 #physicalRefContent details { margin:5px 0; padding:4px 6px; }
 #physicalRefContent summary { cursor:pointer; }
 #physicalRefPhasePlot { max-width:430px; }
+#physicalRefTransport > section { min-width:0; }
+#physicalRefSlab { max-width:500px; }
+#physicalRefSlabToggle { margin-top:7px; }
 @media (min-width:1280px) {
  body.mode-teaching.teaching-present #teachingFieldInset:has(#physicalRefContent:not(.hidden)) { width:min(690px,46vw); }
  body.mode-teaching.teaching-present #physicalRefMaps:has(> :not(.hidden) ~ :not(.hidden)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
  body.mode-teaching.teaching-present #physicalRefSheathPlots { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
  body.mode-teaching.teaching-present #physicalRefPopulation { max-width:500px; }
+ body.mode-teaching.teaching-present #physicalRefTransport:has(> :not(.hidden) ~ :not(.hidden)) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; align-items:start; }
+ body.mode-teaching.teaching-present #physicalRefTransport:has(> :not(.hidden) ~ :not(.hidden)) > section { padding:6px; background:#0b1c26; border:1px solid #294653; }
+ body.mode-teaching.teaching-present #physicalRefTransport .physical-range { margin:2px 0; }
  body.mode-teaching.teaching-present #physicalRefTelemetry { display:grid; grid-template-columns:minmax(0,3fr) minmax(0,2fr); gap:8px; align-items:start; }
  body.mode-teaching.teaching-present #physicalRefProbe { margin-top:24px; }
 }
@@ -362,8 +368,8 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
     <details id="teachingFieldPanel"><summary>WINDING FIELD STUDY</summary><label><input id="teachingFieldStudy" type="checkbox"> Show calculated cross-section for this step</label><div id="teachingFieldContent" class="hidden"><div class="teaching-field-options"><label>Section angle <select id="teachingFieldPlane"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option></select></label><label>Reference current <select id="teachingFieldPolarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label></div><canvas id="teachingFieldCanvas" width="320" height="210" aria-label="Relative magnetic vector field in a central section of the helical winding"></canvas><p class="panel-note">Fixed reference current (not live RF phase). Arrows show in-plane direction; brightness shows relative magnitude. Midpoint Biot–Savart sum over the winding only. No return leads, plasma response, RF phase solution or absolute field units.</p></div></details>
     <details id="physicalRefPanel"><summary>PHYSICAL REFERENCE LAB · experimental</summary><label><input id="physicalRefEnabled" type="checkbox"> Show reference lab for this lesson</label>
       <div id="physicalRefContent" class="hidden">
-        <p class="panel-note">Three independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
-        <details><summary>Reference layers &amp; opacity</summary><div id="physicalRefFlags" class="physical-grid"></div></details>
+        <p class="panel-note">Independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
+        <details><summary>Reference layers &amp; opacity</summary><div id="physicalRefFlags" class="physical-grid"></div><div id="physicalRefSlabToggle"><label><input type="checkbox" data-phys="slab"> Show independent absorbing-slab diffusion</label></div></details>
         <div id="physicalRefFieldControls">
         <h4>Prescribed-current vacuum field</h4>
         <div class="physical-grid">
@@ -390,17 +396,18 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe.</p>
+        <div id="physicalRefTransport">
         <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
-        <div id="physicalRefSlabToggle"><label><input type="checkbox" data-phys="slab"> Inspect independent absorbing-slab diffusion</label></div>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
           <div id="physicalRefSlabRanges"></div>
           <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
           <output id="physicalRefSlabReadout"></output>
           <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
         </section>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
+        </div>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
         <output id="physicalRefCost"></output>
-        <details><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ)⁻¹/²−exp(−ψ), ξ=x/λ_D. No coupling between these three references.</p></details>
+        <details><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Slab: ∂n/∂θ=∂²n/∂X², X=x/L, θ=Dₐt/L², n(0)=n(1)=0. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ/M²)⁻¹/²−exp(−ψ), ξ=x/λ_D. These references are independent; no chamber coupling is solved.</p></details>
       </div>
     </details>
     <h3>Scene layers</h3>
@@ -7107,7 +7114,7 @@ function physicalReferenceRender(){
     const s=rows[Math.min(rows.length-1,Math.round(p.popTime/.025))],eq=referencePop.eq;
     teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nNonnegative equilibrium branch g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+(p.popSeed===0?' · zero seed remains extinct':'')+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
   }
-  refShow('physicalRefSlabToggle',pop||p.slab);refShow('physicalRefSlabView',p.slab);
+  refShow('physicalRefSlabView',p.slab);
   if(p.slab){
     if(referenceSlab?.key!==p.slabTheta)referenceSlab={key:p.slabTheta,data:R.slabDiffusion({theta:p.slabTheta})};
     const s=referenceSlab.data,L=p.slabWidth*.001,rate=R.slabLoss(p.slabD,L),time=p.slabTheta*L*L/p.slabD;

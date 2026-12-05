@@ -72,3 +72,7 @@ The normalized population seed is editable (including exactly zero, where determ
 ### Field inspection
 
 A separately selectable centreline intersection layer marks the actual discretized winding and explicitly synthetic return when they cross or lie in the current section. It is not a solid wire cross-section mesh. Integrated projected B paths now carry direction arrowheads that reverse with signed current and disappear near zero drive. The numerical probe adds full vector magnitudes. No change to the existing original scene mesh, process kernel, or WGSL. The old exact-head source had 121/121 deterministic tests and 2,048/2,048 real browser reference masks; the new head must independently pass its expanded suite. Physical WebGPU and owner hardware remain separate unqualified gates.
+
+### Lecture layout and corrective checkpoint
+
+Population and slab plots now sit side by side in wide lecture view, remain stacked in narrow view, and the independent slab switch is available from the reference-layer controls in any lesson. The in-app equation ledger now includes the slab PDE and the entry Mach factor in the sheath Poisson equation. At the intermediate head 0ecefa0, 126/126 deterministic tests and the new actual-browser diffusion, sheath and zero-seed controls passed. The integrated smoke subsequently failed a stale case-sensitive assertion expecting the former “Equilibrium” label; the new assertion checks “Nonnegative equilibrium branch”. This is a corrective test adaptation to the explicit new label, not a waived numerical gate.

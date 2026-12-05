@@ -17,7 +17,15 @@ if(!chrome){if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executa
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-profile-'));
 const flags=['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,
   '--window-size=1280,720','--no-first-run','--no-default-browser-check','--disable-background-networking'];
-if(software)flags.push('--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface');
+const softwareBackend=process.env.PLASMA_WEBGPU_BACKEND??'swiftshader';
+const softwareFlags={
+  legacy:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface'],
+  swiftshader:['--enable-unsafe-webgpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan'],
+  'swiftshader-no-surface':['--enable-unsafe-webgpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface'],
+  'angle-vulkan':['--enable-unsafe-webgpu','--use-angle=vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface']
+}[softwareBackend];
+if(software&&!softwareFlags)throw Error('Unknown software adapter profile '+softwareBackend);
+if(software)flags.push(...softwareFlags);
 else flags.push('--disable-gpu');
 const child=spawn(chrome,[...flags,'about:blank'],{stdio:'ignore'});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));

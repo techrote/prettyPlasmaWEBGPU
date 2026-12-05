@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {inflateSync} from 'node:zlib';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -14,10 +15,43 @@ const software=true;
 const chrome=[process.env.CHROME_BIN,process.env.CHROMIUM_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean)
   .find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
 if(!chrome){if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executable');console.log('SKIP browser smoke: no Chromium');process.exit(0);}
+// Decode the 8-bit RGB/RGBA PNG returned by Chromium CDP, including scanline filters.
+// Refuse unsupported formats rather than infer presentation from queue completion.
+function pngPixels(base64){
+  const buf=Buffer.from(base64,'base64');
+  if(buf.subarray(0,8).toString('hex')!=='89504e470d0a1a0a')throw Error('Invalid screenshot PNG');
+  let w,h,bpp,parts=[];
+  for(let p=8;p+12<=buf.length;){
+    const n=buf.readUInt32BE(p),type=buf.toString('ascii',p+4,p+8),s=buf.subarray(p+8,p+8+n);
+    if(type==='IHDR'){w=s.readUInt32BE(0);h=s.readUInt32BE(4);bpp=s[9]===2?3:s[9]===6?4:0;if(s[8]!==8||!bpp||s[12]!==0||!w||!h||w*h>16000000)throw Error('Unsupported screenshot PNG');}
+    if(type==='IDAT')parts.push(s);
+    p+=12+n;if(type==='IEND')break;
+  }
+  const bytes=inflateSync(Buffer.concat(parts)),stride=w*bpp,pixels=Buffer.alloc(h*stride);
+  if(bytes.length!==h*(stride+1))throw Error('PNG scanline size');
+  const paeth=(a,b,c)=>{const p=a+b-c,x=Math.abs(p-a),y=Math.abs(p-b),z=Math.abs(p-c);return x<=y&&x<=z?a:y<=z?b:c;};
+  for(let y=0;y<h;y++){const filter=bytes[y*(stride+1)];if(filter>4)throw Error('PNG filter');for(let x=0;x<stride;x++){
+    const i=y*stride+x,a=x>=bpp?pixels[i-bpp]:0,b=y?pixels[i-stride]:0,c=y&&x>=bpp?pixels[i-stride-bpp]:0;
+    pixels[i]=bytes[y*(stride+1)+1+x]+(filter===1?a:filter===2?b:filter===3?Math.floor((a+b)/2):filter===4?paeth(a,b,c):0);
+  }}
+  return {w,h,pixel:(x,y)=>Array.from(pixels.subarray((y*w+x)*bpp,(y*w+x)*bpp+3)),stats:()=>{
+    let min=255,max=0,nonblack=0,colors=new Set();
+    for(let i=0;i<pixels.length;i+=bpp){const r=pixels[i],g=pixels[i+1],b=pixels[i+2],v=Math.max(r,g,b);min=Math.min(min,v);max=Math.max(max,v);if(v>8)nonblack++;if(colors.size<4096)colors.add((r<<16)|(g<<8)|b);}
+    return {w,h,min,max,nonblack,colors:colors.size};
+  }};
+}
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-profile-'));
 const flags=['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,
   '--window-size=1280,720','--no-first-run','--no-default-browser-check','--disable-background-networking'];
-if(software)flags.push('--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface');
+const softwareBackend=process.env.PLASMA_WEBGPU_BACKEND??'swiftshader';
+const softwareFlags={
+  legacy:['--enable-unsafe-webgpu','--use-angle=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface'],
+  swiftshader:['--enable-unsafe-webgpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan'],
+  'swiftshader-no-surface':['--enable-unsafe-webgpu','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-vulkan=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface'],
+  'angle-vulkan':['--enable-unsafe-webgpu','--use-angle=vulkan','--use-vulkan=swiftshader','--use-webgpu-adapter=swiftshader','--enable-features=Vulkan','--disable-vulkan-surface']
+}[softwareBackend];
+if(software&&!softwareFlags)throw Error('Unknown software adapter profile '+softwareBackend);
+if(software)flags.push(...softwareFlags);
 else flags.push('--disable-gpu');
 const child=spawn(chrome,[...flags,'about:blank'],{stdio:['ignore','ignore','pipe']});
 let stderr='';child.stderr.on('data',chunk=>{stderr=(stderr+chunk.toString()).slice(-30000);});
@@ -45,18 +79,42 @@ try{
   await call('Runtime.enable');await call('Page.enable');
   if(!software)await call('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true});"});
   // Independent API probe on a localhost-equivalent secure file origin.
-  const probeFile=path.join(dir,'probe.html');fs.writeFileSync(probeFile,'<!doctype html><title>WebGPU API probe</title>');
-  await call('Page.navigate',{url:pathToFileURL(probeFile).href});await until(()=>evaluate("document.readyState==='complete'"));
+  const probeFile=path.join(dir,'probe.html');fs.writeFileSync(probeFile,'<!doctype html><title>WebGPU API probe</title><style>body{margin:0;background:#000}canvas{display:block}</style>');
+  const nav=await call('Page.navigate',{url:pathToFileURL(probeFile).href});if(nav.errorText)throw Error('Probe navigation: '+nav.errorText);await until(()=>evaluate("document.readyState==='complete'"));
   const probe=await evaluate(`(async()=>{const out={secure:isSecureContext,api:!!navigator.gpu,stages:[]};
     try{const a=await navigator.gpu?.requestAdapter();if(!a){out.stages.push({stage:'adapter',status:'unavailable'});return out;}
     out.adapter={info:a.info?{vendor:a.info.vendor,architecture:a.info.architecture,device:a.info.device,description:a.info.description,isFallbackAdapter:a.info.isFallbackAdapter}:null,features:[...a.features],limits:{maxTextureDimension2D:a.limits.maxTextureDimension2D,maxTextureDimension3D:a.limits.maxTextureDimension3D,maxBufferSize:a.limits.maxBufferSize}};
     const d=await a.requestDevice();out.stages.push({stage:'device',status:'acquired'});let loss;d.lost.then(x=>loss={reason:x.reason,message:x.message});
     d.pushErrorScope('validation');const m=d.createShaderModule({code:'@compute @workgroup_size(1) fn main() {}'});out.compilation=(await m.getCompilationInfo()).messages.map(x=>({type:x.type,message:x.message,line:x.lineNum}));
     const p=await d.createComputePipelineAsync({layout:'auto',compute:{module:m,entryPoint:'main'}});const e=d.createCommandEncoder();const pass=e.beginComputePass();pass.setPipeline(p);pass.dispatchWorkgroups(1);pass.end();d.queue.submit([e.finish()]);await d.queue.onSubmittedWorkDone();const validation=await d.popErrorScope();out.stages.push({stage:'compute',status:validation?'validation-error':'completed',message:validation?.message??null,loss:loss??null});
+    // Offscreen render + exact pixel readback before exercising canvas interop.
+    async function redReadback(texture,format){
+      const buffer=d.createBuffer({size:256,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
+      try{const e=d.createCommandEncoder(),p=e.beginRenderPass({colorAttachments:[{view:texture.createView(),clearValue:{r:1,g:0,b:0,a:1},loadOp:'clear',storeOp:'store'}]});p.end();
+        e.copyTextureToBuffer({texture},{buffer,bytesPerRow:256},[1,1]);d.queue.submit([e.finish()]);
+        await buffer.mapAsync(GPUMapMode.READ);const bytes=Array.from(new Uint8Array(buffer.getMappedRange()).slice(0,4));buffer.unmap();
+        const expected=format==='bgra8unorm'?[0,0,255,255]:[255,0,0,255];
+        return {bytes,expected,pass:bytes.every((v,i)=>v===expected[i])};
+      }finally{buffer.destroy();}
+    }
+    const tex=d.createTexture({size:[4,4],format:'rgba8unorm',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+    out.offscreen=await redReadback(tex,'rgba8unorm');tex.destroy();
     const canvas=document.createElement('canvas');canvas.width=64;canvas.height=64;document.body.append(canvas);
     const context=canvas.getContext('webgpu');const format=navigator.gpu.getPreferredCanvasFormat();out.stages.push({stage:'canvas',status:context?'acquired':'unavailable',format});
-    if(context){d.pushErrorScope('validation');context.configure({device:d,format,alphaMode:'premultiplied'});const ce=d.createCommandEncoder();const rp=ce.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),clearValue:{r:.1,g:.2,b:.3,a:1},loadOp:'clear',storeOp:'store'}]});rp.end();d.queue.submit([ce.finish()]);await d.queue.onSubmittedWorkDone();const err=await d.popErrorScope();out.stages.push({stage:'canvas-clear-submit',status:err?'validation-error':'completed',message:err?.message??null,loss:loss??null});context.unconfigure();}
-    d.destroy();}catch(e){out.stages.push({stage:'probe',status:'error',message:e.message});}return out;})()`);
+    if(context){d.pushErrorScope('validation');context.configure({device:d,format,usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC,alphaMode:'opaque'});
+      out.canvasPixels=await redReadback(context.getCurrentTexture(),format);
+      const err=await d.popErrorScope();out.stages.push({stage:'canvas-clear-submit',status:err?'validation-error':'completed',message:err?.message??null,loss:loss??null});
+      // Draw one more red frame after readback, retain device/context for screenshot.
+      await new Promise(resolve=>requestAnimationFrame(()=>{const e=d.createCommandEncoder(),p=e.beginRenderPass({colorAttachments:[{view:context.getCurrentTexture().createView(),clearValue:{r:1,g:0,b:0,a:1},loadOp:'clear',storeOp:'store'}]});p.end();d.queue.submit([e.finish()]);resolve();}));
+      await d.queue.onSubmittedWorkDone();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.__probeKeepalive={d,a,context,canvas};
+    }}catch(e){out.stages.push({stage:'probe',status:'error',message:e.message});}return out;})()`);
+  if(probe.canvasPixels?.pass){
+    try{const shot=await call('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:64,height:64,scale:1},captureBeyondViewport:false});
+      const image=pngPixels(shot.data),pixels=[[8,8],[32,32],[56,56]].map(([x,y])=>image.pixel(x,y));
+      probe.compositor={pixels,pass:pixels.every(p=>p[0]>245&&p[1]<10&&p[2]<10)};
+      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.probe.png',Buffer.from(shot.data,'base64'));
+    }catch(e){probe.compositor={pass:false,error:e.message};}
+  }
   console.log('INDEPENDENT_API_PROBE '+JSON.stringify(probe));
   await call('Page.navigate',{url:pathToFileURL(file).href});
   await until(()=>evaluate("document.readyState==='complete' && document.getElementById('status')"));
@@ -64,12 +122,19 @@ try{
   let state;
   try{
     state=await until(()=>evaluate(`(()=>{const status=document.getElementById('status').textContent;
-      if(status.includes('Canvas mode')||status.includes('3D · XenoField')||status.includes('3D · Base HDR')||status.includes('3D unavailable'))
+      if(status.includes('Canvas mode')||status.includes('3D · Base HDR')||status.includes('3D unavailable')||(status.includes('3D · XenoField')&&(typeof gpuDiagnostics==='undefined'||gpuDiagnostics.some(x=>x.stage==='effects-first-submit'&&x.status==='pass'))))
         return {status,diagnostics:typeof gpuDiagnostics==='undefined'?null:gpuDiagnostics,environment:typeof profileEnvironment==='undefined'?null:profileEnvironment(),ready:typeof visible3D==='function'&&!!visible3D()?.kinetic};return null;})()`),40000);
   }catch(e){state=await evaluate("({status:document.getElementById('status').textContent,diagnostics:typeof gpuDiagnostics==='undefined'?null:gpuDiagnostics,ready:false})");state.timeout=e.message;}
-  const out={schema:'plasma-software-diagnostics/1',file:path.basename(file),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),probe,state,exceptions:errors,stderr};
+  let applicationPixels=null;
+  try{
+    const witness=await evaluate("(()=>{const c=document.getElementById('scene3d');if(!c||c.classList.contains('hidden'))return null;const r=c.getBoundingClientRect();return {rect:{x:Math.max(0,Math.floor(r.left+scrollX)),y:Math.max(0,Math.floor(r.top+scrollY)),width:Math.floor(r.width),height:Math.floor(r.height),scale:1},frames:typeof visible3D==='function'?visible3D()?.frames??null:null};})()");
+    if(witness?.rect.width>0&&witness.rect.height>0){await sleep(500);const shot=await call('Page.captureScreenshot',{format:'png',clip:witness.rect,captureBeyondViewport:false});const stats=pngPixels(shot.data).stats();applicationPixels={...stats,frames:witness.frames,nonblank:stats.max-stats.min>8&&stats.colors>16&&stats.nonblack>100};fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.scene.png',Buffer.from(shot.data,'base64'));}
+  }catch(e){applicationPixels={error:e.message};}
+  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,applicationPixels,exceptions:errors,stderr};
   fs.writeFileSync(process.argv[3]??'plasma-software-diagnostics.json',JSON.stringify(out,null,2)+'\n');
-  console.log((state.ready?'SOFTWARE 3D READY (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));
+  const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&applicationPixels?.nonblank&&errors.length===0);
+  console.log((presented?'SOFTWARE 3D PRESENTATION WITNESSED (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));
+  if(process.env.REQUIRE_PRESENTATION==='1'&&!presented)process.exitCode=1;
 }finally{
   ws?.close();child.kill('SIGTERM');await sleep(300);try{fs.rmSync(dir,{recursive:true,force:true});}catch{}
 }

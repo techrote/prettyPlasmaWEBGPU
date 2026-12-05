@@ -1,0 +1,52 @@
+{
+  "base": "f3c37561696e452278d58cea04fec3ff33d78e4c",
+  "execution": "V8 actual embedded model",
+  "existingNumericalChecks": 62,
+  "additionalTests": [
+    "v3 galleries preserve all old values and strictly migrate only the new fields",
+    "ambipolar FV slab conserves inventory including absorbed wall flux, converges, and remains nonnegative",
+    "slab zero time, long time, bounded inputs and time-step refinement",
+    "sheath adjustable parameters preserve normalized physics and dimensional scaling",
+    "section geometry intersections distinguish winding, return, coplanar and absent segments"
+  ],
+  "slab": [
+    {
+      "cells": 24,
+      "steps": 193,
+      "error": 0.00010748484719518986,
+      "remaining": 0.21672450526554948,
+      "lostLeft": 0.15689598585371742,
+      "lostRight": 0.15689598585371745,
+      "balance": -1.1102230246251565e-16,
+      "min": 0.022283195413543545
+    },
+    {
+      "cells": 48,
+      "steps": 769,
+      "error": 0.00002720924670612324,
+      "remaining": 0.2168047808660385,
+      "lostLeft": 0.15685584805346564,
+      "lostRight": 0.15685584805346572,
+      "balance": -1.454392162258955e-14,
+      "min": 0.011158345946869213
+    },
+    {
+      "cells": 96,
+      "steps": 3073,
+      "error": 0.000006823508149107684,
+      "remaining": 0.2168251666045956,
+      "lostLeft": 0.1568456551841944,
+      "lostRight": 0.15684565518419444,
+      "balance": 0,
+      "min": 0.0055812789037957035
+    }
+  ],
+  "sheathWidthsMetres": [
+    0.0036930923509572834,
+    0.007386184701914567,
+    0.0018465461754786417
+  ],
+  "lessonCount": 22,
+  "referenceFlags": 11,
+  "v3Migration": true
+}

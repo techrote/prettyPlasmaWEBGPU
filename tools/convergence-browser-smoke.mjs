@@ -131,6 +131,22 @@ try{
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
   assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));
   await shot('plasma-reference-sheath.png');
+  // Source-matched numerical teaching controls and persisted v4 state.
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='diffusion'));true");
+  assert.equal(await run("teachingPresentation.physical.slab"),true);
+  assert.ok(await run("document.getElementById('physicalRefSlabReadout').textContent.includes('Inventory residual')"));
+  const slab=await run(`(()=>{const p=teachingPresentation.physical,old=referenceSlab.data,ctl=document.querySelector('[data-phys=slabTheta]');ctl.value='0.2';ctl.dispatchEvent(new Event('input'));const now=referenceSlab.data;return {before:old.remaining,after:now.remaining,balance:now.balanceResidual,nonnegative:now.minDensity>=0}})()`);
+  assert.ok(slab.after<slab.before&&slab.nonnegative&&Math.abs(slab.balance)<1e-12);
+  await shot('plasma-reference-diffusion.png');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
+  const scaled=await run(`(()=>{const p=teachingPresentation.physical,old=referenceSheath.data,ctl=document.querySelector('[data-phys=sheathTe]');ctl.value='8';ctl.dispatchEvent(new Event('change'));const now=referenceSheath.data;const x=document.querySelector('[data-phys=sheathPhysicalX]');x.checked=true;x.dispatchEvent(new Event('change'));return {ratio:now.thickness/old.thickness,energy:now.data.at(-1).ionEV/old.data.at(-1).ionEV,mm:p.sheathPhysicalX,readout:document.getElementById('physicalRefSheathReadout').textContent}})()`);
+  assert.ok(Math.abs(scaled.ratio-2)<1e-10&&Math.abs(scaled.energy-4)<1e-10&&scaled.mm);assert.match(scaled.readout,/Wall E normal/);
+  await shot('plasma-reference-sheath-scaled.png');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='equilibrium'));true");
+  await run("(()=>{const e=document.querySelector('[data-phys=popSeed]');e.value='0';e.dispatchEvent(new Event('change'));return true;})()");
+  assert.ok(await run("referencePop.rows.every(s=>s.p===0)"));
+  console.log('PASS finite volume slab balance, sheath dimensional scaling, zero-seed reference controls');
+
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='equilibrium'));true");
   assert.ok(await run("document.getElementById('physicalRefPopulationReadout').textContent.includes('Equilibrium')"));
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
@@ -162,7 +178,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/3');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/4');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));

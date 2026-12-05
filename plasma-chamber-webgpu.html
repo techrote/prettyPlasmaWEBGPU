@@ -373,7 +373,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <label>Units <select data-phys="units"><option value="SI">SI reference</option><option value="relative">Relative</option></select></label>
         </div>
         <div id="physicalRefPhaseRange"></div>
-        <details><summary>Section, vector scale &amp; probe controls</summary><div id="physicalRefFieldRanges"></div></details>
+        <details><summary>Section, vector scale &amp; probe controls</summary><div id="physicalRefFieldRanges"></div><label><input type="checkbox" data-phys="sectionGeometry"> Show model conductor section markers</label></details>
         <button id="physicalRefPlay" type="button" aria-pressed="false">Play slowed RF phase</button>
         <p>1 A peak, 1 MHz reference; prescribed current only. Synthetic closed return at r=175 scene units. No chamber loading or electrostatic E. Dark conductor-near samples excluded. No true process setting.</p>
         </div>
@@ -389,9 +389,16 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <output id="physicalRefFaradayReadout"></output>
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
-        <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut. Click a map to move the probe.</p>
-        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; seed=0.04. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion / electron density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Te=2 eV, edge density 10¹⁵ m⁻³, Bohm entry, nonzero edge field 0.05 in Debye units. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe.</p>
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <div id="physicalRefSlabToggle"><label><input type="checkbox" data-phys="slab"> Inspect independent absorbing-slab diffusion</label></div>
+        <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
+          <div id="physicalRefSlabRanges"></div>
+          <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
+          <output id="physicalRefSlabReadout"></output>
+          <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
+        </section>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons, Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
         <output id="physicalRefCost"></output>
         <details><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ)⁻¹/²−exp(−ψ), ξ=x/λ_D. No coupling between these three references.</p></details>
       </div>
@@ -3474,7 +3481,8 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
 // wall transmits the plasma while the chuck occludes it.
 // plasma-teaching-core:start
 // The gallery owns presentation data only; never serialize it as process state.
-const TEACHING_SCHEMA='prettyplasma.gallery/3';
+const TEACHING_SCHEMA='prettyplasma.gallery/4';
+const TEACHING_V3_SCHEMA='prettyplasma.gallery/3';
 const TEACHING_V2_SCHEMA='prettyplasma.gallery/2';
 const TEACHING_LEGACY_SCHEMA='prettyplasma.gallery/1';
 const TEACHING_LIMIT=64;
@@ -3538,10 +3546,12 @@ const PHYSICAL_KEYS=Object.freeze(PHYSICAL_FLAGS.map(x=>x[0]));
 const PHYSICAL_NUMBERS=Object.freeze({
   phase:[0,360,1],angle:[0,165,15],offset:[-60,60,5],scale:[.5,2,.1],vectors:[.5,2,.1],opacity:[.1,1,.1],
   probeU:[-135,135,15],probeV:[-90,90,15],collision:[0,10,.5],rate:[0,4,.1],loss:[.25,2,.05],popTime:[0,20,.1],wallDrop:[0,8,.25],
+  popSeed:[0,.2,.01],slabTheta:[0,.4,.01],slabWidth:[20,200,10],slabD:[.1,5,.1],sheathTe:[.5,8,.5],sheathLogN:[13,17,.25],sheathM:[1,2,.1],sheathEdge:[.025,.2,.025],
   ...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,[0,1,.1]]))
 });
+const PHYSICAL_V4_FIELDS=Object.freeze(['sectionGeometry','slab','popSeed','slabTheta','slabWidth','slabD','sheathTe','sheathLogN','sheathM','sheathEdge','sheathPhysicalX']);
 function physicalReferenceDefault(id){
-  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI'};
+  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI',sectionGeometry:true,slab:false,popSeed:.04,slabTheta:.08,slabWidth:100,slabD:1,sheathTe:2,sheathLogN:15,sheathM:1,sheathEdge:.05,sheathPhysicalX:false};
   const preset={
     magnetic:['B'], 'static-field':['B','trace'],'rf-cycle':['B','E'],'flux-evolution':['B','trace'],faraday:['B','E'],'electric-field':['E'],
     heating:['E','heat'],electron:['heat','production'],'population-balance':['neutral','electron','ion','production'],plasma:['neutral','electron','ion'],
@@ -3552,15 +3562,16 @@ function physicalReferenceDefault(id){
     p.enabled=true;for(const k of preset[id])p[k]=true;
     if(id==='static-field')p.mode='dc';
     if(['faraday','electric-field','heating','electron'].includes(id)){p.phase=90;p.plane='horizontal';p.offset=25;}
-    if(id==='diffusion')p.loss=1.8;
+    if(id==='diffusion'){p.loss=1.8;p.slab=true;}
     if(id==='equilibrium')p.popTime=20;
   }
   return p;
 }
-function validatePhysicalReference(value){
-  const def=physicalReferenceDefault('');
+function validatePhysicalReference(value,v3=false,id=''){
+  const def=physicalReferenceDefault(id);
+  if(v3){teachingRecord(value,Object.keys(def).filter(k=>!PHYSICAL_V4_FIELDS.includes(k)),'v3 physical reference');value={...def,...value};}
   teachingRecord(value,Object.keys(def),'physical reference');
-  for(const key of ['enabled',...PHYSICAL_KEYS])if(typeof value[key]!=='boolean')throw Error('Invalid reference layer');
+  for(const key of ['enabled','sectionGeometry','slab','sheathPhysicalX',...PHYSICAL_KEYS])if(typeof value[key]!=='boolean')throw Error('Invalid reference layer');
   for(const [key,[lo,hi,step]] of Object.entries(PHYSICAL_NUMBERS)){
     const v=value[key];if(!Number.isFinite(v)||v<lo-1e-9||v>hi+1e-9||Math.abs((v-lo)/step-Math.round((v-lo)/step))>1e-7)throw Error('Invalid reference '+key);
   }
@@ -3572,7 +3583,8 @@ function validateTeachingGallery(data){
   teachingRecord(data,['schema','title','steps'],'gallery');
   const legacy=data.schema===TEACHING_LEGACY_SCHEMA;
   const v2=data.schema===TEACHING_V2_SCHEMA;
-  if(!legacy&&!v2&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
+  const v3=data.schema===TEACHING_V3_SCHEMA;
+  if(!legacy&&!v2&&!v3&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
   if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
   const ids=new Set();
   const steps=data.steps.map(step=>{
@@ -3591,7 +3603,7 @@ function validateTeachingGallery(data){
     const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(typeof a.layer!=='string'||!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
     const fieldStudy=legacy?step.id==='magnetic':step.fieldStudy;
     if(typeof fieldStudy!=='boolean')throw Error('Invalid field study switch');
-    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical)};
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical,v3,step.id)};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
@@ -3630,8 +3642,8 @@ function seedTeachingGallery(){
   const after=(id,row)=>defs.splice(defs.findIndex(d=>d[0]===id)+1,0,row);
   after('electron',['population-balance','Neutral and charged-particle balance','A normalized global model counts neutrals, electrons and ions. Ionization converts one neutral to one pair; paired wall loss preserves quasineutrality. The effective ionization coefficient is not inferred from the heating reference.',['neutral','electrons','ions'],'particles']);
   after('plasma',['equilibrium','Formation and equilibrium','Compare the integrated densities with their analytical equilibrium. A seed grows only if ionization exceeds losses at the reservoir density; no seed is created by this model.',['neutral','electrons','ions','volume'],'plasma']);
-  after('equilibrium',['diffusion','Ambipolar transport and loss','Increase the paired loss rate to explore extinction. In a separate ideal absorbing slab the fundamental diffusion loss scales as D times pi squared over L squared. No local chamber diffusion field is solved.',['glass','neutral','ions','electrons'],'particles']);
-  after('diffusion',['plasma-potential','Plasma potential relative to a wall','A floating surface balances incoming ion and electron flux. The sheath reference takes its edge potential as zero, not as a measured absolute reactor potential.',['wafer','chuck','potential'],'sheath']);
+  after('equilibrium',['diffusion','Ambipolar transport and loss','Increase paired loss to explore extinction. Independently solve the source-free absorbing slab with finite-volume diffusion, compare its spatial profile against two analytical sine modes, and inspect wall losses. Neither model is a local chamber solution.',['glass','neutral','ions','electrons'],'particles']);
+  after('diffusion',['plasma-potential','Plasma potential relative to a wall','A floating surface balances incoming ion and electron flux. The sheath reference takes its edge potential as zero. Vary the reference electron temperature, edge density and entry Mach number; inspect the change in physical width and floating drop.',['wafer','chuck','potential'],'sheath']);
   after('etch',['limitations','What is calculated and what is illustrative','The vacuum current reference, global particle balance, and planar sheath are independent. Chamber loading, chemistry, RF bias, local transport and wafer reaction yield are unsolved. Optical layers and tracers are illustrations.',['coil','wafer','glass'],'chamber']);
   return validateTeachingGallery({schema:TEACHING_LEGACY_SCHEMA,title:'Plasma fundamentals',steps:defs.map(([id,title,description,keys,pose])=>({id,title,description,notes:'',layers:teachingMask(keys),orbit:teachingPose(viewPoses[pose]),dimension:'3d',look:'inherit'}))});
 }
@@ -4016,6 +4028,49 @@ function createPlasmaReference(winding,frame){
     while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
     return out;
   }
+  // Independent, source-free, constant-D ambipolar slab.
+  // x/L in [0,1], theta=D*t/L^2; density normalized to an arbitrary n_ref.
+  // Cell-average initial condition from two analytic sine modes.
+  // FV flux uses a half-cell to the zero-density absorbing faces.
+  // Explicit Euler r<=1/4 is positive even in the boundary cells (1-3r).
+  function slabDiffusion({cells=48,theta=.1,cfl=.24}={}){
+    if(!Number.isInteger(cells)||cells<8||cells>128||!Number.isFinite(theta)||theta<0||theta>.5||!Number.isFinite(cfl)||cfl<=0||cfl>.25)throw Error('Invalid slab reference');
+    const dx=1/cells,average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
+    const modes=Array.from({length:cells},(_,i)=>[.75*average(i,1),.25*average(i,3)]);
+    let u=Float64Array.from(modes,m=>m[0]+m[1]),v=new Float64Array(cells);
+    const initial=Array.from(u),mass=a=>a.reduce((s,x)=>s+x,0)*dx,m0=mass(u);
+    const steps=Math.ceil(theta/(cfl*dx*dx)),dt=steps?theta/steps:0,r=dt/(dx*dx);
+    let lostLeft=0,lostRight=0,minDensity=Math.min(...u),maxDensity=Math.max(...u);
+    for(let step=0;step<steps;step++){
+      lostLeft+=dt*2*u[0]/dx;lostRight+=dt*2*u[cells-1]/dx;
+      v[0]=(1-3*r)*u[0]+r*u[1];v[cells-1]=(1-3*r)*u[cells-1]+r*u[cells-2];
+      for(let i=1;i<cells-1;i++)v[i]=(1-2*r)*u[i]+r*(u[i-1]+u[i+1]);
+      for(const value of v){minDensity=Math.min(minDensity,value);maxDensity=Math.max(maxDensity,value);}
+      [u,v]=[v,u];
+    }
+    const e1=Math.exp(-Math.PI*Math.PI*theta),e3=Math.exp(-9*Math.PI*Math.PI*theta);
+    const exact=modes.map(m=>m[0]*e1+m[1]*e3),final=Array.from(u),remaining=mass(final);
+    const errorL1=dx*final.reduce((s,x,i)=>s+Math.abs(x-exact[i]),0);
+    const analyticalMass=mass(exact);
+    return {cells,theta,steps,dt,cfl:r,initial,final,exact,initialMass:m0,remaining,analyticalMass,lostLeft,lostRight,balanceResidual:remaining+lostLeft+lostRight-m0,errorL1,minDensity,maxDensity,
+      wallFluxLeft:2*final[0]/dx,wallFluxRight:2*final[cells-1]/dx};
+  }
+  // Intersections of the actual discretized model current path with a section.
+  // Not a solid-cylinder cut or an assertion about the physical return circuit.
+  function sectionConductor(segments,basis,offset,windingCount){
+    if(!Number.isFinite(offset)||!Number.isInteger(windingCount)||windingCount<0||windingCount>segments.length)throw Error('Invalid section conductor');
+    const project=p=>[dot(p,basis.u),dot(p,basis.v)],out=[],eps=1e-8;
+    for(let i=0;i<segments.length;i++){
+      const s=segments[i],da=dot(s.a,basis.n)-offset,db=dot(s.b,basis.n)-offset,kind=i<windingCount?'winding':'return';
+      if(Math.abs(da)<=eps&&Math.abs(db)<=eps){out.push({kind,line:[project(s.a),project(s.b)]});continue;}
+      if(Math.abs(da)<=eps||Math.abs(db)<=eps||da*db<0){
+        const f=Math.abs(da)<=eps?0:Math.abs(db)<=eps?1:da/(da-db);
+        const p=project(add(s.a,mul(s.d,f)));
+        if(!out.some(q=>q.kind===kind&&q.point&&Math.hypot(q.point[0]-p[0],q.point[1]-p[1])<1e-6))out.push({kind,point:p});
+      }
+    }
+    return out;
+  }
   // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
   function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
   // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
@@ -4037,7 +4092,7 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end
 
@@ -6868,9 +6923,9 @@ function initTeachingUI(){
 }
 // plasma-reference-ui:start
 // Presentation-only CPU Canvas instrumentation; never writes sim, GPU state or process config.
-const PHYSICAL_RANGE_LABELS={phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
+const PHYSICAL_RANGE_LABELS={popSeed:'Initial charged seed',slabTheta:'Diffusion time θ',slabWidth:'Illustrative slab width (mm)',slabD:'Illustrative Dₐ (m²/s)',sheathTe:'Electron temperature (eV)',sheathLogN:'log₁₀ edge density (m⁻³)',sheathM:'Entry Mach number',sheathEdge:'Edge field (normalized)',phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
 const referenceInputs=new Map(),referenceValues=new Map();
-let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceTimer=null;
+let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceSlab=null,referenceTimer=null;
 let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
 const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
 let referenceSegments=null,referenceDisk=null,referenceFaradayBuilds=0,referencePhaseCurves=null;
@@ -6889,7 +6944,7 @@ function referenceSamples(p){
   }
   const max={B:Math.max(1e-30,...samples.map(s=>s.g?R.norm(s.g.B):0)),A:Math.max(1e-30,...samples.map(s=>s.g?R.norm(s.g.A):0))};
   for(const s of samples)if(s.g)s.projected={B:R.sectionProjection(s.g.B,b,max.B),E:R.sectionProjection(s.g.A,b,max.A)};
-  referenceGrid={key,b,samples,max};referenceBuilds++;referenceGeometryMs=performance.now()-start;return referenceGrid;
+  referenceGrid={key,b,samples,max,conductor:R.sectionConductor(referenceSegments,b,p.offset,ICP_WINDING.turns*96)};referenceBuilds++;referenceGeometryMs=performance.now()-start;return referenceGrid;
 }
 function referencePaths(grid,p){
   if(referenceTrace?.key===grid.key)return referenceTrace.paths;
@@ -6940,10 +6995,29 @@ function referenceMap(id,p,grid,kind){
   }
   if(kind==='B'&&p.trace&&Math.abs(drive.I)>1e-9){
     ctx.strokeStyle='#c1f7ff';ctx.lineWidth=1;ctx.globalAlpha=p.opacity*p.alphatrace;
-    for(const path of referencePaths(grid,p)){ctx.beginPath();path.forEach((v,i)=>{const x=px(v[0]),y=py(v[1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();}
+    for(const path of referencePaths(grid,p)){
+      ctx.beginPath();path.forEach((v,i)=>{const x=px(v[0]),y=py(v[1]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});ctx.stroke();
+      for(let i=12;i+2<path.length;i+=36){
+        const a=path[i-2],b=path[i+2],v=path[i],dx=(b[0]-a[0])*Math.sign(drive.I),dy=-(b[1]-a[1])*Math.sign(drive.I),m=Math.hypot(dx,dy);
+        if(m<.05)continue;
+        const x=px(v[0]),y=py(v[1]),u=dx/m,w=dy/m;
+        ctx.beginPath();ctx.moveTo(x-4*u-2*w,y-4*w+2*u);ctx.lineTo(x,y);ctx.lineTo(x-4*u+2*w,y-4*w-2*u);ctx.stroke();
+      }
+    }
     ctx.globalAlpha=1;
   }
   ctx.strokeStyle='#4b7180';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(px(0),8);ctx.lineTo(px(0),202);ctx.moveTo(12,py(0));ctx.lineTo(308,py(0));ctx.stroke();
+  if(p.sectionGeometry){
+    ctx.lineWidth=1.3;ctx.globalAlpha=.95;
+    for(const q of grid.conductor){
+      ctx.strokeStyle=q.kind==='winding'?'#ffae72':'#cc9bff';ctx.setLineDash(q.kind==='return'?[3,2]:[]);
+      ctx.beginPath();
+      if(q.line){ctx.moveTo(px(q.line[0][0]),py(q.line[0][1]));ctx.lineTo(px(q.line[1][0]),py(q.line[1][1]));}
+      else ctx.arc(px(q.point[0]),py(q.point[1]),3,0,2*Math.PI);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);ctx.globalAlpha=1;
+  }
   ctx.strokeStyle='#ffffff';ctx.strokeRect(px(p.probeU)-5,py(p.probeV)-5,10,10);ctx.restore();
   ctx.fillStyle='#c6dce2';ctx.fillText(p.plane==='vertical'?'u radial / v vertical':'u x / v z',12,215);ctx.textAlign='right';ctx.fillText('±135 × ±90 scene units',308,215);ctx.textAlign='left';
   return peak;
@@ -7008,8 +7082,8 @@ function physicalReferenceRender(){
     const heat=R.heating([emax,0,0],p.collision*1e6),lines=['Probe ('+p.probeU+', '+p.probeV+') · '+p.plane+' · offset '+p.offset];
     if(!f)lines.push('Excluded conductor-near point');
     else{
-      if(p.B||p.trace)lines.push('B xyz '+tuple(relative?R.mul(f.B,1/bmax):f.B)+(relative?' / peak':' T'));
-      if(p.E)lines.push('E_ind xyz '+tuple(relative?R.mul(f.E,1/emax):f.E)+(relative?' / peak':' V/m'));
+      if(p.B||p.trace)lines.push('B xyz '+tuple(relative?R.mul(f.B,1/bmax):f.B)+(relative?' / peak':' T')+'\n|B| '+fmt(R.norm(f.B)/(relative?bmax:1))+(relative?' / peak':' T'));
+      if(p.E)lines.push('E_ind xyz '+tuple(relative?R.mul(f.E,1/emax):f.E)+(relative?' / peak':' V/m')+'\n|E_ind| '+fmt(R.norm(f.E)/(relative?emax:1))+(relative?' / peak':' V/m'));
       if(p.heat){const q=R.heating(f.peakE,p.collision*1e6);lines.push('Mean heating '+fmt(relative?(heat?q/heat:0):q/R.C.e)+(relative?' / peak':' eV/s per electron'));}
     }
     if(!relative)lines.push('Reference map scale: '+Object.entries(peaks).map(([k,v])=>k+' '+fmt(k==='heat'?v/R.C.e:v)+(k==='B'?' T':k==='E'?' V/m':' eV/s')).join(' · '));
@@ -7025,23 +7099,43 @@ function physicalReferenceRender(){
   const pop=p.neutral||p.electron||p.ion||p.production;
   refShow('physicalRefPopulationView',pop);
   if(pop){
-    const params={k:p.rate,loss:p.loss,tauG:2},key=[p.rate,p.loss].join('/');
-    if(referencePop?.key!==key)referencePop={key,rows:R.populationCurve(params),eq:R.equilibrium(params)};
+    const params={k:p.rate,loss:p.loss,tauG:2},key=[p.rate,p.loss,p.popSeed].join('/');
+    if(referencePop?.key!==key)referencePop={key,rows:R.populationCurve(params,{seed:p.popSeed}),eq:R.equilibrium(params)};
     const rows=referencePop.rows,series=[];
     for(const k of ['neutral','electron','ion','production'])if(p[k])series.push({color:refColor[k],alpha:p['alpha'+k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
     refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
     const s=rows[Math.min(rows.length-1,Math.round(p.popTime/.025))],eq=referencePop.eq;
-    teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nEquilibrium g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
+    teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nNonnegative equilibrium branch g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+(p.popSeed===0?' · zero seed remains extinct':'')+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
+  }
+  refShow('physicalRefSlabToggle',pop||p.slab);refShow('physicalRefSlabView',p.slab);
+  if(p.slab){
+    if(referenceSlab?.key!==p.slabTheta)referenceSlab={key:p.slabTheta,data:R.slabDiffusion({theta:p.slabTheta})};
+    const s=referenceSlab.data,L=p.slabWidth*.001,rate=R.slabLoss(p.slabD,L),time=p.slabTheta*L*L/p.slabD;
+    const pts=a=>[[0,0],...a.map((y,i)=>[(i+.5)*p.slabWidth/s.cells,y]),[p.slabWidth,0]];
+    refPlot('physicalRefSlab',[
+      {color:'#89969d',points:pts(s.initial),dash:[2,3]},
+      {color:'#7cdbff',points:pts(s.final)},
+      {color:'#ffc46a',points:pts(s.exact),dash:[4,3]}
+    ],{xmax:p.slabWidth,ymax:1.15,axis:'distance across slab (mm)'});
+    teachEl('physicalRefSlabReadout').textContent=[
+      'θ = '+p.slabTheta.toFixed(2)+' · t = '+(time*1000).toPrecision(4)+' ms',
+      'Fundamental decay rate = '+rate.toPrecision(4)+' s⁻¹ · τ₁ = '+(1000/rate).toPrecision(4)+' ms',
+      'Remaining pairs = '+(100*s.remaining/s.initialMass).toFixed(3)+'% of initial inventory',
+      'Left/right absorbed = '+(100*s.lostLeft/s.initialMass).toFixed(3)+'% / '+(100*s.lostRight/s.initialMass).toFixed(3)+'%',
+      'Inventory residual = '+s.balanceResidual.toExponential(2)+' · numerical/analytic L1 = '+s.errorL1.toExponential(3),
+      '48 finite-volume cells · '+s.steps+' stable steps'
+    ].join('\n');
   }
   const sheath=p.potential||p.sheath||p.impact;
   refShow('physicalRefSheathView',sheath);refShow('physicalRefPotentialView',p.potential);refShow('physicalRefDensityView',p.sheath);refShow('physicalRefImpactView',p.impact);
   if(sheath){
-    if(referenceSheath?.key!==p.wallDrop)referenceSheath={key:p.wallDrop,data:R.sheath({drop:p.wallDrop||null})};
-    const s=referenceSheath.data,rows=s.data,end=rows.at(-1),xmax=end.xi,axis='distance from sheath edge (Debye lengths)',points=k=>rows.map(r=>[r.xi,k==='potential'?-2*r.psi:r[k]]);
-    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-2*s.wall,ymax:0,axis});
-    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')}],{xmax,ymax:1,axis});
+    const key=[p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge].join('/');
+    if(referenceSheath?.key!==key)referenceSheath={key,data:R.sheath({Te:p.sheathTe,ns:10**p.sheathLogN,M:p.sheathM,edgeField:p.sheathEdge,drop:p.wallDrop||null})};
+    const s=referenceSheath.data,rows=s.data,end=rows.at(-1),xscale=p.sheathPhysicalX?s.lambda*1000:1,xmax=end.xi*xscale,axis=p.sheathPhysicalX?'distance from sheath edge (mm)':'distance from sheath edge (Debye lengths)',points=k=>rows.map(r=>[r.xi*xscale,k==='potential'?-p.sheathTe*r.psi:k==='charge'?r.ni-r.ne:r[k]]);
+    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-p.sheathTe*s.wall,ymax:0,axis});
+    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')},{color:'#f08fdb',alpha:p.alphasheath,points:points('charge'),dash:[3,3]}],{xmax,ymax:1,axis});
     if(p.impact)refPlot('physicalRefImpact',[{color:refColor.impact,alpha:p.alphaimpact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis});
-    teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(2*s.wall).toFixed(3)+' V\nFloating drop: '+(2*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nAmber ions · blue electrons; prescribed drop need not float.';
+    teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(p.sheathTe*s.wall).toFixed(3)+' V\nFloating drop: '+(p.sheathTe*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nWall E normal = '+(p.sheathTe*end.field/s.lambda).toExponential(3)+' V/m\nNet conventional wall current density = '+(R.C.e*(s.ionFlux-s.electronFlux)).toExponential(3)+' A/m²\nAmber ions · blue electrons · dashed magenta net charge; prescribed drop need not float.';
   }
   teachEl('physicalRefCost').textContent='Reference CPU draw/update '+(performance.now()-start).toFixed(2)+' ms · grid last build '+referenceGeometryMs.toFixed(2)+' ms (#'+referenceBuilds+') · path last build '+referenceTraceMs.toFixed(2)+' ms. Canvas only; no extra WebGPU submission.';
 }
@@ -7052,7 +7146,7 @@ function initPhysicalReferenceUI(){
   for(const [key,[min,max,step]] of Object.entries(PHYSICAL_NUMBERS)){
     if(key.startsWith('alpha'))continue;
     const l=document.createElement('label'),out=document.createElement('span'),input=document.createElement('input');l.className='physical-range';input.type='range';input.min=min;input.max=max;input.step=step;input.dataset.phys=key;input.setAttribute('aria-label',PHYSICAL_RANGE_LABELS[key]);l.append(PHYSICAL_RANGE_LABELS[key],out,input);referenceValues.set(key,out);
-    teachEl(['rate','loss','popTime'].includes(key)?'physicalRefPopulationRanges':key==='wallDrop'?'physicalRefSheathRanges':key==='phase'?'physicalRefPhaseRange':'physicalRefFieldRanges').append(l);
+    teachEl(['rate','loss','popTime','popSeed'].includes(key)?'physicalRefPopulationRanges':key.startsWith('slab')?'physicalRefSlabRanges':key==='wallDrop'||key.startsWith('sheath')?'physicalRefSheathRanges':key==='phase'?'physicalRefPhaseRange':'physicalRefFieldRanges').append(l);
   }
   for(const e of teachEl('physicalRefContent').querySelectorAll('[data-phys]')){
     const k=e.dataset.phys;referenceInputs.set(k,e);
@@ -7063,7 +7157,7 @@ function initPhysicalReferenceUI(){
       if(k==='mode'||k==='phase')referenceStop();
       physicalReferenceRender();
     };
-    if(e.type==='range'&&(['phase','popTime','vectors','opacity'].includes(k)||k.startsWith('alpha')))e.oninput=change;
+    if(e.type==='range'&&(['phase','popTime','vectors','opacity','slabTheta'].includes(k)||k.startsWith('alpha')))e.oninput=change;
     else e.onchange=change;
   }
   teachEl('physicalRefFaraday').ontoggle=()=>{if(teachEl('physicalRefFaraday').open)referenceFaradayRender(teachingPresentation?.physical);};

@@ -142,6 +142,49 @@ function createPlasmaReference(winding,frame){
     while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
     return out;
   }
+  // Independent, source-free, constant-D ambipolar slab.
+  // x/L in [0,1], theta=D*t/L^2; density normalized to an arbitrary n_ref.
+  // Cell-average initial condition from two analytic sine modes.
+  // FV flux uses a half-cell to the zero-density absorbing faces.
+  // Explicit Euler r<=1/4 is positive even in the boundary cells (1-3r).
+  function slabDiffusion({cells=48,theta=.1,cfl=.24}={}){
+    if(!Number.isInteger(cells)||cells<8||cells>128||!Number.isFinite(theta)||theta<0||theta>.5||!Number.isFinite(cfl)||cfl<=0||cfl>.25)throw Error('Invalid slab reference');
+    const dx=1/cells,average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
+    const modes=Array.from({length:cells},(_,i)=>[.75*average(i,1),.25*average(i,3)]);
+    let u=Float64Array.from(modes,m=>m[0]+m[1]),v=new Float64Array(cells);
+    const initial=Array.from(u),mass=a=>a.reduce((s,x)=>s+x,0)*dx,m0=mass(u);
+    const steps=Math.ceil(theta/(cfl*dx*dx)),dt=steps?theta/steps:0,r=dt/(dx*dx);
+    let lostLeft=0,lostRight=0,minDensity=Math.min(...u),maxDensity=Math.max(...u);
+    for(let step=0;step<steps;step++){
+      lostLeft+=dt*2*u[0]/dx;lostRight+=dt*2*u[cells-1]/dx;
+      v[0]=(1-3*r)*u[0]+r*u[1];v[cells-1]=(1-3*r)*u[cells-1]+r*u[cells-2];
+      for(let i=1;i<cells-1;i++)v[i]=(1-2*r)*u[i]+r*(u[i-1]+u[i+1]);
+      for(const value of v){minDensity=Math.min(minDensity,value);maxDensity=Math.max(maxDensity,value);}
+      [u,v]=[v,u];
+    }
+    const e1=Math.exp(-Math.PI*Math.PI*theta),e3=Math.exp(-9*Math.PI*Math.PI*theta);
+    const exact=modes.map(m=>m[0]*e1+m[1]*e3),final=Array.from(u),remaining=mass(final);
+    const errorL1=dx*final.reduce((s,x,i)=>s+Math.abs(x-exact[i]),0);
+    const analyticalMass=mass(exact);
+    return {cells,theta,steps,dt,cfl:r,initial,final,exact,initialMass:m0,remaining,analyticalMass,lostLeft,lostRight,balanceResidual:remaining+lostLeft+lostRight-m0,errorL1,minDensity,maxDensity,
+      wallFluxLeft:2*final[0]/dx,wallFluxRight:2*final[cells-1]/dx};
+  }
+  // Intersections of the actual discretized model current path with a section.
+  // Not a solid-cylinder cut or an assertion about the physical return circuit.
+  function sectionConductor(segments,basis,offset,windingCount){
+    if(!Number.isFinite(offset)||!Number.isInteger(windingCount)||windingCount<0||windingCount>segments.length)throw Error('Invalid section conductor');
+    const project=p=>[dot(p,basis.u),dot(p,basis.v)],out=[],eps=1e-8;
+    for(let i=0;i<segments.length;i++){
+      const s=segments[i],da=dot(s.a,basis.n)-offset,db=dot(s.b,basis.n)-offset,kind=i<windingCount?'winding':'return';
+      if(Math.abs(da)<=eps&&Math.abs(db)<=eps){out.push({kind,line:[project(s.a),project(s.b)]});continue;}
+      if(Math.abs(da)<=eps||Math.abs(db)<=eps||da*db<0){
+        const f=Math.abs(da)<=eps?0:Math.abs(db)<=eps?1:da/(da-db);
+        const p=project(add(s.a,mul(s.d,f)));
+        if(!out.some(q=>q.kind===kind&&q.point&&Math.hypot(q.point[0]-p[0],q.point[1]-p[1])<1e-6))out.push({kind,point:p});
+      }
+    }
+    return out;
+  }
   // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
   function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
   // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
@@ -163,6 +206,6 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

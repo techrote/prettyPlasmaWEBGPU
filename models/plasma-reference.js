@@ -89,8 +89,59 @@ function createPlasmaReference(winding,frame){
     }
     return {surface,contour,radius,y,nt,nr,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
   }
+  // A circular integration surface on an oriented plane. All positions and
+  // lengths here are scene units. u x v = n; default matches the legacy disk.
+  function diskFrame({radius=40,y=5,tilt=0,azimuth=0}={}){
+    if(![radius,y,tilt,azimuth].every(Number.isFinite)||radius<=0||radius>120||Math.abs(y)>120||tilt<0||tilt>180||azimuth<0||azimuth>360)throw Error('Invalid oriented Faraday disk');
+    const a=azimuth*Math.PI/180,t=tilt*Math.PI/180,u=[Math.cos(a),0,Math.sin(a)],n=[-Math.sin(a)*Math.sin(t),Math.cos(t),Math.cos(a)*Math.sin(t)],v=cross(n,u);
+    return {radius,y,tilt,azimuth,center:[0,y,0],u,v,n};
+  }
+  // Distance from a finite chord to the entire filled, closed disk.
+  // Squared distance to a convex set is convex along a chord. Ternary
+  // bracketing locates its minimum, with a conservative lower bound from
+  // the 1-Lipschitz property of distance and the remaining chord interval.
+  function diskClearance(segments,disk){
+    if(!segments.length)throw Error('Empty prescribed current path');
+    let clearance=Infinity,lower=Infinity;
+    for(const s of segments){
+      const p=sub(s.a,disk.center),x=dot(p,disk.u),y=dot(p,disk.v),z=dot(p,disk.n);
+      const dx=dot(s.d,disk.u),dy=dot(s.d,disk.v),dz=dot(s.d,disk.n);
+      const distance=t=>Math.hypot(z+dz*t,Math.max(0,Math.hypot(x+dx*t,y+dy*t)-disk.radius));
+      let l=0,r=1;
+      for(let k=0;k<48;k++){
+        const a=l+(r-l)/3,b=r-(r-l)/3;
+        if(distance(a)<=distance(b))r=b;else l=a;
+      }
+      const mid=distance((l+r)/2),best=Math.min(mid,distance(0),distance(1));
+      // Allow a small floating-point margin as well as the bracket error.
+      const bound=Math.max(0,Math.min(best,mid-Math.sqrt(s.len2)*(r-l)/2)-1e-8);
+      clearance=Math.min(clearance,best);lower=Math.min(lower,bound);
+    }
+    return {clearance,clearanceLower:lower};
+  }
+  function orientedFaradayIntegrals(segments,{radius=40,y=5,tilt=0,azimuth=0,nt=64,nr=16,exclude=winding.tube+1.5}={}){
+    if(!Number.isInteger(nt)||nt<8||nt>512||!Number.isInteger(nr)||nr<4||nr>128||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid oriented quadrature');
+    const disk=diskFrame({radius,y,tilt,azimuth}),distance=diskClearance(segments,disk);
+    const base={...disk,...distance,nt,nr,exclude};
+    const invalid=reason=>({...base,valid:false,reason,surface:null,contour:null,relativeGap:null});
+    if(distance.clearanceLower<=exclude)return invalid('disk-clearance');
+    const dtheta=tau/nt,dr=radius/nr;
+    let surface=0,contour=0;
+    for(let j=0;j<nt;j++){
+      const t=(j+.5)*dtheta,c=Math.cos(t),s=Math.sin(t),radial=add(mul(disk.u,c),mul(disk.v,s)),tangent=add(mul(disk.u,-s),mul(disk.v,c));
+      const a=geometry(add(disk.center,mul(radial,radius)),segments,exclude);
+      if(!a)return invalid('contour-sample');
+      contour+=dot(a.A,tangent)*radius*dtheta;
+      for(let i=0;i<nr;i++){
+        const r=(i+.5)*dr,b=geometry(add(disk.center,mul(radial,r)),segments,exclude);
+        if(!b)return invalid('surface-sample');
+        surface+=dot(b.B,disk.n)*r*dr*dtheta;
+      }
+    }
+    return {...base,valid:true,reason:null,surface,contour,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
+  }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
-    if(!disk)return null;
+    if(!disk||disk.valid===false)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
     return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
@@ -277,6 +328,6 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

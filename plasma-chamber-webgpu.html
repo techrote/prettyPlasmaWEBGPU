@@ -409,10 +409,10 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
         <details><summary>3D teaching instruments</summary>
           <label><input type="checkbox" data-phys="worldSection"> Selected section frame and axes</label>
           <label><input type="checkbox" data-phys="worldProbe"> Numerical probe marker</label>
-          <label><input type="checkbox" data-phys="worldFaraday"> Fixed Faraday integration disk</label>
+          <label><input type="checkbox" data-phys="worldFaraday"> Faraday integration disk</label>
           <div id="physicalRefWorldRanges"></div>
           <button type="button" id="physicalRefAlignSection">Face selected section</button>
-          <p>Grey-blue frame: sampled section. Green probe: valid sample; red: conductor-excluded. Violet circle: positive reference contour, pale normal: +y. Amber tangent arrows: sign of the net induced circulation, not local E samples. Line width is in internal render pixels.</p>
+          <p>Grey-blue frame: sampled section. Green probe: valid sample; red: conductor-excluded. Violet circle: positive reference contour, pale arrow: selected normal. Red disk: excluded. Amber tangent arrows: sign of the net induced circulation, not local E samples. Line width is in internal render pixels.</p>
         </details><p id="physicalRefWorldStatus" role="status">3D field layer: off</p>
         <details><summary>Section, vector scale &amp; probe controls</summary><div id="physicalRefFieldRanges"></div><label><input type="checkbox" data-phys="sectionGeometry"> Show model conductor section markers</label></details>
         <button id="physicalRefPlay" type="button" aria-pressed="false">Play slowed RF phase</button>
@@ -446,8 +446,19 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
         <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output></div>
         <details id="physicalRefFaraday"><summary>Faraday integral witness · flux and circulation</summary>
-          <p>Fixed horizontal disk, +y normal, radius 40 scene units at y=5. Independent B surface and A contour quadratures (64 azimuth × 16 radial samples; contour 64). This disk is not the movable section. SI reference units.</p>
+          <p>Movable oriented circular integration disk, independent of the field sampling section. Tilt 0° gives +y; tilt 180° reverses the normal. Surface and contour are evaluated independently. The entire disk must clear the modeled conductor exclusion region.</p>
+          <div id="physicalRefFaradayRanges"></div>
+          <label>Quadrature resolution <select data-phys="faradayResolution"><option value="standard">64 × 16 surface / 64 contour</option><option value="refined">128 × 32 surface / 128 contour</option></select></label>
+          <div class="teaching-actions"><button type="button" id="physicalRefFaradayReset">Reset disk</button><button type="button" id="physicalRefFaradayShow">Show disk in 3D</button></div>
           <output id="physicalRefFaradayReadout"></output>
+          <label>Parameter sweep <select data-phys="faradaySweep"><option value="none">Off</option><option value="radius">Radius (11 disks)</option><option value="height">Height (9 disks)</option><option value="tilt">Tilt (7 disks)</option></select></label>
+          <div id="physicalRefFaradaySweepView" class="hidden">
+            <canvas id="physicalRefFluxSweep" width="480" height="170" aria-label="Signed magnetic flux across disk parameter sweep"></canvas>
+            <canvas id="physicalRefEmfSweep" width="480" height="170" aria-label="Independent induction integrals across disk parameter sweep"></canvas>
+            <output id="physicalRefFaradaySweepReadout"></output>
+            <button type="button" id="physicalRefFaradayExport">Export integral experiment CSV</button>
+            <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
+          </div>
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
@@ -3543,7 +3554,8 @@ fn main(@builtin(global_invocation_id) gid:vec3<u32>){
 // wall transmits the plasma while the chuck occludes it.
 // plasma-teaching-core:start
 // The gallery owns presentation data only; never serialize it as process state.
-const TEACHING_SCHEMA='prettyplasma.gallery/9';
+const TEACHING_SCHEMA='prettyplasma.gallery/10';
+const TEACHING_V9_SCHEMA='prettyplasma.gallery/9';
 const TEACHING_V8_SCHEMA='prettyplasma.gallery/8';
 const TEACHING_V7_SCHEMA='prettyplasma.gallery/7';
 const TEACHING_V6_SCHEMA='prettyplasma.gallery/6';
@@ -3616,6 +3628,7 @@ const PHYSICAL_NUMBERS=Object.freeze({
   popSeed:[0,.2,.01],slabTheta:[0,.4,.01],slabWidth:[20,200,10],slabD:[.1,5,.1],sheathTe:[.5,8,.5],sheathLogN:[13,17,.25],sheathM:[1,2,.1],sheathEdge:[.025,.2,.025],
   energyH:[0,80,1],energyK:[0,8,.25],energyLoss:[.25,2,.05],energyCooling:[.5,4,.25],energySeed:[0,.2,.01],energyTe0:[.5,10,.5],energyTime:[0,20,.1],
   worldWidth:[1,4,.5],scalarOpacity:[.05,.9,.05],scalarBExp:[-8,-2,.25],scalarEExp:[-2,3,.25],scalarHeatExp:[0,9,.25],
+  faradayRadius:[10,110,5],faradayY:[-60,60,5],faradayTilt:[0,180,15],faradayAzimuth:[0,345,15],
   ...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,[0,1,.1]]))
 });
 const PHYSICAL_V4_FIELDS=Object.freeze(['sectionGeometry','slab','popSeed','slabTheta','slabWidth','slabD','sheathTe','sheathLogN','sheathM','sheathEdge','sheathPhysicalX']);
@@ -3624,8 +3637,9 @@ const PHYSICAL_V6_FIELDS=Object.freeze(['worldFields']);
 const PHYSICAL_V7_FIELDS=Object.freeze(['worldSection','worldProbe','worldFaraday','worldWidth']);
 const PHYSICAL_V8_FIELDS=Object.freeze(['scalarKind','scalarScale','scalarLog','scalarOpacity','scalarBExp','scalarEExp','scalarHeatExp']);
 const PHYSICAL_V9_FIELDS=Object.freeze(['profileKind','profileAxis','profileGuide','profileAtlas']);
+const PHYSICAL_V10_FIELDS=Object.freeze(['faradayRadius','faradayY','faradayTilt','faradayAzimuth','faradayResolution','faradaySweep']);
 function physicalReferenceDefault(id){
-  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI',sectionGeometry:true,slab:false,popSeed:.04,slabTheta:.08,slabWidth:100,slabD:1,sheathTe:2,sheathLogN:15,sheathM:1,sheathEdge:.05,sheathPhysicalX:false,energy:false,energyUseProbe:false,energyH:30,energyK:6,energyLoss:.6,energyCooling:1.5,energySeed:.04,energyTe0:3,energyTime:10,worldFields:false,worldSection:false,worldProbe:false,worldFaraday:false,worldWidth:2.5,scalarKind:'none',scalarScale:'peak',scalarLog:false,scalarOpacity:.55,scalarBExp:-4,scalarEExp:1,scalarHeatExp:5,profileKind:'none',profileAxis:'normal',profileGuide:false,profileAtlas:false};
+  const p={enabled:false,...Object.fromEntries(PHYSICAL_KEYS.map(k=>[k,false])),...Object.fromEntries(PHYSICAL_KEYS.map(k=>['alpha'+k,1])),phase:0,angle:0,offset:0,scale:1,vectors:1,opacity:.8,probeU:30,probeV:30,collision:1,rate:2,loss:1,popTime:10,wallDrop:0,polarity:1,mode:'rf',plane:'vertical',units:'SI',sectionGeometry:true,slab:false,popSeed:.04,slabTheta:.08,slabWidth:100,slabD:1,sheathTe:2,sheathLogN:15,sheathM:1,sheathEdge:.05,sheathPhysicalX:false,energy:false,energyUseProbe:false,energyH:30,energyK:6,energyLoss:.6,energyCooling:1.5,energySeed:.04,energyTe0:3,energyTime:10,worldFields:false,worldSection:false,worldProbe:false,worldFaraday:false,worldWidth:2.5,scalarKind:'none',scalarScale:'peak',scalarLog:false,scalarOpacity:.55,scalarBExp:-4,scalarEExp:1,scalarHeatExp:5,profileKind:'none',profileAxis:'normal',profileGuide:false,profileAtlas:false,faradayRadius:40,faradayY:5,faradayTilt:0,faradayAzimuth:0,faradayResolution:'standard',faradaySweep:'none'};
   const preset={
     magnetic:['B'], 'static-field':['B','trace'],'rf-cycle':['B','E'],'flux-evolution':['B','trace'],faraday:['B','E'],'electric-field':['E'],
     heating:['E','heat'],electron:['heat','production'],'population-balance':['neutral','electron','ion','production'],plasma:['neutral','electron','ion'],
@@ -3648,9 +3662,9 @@ function physicalReferenceDefault(id){
   }
   return p;
 }
-function validatePhysicalReference(value,version=9,id=''){
+function validatePhysicalReference(value,version=10,id=''){
   const def=physicalReferenceDefault(id);
-  if(version>=3&&version<=8){const omitted=[...(version===3?PHYSICAL_V4_FIELDS:[]),...(version<=4?PHYSICAL_V5_FIELDS:[]),...(version<=5?PHYSICAL_V6_FIELDS:[]),...(version<=6?PHYSICAL_V7_FIELDS:[]),...(version<=7?PHYSICAL_V8_FIELDS:[]),...PHYSICAL_V9_FIELDS];teachingRecord(value,Object.keys(def).filter(k=>!omitted.includes(k)),'legacy physical reference');value={...def,...value};}
+  if(version>=3&&version<=9){const omitted=[...(version===3?PHYSICAL_V4_FIELDS:[]),...(version<=4?PHYSICAL_V5_FIELDS:[]),...(version<=5?PHYSICAL_V6_FIELDS:[]),...(version<=6?PHYSICAL_V7_FIELDS:[]),...(version<=7?PHYSICAL_V8_FIELDS:[]),...(version<=8?PHYSICAL_V9_FIELDS:[]),...PHYSICAL_V10_FIELDS];teachingRecord(value,Object.keys(def).filter(k=>!omitted.includes(k)),'legacy physical reference');value={...def,...value};}
   teachingRecord(value,Object.keys(def),'physical reference');
   for(const key of ['enabled','sectionGeometry','slab','sheathPhysicalX','energy','energyUseProbe','worldFields','worldSection','worldProbe','worldFaraday','scalarLog','profileGuide','profileAtlas',...PHYSICAL_KEYS])if(typeof value[key]!=='boolean')throw Error('Invalid reference layer');
   for(const [key,[lo,hi,step]] of Object.entries(PHYSICAL_NUMBERS)){
@@ -3659,6 +3673,7 @@ function validatePhysicalReference(value,version=9,id=''){
   if(![-1,1].includes(value.polarity)||!['rf','dc','off'].includes(value.mode)||!['vertical','horizontal'].includes(value.plane)||!['SI','relative'].includes(value.units))throw Error('Invalid reference mode');
   if(!['none','B','E','heat'].includes(value.scalarKind)||!['peak','fixed'].includes(value.scalarScale))throw Error('Invalid scalar reference');
   if(!['none','B','E','heat'].includes(value.profileKind)||!['u','v','normal'].includes(value.profileAxis))throw Error('Invalid field profile');
+  if(!['standard','refined'].includes(value.faradayResolution)||!['none','radius','height','tilt'].includes(value.faradaySweep))throw Error('Invalid Faraday experiment');
   return Object.fromEntries(Object.keys(def).map(k=>[k,value[k]]));
 }
 
@@ -3672,7 +3687,8 @@ function validateTeachingGallery(data){
   const v6=data.schema===TEACHING_V6_SCHEMA;
   const v7=data.schema===TEACHING_V7_SCHEMA;
   const v8=data.schema===TEACHING_V8_SCHEMA;
-  if(!legacy&&!v2&&!v3&&!v4&&!v5&&!v6&&!v7&&!v8&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
+  const v9=data.schema===TEACHING_V9_SCHEMA;
+  if(!legacy&&!v2&&!v3&&!v4&&!v5&&!v6&&!v7&&!v8&&!v9&&data.schema!==TEACHING_SCHEMA)throw Error('Unsupported gallery schema');
   if(!Array.isArray(data.steps)||data.steps.length<1||data.steps.length>TEACHING_LIMIT)throw Error('Gallery must have 1–64 steps');
   const ids=new Set();
   const steps=data.steps.map(step=>{
@@ -3691,7 +3707,7 @@ function validateTeachingGallery(data){
     const annotations=raw.map(a=>{teachingRecord(a,['layer','text'],'annotation');if(typeof a.layer!=='string'||!Object.hasOwn(TEACHING_ANCHORS,a.layer)||seen.has(a.layer))throw Error('Invalid or duplicate annotation component');seen.add(a.layer);return {layer:a.layer,text:teachingText(a.text,100,true)};});
     const fieldStudy=legacy?step.id==='magnetic':step.fieldStudy;
     if(typeof fieldStudy!=='boolean')throw Error('Invalid field study switch');
-    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical,v3?3:v4?4:v5?5:v6?6:v7?7:v8?8:9,step.id)};
+    return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical,v3?3:v4?4:v5?5:v6?6:v7?7:v8?8:v9?9:10,step.id)};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
@@ -4063,8 +4079,59 @@ function createPlasmaReference(winding,frame){
     }
     return {surface,contour,radius,y,nt,nr,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
   }
+  // A circular integration surface on an oriented plane. All positions and
+  // lengths here are scene units. u x v = n; default matches the legacy disk.
+  function diskFrame({radius=40,y=5,tilt=0,azimuth=0}={}){
+    if(![radius,y,tilt,azimuth].every(Number.isFinite)||radius<=0||radius>120||Math.abs(y)>120||tilt<0||tilt>180||azimuth<0||azimuth>360)throw Error('Invalid oriented Faraday disk');
+    const a=azimuth*Math.PI/180,t=tilt*Math.PI/180,u=[Math.cos(a),0,Math.sin(a)],n=[-Math.sin(a)*Math.sin(t),Math.cos(t),Math.cos(a)*Math.sin(t)],v=cross(n,u);
+    return {radius,y,tilt,azimuth,center:[0,y,0],u,v,n};
+  }
+  // Distance from a finite chord to the entire filled, closed disk.
+  // Squared distance to a convex set is convex along a chord. Ternary
+  // bracketing locates its minimum, with a conservative lower bound from
+  // the 1-Lipschitz property of distance and the remaining chord interval.
+  function diskClearance(segments,disk){
+    if(!segments.length)throw Error('Empty prescribed current path');
+    let clearance=Infinity,lower=Infinity;
+    for(const s of segments){
+      const p=sub(s.a,disk.center),x=dot(p,disk.u),y=dot(p,disk.v),z=dot(p,disk.n);
+      const dx=dot(s.d,disk.u),dy=dot(s.d,disk.v),dz=dot(s.d,disk.n);
+      const distance=t=>Math.hypot(z+dz*t,Math.max(0,Math.hypot(x+dx*t,y+dy*t)-disk.radius));
+      let l=0,r=1;
+      for(let k=0;k<48;k++){
+        const a=l+(r-l)/3,b=r-(r-l)/3;
+        if(distance(a)<=distance(b))r=b;else l=a;
+      }
+      const mid=distance((l+r)/2),best=Math.min(mid,distance(0),distance(1));
+      // Allow a small floating-point margin as well as the bracket error.
+      const bound=Math.max(0,Math.min(best,mid-Math.sqrt(s.len2)*(r-l)/2)-1e-8);
+      clearance=Math.min(clearance,best);lower=Math.min(lower,bound);
+    }
+    return {clearance,clearanceLower:lower};
+  }
+  function orientedFaradayIntegrals(segments,{radius=40,y=5,tilt=0,azimuth=0,nt=64,nr=16,exclude=winding.tube+1.5}={}){
+    if(!Number.isInteger(nt)||nt<8||nt>512||!Number.isInteger(nr)||nr<4||nr>128||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid oriented quadrature');
+    const disk=diskFrame({radius,y,tilt,azimuth}),distance=diskClearance(segments,disk);
+    const base={...disk,...distance,nt,nr,exclude};
+    const invalid=reason=>({...base,valid:false,reason,surface:null,contour:null,relativeGap:null});
+    if(distance.clearanceLower<=exclude)return invalid('disk-clearance');
+    const dtheta=tau/nt,dr=radius/nr;
+    let surface=0,contour=0;
+    for(let j=0;j<nt;j++){
+      const t=(j+.5)*dtheta,c=Math.cos(t),s=Math.sin(t),radial=add(mul(disk.u,c),mul(disk.v,s)),tangent=add(mul(disk.u,-s),mul(disk.v,c));
+      const a=geometry(add(disk.center,mul(radial,radius)),segments,exclude);
+      if(!a)return invalid('contour-sample');
+      contour+=dot(a.A,tangent)*radius*dtheta;
+      for(let i=0;i<nr;i++){
+        const r=(i+.5)*dr,b=geometry(add(disk.center,mul(radial,r)),segments,exclude);
+        if(!b)return invalid('surface-sample');
+        surface+=dot(b.B,disk.n)*r*dr*dtheta;
+      }
+    }
+    return {...base,valid:true,reason:null,surface,contour,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
+  }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
-    if(!disk)return null;
+    if(!disk||disk.valid===false)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
     return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
@@ -4251,7 +4318,7 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end
 
@@ -4559,9 +4626,30 @@ function gpuReadbackCanvas(frame){
 // model remains the prescribed-current reference, not the legacy guide shader.
 const WORLD_FIELD_MAX_VERTICES=8192,WORLD_CONTEXT_MAX_VERTICES=1024,WORLD_RENDER_MAX_VERTICES=WORLD_FIELD_MAX_VERTICES+WORLD_CONTEXT_MAX_VERTICES;
 const WORLD_FARADAY_DISK=Object.freeze({radius:40,y:5});
+const FARADAY_SWEEP_VALUES=Object.freeze({radius:Object.freeze([10,20,30,40,50,60,70,80,90,100,110]),height:Object.freeze([-60,-45,-30,-15,0,15,30,45,60]),tilt:Object.freeze([0,30,60,90,120,150,180])});
+function faradayOptions(p){
+  return {radius:p.faradayRadius,y:p.faradayY,tilt:p.faradayTilt,azimuth:p.faradayAzimuth,nt:p.faradayResolution==='refined'?128:64,nr:p.faradayResolution==='refined'?32:16};
+}
+function faradayStudyKey(p){return JSON.stringify(faradayOptions(p));}
+function faradaySweepKey(p){
+  const q=faradayOptions(p),axis=p.faradaySweep;
+  delete q.nt;delete q.nr;delete q[axis==='height'?'y':axis];
+  return JSON.stringify([axis,q]);
+}
+function buildFaradaySweep(p,segments){
+  const axis=p.faradaySweep,values=FARADAY_SWEEP_VALUES[axis];if(!values)throw Error('Invalid Faraday sweep');
+  const key=axis==='radius'?'radius':axis==='height'?'y':'tilt',options={...faradayOptions(p),nt:64,nr:16};
+  return {axis,rows:values.map(t=>({t,disk:PlasmaReference.orientedFaradayIntegrals(segments,{...options,[key]:t})}))};
+}
+function faradaySweepCSV(p,data){
+  const R=PlasmaReference,header='parameter,coordinate_scene_or_deg,radius_mm,height_mm,tilt_deg,azimuth_deg,drive,phase_deg,polarity,valid,exclusion,clearance_mm,flux_Wb,minus_flux_rate_V,emf_V,relative_gap,nt,nr';
+  return [header,...data.rows.map(({t,disk:d})=>{const q=R.inductionAt(d,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode);
+    return [data.axis,t,d.radius*p.scale,d.y*p.scale,d.tilt,d.azimuth,p.mode,p.phase,p.polarity,+d.valid,d.reason??'',d.clearanceLower*p.scale,q?.flux??'',q?.minusFluxRate??'',q?.emf??'',q?.relativeGap??'',d.nt,d.nr].join(',');
+  })].join('\r\n')+'\r\n';
+}
 function worldFieldKey(p,gridKey){
   const profile=p.profileGuide&&p.profileKind!=='none'?surveyProfileKey(p):null;
-  return JSON.stringify([gridKey,p.B,p.E,p.trace,p.phase,p.polarity,p.mode,p.vectors,p.opacity,p.alphaB,p.alphaE,p.alphatrace,p.worldSection,p.worldProbe,p.worldFaraday,p.worldProbe?p.probeU:null,p.worldProbe?p.probeV:null,profile]);
+  return JSON.stringify([gridKey,p.B,p.E,p.trace,p.phase,p.polarity,p.mode,p.vectors,p.opacity,p.alphaB,p.alphaE,p.alphatrace,p.worldSection,p.worldProbe,p.worldFaraday,p.worldProbe?p.probeU:null,p.worldProbe?p.probeV:null,profile,p.worldFaraday?faradayStudyKey(p):null]);
 }
 function buildReferenceWorldVertices(p,grid,paths=[]){
   const R=PlasmaReference,rows=[],counts={B:0,E:0,trace:0},gain=R.drive(p.phase*Math.PI/180,p.polarity,p.mode);
@@ -4605,8 +4693,8 @@ function buildReferenceWorldVertices(p,grid,paths=[]){
 // integration. The frame describes the actual sampled section, not a wall.
 function buildReferenceWorldContext(p,grid,disk=null,profile=null){
   const R=PlasmaReference,rows=[],counts={section:0,probe:0,disk:0,normal:0,circulation:0,transect:0};
-  let marker='hidden',emfSign=0;
-  if(!p.enabled||!p.worldFields)return {vertices:new Float32Array(),counts,marker,emfSign};
+  let marker='hidden',emfSign=0,diskStatus='hidden';
+  if(!p.enabled||!p.worldFields)return {vertices:new Float32Array(),counts,marker,emfSign,diskStatus};
   const tint={section:[.35,.65,.85,.53],probe:[.2,2.3,.65,1],disk:[1.4,.7,2.3,.85],normal:[.65,1.35,1.7,.95],circulation:[2.8,1.15,.12,1]};
   const line=(a,b,k,c=tint[k])=>{
     if(rows.length/7+2>WORLD_CONTEXT_MAX_VERTICES||![...a,...b,...c].every(Number.isFinite))return;
@@ -4654,21 +4742,24 @@ function buildReferenceWorldContext(p,grid,disk=null,profile=null){
     }
   }
   if(p.worldFaraday&&disk){
-    const {radius:r,y}=disk,ring=t=>[r*Math.cos(t),y,-r*Math.sin(t)],tangent=t=>[-Math.sin(t),0,-Math.cos(t)];
+    // Backward-compatible legacy quadrature objects have the default +y frame.
+    const frame=disk.center?disk:R.diskFrame({radius:disk.radius,y:disk.y}),r=frame.radius,o=frame.center;
+    diskStatus=disk.valid===false?'excluded':'valid';
+    if(diskStatus==='excluded')tint.disk=[2.8,.18,.12,.95];
+    const radial=t=>R.add(R.mul(frame.u,Math.cos(t)),R.mul(frame.v,Math.sin(t)));
+    const ring=t=>R.add(o,R.mul(radial(t),r)),tangent=t=>R.add(R.mul(frame.u,-Math.sin(t)),R.mul(frame.v,Math.cos(t)));
     for(let i=0;i<64;i++)line(ring(2*Math.PI*i/64),ring(2*Math.PI*(i+1)/64),'disk');
-    // Four diameter endpoints and explicit +y normal. The contour is oriented
-    // consistently with the independent B-surface / A-line quadrature.
     line(ring(0),ring(Math.PI),'disk');line(ring(Math.PI/2),ring(3*Math.PI/2),'disk');
-    const o=[0,y,0];arrow(o,[0,y+24,0],'normal',[1,0,0]);
-    const ref=ring(0);arrow(R.sub(ref,R.mul(tangent(0),6)),R.add(ref,R.mul(tangent(0),6)),'disk',[1,0,0]);
+    arrow(o,R.add(o,R.mul(frame.n,24)),'normal',frame.u);
+    const ref=ring(0);arrow(R.sub(ref,R.mul(tangent(0),6)),R.add(ref,R.mul(tangent(0),6)),'disk',frame.u);
     const q=R.inductionAt(disk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode);
-    emfSign=Math.abs(q.emf)>1e-12?Math.sign(q.emf):0;
+    emfSign=q&&Math.abs(q.emf)>1e-12?Math.sign(q.emf):0;
     if(emfSign)for(const t of [Math.PI/2,Math.PI,3*Math.PI/2]){
-      const pos=ring(t),dir=R.mul(tangent(t),emfSign),wing=[Math.cos(t),0,-Math.sin(t)];
-      arrow(R.sub(pos,R.mul(dir,7)),R.add(pos,R.mul(dir,7)),'circulation',wing);
+      const pos=ring(t),dir=R.mul(tangent(t),emfSign);
+      arrow(R.sub(pos,R.mul(dir,7)),R.add(pos,R.mul(dir,7)),'circulation',radial(t));
     }
   }
-  return {vertices:new Float32Array(rows),counts,marker,emfSign};
+  return {vertices:new Float32Array(rows),counts,marker,emfSign,diskStatus};
 }
 function referenceSectionCamera(p,orbit){
   return teachingPose(p.plane==='horizontal'?[0,1.34,orbit[2],p.offset]:[-p.angle*Math.PI/180,0,orbit[2],0]);
@@ -4874,7 +4965,7 @@ class ChamberRenderer3D {
     this.width=0; this.height=0; this.sampleCount=1; this.capacity=0;
     this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;this.impactsClearPending=false;
     this.camera={orbit:307}; this.passStats={};
-    this.worldReferenceStats={B:0,E:0,trace:0,section:0,probe:0,disk:0,normal:0,circulation:0,transect:0,marker:'hidden',emfSign:0,uploads:0};this.worldReferenceKey=null;this.worldReferenceBuffer=null;
+    this.worldReferenceStats={B:0,E:0,trace:0,section:0,probe:0,disk:0,normal:0,circulation:0,transect:0,marker:'hidden',emfSign:0,diskStatus:'hidden',uploads:0};this.worldReferenceKey=null;this.worldReferenceBuffer=null;
     this.scalarSectionKey=null;this.scalarSectionStyleKey=null;this.scalarSectionBuffer=null;this.scalarStyleBuffer=null;this.scalarSectionStats={tiles:0,excluded:0,vertices:0,uploads:0,styleUploads:0,active:false};
   }
   retire(resources) {
@@ -5193,17 +5284,17 @@ class ChamberRenderer3D {
   }
   prepareWorldReference(){
     const p=teachingPresentation?.physical,stats=this.worldReferenceStats;
-    if(!p?.enabled||!p.worldFields||!(p.B||p.E||p.trace||p.worldSection||p.worldProbe||p.worldFaraday||p.profileGuide&&p.profileKind!=='none')){Object.assign(stats,{B:0,E:0,trace:0,section:0,probe:0,disk:0,normal:0,circulation:0,transect:0,marker:'hidden',emfSign:0});this.worldReferenceKey=null;return 0;}
+    if(!p?.enabled||!p.worldFields||!(p.B||p.E||p.trace||p.worldSection||p.worldProbe||p.worldFaraday||p.profileGuide&&p.profileKind!=='none')){Object.assign(stats,{B:0,E:0,trace:0,section:0,probe:0,disk:0,normal:0,circulation:0,transect:0,marker:'hidden',emfSign:0,diskStatus:'hidden'});this.worldReferenceKey=null;return 0;}
     const grid=referenceSamples(p),key=worldFieldKey(p,grid.key);
     if(this.worldReferenceKey!==key){
       let paths=[];if(p.trace){referencePaths(grid,p);paths=referenceTrace.worldPaths;}
-      const data=buildReferenceWorldVertices(p,grid,paths),context=buildReferenceWorldContext(p,grid,p.worldFaraday?referenceFaradayDisk():null,p.profileGuide&&p.profileKind!=='none'?referenceSurveyProfile(p):null);
+      const data=buildReferenceWorldVertices(p,grid,paths),context=buildReferenceWorldContext(p,grid,p.worldFaraday?referenceFaradayDisk(p):null,p.profileGuide&&p.profileKind!=='none'?referenceSurveyProfile(p):null);
       const vertices=new Float32Array(data.vertices.length+context.vertices.length);vertices.set(data.vertices);vertices.set(context.vertices,data.vertices.length);
       if(vertices.length){
         if(!this.worldReferenceBuffer)this.worldReferenceBuffer=PlasmaProfile.allocate(this.device,'buffer',{label:'bounded calculated teaching field vertices',size:WORLD_RENDER_MAX_VERTICES*28,usage:GPUBufferUsage.VERTEX|GPUBufferUsage.COPY_DST});
         this.device.queue.writeBuffer(this.worldReferenceBuffer,0,vertices);stats.uploads++;
       }
-      Object.assign(stats,data.counts,context.counts,{marker:context.marker,emfSign:context.emfSign});this.worldReferenceKey=key;
+      Object.assign(stats,data.counts,context.counts,{marker:context.marker,emfSign:context.emfSign,diskStatus:context.diskStatus});this.worldReferenceKey=key;
     }
     return stats.B+stats.E+stats.trace+stats.section+stats.probe+stats.disk+stats.normal+stats.circulation+stats.transect;
   }
@@ -7500,12 +7591,13 @@ function initTeachingUI(){
 }
 // plasma-reference-ui:start
 // Presentation-only CPU Canvas instrumentation; never writes sim, GPU state or process config.
-const PHYSICAL_RANGE_LABELS={scalarOpacity:'3D sample opacity',scalarBExp:'log₁₀ full scale (T)',scalarEExp:'log₁₀ full scale (V/m)',scalarHeatExp:'log₁₀ full scale (eV/s per electron)',worldWidth:'3D line width (render px)',energyH:'Manual heating (eV/τ per electron)',energyK:'Idealized rate scale κ',energyLoss:'Paired loss ℓ (per τ)',energyCooling:'Thermal cooling γ (per τ)',energySeed:'Initial charged seed',energyTe0:'Initial electron temperature (eV)',energyTime:'Energy-model time τ',popSeed:'Initial charged seed',slabTheta:'Diffusion time θ',slabWidth:'Illustrative slab width (mm)',slabD:'Illustrative Dₐ (m²/s)',sheathTe:'Electron temperature (eV)',sheathLogN:'log₁₀ edge density (m⁻³)',sheathM:'Entry Mach number',sheathEdge:'Edge field (normalized)',phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
+const PHYSICAL_RANGE_LABELS={faradayRadius:'Disk radius (scene units)',faradayY:'Disk centre y (scene units)',faradayTilt:'Normal tilt from +y (deg)',faradayAzimuth:'Normal azimuth (deg)',scalarOpacity:'3D sample opacity',scalarBExp:'log₁₀ full scale (T)',scalarEExp:'log₁₀ full scale (V/m)',scalarHeatExp:'log₁₀ full scale (eV/s per electron)',worldWidth:'3D line width (render px)',energyH:'Manual heating (eV/τ per electron)',energyK:'Idealized rate scale κ',energyLoss:'Paired loss ℓ (per τ)',energyCooling:'Thermal cooling γ (per τ)',energySeed:'Initial charged seed',energyTe0:'Initial electron temperature (eV)',energyTime:'Energy-model time τ',popSeed:'Initial charged seed',slabTheta:'Diffusion time θ',slabWidth:'Illustrative slab width (mm)',slabD:'Illustrative Dₐ (m²/s)',sheathTe:'Electron temperature (eV)',sheathLogN:'log₁₀ edge density (m⁻³)',sheathM:'Entry Mach number',sheathEdge:'Edge field (normalized)',phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
 const referenceInputs=new Map(),referenceValues=new Map();
 let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceSlab=null,referenceEnergy=null,referenceEnergyDrawKey=null,referenceEnergyBuilds=0,referenceTimer=null;
 let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
 const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
-let referenceSegments=null,referenceDisk=null,referenceFaradayBuilds=0,referencePhaseCurves=null,referenceScalarDrawKey=null;
+let referenceSegments=null,referenceDisk=null,referenceDiskKey=null,referenceFaradayBuilds=0,referencePhaseCurves=null,referenceScalarDrawKey=null;
+let referenceDiskSweep=null,referenceDiskSweepBuilds=0,referenceDiskSweepDrawKey=null;
 let referenceSurvey=null,referenceAtlas=null,referenceSurveyBuilds=0,referenceAtlasBuilds=0,referenceSurveyDrawKey=null,referenceAtlasDrawKey=null;
 function referenceBasis(p){
   if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0],viewN:[0,-1,0]};
@@ -7621,23 +7713,43 @@ function referenceSyncInputs(p){
   for(const [k,e] of referenceValues){const v=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));if(e.textContent!==v)e.textContent=v;}
   teachEl('physicalRefPlay').disabled=p.mode!=='rf'||!(p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E')||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
-function referenceFaradayDisk(){
-  if(referenceFaradayBuilds===0){referenceSegments??=R.coil(96);referenceDisk=R.faradayIntegrals(referenceSegments,WORLD_FARADAY_DISK);referenceFaradayBuilds++;}
+function referenceFaradayDisk(p){
+  const key=faradayStudyKey(p);
+  if(referenceDiskKey!==key){referenceSegments??=R.coil(96);referenceDisk=R.orientedFaradayIntegrals(referenceSegments,faradayOptions(p));referenceDiskKey=key;referenceFaradayBuilds++;}
   return referenceDisk;
+}
+function referenceFaradaySweep(p){
+  const key=faradaySweepKey(p);
+  if(referenceDiskSweep?.key!==key){referenceSegments??=R.coil(96);referenceDiskSweep={key,data:buildFaradaySweep(p,referenceSegments)};referenceDiskSweepBuilds++;}
+  return referenceDiskSweep.data;
 }
 function referenceFaradayRender(p){
   const panel=teachEl('physicalRefFaraday');
   if(!p?.enabled||!(p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E'||p.worldFields&&p.worldFaraday)||!panel.open)return;
-  referenceFaradayDisk();
-  const q=R.inductionAt(referenceDisk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),fmt=n=>n.toExponential(4);
-  teachEl('physicalRefFaradayReadout').textContent=q?[
-    'Disk radius '+(40*p.scale).toFixed(1)+' mm · height '+(5*p.scale).toFixed(1)+' mm',
-    'I = '+fmt(q.I)+' A  ·  dI/dt = '+fmt(q.dI)+' A/s',
-    'Φ_B = '+fmt(q.flux)+' Wb',
-    '−dΦ_B/dt = '+fmt(q.minusFluxRate)+' V',
-    '∮ E_ind·dl = '+fmt(q.emf)+' V',
-    'Independent integral gap = '+(100*q.relativeGap).toFixed(5)+'% of larger amplitude (phase-independent)'
-  ].join('\n'):'Disk intersects the excluded conductor region; integral unavailable.';
+  const disk=referenceFaradayDisk(p),q=R.inductionAt(disk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),fmt=n=>n.toExponential(4);
+  const lines=[
+    'Radius '+(disk.radius*p.scale).toFixed(1)+' mm · centre y '+(disk.y*p.scale).toFixed(1)+' mm',
+    'Tilt '+disk.tilt+'° · azimuth '+disk.azimuth+'° · normal ('+disk.n.map(x=>x.toFixed(3)).join(', ')+')',
+    'Conservative disk clearance '+(disk.clearanceLower*p.scale).toFixed(3)+' mm · exclusion '+(disk.exclude*p.scale).toFixed(3)+' mm',
+    disk.nt+' × '+disk.nr+' surface / '+disk.nt+' contour'
+  ];
+  if(q)lines.push('I = '+fmt(q.I)+' A  ·  dI/dt = '+fmt(q.dI)+' A/s','Φ_B = '+fmt(q.flux)+' Wb','−dΦ_B/dt = '+fmt(q.minusFluxRate)+' V','∮ E_ind·dl = '+fmt(q.emf)+' V',
+    'Independent integral gap = '+(100*q.relativeGap).toFixed(5)+'% of larger amplitude (phase-independent)',
+    'Mean normal B = '+fmt(q.flux/(Math.PI*(disk.radius*p.scale*.001)**2))+' T',
+    ...(q.relativeGap>.01?['Large relative residual: refine quadrature; near-cancellation can magnify it.']:[]));
+  else lines.push('Excluded disk: '+disk.reason+' · no flux or induced circulation reported.');
+  teachEl('physicalRefFaradayReadout').textContent=lines.join('\n');
+  const sweep=p.faradaySweep!=='none';refShow('physicalRefFaradaySweepView',sweep);if(!sweep)return;
+  const data=referenceFaradaySweep(p),axis=data.axis,unit=axis==='tilt'?'deg':'mm',xscale=axis==='tilt'?1:p.scale,cursor=(axis==='radius'?p.faradayRadius:axis==='height'?p.faradayY:p.faradayTilt)*xscale;
+  const key=JSON.stringify([referenceDiskSweep.key,p.scale,p.phase,p.polarity,p.mode,cursor]);
+  if(key===referenceDiskSweepDrawKey)return;referenceDiskSweepDrawKey=key;
+  const rows=data.rows.map(r=>({x:r.t*xscale,disk:r.disk,q:R.inductionAt(r.disk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode)}));
+  const points=k=>rows.map(r=>[r.x,r.q?.[k]??null]),bounds=keys=>{const a=rows.flatMap(r=>r.q?keys.map(k=>Math.abs(r.q[k])):[]),m=Math.max(1e-30,...a)*1.08;return {ymin:-m,ymax:m};};
+  const opts={xmin:rows[0].x,xmax:rows.at(-1).x,cursor,axis:axis+' ('+unit+')'};
+  refPlot('physicalRefFluxSweep',[{color:'#8bd9ff',points:points('flux'),markers:true}],{...opts,...bounds(['flux']),ylabel:'Wb'});
+  refPlot('physicalRefEmfSweep',[{color:'#85e4cd',points:points('minusFluxRate'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('emf'),markers:true}],{...opts,...bounds(['minusFluxRate','emf']),ylabel:'V'});
+  const valid=rows.filter(r=>r.q),gap=valid.length?Math.max(...valid.map(r=>r.q.relativeGap)):null;
+  teachEl('physicalRefFaradaySweepReadout').textContent=[valid.length+'/'+rows.length+' valid disks · '+(rows.length-valid.length)+' excluded','Maximum relative integral gap '+(gap===null?'unavailable':(gap*100).toPrecision(4)+'%'),'Disk geometry builds '+referenceFaradayBuilds+' · sweep builds '+referenceDiskSweepBuilds+' · shared standard quadrature'].join('\n');
 }
 function referenceSignedLabel(value){
   return Math.abs(value)<1e-8?'zero now':(value>0?'+':'')+(100*value).toFixed(1)+'% peak';
@@ -7795,7 +7907,7 @@ function physicalReferenceRender(){
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E',scalar=p.scalarKind!=='none',survey=p.profileKind!=='none';
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase);
-  teachEl('physicalRefWorldStatus').textContent=p.worldFields?'3D geometry requested · requires WebGPU 3D; selected section, probe and fixed Faraday disk are independent.':'3D field layer: off';
+  teachEl('physicalRefWorldStatus').textContent=p.worldFields?'3D geometry requested · requires WebGPU 3D; selected section, probe and oriented Faraday disk are independent.':'3D field layer: off';
   const spatial=p.worldFields&&(p.worldSection||p.worldProbe||p.worldFaraday);
   refShow('physicalRefScalarView',scalar);refShow('physicalRefScalarControls',scalar||survey&&p.profileAtlas);
   if(!scalar&&survey&&p.profileAtlas){for(const [id,k] of [['physicalRefScalarB','B'],['physicalRefScalarE','E'],['physicalRefScalarHeat','heat']])refShow(id,p.scalarScale==='fixed'&&p.profileKind===k);}
@@ -7883,7 +7995,7 @@ function initPhysicalReferenceUI(){
   for(const [key,[min,max,step]] of Object.entries(PHYSICAL_NUMBERS)){
     if(key.startsWith('alpha'))continue;
     const l=document.createElement('label'),out=document.createElement('span'),input=document.createElement('input');l.className='physical-range';input.type='range';input.min=min;input.max=max;input.step=step;input.dataset.phys=key;input.setAttribute('aria-label',PHYSICAL_RANGE_LABELS[key]);l.append(PHYSICAL_RANGE_LABELS[key],out,input);referenceValues.set(key,out);
-    teachEl(['rate','loss','popTime','popSeed'].includes(key)?'physicalRefPopulationRanges':key==='energyTime'?'physicalRefEnergyTimeRange':key.startsWith('energy')?'physicalRefEnergyRanges':key==='worldWidth'?'physicalRefWorldRanges':key==='scalarOpacity'?'physicalRefScalarOpacity':key==='scalarBExp'?'physicalRefScalarB':key==='scalarEExp'?'physicalRefScalarE':key==='scalarHeatExp'?'physicalRefScalarHeat':key.startsWith('slab')?'physicalRefSlabRanges':key==='wallDrop'||key.startsWith('sheath')?'physicalRefSheathRanges':key==='phase'?'physicalRefPhaseRange':'physicalRefFieldRanges').append(l);
+    teachEl(['rate','loss','popTime','popSeed'].includes(key)?'physicalRefPopulationRanges':key==='energyTime'?'physicalRefEnergyTimeRange':key.startsWith('energy')?'physicalRefEnergyRanges':key==='worldWidth'?'physicalRefWorldRanges':key.startsWith('faraday')?'physicalRefFaradayRanges':key==='scalarOpacity'?'physicalRefScalarOpacity':key==='scalarBExp'?'physicalRefScalarB':key==='scalarEExp'?'physicalRefScalarE':key==='scalarHeatExp'?'physicalRefScalarHeat':key.startsWith('slab')?'physicalRefSlabRanges':key==='wallDrop'||key.startsWith('sheath')?'physicalRefSheathRanges':key==='phase'?'physicalRefPhaseRange':'physicalRefFieldRanges').append(l);
   }
   for(const e of teachEl('physicalRefContent').querySelectorAll('[data-phys]')){
     const k=e.dataset.phys;referenceInputs.set(k,e);
@@ -7932,6 +8044,26 @@ function initPhysicalReferenceUI(){
   teachEl('physicalRefAlignSection').onclick=()=>{const step=teachingPresentation;if(!step)return;teachingCancelCamera();step.orbit=referenceSectionCamera(step.physical,step.orbit);setDimension('3d');physicalReferenceRender();};
   teachEl('physicalRefEnergyToField').onclick=()=>{const p=teachingPresentation?.physical;if(!p?.energy)return;if(!(p.B||p.E||p.heat||p.trace)){p.heat=true;physicalReferenceRender();}teachEl('physicalRefFieldControls').scrollIntoView({block:'start',behavior:'auto'});};
   teachEl('physicalRefFieldToEnergy').onclick=()=>teachEl('physicalRefEnergyView').scrollIntoView({block:'start',behavior:'auto'});
+  teachEl('physicalRefFaradayReset').onclick=()=>{
+    const p=teachingPresentation?.physical;if(!p)return;
+    Object.assign(p,{faradayRadius:40,faradayY:5,faradayTilt:0,faradayAzimuth:0,faradayResolution:'standard'});physicalReferenceRender();
+  };
+  teachEl('physicalRefFaradayShow').onclick=()=>{
+    const p=teachingPresentation?.physical;if(!p)return;p.worldFields=true;p.worldFaraday=true;setDimension('3d');physicalReferenceRender();
+  };
+  for(const id of ['physicalRefFluxSweep','physicalRefEmfSweep'])teachEl(id).onclick=e=>{
+    const p=teachingPresentation?.physical;if(!p||p.faradaySweep==='none')return;
+    const c=teachEl(id),r=c.getBoundingClientRect(),x=(e.clientX-r.left)*c.width/r.width,y=(e.clientY-r.top)*c.height/r.height;
+    if(x<42||x>c.width-8||y<10||y>c.height-28)return;
+    const values=FARADAY_SWEEP_VALUES[p.faradaySweep],q=values[0]+(values.at(-1)-values[0])*(x-42)/(c.width-50);
+    const key=p.faradaySweep==='radius'?'faradayRadius':p.faradaySweep==='height'?'faradayY':'faradayTilt';
+    p[key]=values.reduce((a,b)=>Math.abs(b-q)<Math.abs(a-q)?b:a);physicalReferenceRender();
+  };
+  teachEl('physicalRefFaradayExport').onclick=()=>{
+    const p=teachingPresentation?.physical;if(!p||p.faradaySweep==='none')return;
+    const csv=faradaySweepCSV(p,referenceFaradaySweep(p)),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+    try{const a=document.createElement('a');a.href=url;a.download='plasma-faraday-experiment.csv';a.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  };
   teachEl('physicalRefFaraday').ontoggle=()=>{if(teachEl('physicalRefFaraday').open)referenceFaradayRender(teachingPresentation?.physical);};
   teachEl('physicalRefEnabled').onchange=e=>{if(teachingPresentation){teachingPresentation.physical.enabled=e.target.checked;physicalReferenceRender();}};
   teachEl('physicalRefPlay').onclick=()=>{

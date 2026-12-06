@@ -58,6 +58,8 @@ jobs:
             dist/extracted/plasma-reference-sheath-scaled.png
             dist/extracted/plasma-reference-energy.png
             dist/extracted/plasma-reference-energy-browser.json
+            dist/extracted/plasma-reference-survey.png
+            dist/extracted/plasma-reference-faraday-experiment.png
           if-no-files-found: error
           retention-days: 14
   software-diagnostics:

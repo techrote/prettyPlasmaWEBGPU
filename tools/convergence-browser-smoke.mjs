@@ -136,6 +136,19 @@ try{
   await run("physicalReferenceRender();true");
   fs.writeFileSync('plasma-reference-browser-masks.json',JSON.stringify({passed:allMasks.filter(Boolean).length,total:allMasks.length,renderer:'real Chromium Canvas fallback',faraday:integral},null,2)+'\n');
   console.log('PASS Faraday integral witness, 2048 real browser reference masks');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.getElementById('physicalRefFaraday').open=true;true");
+  const movedDisk=await run("(()=>{const p=teachingPresentation.physical;const set=(k,v)=>{const e=document.querySelector('[data-phys='+k+']');e.value=v;e.dispatchEvent(new Event('change'));};set('faradayRadius','30');set('faradayTilt','45');set('faradayAzimuth','30');set('faradaySweep','tilt');const first=referenceDiskSweepBuilds,builds=referenceFaradayBuilds;const valid=referenceDisk.valid;const a=R.inductionAt(referenceDisk,.001,Math.PI/2);p.phase=270;physicalReferenceRender();const b=R.inductionAt(referenceDisk,.001,3*Math.PI/2);return {valid,a,b,first,last:referenceDiskSweepBuilds,builds,after:referenceFaradayBuilds,rows:referenceDiskSweep.data.rows.length,readout:document.getElementById('physicalRefFaradayReadout').textContent};})()");
+  assert.ok(movedDisk.valid&&movedDisk.a.emf*movedDisk.b.emf<0);assert.equal(movedDisk.first,movedDisk.last);assert.equal(movedDisk.builds,movedDisk.after);assert.equal(movedDisk.rows,7);assert.match(movedDisk.readout,/Tilt 45°/);
+  const invalidDisk=await run("(()=>{const p=teachingPresentation.physical;p.faradaySweep='none';p.faradayRadius=110;p.faradayY=40;p.faradayTilt=0;physicalReferenceRender();return {valid:referenceDisk.valid,readout:document.getElementById('physicalRefFaradayReadout').textContent}})()");
+  assert.equal(invalidDisk.valid,false);assert.match(invalidDisk.readout,/Excluded disk/);
+  await run("document.getElementById('physicalRefFaradayReset').click();true");
+  assert.ok(await run("referenceDisk.valid&&teachingPresentation.physical.faradayRadius===40&&teachingPresentation.physical.faradayTilt===0"));
+  await run("(()=>{const p=teachingPresentation.physical;p.faradaySweep='height';physicalReferenceRender();return true;})()");
+  const diskCSV=await run("(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.getElementById('physicalRefFaradayExport').click();return (await blob.text()).trim().split('\\r\\n').length;}finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()");
+  assert.equal(diskCSV,10);await shot('plasma-reference-faraday-experiment.png');
+  await run("document.getElementById('physicalRefFaraday').open=false;true");
+  console.log('PASS oriented Faraday controls, independent cache, exclusion, reset and CSV');
+
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
   assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));
   await shot('plasma-reference-sheath.png');
@@ -232,7 +245,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/9');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/10');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));

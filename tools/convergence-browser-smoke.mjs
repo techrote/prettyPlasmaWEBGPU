@@ -191,6 +191,17 @@ try{
   const legend=await run("(()=>{const p=teachingPresentation.physical,c=document.getElementById('physicalRefScalar'),r=c.getBoundingClientRect(),u=p.probeU,v=p.probeV;c.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*.8,clientY:r.top+r.height*.9}));return p.probeU===u&&p.probeV===v})()");
   assert.ok(legend);
   console.log('PASS quantitative scalar view, fixed scale, logarithmic contrast, fit and noninteractive legend');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='flux-evolution'));true");
+  assert.ok(await run("!document.getElementById('physicalRefSurveyView').classList.contains('hidden')"));
+  const survey=await run("(()=>{const p=teachingPresentation.physical,a=referenceSurveyBuilds;const e=document.querySelector('[data-phys=profileAtlas]');e.checked=true;e.dispatchEvent(new Event('change'));const first=referenceAtlasBuilds;const c=document.getElementById('physicalRefAtlas'),r=c.getBoundingClientRect();c.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*30/570,clientY:r.top+r.height*40/426}));const selected=p.offset;p.phase=180;physicalReferenceRender();return {first,last:referenceAtlasBuilds,selected,profileBuilds:referenceSurveyBuilds-a,rows:referenceAtlas.data.sections.reduce((n,s)=>n+s.rows.length,0),readout:document.getElementById('physicalRefAtlasReadout').textContent};})()");
+  assert.equal(survey.rows,2223);assert.equal(survey.selected,-60);assert.equal(survey.first,survey.last);assert.equal(survey.profileBuilds,0);assert.match(survey.readout,/Nine sections/);
+  await run("document.getElementById('physicalRefAtlasFit').click();true");
+  assert.ok(await run("teachingPresentation.physical.scalarScale==='fixed'"));
+  const csv=await run("(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.getElementById('physicalRefSurveyExport').click();return (await blob.text()).trim().split('\\r\\n').length;}finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()");
+  assert.equal(csv,2249);
+  await shot('plasma-reference-survey.png');
+  console.log('PASS field transect, nine-section atlas, selection, fixed scale, cached geometry and CSV');
+
 
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
   assert.equal(await run("teachingGallery.steps.find(s=>s.id==='faraday').physical.phase"),125);
@@ -221,7 +232,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/8');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/9');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));

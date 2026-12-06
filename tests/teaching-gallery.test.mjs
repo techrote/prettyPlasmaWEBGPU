@@ -17,7 +17,7 @@ test('22 complete independent lesson snapshots and deterministic round trip',()=
   assert.equal(g.steps.find(s=>s.id==='magnetic').layers.volume,false);
 });
 test('schema rejects incomplete masks, unknown keys, duplicate IDs, executable/process data, bad poses and oversized galleries',()=>{
-  const mutations=[g=>delete g.steps[0].layers.coil,g=>g.steps[0].layers.coil=1,g=>g.steps[0].layers.fake=true,g=>g.steps[1].id=g.steps[0].id,g=>g.steps[0].icpPower=3000,g=>g.steps[0].orbit[2]=0,g=>g.steps[0].orbit[1]=2,g=>g.steps[0].look='untrusted',g=>g.steps[0].dimension='4d',g=>g.steps[0].title=' ',g=>g.steps[0].description='a'.repeat(1201),g=>g.steps=[],g=>g.steps=Array(65).fill(g.steps[0]),g=>g.schema='prettyplasma.gallery/9'];
+  const mutations=[g=>delete g.steps[0].layers.coil,g=>g.steps[0].layers.coil=1,g=>g.steps[0].layers.fake=true,g=>g.steps[1].id=g.steps[0].id,g=>g.steps[0].icpPower=3000,g=>g.steps[0].orbit[2]=0,g=>g.steps[0].orbit[1]=2,g=>g.steps[0].look='untrusted',g=>g.steps[0].dimension='4d',g=>g.steps[0].title=' ',g=>g.steps[0].description='a'.repeat(1201),g=>g.steps=[],g=>g.steps=Array(65).fill(g.steps[0]),g=>g.schema='prettyplasma.gallery/999'];
   for(const mutate of mutations){const g=gallery();mutate(g);assert.throws(()=>validate(g));}
 });
 test('presentation mask and camera are copies and cannot mutate saved step or lab orbit',()=>{
@@ -115,7 +115,7 @@ test('actual 2D renderer suppresses only the overlay draw during teaching and re
 
 // Version-2 lesson instrumentation: legacy migration, bounded annotations,
 // deterministic camera motion, reorder identity and winding-only field reference.
-test('v1 and v2 imports migrate to v8 with defaults; annotations round-trip and are detached',()=>{
+test('v1 and v2 imports migrate to v9 with defaults; annotations round-trip and are detached',()=>{
   const current=gallery(),legacy=structuredClone(current);legacy.schema='prettyplasma.gallery/1';
   for(const step of legacy.steps){delete step.annotations;delete step.fieldStudy;delete step.physical;}
   assert.deepEqual(validate(legacy),current);

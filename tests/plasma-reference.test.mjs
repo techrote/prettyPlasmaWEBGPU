@@ -206,11 +206,17 @@ test('sample scalar values match actual dimensional B, E and Drude heating over 
 });
 test('fixed colour scale is invariant across phase and section; zero, log, clipping and physical legend inverse are finite',()=>{
   const r=run("(()=>{const p={...physicalReferenceDefault(''),scalarKind:'B',scalarScale:'fixed',scalarBExp:-4},a=scalarReferenceSpec(p,{max:{B:1,A:1}}),b=scalarReferenceSpec({...p,phase:90,scale:2},{max:{B:.5,A:2}});let err=0,last=-1;for(let i=0;i<=100;i++){const t=i/100,x=scalarContrast(t,true);if(x<last)throw Error('nonmonotonic');last=x;err=Math.max(err,Math.abs(scalarInverseContrast(x,true)-t));}return {a,b,err,zero:scalarContrast(0,true),clip:scalarContrast(5,true),palette:scalarPalette(1)};})()");
-  assert.equal(r.a.full,1e-4);assert.equal(r.b.full,r.a.full);assert.equal(r.b.gain,0);assert.equal(r.zero,0);assert.equal(r.clip,1);assert.ok(r.err<1e-12);assert.ok(r.palette.every(Number.isFinite));
+  assert.ok(Math.abs(r.a.full/1e-4-1)<1e-14);assert.equal(r.b.full,r.a.full);assert.equal(r.b.gain,0);assert.equal(r.zero,0);assert.equal(r.clip,1);assert.ok(r.err<1e-12);assert.ok(r.palette.every(Number.isFinite));
 });
 test('scalar tile geometry omits excluded samples, stops at plane bounds and preserves both magnitudes',()=>{
   const r=JSON.parse(run("JSON.stringify((()=>{const grid={b:{u:[1,0,0],v:[0,0,1]},samples:[{u:135,v:90,point:[135,25,90],g:{},projected:{B:{magnitude:.25},E:{magnitude:.75}}},{u:0,v:0,point:[0,25,0],g:null}]},a=buildScalarSection(grid),p={...physicalReferenceDefault(''),probeU:0,probeV:0,scalarKind:'B'},q=scalarReferenceSummary(p,grid,{index:0,gain:8,full:1});return {tiles:a.tiles,excluded:a.excluded,rows:Array.from(a.vertices),q};})())"));
   assert.equal(r.tiles,1);assert.equal(r.excluded,1);assert.equal(r.rows.length,30);
   for(let i=0;i<r.rows.length;i+=5){assert.ok(r.rows[i]<=135&&r.rows[i+2]<=90);assert.equal(r.rows[i+1],25);assert.equal(r.rows[i+3],.25);assert.equal(r.rows[i+4],.75);}
   assert.equal(r.q.valid,1);assert.equal(r.q.saturated,1);assert.equal(r.q.probe,null);assert.equal(r.q.min,2);
+});
+
+test('fit scale rounds upward in bounded quarter decades and explicitly handles zero/out-of-domain peak',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const p=physicalReferenceDefault('');return [fitScalarScale(p,{kind:'E',peak:10.4787805}),fitScalarScale(p,{kind:'B',peak:1e-4}),fitScalarScale(p,{kind:'heat',peak:0}),fitScalarScale(p,{kind:'E',peak:1e4})]})())"));
+  assert.equal(r[0].key,'scalarEExp');assert.equal(r[0].exp,1.25);assert.ok(r[0].full>10.4787805&&!r[0].limited);
+  assert.equal(r[1].exp,-4);assert.equal(r[2],null);assert.equal(r[3].exp,3);assert.equal(r[3].limited,true);
 });

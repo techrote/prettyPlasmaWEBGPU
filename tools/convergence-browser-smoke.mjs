@@ -186,7 +186,11 @@ try{
   assert.ok(await run("!document.getElementById('physicalRefScalarView').classList.contains('hidden')"));
   await run("(()=>{const e=document.querySelector('[data-phys=scalarScale]');e.value='fixed';e.dispatchEvent(new Event('change'));const l=document.querySelector('[data-phys=scalarLog]');l.checked=true;l.dispatchEvent(new Event('change'));return true;})()");
   assert.ok(await run("document.getElementById('physicalRefScalarTitle').textContent.includes('fixed full scale')&&document.getElementById('physicalRefScalarReadout').textContent.includes('above scale')"));
-  console.log('PASS quantitative scalar view, fixed scale and logarithmic contrast');
+  await run("document.getElementById('physicalRefScalarFit').click();true");
+  assert.ok(await run("teachingPresentation.physical.scalarScale==='fixed'&&document.getElementById('physicalRefScalarFitStatus').textContent.includes('rounded up')"));
+  const legend=await run("(()=>{const p=teachingPresentation.physical,c=document.getElementById('physicalRefScalar'),r=c.getBoundingClientRect(),u=p.probeU,v=p.probeV;c.dispatchEvent(new MouseEvent('click',{clientX:r.left+r.width*.8,clientY:r.top+r.height*.9}));return p.probeU===u&&p.probeV===v})()");
+  assert.ok(legend);
+  console.log('PASS quantitative scalar view, fixed scale, logarithmic contrast, fit and noninteractive legend');
 
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
   assert.equal(await run("teachingGallery.steps.find(s=>s.id==='faraday').physical.phase"),125);

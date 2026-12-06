@@ -401,7 +401,7 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
           <label>Units <select data-phys="units"><option value="SI">SI reference</option><option value="relative">Relative</option></select></label>
         </div>
         <div id="physicalRefPhaseRange"></div>
-        <details id="physicalRefScalarControls"><summary>Magnitude-map scale and opacity</summary><label>Full scale <select data-phys="scalarScale"><option value="peak">Section reference peak</option><option value="fixed">Fixed physical value</option></select></label><label><input type="checkbox" data-phys="scalarLog"> Logarithmic contrast (zero retained)</label><div id="physicalRefScalarOpacity"></div><div id="physicalRefScalarB"></div><div id="physicalRefScalarE"></div><div id="physicalRefScalarHeat"></div></details>
+        <details id="physicalRefScalarControls"><summary>Magnitude-map scale and opacity</summary><label>Full scale <select data-phys="scalarScale"><option value="peak">Section reference peak</option><option value="fixed">Fixed physical value</option></select></label><label><input type="checkbox" data-phys="scalarLog"> Logarithmic contrast (zero retained)</label><div id="physicalRefScalarOpacity"></div><div id="physicalRefScalarB"></div><div id="physicalRefScalarE"></div><div id="physicalRefScalarHeat"></div><button type="button" id="physicalRefScalarFit">Fit fixed scale to section peak</button><p id="physicalRefScalarFitStatus" role="status"></p></details>
         <label><input type="checkbox" data-phys="worldFields"> Calculated field geometry in 3D chamber</label>
         <details><summary>3D teaching instruments</summary>
           <label><input type="checkbox" data-phys="worldSection"> Selected section frame and axes</label>
@@ -4659,6 +4659,13 @@ function scalarReferenceSpec(p,grid){
   const gain=q.amplitude<1e-12?0:q.peak*q.amplitude,full=p.scalarScale==='fixed'?10**q.exponent:q.peak;
   return {...q,kind,gain,full,ratio:full>0?gain/full:0,log:p.scalarLog,alpha:p.scalarOpacity};
 }
+function fitScalarScale(p,spec){
+  if(!spec||!(spec.peak>0)||!Number.isFinite(spec.peak))return null;
+  const key=spec.kind==='B'?'scalarBExp':spec.kind==='E'?'scalarEExp':'scalarHeatExp';
+  const [lo,hi,step]=PHYSICAL_NUMBERS[key],exp=Math.max(lo,Math.min(hi,Math.ceil((Math.log10(spec.peak)-lo)/step-1e-10)*step+lo));
+  const full=10**exp;
+  return {key,exp,full,limited:full<spec.peak*(1-1e-10)};
+}
 function scalarSampleValue(s,spec){
   if(!s?.g)return null;
   const f=spec.index===0?s.projected.B.magnitude:s.projected.E.magnitude;
@@ -7504,7 +7511,7 @@ function referenceFaradayDisk(){
 }
 function referenceFaradayRender(p){
   const panel=teachEl('physicalRefFaraday');
-  if(!p?.enabled||!(p.B||p.E||p.trace||p.worldFields&&p.worldFaraday)||!panel.open)return;
+  if(!p?.enabled||!(p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.worldFields&&p.worldFaraday)||!panel.open)return;
   referenceFaradayDisk();
   const q=R.inductionAt(referenceDisk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),fmt=n=>n.toExponential(4);
   teachEl('physicalRefFaradayReadout').textContent=q?[
@@ -7697,12 +7704,21 @@ function initPhysicalReferenceUI(){
       const p=teachingPresentation?.physical;if(!p)return;
       const value=e.type==='checkbox'?e.checked:Object.hasOwn(PHYSICAL_NUMBERS,k)||k==='polarity'?Number(e.value):e.value;
       p[k]=value;
+      if(k.startsWith('scalar')||['plane','angle','offset','scale','collision'].includes(k))teachEl('physicalRefScalarFitStatus').textContent='';
       if(k==='mode'||k==='phase')referenceStop();
       physicalReferenceRender();
     };
     if(e.type==='range'&&(['phase','popTime','vectors','opacity','slabTheta','energyTime','worldWidth','scalarOpacity','scalarBExp','scalarEExp','scalarHeatExp'].includes(k)||k.startsWith('alpha')))e.oninput=change;
     else e.onchange=change;
   }
+  teachEl('physicalRefScalarFit').onclick=()=>{
+    const p=teachingPresentation?.physical;if(!p||p.scalarKind==='none')return;
+    const fit=fitScalarScale(p,scalarReferenceSpec(p,referenceSamples(p)));
+    if(!fit){teachEl('physicalRefScalarFitStatus').textContent='No nonzero reference peak to fit.';return;}
+    p[fit.key]=fit.exp;p.scalarScale='fixed';
+    physicalReferenceRender();
+    teachEl('physicalRefScalarFitStatus').textContent=fit.limited?'Fixed scale fitted to maximum allowed value; some samples may saturate.':'Fixed full scale rounded up to the next quarter decade: '+fit.full.toExponential(3);
+  };
   teachEl('physicalRefAlignSection').onclick=()=>{const step=teachingPresentation;if(!step)return;teachingCancelCamera();step.orbit=referenceSectionCamera(step.physical,step.orbit);setDimension('3d');physicalReferenceRender();};
   teachEl('physicalRefEnergyToField').onclick=()=>{const p=teachingPresentation?.physical;if(!p?.energy)return;if(!(p.B||p.E||p.heat||p.trace)){p.heat=true;physicalReferenceRender();}teachEl('physicalRefFieldControls').scrollIntoView({block:'start',behavior:'auto'});};
   teachEl('physicalRefFieldToEnergy').onclick=()=>teachEl('physicalRefEnergyView').scrollIntoView({block:'start',behavior:'auto'});
@@ -7720,8 +7736,8 @@ function initPhysicalReferenceUI(){
   for(const id of ['physicalRefB','physicalRefE','physicalRefHeat','physicalRefScalar']){
     const canvas=teachEl(id);canvas.onclick=e=>{
       const p=teachingPresentation?.physical;if(!p)return;const r=canvas.getBoundingClientRect();
-      p.probeU=Math.max(-135,Math.min(135,15*Math.round(((e.clientX-r.left)*320/r.width-160)/1.03/15)));
       const v=(e.clientY-r.top)*canvas.height/r.height;if(id==='physicalRefScalar'&&v>202)return;
+      p.probeU=Math.max(-135,Math.min(135,15*Math.round(((e.clientX-r.left)*320/r.width-160)/1.03/15)));
       p.probeV=Math.max(-90,Math.min(90,15*Math.round((106-v)/1.03/15)));physicalReferenceRender();
     };
   }

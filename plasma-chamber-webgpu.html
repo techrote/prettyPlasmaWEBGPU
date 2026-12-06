@@ -274,6 +274,7 @@ body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:bl
 #physicalRefScalarView canvas { max-width:460px; }
 #physicalRefGaussView canvas { max-width:480px; }
 #physicalRefGaussView details { margin:4px 0; }
+@media (min-width:1280px) { body.mode-teaching.teaching-present #physicalRefGaussResults { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:8px; align-items:start; } }
 #physicalRefSurveyView canvas { max-width:570px; }
 #physicalRefSurveyView button { margin:4px 0; }
 #physicalRefSurveyView select { min-width:0; }
@@ -448,14 +449,14 @@ body.mode-teaching.teaching-present #teachingPresenter { position:absolute; disp
         <section id="physicalRefGaussView" class="physical-view hidden">
           <h4>Gauss's law for magnetism · closed-box experiment</h4>
           <p>Six outward-oriented faces sample the prescribed-current B field. Each face is independently cross-checked against a vector-potential contour integral. Net magnetic flux through a closed surface should vanish, including when currents are enclosed.</p>
-          <details open><summary>Box position, dimensions and resolution</summary>
+          <details><summary>Box position, dimensions and resolution</summary>
             <div id="physicalRefGaussRanges"></div>
             <label>Samples per face edge <select data-phys="gaussResolution"><option value="16">16 (1,536 surface samples)</option><option value="32">32 (6,144 surface samples)</option><option value="64">64 (24,576 surface samples)</option></select></label>
             <label><input type="checkbox" data-phys="gaussWorld"> Show boundary and face flux arrows in 3D</label>
             <div class="teaching-actions"><button type="button" id="physicalRefGaussShow">Show in 3D</button><button type="button" id="physicalRefGaussReset">Reset box</button></div>
           </details>
-          <canvas id="physicalRefGaussFaces" width="480" height="196" aria-label="Signed outward magnetic flux and vector potential circulation on six box faces"></canvas>
-          <output id="physicalRefGaussReadout"></output>
+          <div id="physicalRefGaussResults"><canvas id="physicalRefGaussFaces" width="480" height="196" aria-label="Signed outward magnetic flux and vector potential circulation on six box faces"></canvas>
+          <output id="physicalRefGaussReadout"></output></div>
           <label><input type="checkbox" data-phys="gaussConvergence"> Compare three quadrature resolutions</label>
           <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout"></output></div>
           <button type="button" id="physicalRefGaussExport">Export six-face flux experiment CSV</button>
@@ -4230,8 +4231,10 @@ function createPlasmaReference(winding,frame){
     if(!box?.valid)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale*d.I;
-    return {faces:box.faces.map(x=>({id:x.id,flux:f*x.flux,contour:f*x.contour,area:x.area*scale*scale,meanNormalB:f*x.flux/(x.area*scale*scale)})),
-      net:f*box.net,netContour:f*box.netContour,unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
+    // Canonical physical zero, not a signed IEEE -0 from a negative face.
+    const physical=x=>f===0?0:f*x;
+    return {faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
+      net:physical(box.net),netContour:physical(box.netContour),unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
   }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
     if(!disk||disk.valid===false)return null;

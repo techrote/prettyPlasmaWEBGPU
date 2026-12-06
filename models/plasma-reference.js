@@ -217,8 +217,10 @@ function createPlasmaReference(winding,frame){
     if(!box?.valid)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale*d.I;
-    return {faces:box.faces.map(x=>({id:x.id,flux:f*x.flux,contour:f*x.contour,area:x.area*scale*scale,meanNormalB:f*x.flux/(x.area*scale*scale)})),
-      net:f*box.net,netContour:f*box.netContour,unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
+    // Canonical physical zero, not a signed IEEE -0 from a negative face.
+    const physical=x=>f===0?0:f*x;
+    return {faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
+      net:physical(box.net),netContour:physical(box.netContour),unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
   }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
     if(!disk||disk.valid===false)return null;

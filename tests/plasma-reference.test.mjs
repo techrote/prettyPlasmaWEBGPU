@@ -304,6 +304,8 @@ test('box physical flux, normal means, phase reversal and zero drive use origina
  const r=run("(()=>{const P=PlasmaReference,d=P.magneticBoxIntegrals(P.coil(96),{center:[15,10,0],half:[40,35,40]}),a=P.magneticBoxAt(d,.001,0,1,'dc'),b=P.magneticBoxAt(d,.002,0,1,'dc'),rev=P.magneticBoxAt(d,.001,Math.PI),off=P.magneticBoxAt(d,.001,0,1,'off');return {a,b,rev,off};})()");
  for(let i=0;i<6;i++){const a=r.a.faces[i],b=r.b.faces[i],c=r.rev.faces[i];assert.ok(Math.abs(b.flux-2*a.flux)<1e-15);assert.ok(Math.abs(c.flux+a.flux)<1e-15);assert.ok(Math.abs(b.meanNormalB-.5*a.meanNormalB)<1e-15);assert.equal(r.off.faces[i].flux,0);}
  assert.equal(r.a.closure,r.off.closure);assert.equal(r.a.faceGap,r.off.faceGap);
+ for(const face of r.off.faces){assert.equal(face.contour,0);assert.equal(face.meanNormalB,0);}
+ assert.equal(r.off.net,0);assert.equal(r.off.netContour,0);
 });
 test('native box outline and flux arrows obey drive and exclusion; cache key ignores cursor and phase',()=>{
  const r=JSON.parse(run("JSON.stringify((()=>{const p={...physicalReferenceDefault('faraday'),gauss:true,gaussWorld:true,worldSection:false,worldProbe:false,worldFaraday:false,profileGuide:false,mode:'dc'},P=PlasmaReference,d=P.magneticBoxIntegrals(P.coil(96),gaussBoxOptions(p)),grid={b:{n:[0,1,0]},samples:[]},a=buildReferenceWorldContext(p,grid,null,null,d),off=buildReferenceWorldContext({...p,mode:'off'},grid,null,null,d),bad=buildReferenceWorldContext(p,grid,null,null,{...d,valid:false}),csv=gaussCSV(p,d);return {a:a.counts,b:off.counts,c:bad.counts,status:bad.boxStatus,finite:a.vertices.every(Number.isFinite),key:gaussBoxKey(p)===gaussBoxKey({...p,gaussResolution:'64',phase:90,offset:30,scale:2}),rows:csv.trim().split('\\r\\n').length};})())"));

@@ -161,7 +161,7 @@ try{
         const p=teachingPresentation.physical,c=visible3D();
         if(!c)throw Error('Teaching 3D renderer unavailable');
         // Real saved lesson state with decorative guides disabled.
-        p.worldFields=true;p.mode='dc';p.B=true;p.E=false;p.trace=true;
+        p.worldFields=true;p.worldSection=false;p.worldProbe=false;p.worldFaraday=false;p.mode='dc';p.B=true;p.E=false;p.trace=true;
         teachingPresentation.layers=teachingMask(['coil','glass','base','chuck','top','wafer']);
         teachingCommit(teachingGallery.steps.map((s,i)=>i===idx?teachingWorkingStep(s.id):s),idx);
         const base=visible3D(),active=teachingPresentation.physical;
@@ -171,18 +171,31 @@ try{
         active.worldFields=true;active.polarity=-1;const reverse=await frame();
         active.polarity=1;active.mode='rf';active.phase=90;active.E=true;const electric=await frame();
         active.mode='off';const zero=await frame();
+        active.mode='rf';active.phase=90;active.B=false;active.E=false;active.trace=false;
+        active.worldSection=true;active.worldProbe=true;active.worldFaraday=true;
+        const instrument=await frame();
+        active.worldWidth=4;const wide=await frame();
+        active.phase=270;const reversedDisk=await frame();
+        active.mode='dc';const dcDisk=await frame();
+        active.worldSection=false;active.worldProbe=false;active.worldFaraday=false;const noInstrument=await frame();
         teachingApply(idx,false);
-        return {before,on,again:again.stats,off,reverse,electric,zero:zero.stats,active:teachingPresentation.physical.worldFields,idx,lessonId:teachingGallery.steps[idx].id};
+        return {before,on,again:again.stats,off,reverse,electric,zero:zero.stats,instrument,wide,reversedDisk,dcDisk:dcDisk.stats,noInstrument:noInstrument.stats,active:teachingPresentation.physical.worldFields,idx,lessonId:teachingGallery.steps[idx].id};
       })()`);
       const good=(img)=>{const s=pngPixels(img).stats();return s.colors>32&&s.nonblack>100;};
-      const {on,off,reverse,electric,zero}=check;
+      const {on,off,reverse,electric,zero,instrument,wide,reversedDisk,dcDisk,noInstrument}=check;
       assert.ok(on.stats.B>0&&on.stats.trace>0&&on.stats.E===0,'B world layer');
       assert.equal(check.again.uploads,on.stats.uploads,'stationary field cache');
       assert.ok(off.stats.B===0&&off.stats.E===0&&off.stats.trace===0,'world layer off');
       assert.ok(reverse.stats.B===on.stats.B&&reverse.stats.trace===on.stats.trace,'reversal');
       assert.ok(electric.stats.B===0&&electric.stats.trace===0&&electric.stats.E>0,'RF quadrature E');
       assert.ok(zero.B===0&&zero.E===0&&zero.trace===0,'zero drive');
-      for(const [name,row] of Object.entries({on,off,reverse,electric})){
+      assert.ok(instrument.stats.section>0&&instrument.stats.probe>0&&instrument.stats.disk>0&&instrument.stats.normal>0&&instrument.stats.circulation>0,'actual spatial context');
+      assert.equal(wide.stats.uploads,instrument.stats.uploads,'stroke width does not upload geometry');
+      assert.equal(reversedDisk.stats.emfSign,-instrument.stats.emfSign,'signed circulation');
+      assert.ok(dcDisk.disk>0&&dcDisk.circulation===0&&dcDisk.emfSign===0,'static disk with no induced circulation');
+      assert.ok(noInstrument.section===0&&noInstrument.probe===0&&noInstrument.disk===0&&noInstrument.normal===0&&noInstrument.circulation===0,'context switches off');
+      assert.notEqual(instrument.image,wide.image,'actual stroke-width raster changed');
+      for(const [name,row] of Object.entries({on,off,reverse,electric,instrument,wide,reversedDisk})){
         assert.ok(good(row.image),name+' nonblank');
         fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.teaching-'+name+'.png',Buffer.from(row.image,'base64'));
       }
@@ -196,8 +209,8 @@ try{
       const restore=await evaluate("(()=>{setDimension('2d');const two=profileEnvironment().backend;setDimension('3d');const three=profileEnvironment().backend;teachingSetMode('laboratory');return {two,three,orbit:sim.orbit.slice(),dimension:sim.dimension,rfOn:sim.rfOn,icpPower:sim.icpPower};})()");
       assert.equal(restore.two,'WebGPU 2D overlay');assert.equal(restore.three,'WebGPU 3D');
       for(const key of ['orbit','dimension','rfOn','icpPower'])assert.deepEqual(restore[key],check.before[key]);
-      teachingGPU={pass:true,lesson:check.lessonId,on:on.stats,off:off.stats,reverse:reverse.stats,electric:electric.stats,zero,cache:check.again,thumbnail:{kind:thumb.kind,stats:pngPixels(thumb.src.split(',')[1]).stats()},restore};
-      console.log('PASS real 3D teaching geometry, signed drive, cached geometry, live thumbnail and laboratory restoration');
+      teachingGPU={pass:true,lesson:check.lessonId,on:on.stats,off:off.stats,reverse:reverse.stats,electric:electric.stats,zero,cache:check.again,spatial:{instrument:instrument.stats,wide:wide.stats,reverse:reversedDisk.stats,dc:dcDisk,off:noInstrument},thumbnail:{kind:thumb.kind,stats:pngPixels(thumb.src.split(',')[1]).stats()},restore};
+      console.log('PASS real 3D teaching geometry, spatial section/probe/Faraday, screen-width control, signed drive, live thumbnail and laboratory restoration');
     }catch(e){teachingGPU={pass:false,error:e.message};console.log('FAIL real 3D teaching '+e.stack);}
   }
   const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,exceptions:errors,stderr};

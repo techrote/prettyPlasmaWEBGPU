@@ -11,7 +11,7 @@ const run=s=>vm.runInContext(s,ctx);
 test('offline HTML embeds the exact model source',()=>assert.ok(html.includes(core)));
 const rows=JSON.parse(run('JSON.stringify(plasmaReferenceChecks(PlasmaReference,ICP_WINDING,icpFrame))'));
 for(const row of rows)test(row.name,()=>assert.ok(row.pass,JSON.stringify(row)));
-test('gallery v6 round-trip, migration, copy and strict bounds',()=>{
+test('gallery v7 round-trip, migration, copy and strict bounds',()=>{
   const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())'));
   assert.equal(g.steps.length,22);
   const v=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
@@ -55,12 +55,12 @@ test('cached projected field components reproduce dimensioned field fractions ov
 });
 
 test('v3 galleries preserve all old values and strictly migrate only the new fields',()=>{
-  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify([...PHYSICAL_V4_FIELDS,...PHYSICAL_V5_FIELDS,...PHYSICAL_V6_FIELDS])')),old=structuredClone(g);
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify([...PHYSICAL_V4_FIELDS,...PHYSICAL_V5_FIELDS,...PHYSICAL_V6_FIELDS,...PHYSICAL_V7_FIELDS])')),old=structuredClone(g);
   old.schema='prettyplasma.gallery/3';
   for(const s of old.steps)for(const k of keys)delete s.physical[k];
   old.steps[0].physical.phase=143;
   const migrate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
-  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/6');assert.equal(next.steps[0].physical.phase,143);
+  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/7');assert.equal(next.steps[0].physical.phase,143);
   for(let i=0;i<old.steps.length;i++)for(const k of Object.keys(old.steps[i].physical))assert.equal(next.steps[i].physical[k],old.steps[i].physical[k]);
   assert.equal(next.steps.find(s=>s.id==='diffusion').physical.slab,true);
   const bad=structuredClone(old);bad.steps[0].physical.slab=true;assert.throws(()=>migrate(bad));
@@ -95,11 +95,11 @@ test('section geometry intersections distinguish winding, return, coplanar and a
 });
 
 test('v4 gallery migration preserves each prior physical value and rejects extra fields',()=>{
-  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify([...PHYSICAL_V5_FIELDS,...PHYSICAL_V6_FIELDS])')),old=structuredClone(g);old.schema='prettyplasma.gallery/4';
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),keys=JSON.parse(run('JSON.stringify([...PHYSICAL_V5_FIELDS,...PHYSICAL_V6_FIELDS,...PHYSICAL_V7_FIELDS])')),old=structuredClone(g);old.schema='prettyplasma.gallery/4';
   for(const s of old.steps)for(const k of keys)delete s.physical[k];
   old.steps[0].physical.phase=153;
   const migrate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
-  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/6');
+  const next=migrate(old);assert.equal(next.schema,'prettyplasma.gallery/7');
   for(let i=0;i<old.steps.length;i++)for(const k of Object.keys(old.steps[i].physical))assert.equal(next.steps[i].physical[k],old.steps[i].physical[k]);
   assert.ok(next.steps.find(s=>s.id==='electron').physical.energy);
   const bad=structuredClone(old);bad.steps[0].physical.energy=true;assert.throws(()=>migrate(bad));
@@ -142,7 +142,7 @@ test('96 energy-model edge and mixed parameter combinations close both ledgers',
 });
 
 test('v5 gallery migration preserves every previous setting; world flag is strictly boolean',()=>{
-  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),old=structuredClone(g);old.schema='prettyplasma.gallery/5';for(const s of old.steps)delete s.physical.worldFields;
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),old=structuredClone(g);old.schema='prettyplasma.gallery/5';for(const s of old.steps)for(const k of ['worldFields',...JSON.parse(run('JSON.stringify(PHYSICAL_V7_FIELDS)'))])delete s.physical[k];
   const v=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
   assert.deepEqual(v(old),g);assert.equal(g.steps.find(s=>s.id==='faraday').physical.worldFields,true);
   const bad=structuredClone(g);bad.steps[0].physical.worldFields=1;assert.throws(()=>v(bad));
@@ -157,4 +157,36 @@ test('world glyphs follow signed full 3D B/E vectors; zero phase and off suppres
 test('actual integrated world paths share original field geometry, respect opacity and bounded vertices',()=>{
   const r=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,p=physicalReferenceDefault('static-field'),segments=P.coil(96),grid={b:{n:[0,0,1]},max:{B:1,A:1},samples:[]},path=P.trace([30,38,0],segments,{maxSteps:100});const a=buildReferenceWorldVertices(p,grid,[path]),b=buildReferenceWorldVertices({...p,polarity:-1},grid,[path]),none=buildReferenceWorldVertices({...p,alphatrace:0},grid,[path]),bound=buildReferenceWorldVertices(p,grid,Array(100).fill(path));return {a:a.counts.trace,b:b.counts.trace,initial:Array.from(a.vertices.slice(0,3)),expected:path[0],different:a.vertices.some((x,i)=>x!==b.vertices[i]),finite:a.vertices.every(Number.isFinite),none:none.vertices.length,bound:bound.vertices.length/7,limit:WORLD_FIELD_MAX_VERTICES}})())"));
   assert.ok(r.a>20&&r.a===r.b&&r.finite&&r.different);assert.ok(r.initial.every((x,i)=>Math.abs(x-r.expected[i])<1e-5));assert.equal(r.none,0);assert.ok(r.bound<=r.limit&&r.bound%2===0);
+});
+
+test('v6 migration strictly preserves every prior field; context and stroke controls are bounded',()=>{
+  const g=JSON.parse(run('JSON.stringify(seedTeachingGallery())')),old=structuredClone(g),keys=JSON.parse(run('JSON.stringify(PHYSICAL_V7_FIELDS)'));
+  old.schema='prettyplasma.gallery/6';for(const s of old.steps)for(const k of keys)delete s.physical[k];
+  const v=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
+  assert.deepEqual(v(old),g);assert.ok(g.steps.find(s=>s.id==='faraday').physical.worldFaraday);
+  for(const [key,value] of [['worldProbe',1],['worldSection','yes'],['worldFaraday',0],['worldWidth',0],['worldWidth',4.1],['worldWidth',2.3]]){
+    const b=structuredClone(g);b.steps[0].physical[key]=value;assert.throws(()=>v(b));
+  }
+});
+test('world context uses selected basis, offset and exact probe coordinates; conductor exclusion is explicit',()=>{
+  const result=JSON.parse(run("JSON.stringify((()=>{const p={...physicalReferenceDefault('faraday'),offset:25,probeU:30,probeV:-15,worldFaraday:false},grid={b:{u:[1,0,0],v:[0,0,1],n:[0,1,0]},samples:[{u:30,v:-15,point:[30,25,-15],g:{B:[1,0,0],A:[0,1,0]}}]};const a=buildReferenceWorldContext(p,grid);grid.samples[0].g=null;const b=buildReferenceWorldContext(p,grid);return {a:{counts:a.counts,marker:a.marker,vertices:Array.from(a.vertices)},b:{marker:b.marker,vertices:Array.from(b.vertices)},limit:WORLD_CONTEXT_MAX_VERTICES};})())"));
+  assert.ok(result.a.counts.section>0&&result.a.counts.probe===14);assert.equal(result.a.marker,'valid');assert.equal(result.b.marker,'excluded');
+  assert.ok(result.a.vertices.length/7<=result.limit);
+  for(let i=0;i<result.a.counts.section*7;i+=7)assert.equal(result.a.vertices[i+1],25);
+  const i=result.a.counts.section*7;assert.deepEqual(result.a.vertices.slice(i,i+3),[25.5,25,-15]);assert.deepEqual(result.a.vertices.slice(i+7,i+10),[34.5,25,-15]);
+  assert.ok(result.a.vertices[i+4]>result.a.vertices[i+3]&&result.b.vertices[i+3]>result.b.vertices[i+4]);
+});
+test('Faraday world circle is the quadrature disk with positive normal and sign-reversing integrated EMF arrows',()=>{
+  const q=JSON.parse(run("JSON.stringify((()=>{const P=PlasmaReference,d=P.faradayIntegrals(P.coil(96),WORLD_FARADAY_DISK),p={...physicalReferenceDefault('faraday'),worldSection:false,worldProbe:false},grid={samples:[],b:{n:[0,1,0]}},get=(phase,mode='rf')=>{const a=buildReferenceWorldContext({...p,phase,mode},grid,d);return {counts:a.counts,sign:a.emfSign,verts:Array.from(a.vertices)}};return {d,a:get(90),b:get(270),zero:get(0),dc:get(90,'dc'),off:get(90,'off')};})())"));
+  assert.equal(q.d.radius,40);assert.equal(q.d.y,5);
+  assert.equal(q.a.sign,Math.sign(run("PlasmaReference.inductionAt(PlasmaReference.faradayIntegrals(PlasmaReference.coil(96),WORLD_FARADAY_DISK),.001,Math.PI/2).emf")));
+  assert.equal(q.b.sign,-q.a.sign);assert.ok(q.a.counts.circulation>0);
+  for(const r of [q.zero,q.dc,q.off]){assert.equal(r.sign,0);assert.equal(r.counts.circulation,0);assert.ok(r.counts.disk>0&&r.counts.normal>0);}
+  for(let i=0;i<128*7;i+=7){const v=q.a.verts.slice(i,i+3);assert.equal(v[1],5);assert.ok(Math.abs(Math.hypot(v[0],v[2])-40)<1e-5);}
+  assert.notDeepEqual(q.a.verts,q.b.verts);
+});
+test('section camera alignment and geometry cache keys are independent of stroke width',()=>{
+  const r=JSON.parse(run("JSON.stringify((()=>{const p=physicalReferenceDefault('faraday'),a=worldFieldKey(p,'a');return {a,width:worldFieldKey({...p,worldWidth:4},'a'),probe:worldFieldKey({...p,probeU:p.probeU+15},'a'),section:worldFieldKey({...p,worldSection:!p.worldSection},'a'),horizontal:referenceSectionCamera({...p,plane:'horizontal',offset:25},[.6,.3,320,0]),vertical:referenceSectionCamera({...p,plane:'vertical',angle:90},[.6,.3,320,0])};})())"));
+  assert.equal(r.a,r.width);assert.notEqual(r.a,r.probe);assert.notEqual(r.a,r.section);
+  assert.deepEqual(r.horizontal,[0,1.34,320,25]);assert.ok(Math.abs(r.vertical[0]-1.5*Math.PI)<1e-12);assert.deepEqual(r.vertical.slice(1),[0,320,0]);
 });

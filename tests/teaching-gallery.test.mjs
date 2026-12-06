@@ -10,14 +10,14 @@ vm.runInContext(scene,ctx);
 const run=expr=>vm.runInContext(expr,ctx);
 const gallery=()=>JSON.parse(run('JSON.stringify(seedTeachingGallery())'));
 const validate=data=>JSON.parse(run('JSON.stringify(validateTeachingGallery('+JSON.stringify(data)+'))'));
-test('11 complete independent lesson snapshots and deterministic round trip',()=>{
-  const g=gallery();assert.equal(g.steps.length,11);assert.equal(new Set(g.steps.map(s=>s.id)).size,11);
+test('22 complete independent lesson snapshots and deterministic round trip',()=>{
+  const g=gallery();assert.equal(g.steps.length,22);assert.equal(new Set(g.steps.map(s=>s.id)).size,22);
   assert.deepEqual(validate(g),g);assert.equal(Object.keys(g.steps[0].layers).length,20);
   assert.equal(g.steps.find(s=>s.id==='magnetic').layers.field,true);
   assert.equal(g.steps.find(s=>s.id==='magnetic').layers.volume,false);
 });
 test('schema rejects incomplete masks, unknown keys, duplicate IDs, executable/process data, bad poses and oversized galleries',()=>{
-  const mutations=[g=>delete g.steps[0].layers.coil,g=>g.steps[0].layers.coil=1,g=>g.steps[0].layers.fake=true,g=>g.steps[1].id=g.steps[0].id,g=>g.steps[0].icpPower=3000,g=>g.steps[0].orbit[2]=0,g=>g.steps[0].orbit[1]=2,g=>g.steps[0].look='untrusted',g=>g.steps[0].dimension='4d',g=>g.steps[0].title=' ',g=>g.steps[0].description='a'.repeat(1201),g=>g.steps=[],g=>g.steps=Array(65).fill(g.steps[0]),g=>g.schema='prettyplasma.gallery/9'];
+  const mutations=[g=>delete g.steps[0].layers.coil,g=>g.steps[0].layers.coil=1,g=>g.steps[0].layers.fake=true,g=>g.steps[1].id=g.steps[0].id,g=>g.steps[0].icpPower=3000,g=>g.steps[0].orbit[2]=0,g=>g.steps[0].orbit[1]=2,g=>g.steps[0].look='untrusted',g=>g.steps[0].dimension='4d',g=>g.steps[0].title=' ',g=>g.steps[0].description='a'.repeat(1201),g=>g.steps=[],g=>g.steps=Array(65).fill(g.steps[0]),g=>g.schema='prettyplasma.gallery/999'];
   for(const mutate of mutations){const g=gallery();mutate(g);assert.throws(()=>validate(g));}
 });
 test('presentation mask and camera are copies and cannot mutate saved step or lab orbit',()=>{
@@ -115,10 +115,11 @@ test('actual 2D renderer suppresses only the overlay draw during teaching and re
 
 // Version-2 lesson instrumentation: legacy migration, bounded annotations,
 // deterministic camera motion, reorder identity and winding-only field reference.
-test('v1 imports migrate to v2 with defaults; annotations round-trip and are detached',()=>{
+test('v1 and v2 imports migrate to v11 with defaults; annotations round-trip and are detached',()=>{
   const current=gallery(),legacy=structuredClone(current);legacy.schema='prettyplasma.gallery/1';
-  for(const step of legacy.steps){delete step.annotations;delete step.fieldStudy;}
+  for(const step of legacy.steps){delete step.annotations;delete step.fieldStudy;delete step.physical;}
   assert.deepEqual(validate(legacy),current);
+  const v2=structuredClone(current);v2.schema='prettyplasma.gallery/2';for(const step of v2.steps)delete step.physical;assert.deepEqual(validate(v2),current);
   const copy=JSON.parse(run('JSON.stringify(teachingCopyStep(seedTeachingGallery().steps[0]))'));
   assert.ok(copy.annotations.length>0);copy.annotations[0].text='changed';
   assert.notEqual(gallery().steps[0].annotations[0].text,'changed');
@@ -132,7 +133,7 @@ test('camera interpolates the shortest yaw path, preserves endpoints and project
 });
 test('drag reorder preserves stable IDs and rejects foreign or same-step targets',()=>{
   const r=JSON.parse(run("JSON.stringify((()=>{const g=seedTeachingGallery();return [teachingMoveStep(g.steps,'anatomy','magnetic').map(s=>s.id),g.steps.map(s=>s.id),teachingMoveStep(g.steps,'missing','magnetic'),teachingMoveStep(g.steps,'anatomy','anatomy')];})())"));
-  assert.equal(r[0][3],'anatomy');assert.equal(r[1][0],'anatomy');assert.equal(new Set(r[0]).size,11);assert.equal(r[2],null);assert.equal(r[3],null);
+  assert.equal(r[0][3],'anatomy');assert.equal(r[1][0],'anatomy');assert.equal(new Set(r[0]).size,22);assert.equal(r[2],null);assert.equal(r[3],null);
 });
 test('actual winding segment field is finite, reverses with current and converges away from copper',()=>{
   const r=JSON.parse(run("JSON.stringify((()=>{const a=teachingFieldSegments(96),b=teachingFieldSegments(192),p=[0,42,0],u=teachingWindingField(p,a),v=teachingWindingField(p,b),rev=teachingWindingField(p,a,-1);return {n:a.length,u,v,rev,near:teachingWindingField(icpFrame(.5).center,a),samples:teachingFieldSamples().length};})())"));

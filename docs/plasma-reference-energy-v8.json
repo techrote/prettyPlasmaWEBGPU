@@ -1,0 +1,933 @@
+{
+  "base": "4ecf3bf8d0966b7dacbc7b3cf36e4bdde15da5c9",
+  "execution": "V8 actual embedded model; no browser",
+  "legacyChecks": 62,
+  "newTests": [
+    "v4 gallery migration preserves each prior physical value and rejects extra fields",
+    "Maxwellian step-cross-section rate matches independent quadrature and is monotonic",
+    "coupled energy and particle ledger balances, positive branch and time refinement",
+    "energy model zero seed, no heating extinction, and exact no-ionization thermal limit",
+    "one-way probe power is scale invariant, off/DC zero, excluded and overrange explicit",
+    "energy reference bounded parameter and duration rejection",
+    "96 energy-model edge and mixed parameter combinations close both ledgers"
+  ],
+  "defaultFinal": {
+    "t": 20,
+    "g": 0.6484924844812902,
+    "p": 0.29850964869543606,
+    "U": 2.7259536286625385,
+    "Te": 6.087918521396002,
+    "k": 1.005313099962553,
+    "S": 0.19460978032918413,
+    "wallRate": 0.17910578921726164,
+    "absorbRate": 8.955289460863082,
+    "ionRateEV": 3.066974609932196,
+    "coldRate": 4.088930442993808,
+    "wallEnergyRate": 1.6355721771975231,
+    "feed": 1.6332820033244113,
+    "wall": 1.7262798701476814,
+    "absorb": 86.3139935073842,
+    "ion": 1.984789518843119,
+    "cold": 37.49180525611882,
+    "wallEnergy": 14.996722102447572,
+    "particleResidual": -3.552713678800501e-15,
+    "energyResidual": 2.842170943040401e-14
+  },
+  "equilibrium": {
+    "g": 0.5098459305431514,
+    "p": 0.40846172454737384,
+    "Te": 6.521978685714285,
+    "U": 3.9959679921421074,
+    "k": 1.176826103840439
+  },
+  "longTimeFinal": {
+    "t": 80,
+    "g": 0.5098461911581808,
+    "p": 0.40846153461139495,
+    "U": 3.995965533591636,
+    "Te": 6.521977705756057,
+    "k": 1.1768257132205961,
+    "S": 0.24507696469382398,
+    "wallRate": 0.24507692076683696,
+    "absorbRate": 12.253846038341848,
+    "ionRateEV": 3.862317849204668,
+    "coldRate": 5.993948300387454,
+    "wallEnergyRate": 2.3975793201549815,
+    "feed": 15.938084213314053,
+    "wall": 16.059776487544447,
+    "absorb": 802.9888243772235,
+    "ion": 16.4282380221561,
+    "cold": 385.9072881525929,
+    "wallEnergy": 154.362915261038,
+    "particleResidual": -2.842170943040401e-14,
+    "energyResidual": 2.8421709430404007e-12
+  },
+  "defaultParticleResidual": 3.552713678800501e-15,
+  "defaultEnergyResidual": 1.0658141036401503e-13,
+  "sweep": [
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 9.769962616701378e-15
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 1.2878587085651816e-14
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 3.68594044175552e-14
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 5.773159728050814e-15
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.220446049250313e-15,
+      "energy": 3.1086244689504383e-15
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 2.1316282072803006e-14
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 4.218847493575595e-15,
+      "energy": 1.2434497875801753e-14
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 3.9968028886505635e-15,
+      "energy": 7.993605777301127e-15
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 3.552713678800501e-15,
+      "energy": 6.661338147750939e-15
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 1.7319479184152442e-14
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 6.439293542825908e-15,
+      "energy": 1.3322676295501878e-14
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 0,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.886579864025407e-15,
+      "energy": 3.1086244689504383e-15
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 1.7763568394002505e-14
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 3.552713678800501e-14
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 4.263256414560601e-14
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 3.4638958368304884e-14
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.6645352591003757e-15,
+      "energy": 2.0605739337042905e-13
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 6.217248937900877e-14
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-15,
+      "energy": 4.796163466380676e-14
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 4.218847493575595e-15,
+      "energy": 4.085620730620576e-14
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 1.1546319456101628e-14,
+      "energy": 2.4158453015843406e-13
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 5.551115123125783e-15,
+      "energy": 6.572520305780927e-14
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 3.1086244689504383e-15,
+      "energy": 1.687538997430238e-14
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 10,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 3.1086244689504383e-15,
+      "energy": 1.865174681370263e-14
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 9.947598300641403e-14
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 7.105427357601002e-14
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 2.7533531010703882e-14
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 1.0658141036401503e-14
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 3.019806626980426e-14,
+      "energy": 4.433786671143025e-12
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 6.661338147750939e-15,
+      "energy": 5.684341886080801e-13
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 1.7763568394002505e-15,
+      "energy": 2.6645352591003757e-14
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 5.10702591327572e-15,
+      "energy": 3.730349362740526e-14
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.6645352591003757e-14,
+      "energy": 1.8189894035458565e-12
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 9.769962616701378e-15,
+      "energy": 9.094947017729282e-13
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 3.9968028886505635e-15,
+      "energy": 2.4868995751603507e-14
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 30,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 5.329070518200751e-15,
+      "energy": 4.973799150320701e-14
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 1.2079226507921703e-13
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 4.440892098500626e-16,
+      "energy": 1.0658141036401503e-13
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 1.0302869668521453e-13
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 0,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 2.4424906541753444e-15,
+      "energy": 1.5987211554602254e-14
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 3.552713678800501e-14,
+      "energy": 1.0231815394945443e-11
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 1.687538997430238e-14,
+      "energy": 5.9117155615240335e-12
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 1.7319479184152442e-14,
+      "energy": 2.4158453015843406e-13
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 4,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 5.995204332975845e-15,
+      "energy": 4.618527782440651e-14
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 2.1316282072803006e-14,
+      "energy": 1.3642420526593924e-11
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 0.25,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 1.865174681370263e-14,
+      "energy": 4.774847184307873e-12
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 0.5,
+      "seed": 0.2,
+      "particle": 1.2434497875801753e-14,
+      "energy": 5.968558980384842e-13
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0,
+      "particle": 0,
+      "energy": 0
+    },
+    {
+      "H": 80,
+      "kappa": 8,
+      "loss": 2,
+      "cooling": 4,
+      "seed": 0.2,
+      "particle": 3.1086244689504383e-15,
+      "energy": 3.055333763768431e-13
+    }
+  ]
+}

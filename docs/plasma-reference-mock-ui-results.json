@@ -1,0 +1,129 @@
+{
+  "execution": "V8 mock DOM and Canvas command witness; no browser or timings",
+  "rows": [
+    {
+      "id": "anatomy",
+      "enabled": false,
+      "hidden": true
+    },
+    {
+      "id": "quartz",
+      "enabled": false,
+      "hidden": true
+    },
+    {
+      "id": "winding",
+      "enabled": false,
+      "hidden": true
+    },
+    {
+      "id": "magnetic",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "static-field",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "rf-cycle",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "flux-evolution",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "faraday",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "electric-field",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "heating",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "gas",
+      "enabled": false,
+      "hidden": true
+    },
+    {
+      "id": "electron",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "population-balance",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "plasma",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "equilibrium",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "diffusion",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "plasma-potential",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "sheath",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "ions",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "etch",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "limitations",
+      "enabled": true,
+      "hidden": false
+    },
+    {
+      "id": "complete",
+      "enabled": false,
+      "hidden": true
+    }
+  ],
+  "masks": 2048,
+  "cached": true,
+  "roundTrip": true,
+  "migration": true,
+  "drawCalls": {
+    "physicalRefB": 297457,
+    "physicalRefPhasePlot": 343140,
+    "physicalRefE": 2062278,
+    "physicalRefHeat": 267786,
+    "physicalRefPopulation": 3380040,
+    "physicalRefPotential": 301938,
+    "physicalRefDensity": 568958,
+    "physicalRefImpact": 301644
+  }
+}

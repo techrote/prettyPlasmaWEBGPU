@@ -140,6 +140,86 @@ function createPlasmaReference(winding,frame){
     }
     return {...base,valid:true,reason:null,surface,contour,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
   }
+  // Exact piecewise quadratic minimum of distance squared from a chord to
+  // an axis-aligned closed box, including a zero-thickness face rectangle.
+  // Split the chord at each crossing of a coordinate interval endpoint.
+  function chordBoxDistance(s,lo,hi){
+    const cuts=[0,1];
+    for(let k=0;k<3;k++)if(s.d[k]!==0)for(const x of [lo[k],hi[k]]){
+      const t=(x-s.a[k])/s.d[k];if(t>0&&t<1)cuts.push(t);
+    }
+    cuts.sort((a,b)=>a-b);
+    const distance=t=>Math.hypot(...s.a.map((x,k)=>{const q=x+t*s.d[k];return Math.max(lo[k]-q,0,q-hi[k]);}));
+    let best=Math.min(distance(0),distance(1));
+    for(let i=1;i<cuts.length;i++){
+      const l=cuts[i-1],r=cuts[i];if(r<=l)continue;
+      const m=(l+r)*.5;let a=0,b=0;
+      for(let k=0;k<3;k++){
+        const q=s.a[k]+m*s.d[k],edge=q<lo[k]?lo[k]:q>hi[k]?hi[k]:null;
+        if(edge!==null){a+=s.d[k]*s.d[k];b+=s.d[k]*(s.a[k]-edge);}
+      }
+      best=Math.min(best,distance(l),distance(r),distance(a>0?Math.max(l,Math.min(r,-b/a)):m));
+    }
+    return best;
+  }
+  function magneticBoxFrame({center=[0,0,0],half=[40,35,40]}={}){
+    if(!Array.isArray(center)||!Array.isArray(half)||center.length!==3||half.length!==3||!center.every(x=>Number.isFinite(x)&&Math.abs(x)<=120)||!half.every(x=>Number.isFinite(x)&&x>=5&&x<=120))throw Error('Invalid magnetic box');
+    const faces=[],axis=k=>[+(k===0),+(k===1),+(k===2)],names=['x','y','z'];
+    for(let k=0;k<3;k++)for(const sign of [-1,1]){
+      const j=(k+1)%3,l=(k+2)%3,n=mul(axis(k),sign),u=axis(j),v=mul(axis(l),sign),c=add(center,mul(n,half[k]));
+      const hu=half[j],hv=half[l],point=(a,b)=>add(c,add(mul(u,a),mul(v,b))),corners=[point(-hu,-hv),point(hu,-hv),point(hu,hv),point(-hu,hv)];
+      const lo=sub(center,half),hi=add(center,half);lo[k]=hi[k]=c[k];
+      faces.push({id:(sign<0?'−':'+')+names[k],center:c,n,u,v,hu,hv,corners,lo,hi,area:4*hu*hv});
+    }
+    return {center:center.slice(),half:half.slice(),faces};
+  }
+  function magneticBoxIntegrals(segments,{center=[0,0,0],half=[40,35,40],cells=16,exclude=winding.tube+1.5}={}){
+    if(!segments.length||!Number.isInteger(cells)||cells<4||cells>64||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid magnetic box quadrature');
+    const box=magneticBoxFrame({center,half});
+    let clearance=Infinity;
+    for(const face of box.faces){
+      face.clearance=Math.min(...segments.map(s=>chordBoxDistance(s,face.lo,face.hi)));
+      clearance=Math.min(clearance,face.clearance);
+    }
+    // Conservative floating-point allowance in the bounded scene domain.
+    const margin=1e-8*(1+Math.max(...center.map(Math.abs),...half)),clearanceLower=Math.max(0,clearance-margin);
+    const base={...box,cells,exclude,clearance,clearanceLower};
+    const invalid=reason=>({...base,valid:false,reason,net:null,netContour:null,unsigned:null,closure:null,faceGap:null,edges:0});
+    // Boundary only: enclosed current is permitted, intersecting faces are not.
+    if(clearanceLower<=exclude)return invalid('boundary-clearance');
+    const edges=new Map(),edge=(a,b)=>{
+      const ka=a.join(','),kb=b.join(','),forward=ka<kb,key=forward?ka+'/'+kb:kb+'/'+ka;
+      if(!edges.has(key)){
+        const start=forward?a:b,delta=sub(forward?b:a,start);let integral=0;
+        for(let i=0;i<cells;i++){
+          const g=geometry(add(start,mul(delta,(i+.5)/cells)),segments,exclude);if(!g)return null;
+          integral+=dot(g.A,delta)/cells;
+        }
+        edges.set(key,integral);
+      }
+      return (forward?1:-1)*edges.get(key);
+    };
+    let net=0,netContour=0,unsigned=0,gap=0,absoluteSamples=0;
+    for(const f of box.faces){
+      const du=2*f.hu/cells,dv=2*f.hv/cells;let flux=0,contour=0,abs=0;
+      for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
+        const point=add(f.center,add(mul(f.u,-f.hu+(i+.5)*du),mul(f.v,-f.hv+(j+.5)*dv))),g=geometry(point,segments,exclude);
+        if(!g)return invalid('face-sample');
+        const value=dot(g.B,f.n)*du*dv;flux+=value;abs+=Math.abs(value);
+      }
+      for(let i=0;i<4;i++){const q=edge(f.corners[i],f.corners[(i+1)%4]);if(q===null)return invalid('edge-sample');contour+=q;}
+      Object.assign(f,{flux,contour,absoluteSamples:abs});
+      net+=flux;netContour+=contour;unsigned+=Math.abs(flux);absoluteSamples+=abs;gap+=Math.abs(flux-contour);
+    }
+    return {...base,valid:true,reason:null,net,netContour,unsigned,absoluteSamples,closure:Math.abs(net)/Math.max(absoluteSamples,1e-30),faceGap:gap/Math.max(absoluteSamples,1e-30),edges:edges.size};
+  }
+  function magneticBoxAt(box,scale,phase,polarity=1,mode='rf'){
+    if(!box?.valid)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale*d.I;
+    return {faces:box.faces.map(x=>({id:x.id,flux:f*x.flux,contour:f*x.contour,area:x.area*scale*scale,meanNormalB:f*x.flux/(x.area*scale*scale)})),
+      net:f*box.net,netContour:f*box.netContour,unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
+  }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
     if(!disk||disk.valid===false)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
@@ -328,6 +408,6 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

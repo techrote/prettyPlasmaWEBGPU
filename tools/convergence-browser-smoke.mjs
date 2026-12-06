@@ -148,6 +148,17 @@ try{
   assert.equal(diskCSV,10);await shot('plasma-reference-faraday-experiment.png');
   await run("document.getElementById('physicalRefFaraday').open=false;true");
   console.log('PASS oriented Faraday controls, independent cache, exclusion, reset and CSV');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='static-field'));true");
+  const box=await run("(()=>{const p=teachingPresentation.physical,e=document.querySelector('[data-phys=gauss]');e.checked=true;e.dispatchEvent(new Event('change'));const first=referenceGaussBuilds,base=referenceGaussBox(p);p.phase=180;p.mode='rf';physicalReferenceRender();const after=referenceGaussBuilds;const e2=document.querySelector('[data-phys=gaussConvergence]');e2.checked=true;e2.dispatchEvent(new Event('change'));return {valid:base.valid,first,after,convergence:referenceGaussBuilds,rows:referenceGauss.rows.size,readout:document.getElementById('physicalRefGaussReadout').textContent};})()");
+  assert.ok(box.valid);assert.equal(box.first,box.after);assert.equal(box.convergence,box.first+2);assert.equal(box.rows,3);assert.match(box.readout,/Net outward flux/);
+  const gaussCSVLines=await run("(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};try{document.getElementById('physicalRefGaussExport').click();return (await blob.text()).trim().split('\\r\\n').length;}finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()");
+  assert.equal(gaussCSVLines,7);await shot('plasma-reference-magnetic-box.png');
+  const invalidBox=await run("(()=>{const p=teachingPresentation.physical;p.gaussConvergence=false;p.gaussH=110;p.gaussV=35;physicalReferenceRender();return {valid:referenceGaussBox(p).valid,readout:document.getElementById('physicalRefGaussReadout').textContent};})()");
+  assert.equal(invalidBox.valid,false);assert.match(invalidBox.readout,/Excluded closed boundary/);
+  await run("document.getElementById('physicalRefGaussReset').click();true");
+  assert.ok(await run("referenceGaussBox(teachingPresentation.physical).valid"));
+  console.log('PASS closed-surface flux, shared-edge witness, refinement, cache, boundary exclusion and CSV');
+
 
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='sheath'));true");
   assert.ok(await run("document.getElementById('physicalRefSheathReadout').textContent.includes('Ion flux')"));
@@ -245,7 +256,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/10');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/11');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));

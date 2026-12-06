@@ -267,6 +267,65 @@ try{
   assert.equal(await run("teachingPresentation===null"),true);
   assert.equal(await run("JSON.stringify({orbit:sim.orbit,dimension:sim.dimension,rfOn:sim.rfOn,fxPreset:sim.fxPreset,icpPower:sim.icpPower})"),before);
   console.log('PASS teaching layer isolation, gallery authoring, reorder, import rollback, export and laboratory restoration');
+  await run("teachingSetMode('teaching');true");
+
+  // Ergonomic workspace: exact saved gallery versus session drafts.
+  const ux=await run(`(()=>{
+    teachingDrafts.clear();teachingUndoStack.length=0;teachingRedoStack.length=0;
+    const start=teachingGallery.steps.findIndex(s=>s.id==='anatomy');
+    teachingApply(start,false);const saved=teachingGallery.steps[start].title,el=document.getElementById('teachingEditTitle');
+    el.value='Working anatomy draft';el.dispatchEvent(new Event('input',{bubbles:true}));
+    const dirty=document.getElementById('teachingDraftStatus').textContent.includes('Working draft');
+    document.getElementById('teachingNext').click();document.getElementById('teachingPrev').click();
+    const restored=el.value==='Working anatomy draft'&&teachingGallery.steps[start].title===saved;
+    teachingSetMode('laboratory');teachingSetMode('teaching');
+    const modeRestored=el.value==='Working anatomy draft';
+    document.getElementById('teachingDraftFilter').checked=true;document.getElementById('teachingDraftFilter').dispatchEvent(new Event('change'));
+    const count=document.querySelectorAll('#teachingStepList .teaching-thumb:not(.hidden)').length;
+    document.getElementById('teachingSearchClear').click();
+    const search=document.getElementById('teachingSearch');search.value='Faraday';search.dispatchEvent(new Event('input'));
+    const matches=Array.from(document.querySelectorAll('#teachingStepList .teaching-thumb:not(.hidden)')).map(x=>x.dataset.stepId);
+    document.getElementById('teachingSearchClear').click();
+    document.getElementById('teachingCompactGallery').checked=true;document.getElementById('teachingCompactGallery').dispatchEvent(new Event('change'));
+    const compact=document.getElementById('teachingStepList').classList.contains('compact-gallery');
+    document.getElementById('teachingRestore').click();const reverted=el.value===saved;
+    document.getElementById('teachingUndo').click();const undo=el.value==='Working anatomy draft';
+    document.getElementById('teachingRedo').click();const redo=el.value===saved;
+    return {dirty,restored,modeRestored,count,matches,compact,reverted,undo,redo};
+  })()`);
+  assert.ok(ux.dirty&&ux.restored&&ux.modeRestored&&ux.compact&&ux.reverted&&ux.undo&&ux.redo);
+  assert.ok(ux.count>=1&&ux.matches.includes('faraday'));
+  const atomic=await run(`(()=>{
+    const a=teachingGallery.steps[teachingIndex].id,old=JSON.stringify(teachingGallery);
+    document.getElementById('teachingEditTitle').value='Valid draft';teachingNavigate(teachingIndex+1);
+    document.getElementById('teachingEditTitle').value='';teachingSaveAllDrafts();const rejected=JSON.stringify(teachingGallery)===old&&document.getElementById('teachingStatus').textContent.includes('rejected');
+    document.getElementById('teachingEditTitle').value='Second draft';teachingSaveAllDrafts();
+    const saved=teachingGallery.steps.find(s=>s.id===a).title==='Valid draft'&&teachingDrafts.size===0;
+    teachingUndoRedo();const undone=JSON.stringify(teachingGallery)===old;teachingRedoStack.length=0;teachingDrafts.clear();teachingApply(0,false);
+    return {rejected,saved,undone};
+  })()`);
+  assert.ok(atomic.rejected&&atomic.saved&&atomic.undone);
+  const nav=await run(`(()=>{
+    teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'),false);
+    const p=teachingPresentation.physical,orig={B:p.B,E:p.E,worldFaraday:p.worldFaraday};
+    const select=document.getElementById('referenceJumpSelect');select.value='gauss';select.dispatchEvent(new Event('change'));
+    document.getElementById('referenceFocus').click();const focused=p.gauss&&document.getElementById('physicalRefMaps').dataset.uxHidden==='true';
+    const retained=Object.entries(orig).every(([k,v])=>p[k]===v);
+    document.getElementById('referenceFocus').click();const all=!document.getElementById('physicalRefMaps').dataset.uxHidden;
+    select.value='scalar';document.getElementById('referenceJumpOpen').click();const scalar=p.scalarKind==='B';
+    const probe=p.probeU;document.getElementById('physicalRefScalar').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true,cancelable:true}));
+    const keyboard=p.probeU===Math.max(-135,probe-15);
+    teachingPresent(true);document.getElementById('teachingPresentLab').click();const hidden=document.body.classList.contains('teaching-lab-collapsed');
+    document.getElementById('teachingPresentLab').click();const shown=!document.body.classList.contains('teaching-lab-collapsed');
+    return {focused,retained,all,scalar,keyboard,hidden,shown};
+  })()`);
+  assert.ok(Object.values(nav).every(Boolean),JSON.stringify(nav));
+  await shot('plasma-teaching-ux-lecture.png');
+  await run("teachingPresent(false);teachingApply(0,false);document.getElementById('teachingBrowser').open=true;true");
+  await shot('plasma-teaching-ux-editor.png');
+  fs.writeFileSync('plasma-teaching-ux-browser.json',JSON.stringify({ux,atomic,nav},null,2)+'\n');
+  console.log('PASS teaching UX: draft navigation, search, atomic save-all, undo/redo, instrument focus, keyboard probe and lecture lab visibility');
+  await run("teachingSetMode('laboratory');true");
   // The exact application is still usable after repeated renderer restart in fallback.
   await run("document.getElementById('restartRenderer').click();document.getElementById('restartRenderer').click();true");
   await until(()=>run("document.getElementById('status').textContent.includes('Canvas mode')"));

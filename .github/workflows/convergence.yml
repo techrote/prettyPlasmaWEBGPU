@@ -61,6 +61,9 @@ jobs:
             dist/extracted/plasma-reference-survey.png
             dist/extracted/plasma-reference-faraday-experiment.png
             dist/extracted/plasma-reference-magnetic-box.png
+            dist/extracted/plasma-teaching-ux-editor.png
+            dist/extracted/plasma-teaching-ux-lecture.png
+            dist/extracted/plasma-teaching-ux-browser.json
           if-no-files-found: error
           retention-days: 14
   software-diagnostics:

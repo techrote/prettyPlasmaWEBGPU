@@ -1,0 +1,46 @@
+{
+  "baseline": "1d6615bbdb6f0a5981b2ace94d4ae6a8cd21decf",
+  "execution": "V8 continuation model source; not browser",
+  "legacyChecks": 62,
+  "additionalTests": [
+    "Faraday disk independently integrates B and A and converges",
+    "Faraday disk signed phase, polarity, DC/off and dimensional length mapping",
+    "invalid disk input and conductor-excluded quadrature reject",
+    "cached projected field components reproduce dimensioned field fractions over phase, sign, scale and mode"
+  ],
+  "coarse": {
+    "surface": -1026.9175696854822,
+    "contour": -1026.9519827102283,
+    "radius": 40,
+    "y": 5,
+    "nt": 64,
+    "nr": 16,
+    "relativeGap": 0.000033509867379829346
+  },
+  "refined": {
+    "surface": -1026.9433832458158,
+    "contour": -1026.951982710228,
+    "radius": 40,
+    "y": 5,
+    "nt": 128,
+    "nr": 32,
+    "relativeGap": 0.000008373774584506539
+  },
+  "fine": {
+    "surface": -1026.9498330813976,
+    "contour": -1026.951982710229,
+    "radius": 40,
+    "y": 5,
+    "nt": 256,
+    "nr": 64,
+    "relativeGap": 0.0000020932126015303155
+  },
+  "phase90": {
+    "flux": -6.288056573517526e-24,
+    "minusFluxRate": -0.6452313385532392,
+    "emf": -0.6452529608943852,
+    "relativeGap": 0.000033509867379829346,
+    "I": 6.123233995736766e-17,
+    "dI": -6283185.307179586
+  }
+}

@@ -1,0 +1,415 @@
+// plasma-reference-core:start
+// Vacuum, prescribed-current MQS reference; geometry in scene units.
+// No plasma/chamber loading, terminal voltage, electrostatic field or process feedback.
+function createPlasmaReference(winding,frame){
+  const C=Object.freeze({mu:4*Math.PI*1e-7,e:1.602176634e-19,me:9.1093837e-31,eps:8.8541878128e-12,mi:39.948*1.6605390666e-27,frequency:1e6,current:1,nu:1e6,light:299792458});
+  const tau=2*Math.PI, norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k);
+  const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  function segment(a,b){
+    const d=sub(b,a), len2=dot(d,d);
+    if(!(len2>0))throw Error('Zero-length segment');
+    return {a:a.slice(),b:b.slice(),m:mul(add(a,b),.5),d,len2};
+  }
+  function polyline(points,maxLength){
+    const out=[];
+    for(let i=1;i<points.length;i++){
+      const a=points[i-1],b=points[i],d=sub(b,a),n=Math.max(1,Math.ceil(norm(d)/maxLength));
+      for(let j=0;j<n;j++)out.push(segment(add(a,mul(d,j/n)),add(a,mul(d,(j+1)/n))));
+    }
+    return out;
+  }
+  function coil(perTurn=96,closed=true){
+    if(!Number.isInteger(perTurn)||perTurn<24||perTurn>384)throw Error('Invalid winding refinement');
+    const n=winding.turns*perTurn, points=Array.from({length:n+1},(_,i)=>frame(i/n).center);
+    const wire=points.slice(1).map((p,i)=>segment(points[i],p));
+    if(!closed)return wire;
+    // Explicit fictitious external return: radial outward from upper terminal,
+    // axial down at radius 175 scene units, inward to the lower terminal.
+    // It closes the prescribed current; does NOT depict actual RF leads.
+    const a=points[0],b=points[n],out=p=>[p[0]*175/winding.radius,p[1],p[2]*175/winding.radius];
+    return wire.concat(polyline([b,out(b),out(a),a],tau*winding.radius/perTurn));
+  }
+  // Midpoint filament sums, with an exclusion distance to each finite chord.
+  // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
+  function geometry(p,segments,exclude){
+    if(!p.every(Number.isFinite)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    const near=exclude*exclude;
+    for(const {m,d,len2} of segments){
+      const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
+      const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
+      if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
+      const r2=rx*rx+ry*ry+rz*rz, w=1/Math.sqrt(r2),v=w/r2;
+      bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
+      ax+=dx*w;ay+=dy*w;az+=dz*w;
+    }
+    return {B:[bx,by,bz],A:[ax,ay,az]};
+  }
+  function drive(phase,polarity=1,mode='rf'){
+    if(!Number.isFinite(phase)||![-1,1].includes(polarity)||!['rf','dc','off'].includes(mode))throw Error('Invalid reference drive');
+    const I=polarity*C.current,omega=tau*C.frequency;
+    return mode==='off'?{I:0,dI:0}:mode==='dc'?{I,dI:0}:{I:I*Math.cos(phase),dI:-I*omega*Math.sin(phase)};
+  }
+  function fields(g,scale,phase,polarity=1,mode='rf'){
+    if(!g)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),factor=C.mu/(4*Math.PI);
+    return {B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+  }
+  // Unmagnetized, constant-collision-frequency Drude reference, per electron.
+  // Cycle-average only, not an instantaneous force or reactor power estimate.
+  function heating(peakE,nu=C.nu){
+    if(!Number.isFinite(nu)||nu<0||!peakE.every(Number.isFinite))throw Error('Invalid heating reference');
+    const omega=tau*C.frequency;
+    return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
+  }
+  // Section components normalized to the spatial geometry peak, before applying drive.
+  // Reusable across phase, polarity, dimensional scale, opacity and camera changes.
+  function sectionProjection(v,basis,peak){
+    if(!(Number.isFinite(peak)&&peak>0))throw Error('Invalid projection scale');
+    return {u:dot(v,basis.u)/peak,v:dot(v,basis.v)/peak,n:dot(v,basis.viewN)/peak,magnitude:norm(v)/peak};
+  }
+  // Fixed horizontal disk with oriented normal +y and matching positively oriented
+  // contour [r cos(theta), y, -r sin(theta)]. Independent B surface and A line
+  // quadratures; a conductor-excluded sample invalidates the complete reference.
+  function faradayIntegrals(segments,{radius=40,y=5,nt=64,nr=16,exclude=winding.tube+1.5}={}){
+    if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(y)||!Number.isInteger(nt)||nt<8||nt>512||!Number.isInteger(nr)||nr<4||nr>128)throw Error('Invalid Faraday disk');
+    const dtheta=tau/nt,dr=radius/nr;
+    let surface=0,contour=0;
+    for(let j=0;j<nt;j++){
+      const t=(j+.5)*dtheta,c=Math.cos(t),s=Math.sin(t);
+      const a=geometry([radius*c,y,-radius*s],segments,exclude);
+      if(!a)return null;
+      contour+=(-a.A[0]*s-a.A[2]*c)*radius*dtheta;
+      for(let i=0;i<nr;i++){
+        const r=(i+.5)*dr,b=geometry([r*c,y,-r*s],segments,exclude);
+        if(!b)return null;
+        surface+=b.B[1]*r*dr*dtheta;
+      }
+    }
+    return {surface,contour,radius,y,nt,nr,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
+  }
+  // A circular integration surface on an oriented plane. All positions and
+  // lengths here are scene units. u x v = n; default matches the legacy disk.
+  function diskFrame({radius=40,y=5,tilt=0,azimuth=0}={}){
+    if(![radius,y,tilt,azimuth].every(Number.isFinite)||radius<=0||radius>120||Math.abs(y)>120||tilt<0||tilt>180||azimuth<0||azimuth>360)throw Error('Invalid oriented Faraday disk');
+    const a=azimuth*Math.PI/180,t=tilt*Math.PI/180,u=[Math.cos(a),0,Math.sin(a)],n=[-Math.sin(a)*Math.sin(t),Math.cos(t),Math.cos(a)*Math.sin(t)],v=cross(n,u);
+    return {radius,y,tilt,azimuth,center:[0,y,0],u,v,n};
+  }
+  // Distance from a finite chord to the entire filled, closed disk.
+  // Squared distance to a convex set is convex along a chord. Ternary
+  // bracketing locates its minimum, with a conservative lower bound from
+  // the 1-Lipschitz property of distance and the remaining chord interval.
+  function diskClearance(segments,disk){
+    if(!segments.length)throw Error('Empty prescribed current path');
+    let clearance=Infinity,lower=Infinity;
+    for(const s of segments){
+      const p=sub(s.a,disk.center),x=dot(p,disk.u),y=dot(p,disk.v),z=dot(p,disk.n);
+      const dx=dot(s.d,disk.u),dy=dot(s.d,disk.v),dz=dot(s.d,disk.n);
+      const distance=t=>Math.hypot(z+dz*t,Math.max(0,Math.hypot(x+dx*t,y+dy*t)-disk.radius));
+      let l=0,r=1;
+      for(let k=0;k<48;k++){
+        const a=l+(r-l)/3,b=r-(r-l)/3;
+        if(distance(a)<=distance(b))r=b;else l=a;
+      }
+      const mid=distance((l+r)/2),best=Math.min(mid,distance(0),distance(1));
+      // Allow a small floating-point margin as well as the bracket error.
+      const bound=Math.max(0,Math.min(best,mid-Math.sqrt(s.len2)*(r-l)/2)-1e-8);
+      clearance=Math.min(clearance,best);lower=Math.min(lower,bound);
+    }
+    return {clearance,clearanceLower:lower};
+  }
+  function orientedFaradayIntegrals(segments,{radius=40,y=5,tilt=0,azimuth=0,nt=64,nr=16,exclude=winding.tube+1.5}={}){
+    if(!Number.isInteger(nt)||nt<8||nt>512||!Number.isInteger(nr)||nr<4||nr>128||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid oriented quadrature');
+    const disk=diskFrame({radius,y,tilt,azimuth}),distance=diskClearance(segments,disk);
+    const base={...disk,...distance,nt,nr,exclude};
+    const invalid=reason=>({...base,valid:false,reason,surface:null,contour:null,relativeGap:null});
+    if(distance.clearanceLower<=exclude)return invalid('disk-clearance');
+    const dtheta=tau/nt,dr=radius/nr;
+    let surface=0,contour=0;
+    for(let j=0;j<nt;j++){
+      const t=(j+.5)*dtheta,c=Math.cos(t),s=Math.sin(t),radial=add(mul(disk.u,c),mul(disk.v,s)),tangent=add(mul(disk.u,-s),mul(disk.v,c));
+      const a=geometry(add(disk.center,mul(radial,radius)),segments,exclude);
+      if(!a)return invalid('contour-sample');
+      contour+=dot(a.A,tangent)*radius*dtheta;
+      for(let i=0;i<nr;i++){
+        const r=(i+.5)*dr,b=geometry(add(disk.center,mul(radial,r)),segments,exclude);
+        if(!b)return invalid('surface-sample');
+        surface+=dot(b.B,disk.n)*r*dr*dtheta;
+      }
+    }
+    return {...base,valid:true,reason:null,surface,contour,relativeGap:Math.abs(surface-contour)/Math.max(Math.abs(surface),Math.abs(contour),1e-30)};
+  }
+  // Exact piecewise quadratic minimum of distance squared from a chord to
+  // an axis-aligned closed box, including a zero-thickness face rectangle.
+  // Split the chord at each crossing of a coordinate interval endpoint.
+  function chordBoxDistance(s,lo,hi){
+    const cuts=[0,1];
+    for(let k=0;k<3;k++)if(s.d[k]!==0)for(const x of [lo[k],hi[k]]){
+      const t=(x-s.a[k])/s.d[k];if(t>0&&t<1)cuts.push(t);
+    }
+    cuts.sort((a,b)=>a-b);
+    const distance=t=>Math.hypot(...s.a.map((x,k)=>{const q=x+t*s.d[k];return Math.max(lo[k]-q,0,q-hi[k]);}));
+    let best=Math.min(distance(0),distance(1));
+    for(let i=1;i<cuts.length;i++){
+      const l=cuts[i-1],r=cuts[i];if(r<=l)continue;
+      const m=(l+r)*.5;let a=0,b=0;
+      for(let k=0;k<3;k++){
+        const q=s.a[k]+m*s.d[k],edge=q<lo[k]?lo[k]:q>hi[k]?hi[k]:null;
+        if(edge!==null){a+=s.d[k]*s.d[k];b+=s.d[k]*(s.a[k]-edge);}
+      }
+      best=Math.min(best,distance(l),distance(r),distance(a>0?Math.max(l,Math.min(r,-b/a)):m));
+    }
+    return best;
+  }
+  function magneticBoxFrame({center=[0,0,0],half=[40,35,40]}={}){
+    if(!Array.isArray(center)||!Array.isArray(half)||center.length!==3||half.length!==3||!center.every(x=>Number.isFinite(x)&&Math.abs(x)<=120)||!half.every(x=>Number.isFinite(x)&&x>=5&&x<=120))throw Error('Invalid magnetic box');
+    const faces=[],axis=k=>[+(k===0),+(k===1),+(k===2)],names=['x','y','z'];
+    for(let k=0;k<3;k++)for(const sign of [-1,1]){
+      const j=(k+1)%3,l=(k+2)%3,n=mul(axis(k),sign),u=axis(j),v=mul(axis(l),sign),c=add(center,mul(n,half[k]));
+      const hu=half[j],hv=half[l],point=(a,b)=>add(c,add(mul(u,a),mul(v,b))),corners=[point(-hu,-hv),point(hu,-hv),point(hu,hv),point(-hu,hv)];
+      const lo=sub(center,half),hi=add(center,half);lo[k]=hi[k]=c[k];
+      faces.push({id:(sign<0?'−':'+')+names[k],center:c,n,u,v,hu,hv,corners,lo,hi,area:4*hu*hv});
+    }
+    return {center:center.slice(),half:half.slice(),faces};
+  }
+  function magneticBoxIntegrals(segments,{center=[0,0,0],half=[40,35,40],cells=16,exclude=winding.tube+1.5}={}){
+    if(!segments.length||!Number.isInteger(cells)||cells<4||cells>64||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid magnetic box quadrature');
+    const box=magneticBoxFrame({center,half});
+    let clearance=Infinity;
+    for(const face of box.faces){
+      face.clearance=Math.min(...segments.map(s=>chordBoxDistance(s,face.lo,face.hi)));
+      clearance=Math.min(clearance,face.clearance);
+    }
+    // Conservative floating-point allowance in the bounded scene domain.
+    const margin=1e-8*(1+Math.max(...center.map(Math.abs),...half)),clearanceLower=Math.max(0,clearance-margin);
+    const base={...box,cells,exclude,clearance,clearanceLower};
+    const invalid=reason=>({...base,valid:false,reason,net:null,netContour:null,unsigned:null,closure:null,faceGap:null,edges:0});
+    // Boundary only: enclosed current is permitted, intersecting faces are not.
+    if(clearanceLower<=exclude)return invalid('boundary-clearance');
+    const edges=new Map(),edge=(a,b)=>{
+      const ka=a.join(','),kb=b.join(','),forward=ka<kb,key=forward?ka+'/'+kb:kb+'/'+ka;
+      if(!edges.has(key)){
+        const start=forward?a:b,delta=sub(forward?b:a,start);let integral=0;
+        for(let i=0;i<cells;i++){
+          const g=geometry(add(start,mul(delta,(i+.5)/cells)),segments,exclude);if(!g)return null;
+          integral+=dot(g.A,delta)/cells;
+        }
+        edges.set(key,integral);
+      }
+      return (forward?1:-1)*edges.get(key);
+    };
+    let net=0,netContour=0,unsigned=0,gap=0,absoluteSamples=0;
+    for(const f of box.faces){
+      const du=2*f.hu/cells,dv=2*f.hv/cells;let flux=0,contour=0,abs=0;
+      for(let j=0;j<cells;j++)for(let i=0;i<cells;i++){
+        const point=add(f.center,add(mul(f.u,-f.hu+(i+.5)*du),mul(f.v,-f.hv+(j+.5)*dv))),g=geometry(point,segments,exclude);
+        if(!g)return invalid('face-sample');
+        const value=dot(g.B,f.n)*du*dv;flux+=value;abs+=Math.abs(value);
+      }
+      for(let i=0;i<4;i++){const q=edge(f.corners[i],f.corners[(i+1)%4]);if(q===null)return invalid('edge-sample');contour+=q;}
+      Object.assign(f,{flux,contour,absoluteSamples:abs});
+      net+=flux;netContour+=contour;unsigned+=Math.abs(flux);absoluteSamples+=abs;gap+=Math.abs(flux-contour);
+    }
+    return {...base,valid:true,reason:null,net,netContour,unsigned,absoluteSamples,closure:Math.abs(net)/Math.max(absoluteSamples,1e-30),faceGap:gap/Math.max(absoluteSamples,1e-30),edges:edges.size};
+  }
+  function magneticBoxAt(box,scale,phase,polarity=1,mode='rf'){
+    if(!box?.valid)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale*d.I;
+    // Canonical physical zero, not a signed IEEE -0 from a negative face.
+    const physical=x=>f===0?0:f*x;
+    return {faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
+      net:physical(box.net),netContour:physical(box.netContour),unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
+  }
+  function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
+    if(!disk||disk.valid===false)return null;
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
+    return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+  }
+  function loop(radius,y,n){
+    const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
+    return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
+  }
+  function loopAxis(radius,y,I=1){return C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));}
+  // Actual 3-D integral curve of normalized B, independent of RF amplitude.
+  // RK4 with bounded arc length, stopping on excluded geometry or domain exit.
+  function trace(seed,segments,{step=1,maxSteps=350,extent=165,exclude=winding.tube+1.5,sign=1}={}){
+    const tangent=p=>{if(p.some(v=>Math.abs(v)>extent))return null;const g=geometry(p,segments,exclude),m=g?norm(g.B):0;return m>1e-12?mul(g.B,sign/m):null;};
+    let p=seed.slice();const path=[];
+    for(let i=0;i<maxSteps;i++){
+      const a=tangent(p);if(!a)break;path.push(p);
+      const b=tangent(add(p,mul(a,step/2)));if(!b)break;
+      const c=tangent(add(p,mul(b,step/2)));if(!c)break;
+      const d=tangent(add(p,mul(c,step)));if(!d)break;
+      const next=add(p,mul(add(add(a,mul(b,2)),add(mul(c,2),d)),step/6));
+      if(!tangent(next))break;p=next;
+    }
+    return path;
+  }
+  // Normalized quasineutral global population: g=neutral, p=ion=electron.
+  // dg/dt=(1-g)/tauG-k*g*p; dp/dt=k*g*p-loss*p.
+  // Exact subflows + symmetric splitting. No arbitrary density-to-glow mapping.
+  function populationStep(state,dt,{k,loss,tauG}){
+    if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
+    let {g,p}=state;
+    const feed=Math.exp(-dt/(2*tauG)), survive=Math.exp(-loss*dt/2);
+    g=g*feed+(1-feed);p*=survive;
+    const total=g+p;
+    if(p>0&&g>0&&k>0){
+      const rem=g*Math.exp(-k*total*dt), den=p+rem;
+      // Exact conservative ionization flow, avoid subtractive neutral loss.
+      g=total*(rem/den);p=total*(p/den);
+    }
+    g=g*feed+(1-feed);p*=survive;
+    return {g,p};
+  }
+  function equilibrium({k,loss,tauG}){
+    if(k<=loss)return {g:1,p:0};
+    const g=loss/k;return {g,p:(1-g)/(tauG*loss)};
+  }
+  function populationCurve(params,{duration=20,dt=.025,seed=.04}={}){
+    if(!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
+    let s={g:1,p:seed},t=0;const out=[{t,...s}];
+    while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
+    return out;
+  }
+  // Energy-aware global reference; NIST Ar I threshold, IDEALIZED step cross section.
+  const IONIZATION_EV=15.7596119,PROBE_TIME_S=1e-4,ENERGY_HEATING_MAX=80;
+  function thresholdRate(Te,kappa=6){
+    if(!Number.isFinite(Te)||Te<0||!Number.isFinite(kappa)||kappa<0||kappa>8)throw Error('Invalid Maxwellian rate');
+    if(Te===0||kappa===0)return 0;
+    const x=IONIZATION_EV/Te;
+    return x>700?0:kappa*Math.sqrt(Te/IONIZATION_EV)*(1+x)*Math.exp(-x);
+  }
+  function probeEnergyInput(g,scale,collision,mode){
+    const f=fields(g,scale,0,1,mode);
+    if(!f)return {status:'excluded',heating:null,rawEVPerS:null};
+    const rawEVPerS=heating(f.peakE,collision)/C.e,H=rawEVPerS*PROBE_TIME_S,ok=Number.isFinite(H)&&H<=ENERGY_HEATING_MAX;
+    return {status:ok?'ok':'outside',heating:ok?H:null,rawEVPerS};
+  }
+  function energyParams({H=30,kappa=6,loss=.6,cooling=1.5}={}){
+    if(![H,kappa,loss,cooling].every(Number.isFinite)||H<0||H>ENERGY_HEATING_MAX||kappa<0||kappa>8||loss<.25||loss>2||cooling<.5||cooling>4)throw Error('Energy reference outside domain');
+    return {H,kappa,loss,cooling};
+  }
+  // g,p normalized to arbitrary n_ref; U=p*(3Te/2) eV per reference density.
+  // dg=(1-g)/2-S; dp=S-loss*p; dU=Hp-Ei*S-(loss+cooling)U.
+  // Ledger fluxes share the exact same time quadrature as the state.
+  function energyRates(a,q){
+    const [g,p,U]=a,Te=p>0?2*U/(3*p):0,k=thresholdRate(Te,q.kappa);
+    const S=k*g*p,feed=(1-g)/2,wall=q.loss*p,absorb=q.H*p,cold=q.cooling*U,wallEnergy=q.loss*U;
+    return {d:[feed-S,S-wall,absorb-IONIZATION_EV*S-cold-wallEnergy,feed,wall,absorb,S,cold,wallEnergy],
+      Te:p>0?Te:null,k,S,wall,absorb,cold,wallEnergy,limit:Math.max(.5+k*p,q.loss,q.loss+q.cooling+(U>0?IONIZATION_EV*S/U:0))};
+  }
+  function energyEquilibrium(params){
+    const q=energyParams(params),w=(q.H-IONIZATION_EV*q.loss)/(q.cooling+q.loss);
+    if(w<=0)return null;
+    const Te=2*w/3,k=thresholdRate(Te,q.kappa);
+    if(k<=q.loss)return null;
+    const g=q.loss/k,p=(1-g)/(2*q.loss);
+    return {g,p,Te,U:p*w,k};
+  }
+  function energyCurve(params,{duration=20,dt=.01,seed=.04,Te0=3}={}){
+    const q=energyParams(params);
+    if(![duration,dt,seed,Te0].every(Number.isFinite)||duration<0||duration>100||dt<.0005||dt>.05||duration/dt>200000||seed<0||seed>.2||Te0<.5||Te0>10)throw Error('Invalid energy integration domain');
+    const U0=1.5*seed*Te0;
+    let a=[1,seed,U0,0,0,0,0,0,0],t=0,steps=0,retries=0,minState=0,maxParticleResidual=0,maxEnergyResidual=0;
+    const out=[];
+    const push=()=>{
+      const r=energyRates(a,q),[g,p,U,feed,wall,absorb,ion,cold,wallEnergy]=a;
+      const particleResidual=g+p+wall-(1+seed+feed),energyResidual=U+IONIZATION_EV*ion+cold+wallEnergy-(U0+absorb);
+      maxParticleResidual=Math.max(maxParticleResidual,Math.abs(particleResidual));maxEnergyResidual=Math.max(maxEnergyResidual,Math.abs(energyResidual));
+      out.push({t,g,p,U,Te:r.Te,k:r.k,S:r.S,wallRate:r.wall,absorbRate:r.absorb,ionRateEV:IONIZATION_EV*r.S,coldRate:r.cold,wallEnergyRate:r.wallEnergy,feed,wall,absorb,ion,cold,wallEnergy,particleResidual,energyResidual});
+    };
+    push();
+    // Positivity-limited SSPRK2: retry rather than clip. Exact 0.1 τ sample times.
+    while(t<duration-1e-10){
+      const target=Math.min(duration,out.length*.1);
+      while(t<target-1e-12){
+        const r=energyRates(a,q);let h=Math.min(dt,target-t,.8/r.limit),next=null;
+        for(let retry=0;retry<32;retry++){
+          const b=a.map((x,i)=>x+h*r.d[i]);
+          if(b.slice(0,3).every(x=>Number.isFinite(x)&&x>=0)){
+            const s=energyRates(b,q);
+            if(h*s.limit<=.8){
+              const c=a.map((x,i)=>(x+b[i]+h*s.d[i])*.5);
+              if(c.every(Number.isFinite)&&c.slice(0,3).every(x=>x>=0)){next=c;break;}
+            }
+          }
+          h*=.5;retries++;
+        }
+        if(!next||++steps>400000||h<1e-14)throw Error('Energy integration bound exhausted');
+        a=next;t+=h;minState=Math.min(minState,a[0],a[1],a[2]);
+      }
+      t=target;push();
+    }
+    return {rows:out,steps,retries,minState,maxParticleResidual,maxEnergyResidual,equilibrium:energyEquilibrium(q),params:q};
+  }
+  // Independent, source-free, constant-D ambipolar slab.
+  // x/L in [0,1], theta=D*t/L^2; density normalized to an arbitrary n_ref.
+  // Cell-average initial condition from two analytic sine modes.
+  // FV flux uses a half-cell to the zero-density absorbing faces.
+  // Explicit Euler r<=1/4 is positive even in the boundary cells (1-3r).
+  function slabDiffusion({cells=48,theta=.1,cfl=.24}={}){
+    if(!Number.isInteger(cells)||cells<8||cells>128||!Number.isFinite(theta)||theta<0||theta>.5||!Number.isFinite(cfl)||cfl<=0||cfl>.25)throw Error('Invalid slab reference');
+    const dx=1/cells,average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
+    const modes=Array.from({length:cells},(_,i)=>[.75*average(i,1),.25*average(i,3)]);
+    let u=Float64Array.from(modes,m=>m[0]+m[1]),v=new Float64Array(cells);
+    const initial=Array.from(u),mass=a=>a.reduce((s,x)=>s+x,0)*dx,m0=mass(u);
+    const steps=Math.ceil(theta/(cfl*dx*dx)),dt=steps?theta/steps:0,r=dt/(dx*dx);
+    let lostLeft=0,lostRight=0,minDensity=Math.min(...u),maxDensity=Math.max(...u);
+    for(let step=0;step<steps;step++){
+      lostLeft+=dt*2*u[0]/dx;lostRight+=dt*2*u[cells-1]/dx;
+      v[0]=(1-3*r)*u[0]+r*u[1];v[cells-1]=(1-3*r)*u[cells-1]+r*u[cells-2];
+      for(let i=1;i<cells-1;i++)v[i]=(1-2*r)*u[i]+r*(u[i-1]+u[i+1]);
+      for(const value of v){minDensity=Math.min(minDensity,value);maxDensity=Math.max(maxDensity,value);}
+      [u,v]=[v,u];
+    }
+    const e1=Math.exp(-Math.PI*Math.PI*theta),e3=Math.exp(-9*Math.PI*Math.PI*theta);
+    const exact=modes.map(m=>m[0]*e1+m[1]*e3),final=Array.from(u),remaining=mass(final);
+    const errorL1=dx*final.reduce((s,x,i)=>s+Math.abs(x-exact[i]),0);
+    const analyticalMass=mass(exact);
+    return {cells,theta,steps,dt,cfl:r,initial,final,exact,initialMass:m0,remaining,analyticalMass,lostLeft,lostRight,balanceResidual:remaining+lostLeft+lostRight-m0,errorL1,minDensity,maxDensity,
+      wallFluxLeft:2*final[0]/dx,wallFluxRight:2*final[cells-1]/dx};
+  }
+  // Intersections of the actual discretized model current path with a section.
+  // Not a solid-cylinder cut or an assertion about the physical return circuit.
+  function sectionConductor(segments,basis,offset,windingCount){
+    if(!Number.isFinite(offset)||!Number.isInteger(windingCount)||windingCount<0||windingCount>segments.length)throw Error('Invalid section conductor');
+    const project=p=>[dot(p,basis.u),dot(p,basis.v)],out=[],eps=1e-8;
+    for(let i=0;i<segments.length;i++){
+      const s=segments[i],da=dot(s.a,basis.n)-offset,db=dot(s.b,basis.n)-offset,kind=i<windingCount?'winding':'return';
+      if(Math.abs(da)<=eps&&Math.abs(db)<=eps){out.push({kind,line:[project(s.a),project(s.b)]});continue;}
+      if(Math.abs(da)<=eps||Math.abs(db)<=eps||da*db<0){
+        const f=Math.abs(da)<=eps?0:Math.abs(db)<=eps?1:da/(da-db);
+        const p=project(add(s.a,mul(s.d,f)));
+        if(!out.some(q=>q.kind===kind&&q.point&&Math.hypot(q.point[0]-p[0],q.point[1]-p[1])<1e-6))out.push({kind,point:p});
+      }
+    }
+    return out;
+  }
+  // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
+  function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
+  // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
+  // psi=(Vedge-V)/Te, xi=x/lambda_D, M=entry ion speed / Bohm speed.
+  // Integrate first integral of Poisson with an explicitly nonzero edge field.
+  function sheath({Te=2,ns=1e15,M=1,edgeField=.05,drop=null,steps=256}={}){
+    if(![Te,ns,M,edgeField].every(Number.isFinite)||Te<=0||ns<=0||M<1||M>3||edgeField<=0||!Number.isInteger(steps)||steps<32||steps>4096)throw Error('Invalid sheath reference');
+    const floating=Math.log(Math.sqrt(C.mi/(2*Math.PI*C.me))/M),wall=drop===null?floating:drop;
+    if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
+    const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
+    const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
+    const data=[];let xi=0;const h=wall/steps;
+    for(let i=0;i<=steps;i++){
+      const psi=i*h;
+      if(i>0)xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+      const speed=Math.sqrt(M*M+2*psi);
+      data.push({xi,psi,ni:M/speed,ne:Math.exp(-psi),speed,field:w(psi),ionEV:Te*speed*speed/2});
+    }
+    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
+    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
+  }
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+}
+// plasma-reference-core:end

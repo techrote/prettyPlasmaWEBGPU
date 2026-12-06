@@ -317,9 +317,13 @@ try{
     const keyboard=p.probeU===Math.max(-135,probe-15);
     teachingPresent(true);document.getElementById('teachingPresentLab').click();const hidden=document.body.classList.contains('teaching-lab-collapsed');
     document.getElementById('teachingPresentLab').click();const shown=!document.body.classList.contains('teaching-lab-collapsed');
-    return {focused,retained,all,scalar,keyboard,hidden,shown};
+    const drive=document.getElementById('referenceDriveQuick'),actualRF=sim.rfOn;drive.value='rf';drive.dispatchEvent(new Event('change'));document.querySelector('[data-reference-phase="180"]').click();const quick=p.phase===180&&p.mode==='rf'&&sim.rfOn===actualRF;
+    document.getElementById('referenceDockLab').click();const docked=document.body.classList.contains('teaching-lab-docked')&&document.getElementById('viewport').getBoundingClientRect().left>=document.getElementById('teachingFieldInset').getBoundingClientRect().right;
+    document.getElementById('teachingPresentLab').click();const fullWidth=!document.body.classList.contains('teaching-lab-docked');document.getElementById('teachingPresentLab').click();
+    return {focused,retained,all,scalar,keyboard,hidden,shown,quick,docked,fullWidth};
   })()`);
   assert.ok(Object.values(nav).every(Boolean),JSON.stringify(nav));
+  await run("teachingOpenInstrument('gauss',true);true");
   await shot('plasma-teaching-ux-lecture.png');
   await run("teachingPresent(false);teachingApply(0,false);document.getElementById('teachingBrowser').open=true;true");
   await shot('plasma-teaching-ux-editor.png');

@@ -372,6 +372,46 @@ body.teaching-present.teaching-lab-collapsed #teachingFieldInset { display:none!
 @media(max-height:650px) { #teachingWorkspaceBar { position:relative; top:auto; } }
 @media(prefers-reduced-motion:reduce) { #teachingStepList,#teachingPanel,#teachingFieldInset { scroll-behavior:auto!important; } }
 
+
+/* Scientific teaching mode is readable prose, not the dense uppercase
+   laboratory console. Numeric outputs retain tabular monospaced text. */
+#teachingPanel,#teachingPresenter,#teachingFieldInset { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; text-transform:none; letter-spacing:normal; }
+#teachingPanel { font-size:13px; line-height:1.45; }
+#teachingPanel h2 { font-size:18px; font-weight:650; }
+#teachingPanel h3 { font-size:14px; }
+#teachingPanel :is(button,select,input,textarea),#teachingFieldInset :is(button,select,input),#teachingPresenter button { font-family:inherit; text-transform:none; letter-spacing:normal; font-size:12px; border-radius:3px; }
+#teachingPanel summary,#teachingFieldInset summary { font-size:12px; line-height:1.5; letter-spacing:normal; color:#bad4de; font-weight:600; padding:4px 0; }
+#teachingPanel .panel-note,#teachingFieldInset .panel-note { font-size:11px; line-height:1.45; color:#a2bcc7; }
+#teachingPanel p,#teachingPresenter p,#physicalRefContent output { user-select:text; }
+#physicalRefContent { font-size:12px; line-height:1.5; }
+#physicalRefContent h4 { font-size:13px; }
+#physicalRefContent output { font-size:11px; text-transform:none; letter-spacing:normal; }
+#physicalRefContent .physical-range { grid-template-columns:minmax(0,1fr) 60px; }
+#physicalRefContent .physical-range input { height:20px; }
+#teachingPanel button:disabled,#physicalRefContent button:disabled,#teachingPresenter button:disabled { opacity:.5; cursor:default; }
+#teachingSave[data-dirty=true],#teachingSaveAll[data-dirty=true],#teachingPresentSave[data-dirty=true] { border-color:#cda968; color:#ffd58e; background:#23313a; }
+#teachingWorkspaceBar .teaching-workspace-title { align-items:start; }
+#teachingDraftStatus { max-width:45%; white-space:normal; text-align:right; }
+#referenceNavigator { position:relative; }
+body.teaching-present #referenceNavigator { position:sticky; top:0; }
+.reference-quick-drive { display:grid; grid-template-columns:auto minmax(48px,.5fr) minmax(0,2fr); gap:5px; align-items:center; margin-top:5px; }
+.reference-quick-drive select { min-width:0; }
+.reference-phase-buttons { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; }
+.reference-phase-buttons button { min-width:0; padding:3px 2px!important; }
+.reference-phase-buttons button[aria-pressed=true] { border-color:#79e5d7; color:#a8fff1; background:#12343e; }
+#referenceDockLab { margin-top:5px; }
+@media(min-width:1280px) {
+ body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) { --lecture-lab-width:min(660px,39vw); }
+ body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) #viewport { left:calc(var(--lecture-lab-width) + 24px); }
+ body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) #teachingFieldInset { position:fixed; left:8px; right:auto; top:calc(var(--bar-height,40px) + 8px); bottom:150px; width:var(--lecture-lab-width); height:auto; max-height:none; }
+}
+@media(max-width:720px) {
+ body.teaching-present #referenceNavigator { position:relative; }
+ #referenceDockLab { display:none!important; }
+ #teachingPanel .teaching-workspace-title h2 { font-size:16px; }
+ #teachingPanel .panel-note,#teachingFieldInset .panel-note { font-size:11px; }
+}
+
 </style>
 </head>
 <body>
@@ -444,7 +484,10 @@ body.teaching-present.teaching-lab-collapsed #teachingFieldInset { display:none!
     <details id="physicalRefPanel"><summary>PHYSICAL REFERENCE LAB · experimental</summary><label><input id="physicalRefEnabled" type="checkbox"> Show reference lab for this lesson</label>
       <div id="physicalRefContent" class="hidden">
         <p class="panel-note">Independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
-        <div id="referenceNavigator" aria-label="Reference instrument navigation"><label for="referenceJumpSelect">Instrument</label><div class="reference-nav-row"><select id="referenceJumpSelect"><option value="field">Electromagnetic field</option><option value="scalar">Magnitude map</option><option value="survey">Transect / atlas</option><option value="faraday">Faraday disk</option><option value="gauss">Magnetic closure</option><option value="energy">Electron energy</option><option value="population">Particle balance</option><option value="slab">Slab diffusion</option><option value="sheath">Planar sheath</option><option value="layers">Layers / opacity</option><option value="equations">Equations / limits</option></select><button type="button" id="referenceJumpOpen">Open</button><button type="button" id="referenceFocus" aria-pressed="false" title="Show only the selected instrument without changing layer settings">Focus</button></div><p id="referenceNavStatus" class="panel-note">All enabled instruments visible</p></div>
+        <div id="referenceNavigator" aria-label="Reference instrument navigation"><label for="referenceJumpSelect">Instrument</label><div class="reference-nav-row"><select id="referenceJumpSelect"><option value="field">Electromagnetic field</option><option value="scalar">Magnitude map</option><option value="survey">Transect / atlas</option><option value="faraday">Faraday disk</option><option value="gauss">Magnetic closure</option><option value="energy">Electron energy</option><option value="population">Particle balance</option><option value="slab">Slab diffusion</option><option value="sheath">Planar sheath</option><option value="layers">Layers / opacity</option><option value="equations">Equations / limits</option></select><button type="button" id="referenceJumpOpen">Open</button><button type="button" id="referenceFocus" aria-pressed="false" title="Show only the selected instrument without changing layer settings">Focus</button></div><p id="referenceNavStatus" class="panel-note">All enabled instruments visible</p>
+          <div id="referenceQuickDrive" class="reference-quick-drive"><label for="referenceDriveQuick">Ref. drive</label><select id="referenceDriveQuick" aria-label="Prescribed reference drive"><option value="rf">RF</option><option value="dc">DC</option><option value="off">Off</option></select><div class="reference-phase-buttons" aria-label="Reference phase shortcuts"><button type="button" data-reference-phase="0" aria-pressed="false">0°</button><button type="button" data-reference-phase="90" aria-pressed="false">90°</button><button type="button" data-reference-phase="180" aria-pressed="false">180°</button><button type="button" data-reference-phase="270" aria-pressed="false">270°</button></div></div>
+          <button type="button" id="referenceDockLab" aria-pressed="false" class="hidden">Dock lab beside chamber</button>
+        </div>
         <details id="referenceLayerSettings"><summary>Reference layers &amp; opacity</summary><div id="physicalRefFlags" class="physical-grid"></div><div id="physicalRefSlabToggle"><label><input type="checkbox" data-phys="slab"> Show independent absorbing-slab diffusion</label><label><input type="checkbox" data-phys="energy"> Show energy-aware global balance</label><label><input type="checkbox" data-phys="gauss"> Closed-surface magnetic flux experiment</label></div><label>Quantitative magnitude map <select data-phys="scalarKind"><option value="none">Off</option><option value="B">Magnetic |B|</option><option value="E">Inductive |E|</option><option value="heat">Mean electron absorption</option></select></label><label>Field transect &amp; section atlas <select data-phys="profileKind"><option value="none">Off</option><option value="B">Magnetic |B|</option><option value="E">Inductive |E|</option><option value="heat">Mean electron absorption</option></select></label></details>
         <section id="physicalRefEnergyView" class="physical-view">
           <h4>Energy-aware global balance · experimental</h4>
@@ -7575,7 +7618,7 @@ let teachingDragId=null,teachingPendingThumb=null,teachingGPUThumbInFlight=false
 let teachingCallouts=[],teachingLastAnnotationFrame=-1;
 
 const teachingDrafts=new Map(),teachingUndoStack=[],teachingRedoStack=[],TEACHING_HISTORY_LIMIT=12;
-let teachingFocusInstrument=null,teachingUXLast='',teachingLabCollapsed=false;
+let teachingFocusInstrument=null,teachingUXLast='',teachingLabCollapsed=false,teachingLabDocked=false;
 function teachingReadDraft(){
   if(!teachingPresentation)return null;
   const saved=teachingGallery.steps[teachingIndex];
@@ -7615,13 +7658,13 @@ function teachingNavigate(index){
   teachingStashDraft();teachingApply(index,true,true);
 }
 function teachingRevert(){
-  if(!teachingPresentation||!teachingIsDirty())return;
+  if(!teachingPresentation)return;if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Current step already matches its saved state';return;}
   teachingRemember();teachingDrafts.delete(teachingGallery.steps[teachingIndex].id);
   teachingApply(teachingIndex,false);teachEl('teachingStatus').textContent='Working draft reverted · Undo can restore it';teachingUXSync();
 }
 function teachingSaveAllDrafts(){
   if(!teachingPresentation)return;
-  teachingStashDraft();if(!teachingDrafts.size)return;
+  teachingStashDraft();if(!teachingDrafts.size){teachEl('teachingStatus').textContent='No unsaved drafts';return;}
   try{
     // Validate the complete candidate before any saved gallery mutation.
     const next=teachingMergeDrafts(teachingGallery,teachingDrafts),count=teachingDrafts.size;
@@ -7656,8 +7699,8 @@ function teachingUXSync(force=false){
   if(!force&&teachingUXLast===key)return;teachingUXLast=key;
   const label=dirty?'Working draft':'Saved step',suffix=ids.size?' · '+ids.size+' draft'+(ids.size===1?'':'s'):'';
   for(const id of ['teachingDraftStatus','teachingPresentDraft']){const e=teachEl(id);e.textContent=label+suffix;e.dataset.dirty=String(dirty);}
-  teachEl('teachingSave').disabled=teachEl('teachingPresentSave').disabled=!dirty;
-  teachEl('teachingRestore').disabled=!dirty;teachEl('teachingSaveAll').disabled=!ids.size;
+  for(const id of ['teachingSave','teachingPresentSave','teachingRestore','teachingSaveAll'])teachEl(id).disabled=false;
+  teachEl('teachingSave').dataset.dirty=teachEl('teachingPresentSave').dataset.dirty=String(dirty);teachEl('teachingSaveAll').dataset.dirty=String(ids.size>0);
   teachEl('teachingUndo').disabled=!teachingUndoStack.length;teachEl('teachingRedo').disabled=!teachingRedoStack.length;
   teachEl('teachingLayerCount').textContent=count+'/20 visible';
   teachingFilterThumbs(false,ids);
@@ -7666,7 +7709,7 @@ function teachingScrollTo(target,focus=false){
   if(!target)return;
   for(let e=target;e&&e!==document.body;e=e.parentElement)if(e.tagName==='DETAILS')e.open=true;
   const root=teachingPresenting?teachEl('teachingFieldInset'):teachEl('teachingPanel'),sticky=teachingPresenting?teachEl('referenceNavigator'):teachEl('teachingWorkspaceBar');
-  const pad=sticky.offsetHeight+12,top=root.scrollTop+target.getBoundingClientRect().top-root.getBoundingClientRect().top-pad;
+  const pad=(getComputedStyle(sticky).position==='sticky'?sticky.offsetHeight:0)+12,top=root.scrollTop+target.getBoundingClientRect().top-root.getBoundingClientRect().top-pad;
   root.scrollTop=Math.max(0,top);
   if(focus){const node=target.querySelector('summary,h4,h3')||target;node.tabIndex=-1;node.focus({preventScroll:true});}
 }
@@ -7676,15 +7719,36 @@ function teachingReferenceUX(){
   const select=teachEl('referenceJumpSelect'),key=select.value;
   if(teachingFocusInstrument&&!teachingInstrumentActive(p,teachingFocusInstrument))teachingFocusInstrument=null;
   const keep=teachingFocusInstrument?TEACHING_INSTRUMENTS[teachingFocusInstrument].groups:null;
-  for(const id of REFERENCE_UX_GROUPS){const e=teachEl(id),hide=keep&&!keep.includes(id);if(hide)e.dataset.uxHidden='true';else delete e.dataset.uxHidden;}
-  const btn=teachEl('referenceJumpOpen');btn.textContent=teachingInstrumentActive(p,key)?'Open':'Enable & open';
-  const focus=teachEl('referenceFocus');focus.setAttribute('aria-pressed',String(!!keep));focus.textContent=keep?'Show all':'Focus';
-  teachEl('referenceNavStatus').textContent=keep?'Focused: '+Array.from(select.options).find(o=>o.value===teachingFocusInstrument)?.textContent+' · other settings retained':'All enabled instruments visible';
+  for(const id of REFERENCE_UX_GROUPS){const e=teachEl(id),hide=keep&&!keep.includes(id);if(hide){if(e.dataset.uxHidden!=='true')e.dataset.uxHidden='true';}else if(e.dataset.uxHidden)delete e.dataset.uxHidden;}
+  const put=(id,value)=>{const e=teachEl(id);if(e.textContent!==value)e.textContent=value;};
+  put('referenceJumpOpen',teachingInstrumentActive(p,key)?'Open':'Enable & open');
+  const focus=teachEl('referenceFocus'),pressed=String(!!keep);if(focus.getAttribute('aria-pressed')!==pressed)focus.setAttribute('aria-pressed',pressed);
+  put('referenceFocus',keep?'Show all':'Focus');
+  put('referenceNavStatus',keep?'Focused: '+Array.from(select.options).find(o=>o.value===teachingFocusInstrument)?.textContent+' · other settings retained':'All enabled instruments visible');
+  const fieldFocus=!keep||keep.includes('physicalRefFieldControls')||teachingFocusInstrument==='energy'&&p.energyUseProbe;
+  teachEl('referenceQuickDrive').classList.toggle('hidden',!fieldFocus);
+  const drive=teachEl('referenceDriveQuick');if(drive.value!==p.mode)drive.value=p.mode;
+  for(const btn of teachEl('referenceQuickDrive').querySelectorAll('[data-reference-phase]')){
+    btn.disabled=p.mode!=='rf';const on=String(p.mode==='rf'&&Number(btn.dataset.referencePhase)===p.phase%360);
+    if(btn.getAttribute('aria-pressed')!==on)btn.setAttribute('aria-pressed',on);
+  }
+  const dock=teachEl('referenceDockLab');dock.classList.toggle('hidden',!teachingPresenting||window.innerWidth<1280);
+  dock.setAttribute('aria-pressed',String(teachingLabDocked));
+  put('referenceDockLab',teachingLabDocked?'Overlay lab':'Dock lab beside chamber');
+}
+function teachingLectureLayoutSync(){
+  const p=teachingPresentation?.physical,visible=!!p&&(p.enabled||teachingPresentation.fieldStudy),dock=teachingPresenting&&teachingLabDocked&&!teachingLabCollapsed&&visible;
+  const body=document.body,changed=body.classList.contains('teaching-lab-docked')!==dock;
+  body.classList.toggle('teaching-lab-docked',dock);body.classList.toggle('teaching-lab-collapsed',teachingPresenting&&teachingLabCollapsed);
+  const button=teachEl('teachingPresentLab'),pressed=String(teachingPresenting&&visible&&!teachingLabCollapsed);
+  if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
+  const label=!p?.enabled?'Open lab':teachingLabCollapsed?'Show lab':'Hide lab';if(button.textContent!==label)button.textContent=label;
+  if(changed)resizeView();
 }
 function teachingOpenInstrument(key,focus=!!teachingFocusInstrument){
   const p=teachingPresentation?.physical;if(!p||!teachingEnableInstrument(p,key))return;
   teachEl('referenceJumpSelect').value=key;teachingFocusInstrument=focus?key:null;
-  if(teachingPresenting){teachingLabCollapsed=false;document.body.classList.remove('teaching-lab-collapsed');teachEl('teachingPresentLab').setAttribute('aria-pressed','true');}
+  if(teachingPresenting){teachingLabCollapsed=false;teachingLectureLayoutSync();}
   teachEl('physicalRefPanel').open=true;
   const target=teachEl(TEACHING_INSTRUMENTS[key].target);if(target.tagName==='DETAILS')target.open=true;
   physicalReferenceRender();teachingReferenceUX();teachingScrollTo(target,true);
@@ -7692,10 +7756,9 @@ function teachingOpenInstrument(key,focus=!!teachingFocusInstrument){
 function teachingToggleLectureLab(){
   if(!teachingPresenting||!teachingPresentation)return;
   const p=teachingPresentation.physical;
-  if(!p.enabled&&!teachingPresentation.fieldStudy){p.enabled=true;teachingLabCollapsed=false;physicalReferenceRender();}
+  if(!p.enabled){p.enabled=true;teachingLabCollapsed=false;physicalReferenceRender();}
   else teachingLabCollapsed=!teachingLabCollapsed;
-  document.body.classList.toggle('teaching-lab-collapsed',teachingLabCollapsed);
-  teachEl('teachingPresentLab').setAttribute('aria-pressed',String(!teachingLabCollapsed&&(p.enabled||teachingPresentation.fieldStudy)));
+  teachingLectureLayoutSync();
 }
 
 function teachingSignature(step){const p=step.physical,field=p?.enabled&&p.worldFields&&step.dimension==='3d'&&(p.B||p.E||p.trace||p.worldSection||p.worldProbe||p.worldFaraday||p.scalarKind!=='none'||p.profileGuide&&p.profileKind!=='none'||p.gauss&&p.gaussWorld)?[worldFieldKey(p,[p.plane,p.angle,p.offset].join('/')),p.worldWidth,scalarWorldSignature(p)]:null;return JSON.stringify([step.layers,teachingPose(step.orbit),step.dimension,step.look,field]);}
@@ -7780,7 +7843,7 @@ function teachingRenderAnnotations(){
     const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';remove.setAttribute('aria-label','Remove '+annotation.text);remove.onclick=()=>{teachingPresentation.annotations=teachingPresentation.annotations.filter(a=>a.layer!==annotation.layer);teachingRenderAnnotations();};
     row.append(name,remove);list.append(row);
   }
-  teachingLastAnnotationFrame=-1;
+  teachingLastAnnotationFrame=-1;teachingUXSync();
 }
 function teachingPositionAnnotations(chamber){
   if(!teachingPresentation||!teachingCallouts.length)return;
@@ -7800,13 +7863,12 @@ function teachingPositionAnnotations(chamber){
 function teachingPresent(value){
   teachingPresenting=!!value&&!!teachingPresentation;
   teachingLabCollapsed=false;document.body.classList.remove('teaching-lab-collapsed');
-  teachEl('teachingPresentLab').setAttribute('aria-pressed',String(!!teachingPresentation&&(teachingPresentation.physical.enabled||teachingPresentation.fieldStudy)));
   document.body.classList.toggle('teaching-present',teachingPresenting);
   teachEl('teachingPresentToggle').setAttribute('aria-pressed',String(teachingPresenting));
   teachEl('teachingPresentToggle').textContent=teachingPresenting?'Exit presentation':'Present lesson';
   (teachingPresenting?teachEl('teachingFieldInset'):teachEl('teachingFieldPanel')).append(teachEl('teachingFieldContent'));
   (teachingPresenting?teachEl('teachingFieldInset'):teachEl('physicalRefPanel')).append(teachEl('physicalRefContent'));
-  resizeView();teachingHistoryReset();teachingUXSync(true);
+  teachingLectureLayoutSync();resizeView();teachingHistoryReset();teachingUXSync(true);if(teachingPresentation)teachingReferenceUX();
   if(teachingPresenting){teachEl('teachingFieldInset').scrollTop=0;teachEl('teachingPresentExit').focus({preventScroll:true});}else if(teachingPresentation)teachEl('teachingPresentToggle').focus({preventScroll:true});
 }
 function teachingPresentReadout(){
@@ -7914,7 +7976,7 @@ function teachingCommit(steps,index){
 function teachingEdit(action){
   try{
     const steps=teachingGallery.steps.slice(),i=teachingIndex,current=steps[i];let target=i;
-    if(action==='save')steps[i]=teachingWorkingStep(current.id);
+    if(action==='save'){if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Step already saved';return;}steps[i]=teachingWorkingStep(current.id);}
     else if(action==='capture'){
       if(steps.length>=TEACHING_LIMIT)throw Error('Gallery is full');
       steps.splice(i+1,0,teachingWorkingStep(teachingNextId(teachingGallery)));target=i+1;
@@ -7983,7 +8045,19 @@ function initTeachingUI(){
     teachingScrollTo(teachEl(b.dataset.teachingJump),true);
   };
   for(const id of ['teachingPanel','teachingFieldInset'])for(const event of ['input','change'])teachEl(id).addEventListener(event,()=>teachingUXSync());
-  for(const id of ['teachingEditTitle','teachingEditDescription'])teachEl(id).addEventListener('input',()=>teachingPresentReadout());
+  for(const id of ['teachingEditTitle','teachingEditDescription'])teachEl(id).addEventListener('input',()=>{teachEl('teachingTitle').textContent=teachEl('teachingEditTitle').value||'Untitled draft';teachEl('teachingDescription').textContent=teachEl('teachingEditDescription').value;teachingPresentReadout();});
+  teachEl('referenceDriveQuick').onchange=e=>{
+    const p=teachingPresentation?.physical;if(!p||!['rf','dc','off'].includes(e.target.value))return;
+    p.mode=e.target.value;referenceStop();physicalReferenceRender();
+  };
+  for(const btn of teachEl('referenceQuickDrive').querySelectorAll('[data-reference-phase]'))btn.onclick=()=>{
+    const p=teachingPresentation?.physical;if(!p||p.mode!=='rf')return;p.phase=Number(btn.dataset.referencePhase);referenceStop();physicalReferenceRender();
+  };
+  teachEl('referenceDockLab').onclick=()=>{
+    if(!teachingPresenting||window.innerWidth<1280)return;
+    teachingLabDocked=!teachingLabDocked;teachingLectureLayoutSync();teachingReferenceUX();
+  };
+  window.addEventListener('resize',()=>{if(teachingPresentation){teachingLectureLayoutSync();teachingReferenceUX();}});
   teachEl('referenceJumpSelect').onchange=()=>teachingReferenceUX();
   teachEl('referenceJumpOpen').onclick=()=>teachingOpenInstrument(teachEl('referenceJumpSelect').value);
   teachEl('referenceFocus').onclick=()=>{
@@ -8372,7 +8446,7 @@ function referenceGaussRender(p){
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
-  if(!p||!p.enabled){referenceStop();refShow('physicalRefContent',false);teachEl('physicalRefEnabled').checked=false;if(typeof teachingUXSync==='function')teachingUXSync();return;}
+  if(!p||!p.enabled){referenceStop();refShow('physicalRefContent',false);teachEl('physicalRefEnabled').checked=false;if(typeof teachingUXSync==='function'){teachingUXSync();teachingLectureLayoutSync();}return;}
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E',scalar=p.scalarKind!=='none',survey=p.profileKind!=='none';
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase||p.gauss);
@@ -8457,7 +8531,7 @@ function physicalReferenceRender(){
     teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(p.sheathTe*s.wall).toFixed(3)+' V\nFloating drop: '+(p.sheathTe*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nWall E normal = '+(p.sheathTe*end.field/s.lambda).toExponential(3)+' V/m\nNet conventional wall current density = '+(R.C.e*(s.ionFlux-s.electronFlux)).toExponential(3)+' A/m²\nAmber ions · blue electrons · dashed magenta net charge; prescribed drop need not float.';
   }
   teachEl('physicalRefCost').textContent='Reference CPU draw/update '+(performance.now()-start).toFixed(2)+' ms · grid last build '+referenceGeometryMs.toFixed(2)+' ms (#'+referenceBuilds+') · path last build '+referenceTraceMs.toFixed(2)+' ms. Canvas only; no extra WebGPU submission.';
-  if(typeof teachingReferenceUX==='function'){teachingReferenceUX();teachingUXSync();}
+  if(typeof teachingReferenceUX==='function'){teachingReferenceUX();teachingUXSync();teachingLectureLayoutSync();}
 }
 function initPhysicalReferenceUI(){
   for(const [key,label] of PHYSICAL_FLAGS){

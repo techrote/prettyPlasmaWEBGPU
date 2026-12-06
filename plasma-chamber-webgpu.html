@@ -403,15 +403,16 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
 @media(min-width:1280px) {
  body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) { --lecture-lab-width:min(660px,39vw); }
  body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) #viewport { left:calc(var(--lecture-lab-width) + 24px); }
- body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) #teachingFieldInset { position:fixed; left:8px; right:auto; top:calc(var(--bar-height,40px) + 8px); bottom:150px; width:var(--lecture-lab-width); height:auto; max-height:none; }
+ body.mode-teaching.teaching-present.teaching-lab-docked:not(.teaching-lab-collapsed) #teachingFieldInset { position:fixed; left:8px; right:auto; top:calc(var(--bar-height,40px) + 8px); bottom:150px; width:var(--lecture-lab-width)!important; height:auto; max-height:none; }
 }
 @media(max-width:720px) {
- body.teaching-present #referenceNavigator { position:relative; }
+ body.teaching-present #referenceNavigator { position:sticky; top:0; }
  #referenceDockLab { display:none!important; }
  #teachingPanel .teaching-workspace-title h2 { font-size:16px; }
  #teachingPanel .panel-note,#teachingFieldInset .panel-note { font-size:11px; }
 }
 
+@media(max-height:650px) { body.teaching-present #referenceNavigator { position:relative; top:auto; } }
 </style>
 </head>
 <body>

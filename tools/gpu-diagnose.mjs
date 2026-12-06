@@ -161,7 +161,7 @@ try{
         const p=teachingPresentation.physical,c=visible3D();
         if(!c)throw Error('Teaching 3D renderer unavailable');
         // Real saved lesson state with decorative guides disabled.
-        p.worldFields=true;p.worldSection=false;p.worldProbe=false;p.worldFaraday=false;p.mode='dc';p.B=true;p.E=false;p.trace=true;
+        p.worldFields=true;p.worldSection=false;p.worldProbe=false;p.worldFaraday=false;p.scalarKind='none';p.mode='dc';p.B=true;p.E=false;p.trace=true;
         teachingPresentation.layers=teachingMask(['coil','glass','base','chuck','top','wafer']);
         teachingCommit(teachingGallery.steps.map((s,i)=>i===idx?teachingWorkingStep(s.id):s),idx);
         const base=visible3D(),active=teachingPresentation.physical;
@@ -200,6 +200,29 @@ try{
         fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.teaching-'+name+'.png',Buffer.from(row.image,'base64'));
       }
       assert.notEqual(on.image,off.image,'actual raster changed by computed geometry');assert.notEqual(on.image,reverse.image,'actual raster changed by signed current');
+      // Separately exercise scalar tiles on a real rendered section, while
+      // retaining all the previous vector/geometry acceptance witnesses.
+      const scalar=await evaluate(`(async()=>{
+        const p=teachingPresentation.physical,c=visible3D();
+        p.worldFields=true;p.B=false;p.E=false;p.trace=false;p.worldSection=false;p.worldProbe=false;p.worldFaraday=false;
+        p.plane='vertical';p.offset=0;p.angle=0;p.scalarKind='B';p.mode='dc';p.phase=0;
+        const frame=async()=>{const f=await c.draw(0,'capture',true);return {image:gpuReadbackCanvas(f).toDataURL('image/png').split(',')[1],stats:{...c.scalarSectionStats}};};
+        const b=await frame();
+        p.scalarKind='E';p.mode='rf';p.phase=90;const e=await frame();
+        p.scalarScale='fixed';p.scalarEExp=0;p.scalarLog=true;const fixed=await frame();
+        p.scalarKind='heat';p.collision=5;const heat=await frame();
+        p.mode='off';const zero=await frame();
+        teachingApply(teachingIndex,false);
+        return {b,e,fixed,heat,zero:zero.stats};
+      })()`);
+      assert.ok(scalar.b.stats.active&&scalar.b.stats.tiles>0&&scalar.b.stats.tiles+scalar.b.stats.excluded===247);
+      assert.ok(scalar.e.stats.active&&scalar.fixed.stats.active&&scalar.heat.stats.active);
+      for(const x of [scalar.e,scalar.fixed,scalar.heat])assert.equal(x.stats.uploads,scalar.b.stats.uploads,'scalar style does not upload geometry');
+      assert.equal(scalar.zero.active,false);assert.notEqual(scalar.b.image,scalar.e.image);assert.notEqual(scalar.e.image,scalar.fixed.image);
+      for(const [name,row] of Object.entries({B:scalar.b,E:scalar.e,fixed:scalar.fixed,heat:scalar.heat})){
+        assert.ok(good(row.image),name+' scalar raster');
+        fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.scalar-'+name+'.png',Buffer.from(row.image,'base64'));
+      }
       // Same saved lesson; issue the real live-thumbnail action and one frame.
       await until(()=>evaluate("!PlasmaProfile.busy()"),30000);
       await evaluate("document.getElementById('teachingLiveThumb').click();renderLoop(performance.now());true");
@@ -209,8 +232,8 @@ try{
       const restore=await evaluate("(()=>{setDimension('2d');const two=profileEnvironment().backend;setDimension('3d');const three=profileEnvironment().backend;teachingSetMode('laboratory');return {two,three,orbit:sim.orbit.slice(),dimension:sim.dimension,rfOn:sim.rfOn,icpPower:sim.icpPower};})()");
       assert.equal(restore.two,'WebGPU 2D overlay');assert.equal(restore.three,'WebGPU 3D');
       for(const key of ['orbit','dimension','rfOn','icpPower'])assert.deepEqual(restore[key],check.before[key]);
-      teachingGPU={pass:true,lesson:check.lessonId,on:on.stats,off:off.stats,reverse:reverse.stats,electric:electric.stats,zero,cache:check.again,spatial:{instrument:instrument.stats,wide:wide.stats,reverse:reversedDisk.stats,dc:dcDisk,off:noInstrument},thumbnail:{kind:thumb.kind,stats:pngPixels(thumb.src.split(',')[1]).stats()},restore};
-      console.log('PASS real 3D teaching geometry, spatial section/probe/Faraday, screen-width control, signed drive, live thumbnail and laboratory restoration');
+      teachingGPU={pass:true,lesson:check.lessonId,on:on.stats,off:off.stats,reverse:reverse.stats,electric:electric.stats,zero,cache:check.again,scalar:{B:scalar.b.stats,E:scalar.e.stats,fixed:scalar.fixed.stats,heat:scalar.heat.stats,zero:scalar.zero},spatial:{instrument:instrument.stats,wide:wide.stats,reverse:reversedDisk.stats,dc:dcDisk,off:noInstrument},thumbnail:{kind:thumb.kind,stats:pngPixels(thumb.src.split(',')[1]).stats()},restore};
+      console.log('PASS real 3D teaching geometry, spatial section/probe/Faraday, scalar tiles, screen-width control, signed drive, live thumbnail and laboratory restoration');
     }catch(e){teachingGPU={pass:false,error:e.message};console.log('FAIL real 3D teaching '+e.stack);}
   }
   const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,exceptions:errors,stderr};

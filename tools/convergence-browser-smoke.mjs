@@ -182,6 +182,12 @@ try{
   assert.equal(await run("teachingPresentation.physical.worldWidth"),3.5);
   assert.ok(await run("document.getElementById('physicalRefProbe').textContent.includes('World xyz')"));
   console.log('PASS spatial instrument controls, section camera and world probe coordinates');
+  await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='electric-field'));true");
+  assert.ok(await run("!document.getElementById('physicalRefScalarView').classList.contains('hidden')"));
+  await run("(()=>{const e=document.querySelector('[data-phys=scalarScale]');e.value='fixed';e.dispatchEvent(new Event('change'));const l=document.querySelector('[data-phys=scalarLog]');l.checked=true;l.dispatchEvent(new Event('change'));return true;})()");
+  assert.ok(await run("document.getElementById('physicalRefScalarTitle').textContent.includes('fixed full scale')&&document.getElementById('physicalRefScalarReadout').textContent.includes('above scale')"));
+  console.log('PASS quantitative scalar view, fixed scale and logarithmic contrast');
+
   await run("teachingApply(teachingGallery.steps.findIndex(s=>s.id==='faraday'));document.querySelector('[data-phys=phase]').value='125';document.querySelector('[data-phys=phase]').dispatchEvent(new Event('input'));document.getElementById('teachingSave').click();true");
   assert.equal(await run("teachingGallery.steps.find(s=>s.id==='faraday').physical.phase"),125);
   console.log('PASS physical reference controls, geometry cache, population and sheath readouts, saved reference state');
@@ -211,7 +217,7 @@ try{
     URL.createObjectURL=b=>{blob=b;return create.call(URL,b)};HTMLAnchorElement.prototype.click=function(){};
     try{document.getElementById('teachingExport').click();return JSON.parse(await blob.text());}
     finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-  assert.equal(gallery.schema,'prettyplasma.gallery/7');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
+  assert.equal(gallery.schema,'prettyplasma.gallery/8');assert.equal(gallery.title,'Custom laboratory lesson');assert.equal(gallery.steps.find(s=>s.title==='Solo coil').dimension,'2d');
   async function importGallery(data){return run(`(()=>{const dt=new DataTransfer();dt.items.add(new File([${JSON.stringify(JSON.stringify(data))}],'gallery.json',{type:'application/json'}));const el=document.getElementById('teachingFile');el.files=dt.files;el.dispatchEvent(new Event('change'));return true;})()`);}
   const invalid=structuredClone(gallery);invalid.steps[0].physical.phase=999;
   await importGallery(invalid);await until(()=>run("document.getElementById('teachingStatus').textContent.includes('rejected')"));

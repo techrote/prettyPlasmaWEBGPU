@@ -80,4 +80,15 @@ Full 3D PIC-MCC, predictive fabrication recipes, actual hardware control, a new 
 
 ## Current state
 
-Baseline is imported and verified; all missions are open planning issues. No implementation, runtime acceptance or CI success is claimed. Follow [AGENTS.md](../AGENTS.md) for mission execution and evidence requirements.
+The merged source includes the corrected illustrative process, profiler, teaching
+gallery and independent physical reference instruments. CONTINUATION-002 adds a
+canonical reproducible source build, bounded 120 Hz process time with control-event
+settlement, resource-lifetime corrections and teaching recovery. See
+[source/build mapping](SOURCE-BUILD.md) and [clock contract](PROCESS-CLOCK.md).
+
+This advances parts of Stage B/D/E; it does not close the entire programme.
+The renderer-owned tracer/impact map remains illustrative, configuration and
+teaching-session backups have distinct scopes, and physical GPU acceptance is
+still separate. The issue dependencies above remain the programme structure;
+live implementation/qualification evidence belongs to its exact candidate.
+Follow [AGENTS.md](../AGENTS.md) for execution and evidence requirements.

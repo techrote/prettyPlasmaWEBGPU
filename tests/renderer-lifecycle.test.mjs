@@ -80,3 +80,13 @@ test('2D renderer disposal and cancelled pipeline initialization release all own
   const pending=h.makeParticleRenderer(h.device,'bgra8unorm',cancel);cancel.aborted=true;release();
   assert.equal(await pending,null);assertEmpty(h);
 });
+
+test('failed 2D particle growth preserves the previous allocation and frees its partial replacement',async()=>{
+  const h=await host({initialize:false});await quiet(h);h.context.configure();
+  const r=await h.makeParticleRenderer(h.device,'bgra8unorm',signal);r.draw(h.context,1/60);await h.drain();
+  const before=new Set(h.live),oldBytes=r.bytes,bind=h.device.createBindGroup;
+  h.sim.particleCount=100000;let calls=0;
+  h.device.createBindGroup=desc=>{if(++calls===2)throw Error('Injected binding failure');return bind(desc);};
+  assert.throws(()=>r.draw(h.context,1/60),/Injected binding failure/);assert.deepEqual(h.live,before);assert.equal(r.bytes,oldBytes);
+  h.device.createBindGroup=bind;h.sim.particleCount=50000;r.draw(h.context,1/60);await h.drain();r.dispose();assertEmpty(h);
+});

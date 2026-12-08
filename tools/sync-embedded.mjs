@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {assertInlineSource,buildStandalone} from './build-standalone.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export const embeddedModules=Object.freeze([
@@ -17,7 +18,7 @@ export function assembleEmbedded(html, directory=root) {
     if(a<0||b<a||html.indexOf(m.start,a+m.start.length)>=0||html.indexOf(m.end,b+m.end.length)>=0)
       throw Error('Missing or ambiguous embedded module '+m.file);
     const source=fs.readFileSync(path.join(directory,m.file),'utf8').replace(/\r\n?/g,'\n').trimEnd();
-    if(/<\/script\s*>/i.test(source))throw Error('Unsafe closing script tag in '+m.file);
+    assertInlineSource(source,m.file);
     const block=m.marked?source:m.start+'\n'+(m.script?'<script>\n':'')+source+'\n'+(m.script?'</script>\n':'')+m.end;
     if(m.marked&&(!source.startsWith(m.start+'\n')||!source.endsWith(m.end)))throw Error('Canonical markers missing in '+m.file);
     html=html.slice(0,a)+block+html.slice(b+m.end.length);
@@ -27,8 +28,8 @@ export function assembleEmbedded(html, directory=root) {
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const args=process.argv.slice(2);
   if(args.some(a=>!['--check','--write'].includes(a))||args.length>1)throw Error('Usage: node tools/sync-embedded.mjs [--check|--write]');
-  const file=path.join(root,'plasma-chamber-webgpu.html'),html=fs.readFileSync(file,'utf8'),next=assembleEmbedded(html);
-  if(args.includes('--write')){fs.writeFileSync(file,next);console.log('Synchronized '+embeddedModules.length+' canonical modules.');}
-  else if(html!==next){console.error('Embedded source differs. Run node tools/sync-embedded.mjs --write.');process.exitCode=1;}
-  else console.log('PASS '+embeddedModules.length+' canonical modules match the standalone application.');
+  const file=path.join(root,'plasma-chamber-webgpu.html'),html=fs.readFileSync(file,'utf8'),built=buildStandalone(),next=built.html;
+  if(args.includes('--write')){fs.writeFileSync(file,next);console.log('Built '+built.manifest.sources.length+' canonical source files.');}
+  else if(html!==next){console.error('Generated application differs. Run node tools/build-standalone.mjs --write.');process.exitCode=1;}
+  else console.log('PASS '+built.manifest.sources.length+' canonical source files match the standalone application.');
 }

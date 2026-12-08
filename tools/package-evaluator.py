@@ -13,7 +13,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def package(output, allow_dirty=False):
-    subprocess.run(['node', str(ROOT / 'tools/sync-embedded.mjs'), '--check'], check=True, cwd=ROOT)
+    subprocess.run(['node', str(ROOT / 'tools/build-standalone.mjs'), '--check'], check=True, cwd=ROOT)
+    source_bundle = json.loads(subprocess.check_output([
+        'node', '--input-type=module', '-e',
+        "import {buildStandalone} from './tools/build-standalone.mjs';process.stdout.write(JSON.stringify(buildStandalone().manifest));"
+    ], text=True, cwd=ROOT))
     source = json.loads(subprocess.check_output(['node', str(ROOT / 'tools/profile-identity.mjs')], text=True, cwd=ROOT))
     if not allow_dirty and (source['sourceDirty'] is not False or not source['applicationMatchesHead']):
         raise ValueError('Commit the application and canonical source before packaging, or explicitly use --allow-dirty for development.')
@@ -21,10 +25,17 @@ def package(output, allow_dirty=False):
              'README-FIRST.md': (ROOT / 'docs/EVALUATOR-QUICKSTART.md').read_bytes(),
              'verify-evaluator.py': (ROOT / 'tools/verify-evaluator.py').read_bytes(),
              '000PLAY.bat': b'@echo off\r\nstart "" "%~dp0plasma-chamber-webgpu.html"\r\n'}
+    # Include every canonical input and the dependency-free builder. An extracted
+    # evaluator can reproduce its own HTML without a checkout or network access.
+    for item in source_bundle['sources']:
+        files[item['path']] = (ROOT / item['path']).read_bytes()
+    for name in ('build-standalone.mjs', 'sync-embedded.mjs'):
+        files['tools/' + name] = (ROOT / 'tools' / name).read_bytes()
+    files['source-bundle.json'] = (json.dumps(source_bundle, indent=2, sort_keys=True) + '\n').encode('utf-8')
     for file in sorted((ROOT / 'docs').iterdir()):
         if file.suffix in ('.md', '.json'):
             files['docs/' + file.name] = file.read_bytes()
-    manifest = {'schema': 'prettyplasma.evaluator/1', 'source': source,
+    manifest = {'schema': 'prettyplasma.evaluator/1', 'source': source, 'sourceBundle': 'source-bundle.json',
                 'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
                           for name, data in sorted(files.items())]}
     files['manifest.json'] = (json.dumps(manifest, indent=2, ensure_ascii=False, sort_keys=True) + '\n').encode('utf-8')

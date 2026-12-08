@@ -29,7 +29,10 @@ jobs:
           unzip -q dist/prettyPlasmaWEBGPU-evaluator.zip -d dist/extracted
           python dist/extracted/verify-evaluator.py
           cmp plasma-chamber-webgpu.html dist/extracted/plasma-chamber-webgpu.html
-          mkdir dist/extracted/tools
+          node dist/extracted/tools/build-standalone.mjs --check
+          node dist/extracted/tools/build-standalone.mjs --output dist/rebuilt.html
+          cmp plasma-chamber-webgpu.html dist/rebuilt.html
+          mkdir -p dist/extracted/tools
           cp tools/*.mjs dist/extracted/tools/
       - name: Extracted HTML browser qualification and real Canvas benchmark
         working-directory: dist/extracted
@@ -40,6 +43,7 @@ jobs:
           node tools/convergence-browser-smoke.mjs
           node tools/process-browser-smoke.mjs
           node tools/workflow-browser-smoke.mjs
+          node tools/configuration-browser-smoke.mjs
           node tools/reference-browser-smoke.mjs
           node tools/profile-browser-smoke.mjs
       - name: Upload exact evaluator and separate evidence
@@ -53,6 +57,7 @@ jobs:
             dist/identity.json
             dist/extracted/plasma-process-browser.json
             dist/extracted/plasma-workflow-browser.json
+            dist/extracted/plasma-configuration-browser.json
             dist/extracted/plasma-workflow-recovery.png
             dist/extracted/plasma-probe-browser.json*
             dist/extracted/plasma-profile-ci-canvas.json
@@ -75,7 +80,7 @@ jobs:
   software-diagnostics:
     name: Baseline and integrated software WebGPU diagnosis
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,7 +95,7 @@ jobs:
         run: |
           git show 4f9b2a4e11aaf943f9c570f457cce4d3e22efe14:plasma-chamber-webgpu.html > frozen-poc.html
           PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs frozen-poc.html baseline-software.json
-          REQUIRE_PRESENTATION=1 REQUIRE_TEACHING_GPU=1 REQUIRE_LIFECYCLE=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
+          REQUIRE_PRESENTATION=1 REQUIRE_TEACHING_GPU=1 REQUIRE_LIFECYCLE=1 REQUIRE_BINDINGS=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
       - name: Upload observed diagnostics (not physical acceptance)
         if: always()
         uses: actions/upload-artifact@v4
@@ -136,7 +141,12 @@ jobs:
           Expand-Archive dist/prettyPlasmaWEBGPU-evaluator.zip -DestinationPath dist/extracted
           python dist/extracted/verify-evaluator.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          New-Item -ItemType Directory dist/extracted/tools | Out-Null
+          node dist/extracted/tools/build-standalone.mjs --check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node dist/extracted/tools/build-standalone.mjs --output dist/rebuilt.html
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash plasma-chamber-webgpu.html).Hash -ne (Get-FileHash dist/rebuilt.html).Hash) { throw 'Extracted source rebuild differs' }
+          New-Item -Force -ItemType Directory dist/extracted/tools | Out-Null
           Copy-Item tools/*.mjs dist/extracted/tools/
           Set-Location dist/extracted
           node tools/browser-smoke.mjs

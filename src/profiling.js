@@ -77,7 +77,9 @@ const PlasmaProfile = (() => {
       this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);noteResource(this);
     }
     retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);noteResource(this);}}
-    release(row){if(this.closed)return;this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
+    // A readback can settle after device detach. Its original ledger must still
+    // record destruction; it never writes into the replacement session.
+    release(row){this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
     snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,trackedLiveCount:this.created-this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
   }
   function allocate(d,type,desc,owner) {

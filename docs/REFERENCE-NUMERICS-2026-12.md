@@ -162,3 +162,28 @@ The actual Chromium Canvas witness additionally imports that gallery through the
 real file input, navigates those lesson routes, confirms canonical zero values
 and a valid selected probe, and observes no JavaScript exceptions. This is import
 and reference-rendering evidence, separate from physical GPU acceptance.
+
+## Relative Gauss arrows at zero current
+
+The world-overlay dependency review reproduced a mismatch between its
+scale-independent cache key and an absolute arrow threshold. With an RF phase
+of 90 degrees and box half widths of 15 scene units, changing the length mapping
+from 0.5 to 1 mm/unit changed a freshly built overlay from no face arrows to six
+full-size arrows. The retained GPU geometry did not update because its key was
+unchanged. The tiny floating-point remainder of `cos(π/2)` was being normalized
+into a prominent direction indicator at a nominal zero of the field.
+
+Relative Gauss arrows now use the existing field-glyph near-zero convention:
+they are suppressed when the prescribed current amplitude is within `1e-8` of
+its peak. For visible arrows, the normalized face weights are computed directly
+from the geometry integrals and the current sign. Physical length mapping thus
+cannot change their relative lengths, directions or visibility. The numerical
+fluxes, exported values, face-integral witnesses and process state are unchanged.
+
+Regression coverage compares RF, DC and off modes at five cardinal phases and
+three physical scales, checks identical geometry across scale changes, and checks
+that reversing current reverses each face arrow while preserving the box. An
+actual Chromium control-event witness executes the real renderer cache method
+with a recording CPU upload fixture: both cached and fresh quarter-cycle states
+have zero arrows, while the current extremum has six. This is host/cache and
+browser evidence, not a shader or physical-GPU measurement.

@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>PLASMA CHAMBER · WebGPU ICP-RIE Simulation</title>
+<style>/* @include src/workbench.css */</style>
+</head>
+<body>
+<main id="workspace">
+  <div id="viewport" role="region" aria-label="Plasma chamber visualization">
+    <canvas id="fallback" width="720" height="480"></canvas>
+    <canvas id="scene" width="720" height="480" class="hidden"></canvas>
+    <canvas id="scene3d" class="hidden" tabindex="0" aria-label="3D plasma reactor. Drag or use the arrow keys to orbit; scroll or press plus and minus to zoom. Home resets the camera."></canvas>
+    <div class="view-tools" aria-label="View controls">
+      <button id="view2d" aria-pressed="false">2D section</button>
+      <button id="view3d" aria-pressed="true">3D orbit</button>
+      <button id="cameraHome" title="Restore the full chamber view">Reset view</button>
+      <button id="openFX">XenoField FX</button>
+      <a href="#look=classic-glow&amp;rf=on" target="_blank" rel="noopener" title="Open the earlier, lit 3D chamber in a separate tab">Classic glow ↗</a>
+    </div>
+    <div id="teachingAnnotationOverlay" aria-label="Component annotations"></div>
+    <aside id="teachingFieldInset" aria-label="Winding field study in lecture mode"></aside>
+    <div class="scene-key" aria-label="3D layer colors">
+      <span style="--key:#68c7fb"><i></i>Gas flow</span><span style="--key:#ffb05e"><i></i>Ions</span>
+      <span style="--key:#66f2f2"><i></i>Electrons</span><span style="--key:#cf8aff"><i></i>RF flux</span>
+      <span style="--key:#74f3af"><i></i>Etch products</span>
+      <span id="orbitHint" class="hidden">Drag to orbit · Scroll to zoom</span>
+    </div>
+  </div>
+
+  <div id="mainbar">
+    <div class="traffic">
+      <button class="lamp red" id="layoutReset" title="RESET WINDOW LAYOUT" aria-label="RESET WINDOW LAYOUT"></button>
+      <button class="lamp yellow" id="hidePanels" title="HIDE OR RESTORE PANELS" aria-label="HIDE OR RESTORE PANELS"></button>
+      <button class="lamp green" id="fullscreen" title="TOGGLE FULLSCREEN" aria-label="TOGGLE FULLSCREEN"></button>
+    </div>
+    <div class="global-stack">
+      <b>XenoField 4.4b</b>
+      <select id="globalPreset" aria-label="Chamber effect preset"></select>
+      <button id="resetFX" title="Clear temporal and feedback images without changing the process">Clear history</button>
+    </div>
+    <label for="presentationMode" class="header-number" style="display:flex">MODE</label><select id="presentationMode" aria-label="Presentation mode"><option value="laboratory">Laboratory</option><option value="teaching">Teaching</option><option value="creative">Creative</option></select>
+    <button id="teachingPresentToggle" aria-pressed="false">Present lesson</button>
+    <nav id="dock" aria-label="WINDOW CONTROLS"></nav>
+    <span class="bar-spacer"></span>
+    <details id="uiSettingsMenu" class="ui-menu"><summary>UI SETTINGS</summary><div><label class="check-row"><input id="tooltipsEnabled" type="checkbox" checked> TOOLTIPS</label><label class="check-row"><input id="highDPI" type="checkbox"> HIGH DPI</label><label class="check-row"><input id="showStats" type="checkbox" checked> GPU STATS</label></div></details>
+    <label class="header-number">BG<input id="headerBG" type="text" aria-label="WORKSPACE BACKGROUND HEX" maxlength="7" value="#03080d"></label>
+    <button id="exportProject" title="EXPORT PROJECT CONFIG">EXPORT</button>
+    <button id="importProject">IMPORT</button>
+    <button id="capture">PNG</button>
+  </div>
+
+  <aside id="teachingPanel" aria-label="Teaching gallery">
+    <div id="teachingWorkspaceBar">
+      <div class="teaching-workspace-title"><h2>Plasma fundamentals</h2><span id="teachingDraftStatus" aria-live="polite">Saved step</span></div>
+      <p id="teachingStatus" role="status">Presentation only · process continues</p>
+      <div class="teaching-step-nav"><button id="teachingPrev" aria-label="Previous lesson">◀</button><select id="teachingSelect" aria-label="Lesson step"></select><button id="teachingNext" aria-label="Next lesson">▶</button></div>
+      <div class="teaching-actions teaching-quick-actions"><button id="teachingSave" title="Save current step (Ctrl/Cmd+S)">Save step</button><button id="teachingRestore" title="Discard current working draft">Revert</button><button id="teachingSaveAll" title="Validate and save all session drafts">Save all</button></div>
+      <nav id="teachingWorkspaceNav" aria-label="Teaching workspace navigation"><button type="button" data-teaching-jump="teachingLesson">Lesson</button><button type="button" data-teaching-jump="physicalRefPanel">Lab</button><button type="button" data-teaching-jump="teachingSceneLayers">Layers</button><button type="button" data-teaching-jump="teachingEditor">Edit</button></nav>
+    </div>
+    <details id="teachingBrowser" open><summary>Browse lessons <span id="teachingBrowseCount"></span></summary>
+      <label for="teachingSearch">Find lessons</label><div class="teaching-search-row"><input type="search" id="teachingSearch" placeholder="Title, topic or notes" maxlength="120"><button type="button" id="teachingSearchClear" aria-label="Clear lesson search">Clear</button></div>
+      <div class="teaching-search-options"><label><input type="checkbox" id="teachingDraftFilter"> Drafts only</label><label><input type="checkbox" id="teachingCompactGallery"> Compact list</label></div>
+      <div id="teachingStepList" aria-label="Rendered lesson thumbnails"></div>
+      <p id="teachingNoMatches" class="hidden">No matching lessons. Clear the search or draft filter.</p>
+      <p class="panel-note">Saved views · drag a card to reorder. The lesson selector always includes all lessons.</p>
+    </details>
+    <div id="teachingLesson">
+    <h3 id="teachingTitle"></h3><p id="teachingDescription"></p>
+    <p id="teachingRFStatus"></p><div class="teaching-actions"><button id="teachingRF">Switch RF</button></div>
+    <p class="panel-note">Qualitative illustration, not a calibrated reactor. Magnetic guide loops are schematic, even when RF is off. Plasma and charged tracers require a discharge.</p>
+    <div class="teaching-actions"><label><input type="checkbox" id="teachingAnimateCamera" checked> Smooth camera</label><label><input type="checkbox" id="teachingShowLabels" checked> Component labels</label></div>
+    </div>
+    <details id="teachingFieldPanel"><summary>WINDING FIELD STUDY</summary><label><input id="teachingFieldStudy" type="checkbox"> Show calculated cross-section for this step</label><div id="teachingFieldContent" class="hidden"><div class="teaching-field-options"><label>Section angle <select id="teachingFieldPlane"><option value="0">0°</option><option value="45">45°</option><option value="90">90°</option><option value="135">135°</option></select></label><label>Reference current <select id="teachingFieldPolarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label></div><canvas id="teachingFieldCanvas" width="320" height="210" aria-label="Relative magnetic vector field in a central section of the helical winding"></canvas><p class="panel-note">Fixed reference current (not live RF phase). Arrows show in-plane direction; brightness shows relative magnitude. Midpoint Biot–Savart sum over the winding only. No return leads, plasma response, RF phase solution or absolute field units.</p></div></details>
+    <details id="physicalRefPanel"><summary>PHYSICAL REFERENCE LAB · experimental</summary><label><input id="physicalRefEnabled" type="checkbox"> Show reference lab for this lesson</label>
+      <div id="physicalRefContent" class="hidden">
+        <p class="panel-note">Independent reference models, not a solved reactor. These controls never change the laboratory process.</p>
+        <div id="referenceNavigator" aria-label="Reference instrument navigation"><label for="referenceJumpSelect">Instrument</label><div class="reference-nav-row"><select id="referenceJumpSelect"><option value="field">Electromagnetic field</option><option value="scalar">Magnitude map</option><option value="survey">Transect / atlas</option><option value="faraday">Faraday disk</option><option value="gauss">Magnetic closure</option><option value="energy">Electron energy</option><option value="population">Particle balance</option><option value="slab">Slab diffusion</option><option value="sheath">Planar sheath</option><option value="layers">Layers / opacity</option><option value="equations">Equations / limits</option></select><button type="button" id="referenceJumpOpen">Open</button><button type="button" id="referenceFocus" aria-pressed="false" title="Show only the selected instrument without changing layer settings">Focus</button></div><p id="referenceNavStatus" class="panel-note">All enabled instruments visible</p>
+          <div id="referenceQuickDrive" class="reference-quick-drive"><label for="referenceDriveQuick">Ref. drive</label><select id="referenceDriveQuick" aria-label="Prescribed reference drive"><option value="rf">RF</option><option value="dc">DC</option><option value="off">Off</option></select><div class="reference-phase-buttons" aria-label="Reference phase shortcuts"><button type="button" data-reference-phase="0" aria-pressed="false">0°</button><button type="button" data-reference-phase="90" aria-pressed="false">90°</button><button type="button" data-reference-phase="180" aria-pressed="false">180°</button><button type="button" data-reference-phase="270" aria-pressed="false">270°</button></div></div>
+          <button type="button" id="referenceDockLab" aria-pressed="false" class="hidden">Dock lab beside chamber</button>
+        </div>
+        <details id="referenceLayerSettings"><summary>Reference layers &amp; opacity</summary><div id="physicalRefFlags" class="physical-grid"></div><div id="physicalRefSlabToggle"><label><input type="checkbox" data-phys="slab"> Show independent absorbing-slab diffusion</label><label><input type="checkbox" data-phys="energy"> Show energy-aware global balance</label><label><input type="checkbox" data-phys="gauss"> Closed-surface magnetic flux experiment</label></div><label>Quantitative magnitude map <select data-phys="scalarKind"><option value="none">Off</option><option value="B">Magnetic |B|</option><option value="E">Inductive |E|</option><option value="heat">Mean electron absorption</option></select></label><label>Field transect &amp; section atlas <select data-phys="profileKind"><option value="none">Off</option><option value="B">Magnetic |B|</option><option value="E">Inductive |E|</option><option value="heat">Mean electron absorption</option></select></label></details>
+        <section id="physicalRefEnergyView" class="physical-view">
+          <h4>Energy-aware global balance · experimental</h4>
+          <label><input type="checkbox" data-phys="energyUseProbe"> Use calculated RF probe absorption (one-way reference)</label>
+          <output id="physicalRefEnergyInput"></output>
+          <button id="physicalRefEnergyToField" type="button">Inspect calculated field / probe</button>
+          <details><summary>Energy model parameters</summary><div id="physicalRefEnergyRanges"></div></details>
+          <div id="physicalRefEnergyTimeRange"></div>
+          <div id="physicalRefEnergyPlots">
+            <div><h4>Neutral / charged inventory</h4><canvas id="physicalRefEnergyPopulation" width="320" height="145" aria-label="Energy dependent global particle populations"></canvas></div>
+            <div><h4>Electron temperature (eV)</h4><canvas id="physicalRefEnergyTemperature" width="320" height="145" aria-label="Electron temperature versus normalized time"></canvas></div>
+            <div><h4>Electron energy rates</h4><canvas id="physicalRefEnergyRates" width="320" height="145" aria-label="Electron heating, ionization, cooling and wall energy rates"></canvas></div>
+            <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="145" aria-label="Ionization pair production and pair loss rates"></canvas></div>
+          </div>
+          <output id="physicalRefEnergyReadout"></output>
+          <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
+        </section>
+        <div id="physicalRefFieldControls">
+        <h4>Prescribed-current vacuum field</h4>
+        <button id="physicalRefFieldToEnergy" type="button" class="hidden">Return to energy balance</button>
+        <div class="physical-grid">
+          <label>Drive <select data-phys="mode"><option value="rf">RF</option><option value="dc">Steady DC</option><option value="off">Off</option></select></label>
+          <label>Sign <select data-phys="polarity"><option value="1">Positive</option><option value="-1">Negative</option></select></label>
+          <label>Cut <select data-phys="plane"><option value="vertical">Vertical</option><option value="horizontal">Horizontal</option></select></label>
+          <label>Units <select data-phys="units"><option value="SI">SI reference</option><option value="relative">Relative</option></select></label>
+        </div>
+        <div id="physicalRefPhaseRange"></div>
+        <details id="physicalRefScalarControls"><summary>Magnitude-map scale and opacity</summary><label>Full scale <select data-phys="scalarScale"><option value="peak">Section reference peak</option><option value="fixed">Fixed physical value</option></select></label><label><input type="checkbox" data-phys="scalarLog"> Logarithmic contrast (zero retained)</label><div id="physicalRefScalarOpacity"></div><div id="physicalRefScalarB"></div><div id="physicalRefScalarE"></div><div id="physicalRefScalarHeat"></div><button type="button" id="physicalRefScalarFit">Fit fixed scale to section peak</button><p id="physicalRefScalarFitStatus" role="status"></p></details>
+        <label><input type="checkbox" data-phys="worldFields"> Calculated field geometry in 3D chamber</label>
+        <details><summary>3D teaching instruments</summary>
+          <label><input type="checkbox" data-phys="worldSection"> Selected section frame and axes</label>
+          <label><input type="checkbox" data-phys="worldProbe"> Numerical probe marker</label>
+          <label><input type="checkbox" data-phys="worldFaraday"> Faraday integration disk</label>
+          <div id="physicalRefWorldRanges"></div>
+          <button type="button" id="physicalRefAlignSection">Face selected section</button>
+          <p>Grey-blue frame: sampled section. Green probe: valid sample; red: conductor-excluded. Violet circle: positive reference contour, pale arrow: selected normal. Red disk: excluded. Amber tangent arrows: sign of the net induced circulation, not local E samples. Line width is in internal render pixels.</p>
+        </details><p id="physicalRefWorldStatus" role="status">3D field layer: off</p>
+        <details><summary>Section, vector scale &amp; probe controls</summary><div id="physicalRefFieldRanges"></div><label><input type="checkbox" data-phys="sectionGeometry"> Show model conductor section markers</label></details>
+        <button id="physicalRefPlay" type="button" aria-pressed="false">Play slowed RF phase</button>
+        <p>1 A peak, 1 MHz reference; prescribed current only. Synthetic closed return at r=175 scene units. No chamber loading or electrostatic E. Dark conductor-near samples excluded. No true process setting.</p>
+        </div>
+        <div id="physicalRefMaps">
+        <div id="physicalRefBView" class="physical-view"><h4 id="physicalRefBLabel">Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
+        <div id="physicalRefEView" class="physical-view"><h4 id="physicalRefELabel">Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
+        <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
+        </div>
+        <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
+        <section id="physicalRefSurveyView" class="physical-view hidden">
+          <h4 id="physicalRefSurveyTitle">Field transect and section atlas</h4>
+          <label>Transect direction <select data-phys="profileAxis"><option value="normal">Normal to section</option><option value="u">Along section u</option><option value="v">Along section v</option></select></label>
+          <label><input type="checkbox" data-phys="profileGuide"> Show sample track in 3D</label>
+          <label><input type="checkbox" data-phys="profileAtlas"> Compare nine parallel sections</label>
+          <canvas id="physicalRefProfile" width="480" height="188" aria-label="Dimensional field transect with selected probe and excluded samples"></canvas>
+          <output id="physicalRefProfileReadout"></output>
+          <div id="physicalRefAtlasView" class="hidden">
+            <h4>Parallel sections · shared physical scale</h4>
+            <canvas id="physicalRefAtlas" width="570" height="426" aria-label="Nine discrete numerical section maps with common colour legend; click a map to select that offset"></canvas>
+            <canvas id="physicalRefAtlasStats" width="480" height="160" aria-label="Mean and maximum of valid point samples per section"></canvas>
+            <output id="physicalRefAtlasReadout"></output>
+            <button type="button" id="physicalRefAtlasFit">Fit fixed scale to atlas peak</button>
+            <p id="physicalRefAtlasFitStatus" role="status"></p>
+            <p>Click a section to move the existing sampling plane. All nine maps use the same scale and contrast; muted red indicates excluded centres. The mean is the arithmetic mean of valid point samples, not a spatial integral or chamber-average measurement.</p>
+          </div>
+          <button type="button" id="physicalRefSurveyExport">Export numerical transect / atlas CSV</button>
+          <p>Points are exact reference samples. Connecting lines guide the eye; exclusions create gaps. Click the transect to move the numerical probe or section. The 3D track marks sample coordinates, not a particle path.</p>
+        </section>
+        <section id="physicalRefGaussView" class="physical-view hidden">
+          <h4>Gauss's law for magnetism · closed-box experiment</h4>
+          <p>Six outward-oriented faces sample the prescribed-current B field. Each face is independently cross-checked against a vector-potential contour integral. Net magnetic flux through a closed surface should vanish, including when currents are enclosed.</p>
+          <details><summary>Box position, dimensions and resolution</summary>
+            <div id="physicalRefGaussRanges"></div>
+            <label>Samples per face edge <select data-phys="gaussResolution"><option value="16">16 (1,536 surface samples)</option><option value="32">32 (6,144 surface samples)</option><option value="64">64 (24,576 surface samples)</option></select></label>
+            <label><input type="checkbox" data-phys="gaussWorld"> Show boundary and face flux arrows in 3D</label>
+            <div class="teaching-actions"><button type="button" id="physicalRefGaussShow">Show in 3D</button><button type="button" id="physicalRefGaussReset">Reset box</button></div>
+          </details>
+          <div id="physicalRefGaussResults"><canvas id="physicalRefGaussFaces" width="480" height="196" aria-label="Signed outward magnetic flux and vector potential circulation on six box faces"></canvas>
+          <output id="physicalRefGaussReadout"></output></div>
+          <label><input type="checkbox" data-phys="gaussConvergence"> Compare three quadrature resolutions</label>
+          <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout"></output></div>
+          <button type="button" id="physicalRefGaussExport">Export six-face flux experiment CSV</button>
+          <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
+        </section>
+        <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
+        <output id="physicalRefProbe" aria-live="off"></output>
+        <details id="physicalRefConvergence"><summary>Numerical fidelity at the selected probe</summary>
+          <p>Compare the displayed midpoint samples with exact straight-chord integrals, then refine the curved winding. This explicit study leaves the rendered field unchanged.</p>
+          <div class="teaching-actions"><button type="button" id="physicalRefConvergenceRun">Compute probe study</button><button type="button" id="physicalRefConvergenceExport" disabled>Export probe CSV</button></div>
+          <p id="physicalRefConvergenceStatus" role="status">No study computed.</p>
+          <table id="physicalRefConvergenceTable" class="hidden"><thead><tr><th scope="col">Path / integration</th><th scope="col">Total chords</th><th scope="col">Peak |B| (T)</th><th scope="col">Peak |E_ind| (V/m)</th></tr></thead><tbody id="physicalRefConvergenceRows"></tbody></table>
+          <output id="physicalRefConvergenceReadout"></output>
+          <p>Reference amplitudes use 1 A peak and 1 MHz, independently of phase playback. Vector gaps compare numerical approximations, not measured errors. Refinement does not certify the true curved-wire result; relative gaps become sensitive near a cancelling field. The synthetic return and conductor exclusion remain part of every path.</p>
+        </details></div>
+        <details id="physicalRefFaraday"><summary>Faraday integral witness · flux and circulation</summary>
+          <p>Movable oriented circular integration disk, independent of the field sampling section. Tilt 0° gives +y; tilt 180° reverses the normal. Surface and contour are evaluated independently. The entire disk must clear the modeled conductor exclusion region.</p>
+          <div id="physicalRefFaradayRanges"></div>
+          <label>Quadrature resolution <select data-phys="faradayResolution"><option value="standard">64 × 16 surface / 64 contour</option><option value="refined">128 × 32 surface / 128 contour</option></select></label>
+          <div class="teaching-actions"><button type="button" id="physicalRefFaradayReset">Reset disk</button><button type="button" id="physicalRefFaradayShow">Show disk in 3D</button></div>
+          <output id="physicalRefFaradayReadout"></output>
+          <label>Parameter sweep <select data-phys="faradaySweep"><option value="none">Off</option><option value="radius">Radius (11 disks)</option><option value="height">Height (9 disks)</option><option value="tilt">Tilt (7 disks)</option></select></label>
+          <div id="physicalRefFaradaySweepView" class="hidden">
+            <canvas id="physicalRefFluxSweep" width="480" height="170" aria-label="Signed magnetic flux across disk parameter sweep"></canvas>
+            <canvas id="physicalRefEmfSweep" width="480" height="170" aria-label="Independent induction integrals across disk parameter sweep"></canvas>
+            <output id="physicalRefFaradaySweepReadout"></output>
+            <button type="button" id="physicalRefFaradayExport">Export integral experiment CSV</button>
+            <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
+          </div>
+          <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
+        </details>
+        <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
+        <div id="physicalRefTransport">
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
+          <div id="physicalRefSlabRanges"></div>
+          <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
+          <output id="physicalRefSlabReadout"></output>
+          <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
+        </section>
+        </div>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <output id="physicalRefCost"></output>
+        <details id="referenceEquations"><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Slab: ∂n/∂θ=∂²n/∂X², X=x/L, θ=Dₐt/L², n(0)=n(1)=0. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ/M²)⁻¹/²−exp(−ψ), ξ=x/λ_D. Energy-aware balance: S=k(Tₑ)gp; U=1.5pTₑ; U′=Hp−EᵢS−(ℓ+γ)U. The optional probe input is one-way; no electromagnetic or chamber feedback is solved.</p></details>
+      </div>
+    </details>
+    <section id="teachingSceneLayers">
+      <h3>Scene layers <span id="teachingLayerCount"></span></h3>
+      <div class="teaching-actions"><button id="teachingAll">Show all</button><button id="teachingNone">Hide all</button></div>
+      <div id="teachingLayers"></div>
+    </section>
+    <details id="teachingEditor"><summary>EDIT AND ARRANGE GALLERY</summary>
+      <p class="panel-note">Working edits stay as session drafts when you navigate. Save step or Save all before exporting; exports contain saved steps only. Revert discards the current draft. Undo and Redo restore gallery and draft snapshots. Live thumbnails are session-only.</p>
+
+      <label for="teachingGalleryTitle">Gallery title</label><input type="text" id="teachingGalleryTitle" maxlength="96"><div class="teaching-actions"><button id="teachingRename">Save gallery title</button></div>
+      <label for="teachingEditTitle">Title</label><input type="text" id="teachingEditTitle" maxlength="96">
+      <label for="teachingEditDescription">Explanation</label><textarea id="teachingEditDescription" maxlength="1200"></textarea>
+      <label for="teachingEditNotes">Teacher notes</label><textarea id="teachingEditNotes" maxlength="1200"></textarea>
+      <h3>Component annotations</h3><div id="teachingAnnotationList"></div><label for="teachingAnnotationLayer">Component</label><select id="teachingAnnotationLayer"></select><label for="teachingAnnotationText">Callout text</label><input id="teachingAnnotationText" type="text" maxlength="100"><div class="teaching-actions"><button id="teachingAnnotationAdd">Add / replace callout</button></div>
+      <label for="teachingLook">Optical preset override</label><select id="teachingLook"><option value="inherit">Laboratory look</option><option>Chamber spectrum</option><option>Classic glow</option></select>
+      <div class="teaching-actions"><button id="teachingCapture">Capture as new</button><button id="teachingDuplicate">Duplicate saved</button></div>
+      <div class="teaching-actions"><button id="teachingLiveThumb">Capture live thumbnail</button><button id="teachingResetThumb">Use 2D preview</button></div>
+      <div class="teaching-actions"><button id="teachingUp">Move earlier</button><button id="teachingDown">Move later</button><button id="teachingDelete">Delete step</button></div>
+      <div class="teaching-actions"><button id="teachingUndo">Undo</button><button id="teachingRedo">Redo</button></div><div class="teaching-actions"><button id="teachingExport">Export saved gallery</button><button id="teachingImport">Import gallery</button></div><p class="panel-note">Ctrl/Cmd+S saves this step; Ctrl/Cmd+Shift+S saves all drafts. Page Up / Down navigates outside editing controls. Import replaces the gallery; Undo restores the previous session snapshot.</p>
+      <input id="teachingFile" type="file" accept=".json,application/json" hidden>
+      <details id="teachingRecovery"><summary>SESSION BACKUP AND RECOVERY</summary>
+        <p class="panel-note">A session backup includes the saved gallery, working lesson drafts and selected step. It preserves incomplete draft titles. Process settings, running state, undo history and live thumbnails are excluded.</p>
+        <div class="teaching-actions"><button id="teachingSessionExport">Export session backup</button><button id="teachingSessionImport">Import session backup</button></div>
+        <input id="teachingSessionFile" type="file" accept=".json,application/json" hidden>
+        <label><input id="teachingRecoveryEnabled" type="checkbox"> Keep a recovery copy in this browser</label>
+        <div class="teaching-actions"><button id="teachingRecoveryRestore" disabled>Restore recovery copy</button><button id="teachingRecoveryDelete" disabled>Forget recovery &amp; turn off</button></div>
+        <p id="teachingRecoveryStatus" class="panel-note" role="status">Automatic recovery is off. Export a session backup to keep working drafts.</p>
+        <p class="panel-note">Browser recovery stays on this device and can be cleared by the browser. An existing copy is never replaced until you restore or forget it. Export a backup for portable storage.</p>
+      </details>
+    </details>
+  </aside>
+  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle"></h3><p id="teachingPresentText"></p><small id="teachingPresentDraft"></small></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentRF">RF off</button><button id="teachingPresentLab" aria-pressed="true" title="Show or hide the reference lab">Lab</button><button id="teachingPresentSave" title="Save current lesson">Save</button><button id="teachingPresentExit">Exit</button></aside>
+  <div id="identity"><b>PLASMA CHAMBER</b><span>ICP-RIE</span><p>SILICON WAFER PROCESSING SIMULATION</p></div>
+  <div id="status" role="status">Chamber ready · Canvas preview</div>
+  <div id="notification" role="alert" class="hidden"></div>
+
+  <!-- RF GENERATOR PANEL -->
+  <section id="rfPanel" class="window" aria-label="RF GENERATOR" style="left: 12px; top: 43px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="rfPanel"></button><b class="titlebar-name">RF GENERATOR</b><button class="panel-global-lock" data-panel-global-lock="rfPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="panel-preset" data-panel-preset="rf"><b>PRESET</b><button class="lock-toggle" data-submenu-lock="rf" type="button">OFF</button><select id="preset-rf"></select><button data-panel-load="rf">LOAD</button><button data-panel-save="rf">SAVE</button><button data-panel-delete="rf">−</button></div>
+      
+      <div class="source-card">
+        <div class="select-row source-row">
+          <label>MODE<select id="rfMode"><option value="icp">ICP SOURCE</option><option value="ccp">CCP BIAS</option><option value="dual">DUAL FREQUENCY</option></select></label>
+          <button id="toggleRF" class="btn-primary">▶ IGNITE</button>
+        </div>
+        <div id="rfStatus" class="source-state">RF OFF — CHAMBER IDLE</div>
+      </div>
+
+      <details open><summary>ICP SOURCE (13.56 MHz)</summary>
+        <div class="quick-params" id="icpParams">
+          <div class="param"><label>ICP POWER (W)</label><input type="number" id="icpPower" value="1200" min="0" max="3000" step="50"><button data-target="icpPower" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="icpPowerR" min="0" max="3000" value="1200" step="50"><span>3000</span></div></div>
+          <div class="param"><label>COIL CURRENT (A)</label><input type="number" id="coilCurrent" value="0" min="0" max="500" step="1" readonly><button data-target="coilCurrent" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="coilCurrentR" min="0" max="500" value="0" step="1"><span>500</span></div></div>
+          <div class="param"><label>MATCH NETWORK</label><input type="number" id="matchNet" value="50" min="1" max="200" step="1"><button data-target="matchNet" data-dir="-">−</button><div class="track"><span>1</span><input type="range" id="matchNetR" min="1" max="200" value="50" step="1"><span>200</span></div></div>
+          <div class="param"><label>REFLECTED PWR (W)</label><input type="number" id="reflectedPwr" value="0" min="0" max="500" step="1" readonly><div class="track"><span>0</span><input type="range" id="reflectedPwrR" min="0" max="500" value="0" step="1"><span>500</span></div></div>
+        </div>
+      </details>
+
+      <details open><summary>BIAS SOURCE (13.56 / 27.12 / 60 MHz)</summary>
+        <div class="quick-params" id="biasParams">
+          <div class="param"><label>BIAS POWER (W)</label><input type="number" id="biasPower" value="300" min="0" max="1000" step="10"><button data-target="biasPower" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="biasPowerR" min="0" max="1000" value="300" step="10"><span>1000</span></div></div>
+          <div class="param"><label>FREQUENCY (MHz)</label><input type="number" id="biasFreq" value="13.56" min="2" max="60" step="0.01"><button data-target="biasFreq" data-dir="-">−</button><div class="track"><span>2</span><input type="range" id="biasFreqR" min="2" max="60" value="13.56" step="0.01"><span>60</span></div></div>
+          <div class="param"><label>DC BIAS (V)</label><input type="number" id="dcBias" value="0" min="-1000" max="0" step="1" readonly><div class="track"><span>-1000</span><input type="range" id="dcBiasR" min="-1000" max="0" value="0" step="1"><span>0</span></div></div>
+          <div class="param"><label>SHEATH WIDTH (mm)</label><input type="number" id="sheathWidth" value="0" min="0" max="20" step="0.1" readonly><div class="track"><span>0</span><input type="range" id="sheathWidthR" min="0" max="20" value="0" step="0.1"><span>20</span></div></div>
+        </div>
+      </details>
+
+      <details><summary>ADVANCED RF</summary>
+        <div class="advanced-grid">
+          <fieldset><legend>PULSE MODULATION</legend>
+            <label>DUTY CYCLE (%)<input type="number" id="pulseDuty" value="100" min="10" max="100" step="1"></label>
+            <label>FREQUENCY (kHz)<input type="number" id="pulseFreq" value="0" min="0" max="100" step="0.1"></label>
+            <label>RISE TIME (µs)<input type="number" id="pulseRise" value="10" min="1" max="100" step="1"></label>
+            <label>FALL TIME (µs)<input type="number" id="pulseFall" value="10" min="1" max="100" step="1"></label>
+          </fieldset>
+          <fieldset><legend>IMPEDANCE MATCH</legend>
+            <label>TUNE CAP (pF)<input type="number" id="tuneCap" value="500" min="10" max="3000" step="10"></label>
+            <label>LOAD CAP (pF)<input type="number" id="loadCap" value="500" min="10" max="3000" step="10"></label>
+            <label>VSWR<input type="number" id="vswr" value="1.0" min="1.0" max="5.0" step="0.01" readonly></label>
+          </fieldset>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- GAS SYSTEM PANEL -->
+  <section id="gasPanel" class="window" aria-label="GAS SYSTEM" style="left: 390px; top: 43px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="gasPanel"></button><b class="titlebar-name">GAS SYSTEM</b><button class="panel-global-lock" data-panel-global-lock="gasPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="panel-preset" data-panel-preset="gas"><b>PRESET</b><button class="lock-toggle" data-submenu-lock="gas" type="button">OFF</button><select id="preset-gas"></select><button data-panel-load="gas">LOAD</button><button data-panel-save="gas">SAVE</button><button data-panel-delete="gas">−</button></div>
+
+      <div class="source-card">
+        <div class="select-row source-row">
+          <label>RECIPE<select id="gasRecipe"><option value="custom">CUSTOM</option><option value="si_deep">DEEP Si ETCH (Bosch)</option><option value="si_shallow">SHALLOW Si ETCH</option><option value="sio2">SiO₂ ETCH</option><option value="sin">Si₃N₄ ETCH</option><option value="pr_strip">PR STRIP (O₂)</option><option value="clean">CHAMBER CLEAN</option></select></label>
+          <button id="applyRecipe" class="btn-primary">APPLY</button>
+        </div>
+        <div id="gasStatus" class="source-state">GAS SYSTEM READY</div>
+      </div>
+
+      <details open><summary>FLOW CONTROL (sccm)</summary>
+        <div class="quick-params" id="gasFlowParams">
+          <div class="param"><label>SF₆ (ETCHANT)</label><input type="number" id="flowSF6" value="100" min="0" max="500" step="5"><button data-target="flowSF6" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="flowSF6R" min="0" max="500" value="100" step="5"><span>500</span></div></div>
+          <div class="param"><label>O₂ (POLYMER)</label><input type="number" id="flowO2" value="20" min="0" max="200" step="1"><button data-target="flowO2" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="flowO2R" min="0" max="200" value="20" step="1"><span>200</span></div></div>
+          <div class="param"><label>Ar (SPUTTER)</label><input type="number" id="flowAr" value="50" min="0" max="300" step="5"><button data-target="flowAr" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="flowArR" min="0" max="300" value="50" step="5"><span>300</span></div></div>
+          <div class="param"><label>He (COOLING)</label><input type="number" id="flowHe" value="0" min="0" max="200" step="5"><button data-target="flowHe" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="flowHeR" min="0" max="200" value="0" step="5"><span>200</span></div></div>
+          <div class="param"><label>Cl₂ (ALT ETCH)</label><input type="number" id="flowCl2" value="0" min="0" max="200" step="1"><button data-target="flowCl2" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="flowCl2R" min="0" max="200" value="0" step="1"><span>200</span></div></div>
+          <div class="param"><label>CHF₃ (SELECTIVE)</label><input type="number" id="flowCHF3" value="0" min="0" max="100" step="1"><button data-target="flowCHF3" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="flowCHF3R" min="0" max="100" value="0" step="1"><span>100</span></div></div>
+          <div class="param"><label>TOTAL FLOW</label><input type="number" id="totalFlow" value="170" min="0" max="1000" step="1" readonly><div class="track"><span>0</span><input type="range" id="totalFlowR" min="0" max="1000" value="170" step="1"><span>1000</span></div></div>
+        </div>
+      </details>
+
+      <details open><summary>PRESSURE CONTROL</summary>
+        <div class="quick-params" id="pressureParams">
+          <div class="param"><label>SETPOINT (mTorr)</label><input type="number" id="pressureSet" value="20" min="0.5" max="200" step="0.5"><button data-target="pressureSet" data-dir="-">−</button><div class="track"><span>0.5</span><input type="range" id="pressureSetR" min="0.5" max="200" value="20" step="0.5"><span>200</span></div></div>
+          <div class="param"><label>ACTUAL (mTorr)</label><input type="number" id="pressureAct" value="20" min="0" max="200" step="0.1" readonly><div class="track"><span>0</span><input type="range" id="pressureActR" min="0" max="200" value="20" step="0.1"><span>200</span></div></div>
+          <div class="param"><label>THROTTLE (%)</label><input type="number" id="throttle" value="50" min="0" max="100" step="1"><button data-target="throttle" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="throttleR" min="0" max="100" value="50" step="1"><span>100</span></div></div>
+          <div class="param"><label>PUMP SPEED (%)</label><input type="number" id="pumpSpeed" value="80" min="0" max="100" step="1"><button data-target="pumpSpeed" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="pumpSpeedR" min="0" max="100" value="80" step="1"><span>100</span></div></div>
+        </div>
+      </details>
+
+      <details><summary>GAS MIX ANALYSIS</summary>
+        <div class="quick-params" id="mixParams">
+          <div class="param"><label>SF₆ %</label><input type="number" id="mixSF6" value="58.8" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>O₂ %</label><input type="number" id="mixO2" value="11.8" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>Ar %</label><input type="number" id="mixAr" value="29.4" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>He %</label><input type="number" id="mixHe" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>Cl₂ %</label><input type="number" id="mixCl2" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>CHF₃ %</label><input type="number" id="mixCHF3" value="0" min="0" max="100" step="0.1" readonly></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- WAFER PARAMETERS PANEL -->
+  <section id="waferPanel" class="window" aria-label="WAFER PARAMETERS" style="left: 760px; top: 43px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="waferPanel"></button><b class="titlebar-name">WAFER PARAMETERS</b><button class="panel-global-lock" data-panel-global-lock="waferPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="panel-preset" data-panel-preset="wafer"><b>PRESET</b><button class="lock-toggle" data-submenu-lock="wafer" type="button">OFF</button><select id="preset-wafer"></select><button data-panel-load="wafer">LOAD</button><button data-panel-save="wafer">SAVE</button><button data-panel-delete="wafer">−</button></div>
+
+      <div class="source-card">
+        <div class="select-row source-row">
+          <label>WAFER SIZE<select id="waferSize"><option value="100">100 mm (4")</option><option value="150" selected>150 mm (6")</option><option value="200">200 mm (8")</option><option value="300">300 mm (12")</option></select></label>
+          <label>MASK<select id="maskType"><option value="oxide">SiO₂ HARDMASK</option><option value="nitride">Si₃N₄ HARDMASK</option><option value="pr">PHOTORESIST</option><option value="amorphous_c">a-C HARDMASK</option></select></label>
+        </div>
+        <div id="waferStatus" class="source-state">WAFER LOADED — 150mm, PR MASK</div>
+      </div>
+
+      <details open><summary>THERMAL CONTROL</summary>
+        <div class="quick-params" id="thermalParams">
+          <div class="param"><label>ELECTRODE TEMP (°C)</label><input type="number" id="electrodeTemp" value="20" min="-100" max="250" step="1"><button data-target="electrodeTemp" data-dir="-">−</button><div class="track"><span>-100</span><input type="range" id="electrodeTempR" min="-100" max="250" value="20" step="1"><span>250</span></div></div>
+          <div class="param"><label>HE BACKSIDE (Torr)</label><input type="number" id="heBack" value="10" min="0" max="50" step="1"><button data-target="heBack" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="heBackR" min="0" max="50" value="10" step="1"><span>50</span></div></div>
+          <div class="param"><label>HE FLOW (sccm)</label><input type="number" id="heFlow" value="5" min="0" max="50" step="1"><button data-target="heFlow" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="heFlowR" min="0" max="50" value="5" step="1"><span>50</span></div></div>
+          <div class="param"><label>THERMAL COND (W/mK)</label><input type="number" id="thermalCond" value="0.1" min="0.01" max="10" step="0.01" readonly></div>
+        </div>
+      </details>
+
+      <details open><summary>PROCESS TARGETS</summary>
+        <div class="quick-params" id="targetParams">
+          <div class="param"><label>TARGET DEPTH (µm)</label><input type="number" id="targetDepth" value="2.0" min="0" max="50" step="0.01"><button data-target="targetDepth" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="targetDepthR" min="0" max="50" value="2" step="0.01"><span>50</span></div></div>
+          <div class="param"><label>SELECTIVITY</label><input type="number" id="selectivity" value="50" min="1" max="1000" step="1"><button data-target="selectivity" data-dir="-">−</button><div class="track"><span>1</span><input type="range" id="selectivityR" min="1" max="1000" value="50" step="1"><span>1000</span></div></div>
+          <div class="param"><label>TARGET RATE (nm/min)</label><input type="number" id="targetRate" value="200" min="10" max="2000" step="10"><button data-target="targetRate" data-dir="-">−</button><div class="track"><span>10</span><input type="range" id="targetRateR" min="10" max="2000" value="200" step="10"><span>2000</span></div></div>
+          <div class="param"><label>UNIFORMITY (±%)</label><input type="number" id="uniformityTarget" value="3" min="0.5" max="10" step="0.1"><button data-target="uniformityTarget" data-dir="-">−</button><div class="track"><span>0.5</span><input type="range" id="uniformityTargetR" min="0.5" max="10" value="3" step="0.1"><span>10</span></div></div>
+        </div>
+      </details>
+
+      <details><summary>ADVANCED WAFER</summary>
+        <div class="advanced-grid">
+          <fieldset><legend>EDGE EXCLUSION</legend>
+            <label>EDGE RING (mm)<input type="number" id="edgeRing" value="3" min="0" max="10" step="0.5"></label>
+            <label>CENTER FAST (%)<input type="number" id="centerFast" value="0" min="-20" max="20" step="0.5"></label>
+          </fieldset>
+          <fieldset><legend>MASK PROPERTIES</legend>
+            <label>MASK THICK (µm)<input type="number" id="maskThick" value="1.5" min="0.1" max="10" step="0.1"></label>
+            <label>MASK ERODE (nm/min)<input type="number" id="maskErode" value="4" min="0" max="100" step="1" readonly></label>
+            <label>FACET ANGLE (°)<input type="number" id="facetAngle" value="87" min="80" max="90" step="0.5"></label>
+          </fieldset>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PLASMA PHYSICS PANEL -->
+  <section id="physicsPanel" class="window" aria-label="PLASMA PHYSICS" style="left: 1130px; top: 43px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="physicsPanel"></button><b class="titlebar-name">PLASMA PHYSICS</b><button class="panel-global-lock" data-panel-global-lock="physicsPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="panel-preset" data-panel-preset="physics"><b>PRESET</b><button class="lock-toggle" data-submenu-lock="physics" type="button">OFF</button><select id="preset-physics"></select><button data-panel-load="physics">LOAD</button><button data-panel-save="physics">SAVE</button><button data-panel-delete="physics">−</button></div>
+
+      <details open><summary>PLASMA PARAMETERS (LIVE)</summary>
+        <div class="quick-params" id="plasmaLiveParams">
+          <div class="param"><label>nₑ (cm⁻³)</label><input type="number" id="ne" value="0" min="0" max="1e13" step="1e10" readonly></div>
+          <div class="param"><label>nᵢ (cm⁻³)</label><input type="number" id="ni" value="0" min="0" max="1e13" step="1e10" readonly></div>
+          <div class="param"><label>Tₑ (eV)</label><input type="number" id="Te" value="0" min="0" max="20" step="0.1" readonly></div>
+          <div class="param"><label>ION ENERGY (eV)</label><input type="number" id="ionEnergy" value="0" min="0" max="500" step="1" readonly></div>
+          <div class="param"><label>PLASMA POT (V)</label><input type="number" id="plasmaPot" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>FLOAT POT (V)</label><input type="number" id="floatPot" value="0" min="-100" max="0" step="0.1" readonly></div>
+        </div>
+      </details>
+
+      <details open><summary>REACTION KINETICS</summary>
+        <div class="quick-params" id="kineticsParams">
+          <div class="param"><label>IONIZATION RATE</label><input type="number" id="izRate" value="0" min="0" max="1" step="0.001" readonly></div>
+          <div class="param"><label>ATTACHMENT RATE</label><input type="number" id="attRate" value="0" min="0" max="1" step="0.001" readonly></div>
+          <div class="param"><label>RECOMBINATION</label><input type="number" id="recRate" value="0" min="0" max="1" step="0.001" readonly></div>
+          <div class="param"><label>ETCH YIELD</label><input type="number" id="etchYield" value="0" min="0" max="10" step="0.01" readonly></div>
+          <div class="param"><label>POLYMER YIELD</label><input type="number" id="polyYield" value="0" min="0" max="10" step="0.01" readonly></div>
+          <div class="param"><label>SPUTTER YIELD</label><input type="number" id="sputYield" value="0" min="0" max="10" step="0.01" readonly></div>
+        </div>
+      </details>
+
+      <details><summary>SPECIES DENSITIES (×10¹¹ cm⁻³)</summary>
+        <div class="quick-params" id="speciesParams">
+          <div class="param"><label>SF₅⁺</label><input type="number" id="denSF5" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>SF₃⁺</label><input type="number" id="denSF3" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>Ar⁺</label><input type="number" id="denAr" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>F•</label><input type="number" id="denF" value="0" min="0" max="500" step="0.1" readonly></div>
+          <div class="param"><label>O•</label><input type="number" id="denO" value="0" min="0" max="500" step="0.1" readonly></div>
+          <div class="param"><label>SiF₄</label><input type="number" id="denSiF4" value="0" min="0" max="200" step="0.1" readonly></div>
+        </div>
+      </details>
+
+      <details><summary>ELECTRON ENERGY DISTRIBUTION</summary>
+        <div class="quick-params" id="eedfParams">
+          <div class="param"><label>MEAN ENERGY (eV)</label><input type="number" id="meanE" value="0" min="0" max="20" step="0.1" readonly></div>
+          <div class="param"><label>MAX ENERGY (eV)</label><input type="number" id="maxE" value="0" min="0" max="100" step="0.1" readonly></div>
+          <div class="param"><label>DROUYNE STEEN</label><input type="number" id="druyvesteyn" value="0" min="0" max="1" step="0.01" readonly></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- PROCESS CONTROL PANEL -->
+  <section id="processPanel" class="window" aria-label="PROCESS CONTROL" style="left: 12px; top: 520px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="processPanel"></button><b class="titlebar-name">PROCESS CONTROL</b><button class="panel-global-lock" data-panel-global-lock="processPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="panel-preset" data-panel-preset="process"><b>PRESET</b><button class="lock-toggle" data-submenu-lock="process" type="button">OFF</button><select id="preset-process"></select><button data-panel-load="process">LOAD</button><button data-panel-save="process">SAVE</button><button data-panel-delete="process">−</button></div>
+
+      <div class="source-card">
+        <div class="select-row source-row">
+          <label>MODE<select id="processMode"><option value="manual">MANUAL</option><option value="recipe">RECIPE STEPS</option><option value="endpoint">ENDPOINT DETECT</option></select></label>
+          <button id="startProcess" class="btn-primary">▶ START PROCESS</button>
+          <button id="stopProcess" class="btn-danger">■ STOP</button>
+          <button id="resetProcess" title="Stop processing and restore an unetched wafer with the selected mask thickness">RESET WAFER</button>
+        </div>
+        <div id="processStatus" class="source-state">IDLE — READY FOR PROCESS</div>
+        <div id="processClockStatus" class="source-state">120 Hz process clock · pauses in hidden tabs</div>
+      </div>
+
+      <details open><summary>REALTIME MONITORS</summary>
+        <div class="quick-params" id="monitorParams">
+          <div class="param"><label>ETCH DEPTH (µm)</label><input type="number" id="etchDepth" value="0" min="0" max="100" step="0.001" readonly></div>
+          <div class="param"><label>ETCH RATE (nm/min)</label><input type="number" id="etchRate" value="0" min="0" max="5000" step="1" readonly></div>
+          <div class="param"><label>UNIFORMITY (% PROXY)</label><input type="number" id="uniformity" value="0" min="0" max="100" step="0.01" readonly></div>
+          <div class="param"><label>MASK REMAIN (µm)</label><input type="number" id="maskRemain" value="1.5" min="0" max="10" step="0.01" readonly></div>
+          <div class="param"><label>TIME ELAPSED (s)</label><input type="number" id="timeElapsed" value="0" min="0" max="3600" step="0.1" readonly></div>
+          <div class="param"><label>TIME REMAIN (s)</label><input type="number" id="timeRemain" value="0" min="0" max="3600" step="0.1" readonly></div>
+        </div>
+      </details>
+
+      <details><summary>ENDPOINT DETECTION</summary>
+        <div class="quick-params" id="endpointParams">
+          <div class="param"><label>OES 704nm (SiF)</label><input type="number" id="oes704" value="0" min="0" max="1000" step="1" readonly></div>
+          <div class="param"><label>OES 777nm (O•)</label><input type="number" id="oes777" value="0" min="0" max="1000" step="1" readonly></div>
+          <div class="param"><label>OES 440nm (SiO)</label><input type="number" id="oes440" value="0" min="0" max="1000" step="1" readonly></div>
+          <div class="param"><label>INTERFEROMETER</label><input type="number" id="interfero" value="0" min="0" max="100" step="0.01" readonly></div>
+          <div class="param"><label>LASER REFLECT</label><input type="number" id="laserRefl" value="0" min="0" max="100" step="0.01" readonly></div>
+        </div>
+      </details>
+
+      <details><summary>RECIPE STEPS</summary>
+        <div id="recipeSteps"></div>
+        <div class="button-row">
+          <button id="addStep">+ STEP</button>
+          <button id="removeStep">− STEP</button>
+          <button id="loadRecipe">LOAD RECIPE</button>
+          <button id="saveRecipe">SAVE RECIPE</button>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- VISUALIZATION PANEL -->
+  <section id="vizPanel" class="window" aria-label="VISUALIZATION" style="left: 390px; top: 520px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="vizPanel"></button><b class="titlebar-name">VISUALIZATION</b><button class="panel-global-lock" data-panel-global-lock="vizPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="source-card">
+        <label class="fx-row">XenoField stack<select id="preset-viz"></select></label>
+        <label class="fx-row" title="Use visible reactor layers to mask depth FX, bloom, feedback, RGB distortion and colour grading.">Post-FX target<select id="fxTarget">
+          <option value="preset">Per-effect masks</option><option value="constant">Whole scene</option>
+          <option value="chamber-wall">Chamber hardware</option><option value="silicon-wafer">Silicon wafer</option>
+          <option value="plasma-bulk">Plasma volume</option><option value="ion-traces">Ions / wafer strikes</option>
+          <option value="gas-streams">Gas flow</option><option value="rf-flux">Coil / RF flux</option>
+        </select></label>
+        <label class="fx-row">Enable compositor<input id="fxEnabled" type="checkbox" checked></label>
+        <div id="fxSwitches" class="fx-switches"></div>
+        <div id="fxInfo" class="source-state" role="status">2D preview ready</div>
+        <p class="panel-note">Power, bias and gas flow drive the discharge. RF phase and wafer relief are magnified for display.</p>
+        <details><summary>Advanced effect settings</summary>
+          <label class="fx-row">Effect bank<select id="fxBank"></select></label><div id="fxParams"></div>
+        </details>
+      </div>
+
+      <details open><summary>RENDER MODE</summary>
+        <div class="select-row">
+          <label>VIEW<select id="viewMode"><option value="chamber">FULL CHAMBER</option><option value="wafer">WAFER CLOSEUP</option><option value="plasma">PLASMA BULK</option><option value="sheath">SHEATH REGION</option><option value="particles">PARTICLE TRACKING</option><option value="fields">E/M FIELDS</option></select></label>
+          <label>QUALITY<select id="renderQuality"><option value="low">LOW · 60% scale</option><option value="med" selected>MEDIUM · 85% scale</option><option value="high">HIGH · Native</option><option value="ultra">ULTRA · Supersampled</option></select></label>
+        </div>
+      </details>
+
+      <details open><summary>VISUAL EFFECTS</summary>
+        <div class="quick-params" id="effectParams">
+          <div class="param"><label>BLOOM INTENSITY</label><input type="number" id="bloomInt" value="1.5" min="0" max="5" step="0.1"><button data-target="bloomInt" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="bloomIntR" min="0" max="5" value="1.5" step="0.1"><span>5</span></div></div>
+          <div class="param"><label>BLOOM THRESHOLD</label><input type="number" id="bloomThresh" value="0.8" min="0" max="2" step="0.01"><button data-target="bloomThresh" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="bloomThreshR" min="0" max="2" value="0.8" step="0.01"><span>2</span></div></div>
+          <div class="param"><label>EXPOSURE</label><input type="number" id="exposure" value="1.0" min="0" max="10" step="0.05"><button data-target="exposure" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="exposureR" min="0" max="10" value="1" step="0.05"><span>10</span></div></div>
+          <div class="param"><label>GAMMA</label><input type="number" id="gamma" value="2.2" min="0.1" max="5" step="0.05"><button data-target="gamma" data-dir="-">−</button><div class="track"><span>0.1</span><input type="range" id="gammaR" min="0.1" max="5" value="2.2" step="0.05"><span>5</span></div></div>
+          <div class="param"><label>PARTICLE COUNT</label><input type="number" id="particleCount" value="50000" min="1000" max="500000" step="1000"><button data-target="particleCount" data-dir="-">−</button><div class="track"><span>1000</span><input type="range" id="particleCountR" min="1000" max="500000" value="50000" step="1000"><span>500K</span></div></div>
+          <div class="param"><label>TRAIL LENGTH</label><input type="number" id="trailLength" value="16" min="1" max="64" step="1"><button data-target="trailLength" data-dir="-">−</button><div class="track"><span>1</span><input type="range" id="trailLengthR" min="1" max="64" value="16" step="1"><span>64</span></div></div>
+        </div>
+      </details>
+
+      <details open><summary>OVERLAYS</summary>
+        <label class="check-row"><input type="checkbox" id="showFieldLines" checked> RF FLUX LOOPS (ILLUSTRATIVE)</label>
+        <label class="check-row"><input type="checkbox" id="showSheath" checked> SHEATH BOUNDARY</label>
+        <label class="check-row"><input type="checkbox" id="showDensity" checked> DENSITY CONTOURS</label>
+        <label class="check-row"><input type="checkbox" id="showTemp" checked> TEMPERATURE MAP</label>
+        <label class="check-row"><input type="checkbox" id="showPotential"> POTENTIAL ISO</label>
+        <label class="check-row"><input type="checkbox" id="showParticles" checked> PARTICLE TRACES</label>
+        <label class="check-row"><input type="checkbox" id="showIons" checked> ION TRACES (3D)</label>
+        <label class="check-row"><input type="checkbox" id="showWafer" checked> WAFER GEOMETRY</label>
+        <label class="check-row"><input type="checkbox" id="showCoil" checked> ICP COIL</label>
+        <label class="check-row"><input type="checkbox" id="showGasFlow" checked> GAS FLOW VECTORS</label>
+        <label class="check-row"><input type="checkbox" id="showEtchProfile" checked> ETCH PROFILE</label>
+      </details>
+
+      <details><summary>COLOR GRADING (LUT)</summary>
+        <div class="select-row">
+          <label>LUT<select id="lutSelect"><option value="plasma">PLASMA (CYAN/MAGENTA)</option><option value="thermal">THERMAL (BLUE/RED)</option><option value="scientific">SCIENTIFIC (VIRIDIS)</option><option value="falsecolor">FALSE COLOR</option><option value="custom">CUSTOM</option></select></label>
+          <label>Custom highlight<input id="editLut" type="color" value="#a468ff"></label>
+        </div>
+        <div class="quick-params" id="lutParams">
+          <div class="param"><label>CONTRAST</label><input type="number" id="lutContrast" value="1.0" min="0" max="10" step="0.05"><button data-target="lutContrast" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="lutContrastR" min="0" max="10" value="1" step="0.05"><span>10</span></div></div>
+          <div class="param"><label>SATURATION</label><input type="number" id="lutSat" value="1.0" min="0" max="10" step="0.05"><button data-target="lutSat" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="lutSatR" min="0" max="10" value="1" step="0.05"><span>10</span></div></div>
+          <div class="param"><label>HUE SHIFT</label><input type="number" id="lutHue" value="0" min="-360" max="360" step="1"><button data-target="lutHue" data-dir="-">−</button><div class="track"><span>-360</span><input type="range" id="lutHueR" min="-360" max="360" value="0" step="1"><span>360</span></div></div>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- GPU PERFORMANCE PANEL -->
+  <section id="perfPanel" class="window" aria-label="GPU PERFORMANCE" style="left: 760px; top: 520px;">
+    <div class="titlebar"><button class="lamp yellow" data-minimize="perfPanel"></button><b class="titlebar-name">GPU PERFORMANCE</b><button class="panel-global-lock" data-panel-global-lock="perfPanel" type="button">G:NONE</button></div>
+    <div class="window-body">
+      <div class="panel-preset" data-panel-preset="perf"><b>PRESET</b><button class="lock-toggle" data-submenu-lock="perf" type="button">OFF</button><select id="preset-perf"></select><button data-panel-load="perf">LOAD</button><button data-panel-save="perf">SAVE</button><button data-panel-delete="perf">−</button></div>
+
+      <div class="profiler-pin">
+        <canvas id="profilerChart" class="profiler-chart" width="340" height="180"></canvas>
+        <div id="profilerLegend" class="profiler-legend"></div>
+        <canvas id="profileTimingChart" class="profiler-chart" width="340" height="100" style="height:100px"></canvas>
+        <div class="profiler-legend">Amber: CPU physics · cyan: CPU encode · purple: GPU summed pass time (gaps = unavailable)</div>
+        <label class="check-row"><input type="checkbox" id="profileDetail" checked> DETAILED PASS COUNTERS</label>
+        <label class="check-row"><input type="checkbox" id="profileTimestamps"> GPU TIMESTAMP SAMPLING (optional)</label>
+        <div id="profileStatus" class="source-state">Waiting for first measurement window</div>
+        <pre id="profileReadout" style="white-space:pre-wrap;font-size:10px;max-height:260px;overflow:auto"></pre>
+      </div>
+
+      <details open><summary>GPU TIMINGS</summary>
+        <div class="quick-params" id="gpuTimings">
+          <div class="param"><label>TRANSPORT (ms)</label><input type="number" id="gpuCompute" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>REACTOR (ms)</label><input type="number" id="gpuRender" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>POS. BLOOM (ms)</label><input type="number" id="gpuBloom" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>SUM PASS (ms)</label><input type="number" id="gpuTotal" value="0" min="0" max="50" step="0.01" readonly></div>
+          <div class="param"><label>CALLBACKS/s</label><input type="number" id="gpuFps" value="0" min="0" max="240" step="1" readonly></div>
+        </div>
+      </details>
+
+      <details><summary>MEMORY</summary>
+        <div class="quick-params" id="gpuMemory">
+          <div class="param"><label>BUFFERS (MiB)</label><input type="number" id="memBuffers" value="0" min="0" max="2048" step="1" readonly></div>
+          <div class="param"><label>TEXTURES (MiB)</label><input type="number" id="memTextures" value="0" min="0" max="2048" step="1" readonly></div>
+          <div class="param"><label>TRACKED (MiB)</label><input type="number" id="memTotal" value="0" min="0" max="4096" step="1" readonly></div>
+        </div>
+      </details>
+
+      <details><summary>PIPELINE STATS</summary>
+        <div class="quick-params" id="pipelineStats">
+          <div class="param"><label>DRAW CALLS/s</label><input type="number" id="drawCalls" value="0" min="0" max="1000" step="1" readonly></div>
+          <div class="param"><label>VERTEX INSTANCES/s</label><input type="number" id="triangles" value="0" min="0" max="10000000" step="1000" readonly></div>
+          <div class="param"><label>WORKGROUPS/s</label><input type="number" id="computeInvoc" value="0" min="0" max="1000000000" step="1000000" readonly></div>
+        </div>
+      </details>
+
+      <div class="button-row">
+        <button id="restartRenderer">RESTART RENDERER</button>
+        <button id="diagnostics">DIAGNOSTICS</button>
+        <button id="benchmark">BENCHMARK 3×10s</button>
+        <button id="exportProfile">EXPORT PROFILE JSON</button>
+        <label>CASE <input type="text" id="profileCase" value="default" maxlength="80"></label>
+      </div>
+      <pre id="metrics"></pre>
+    </div>
+  </section>
+
+  <!-- PROCEDURAL CLOUDS (repurposed for plasma turbulence) -->
+  <section id="turbPanel" class="window proc-cloud-window" aria-label="PLASMA TURBULENCE" style="left: 1130px; top: 520px;">
+    <div class="titlebar proc-cloud-title"><button class="lamp yellow" data-minimize="turbPanel"></button><b class="titlebar-name">PLASMA TURBULENCE</b><button class="panel-global-lock" data-panel-global-lock="turbPanel" type="button">G:NONE</button></div>
+    <div class="window-body proc-cloud-body">
+      <div class="panel-preset" data-panel-preset="turb"><b>PRESET</b><select id="preset-turb"></select><button data-panel-load="turb">LOAD</button><button data-panel-save="turb">SAVE</button><button data-panel-delete="turb">−</button></div>
+      <div class="source-state">XenoVolume + procedural cloud density cache</div>
+
+      <div class="proc-master">
+        <label class="check-row"><input type="checkbox" id="turbEnabled" checked> ENABLE</label>
+        <label class="check-row"><input type="checkbox" id="turbAnimate" checked title="Pause the optical graph, including temporal and spectral updates; process time continues"> ANIMATE OPTICAL GRAPH</label>
+      </div>
+
+      <div class="proc-cloud-params">
+        <div class="proc-cloud-param"><label>DENSITY</label><input type="range" id="turbDensity" min="0" max="5" value="2.5" step="0.1"><input type="number" id="turbDensityN" min="0" max="5" value="2.5" step="0.1"></div>
+        <div class="proc-cloud-param"><label>COVERAGE</label><input type="range" id="turbCoverage" min="0" max="1" value="0.7" step="0.01"><input type="number" id="turbCoverageN" min="0" max="1" value="0.7" step="0.01"></div>
+        <div class="proc-cloud-param"><label>SCALE</label><input type="range" id="turbScale" min="0.5" max="20" value="5.85" step="0.05"><input type="number" id="turbScaleN" min="0.5" max="20" value="5.85" step="0.05"></div>
+        <div class="proc-cloud-param"><label>ALTITUDE</label><input type="range" id="turbAltitude" min="0" max="1" value="0.4" step="0.01"><input type="number" id="turbAltitudeN" min="0" max="1" value="0.4" step="0.01"></div>
+        <div class="proc-cloud-param"><label>DETAIL</label><input type="range" id="turbDetail" min="0" max="2" value="0.3" step="0.01"><input type="number" id="turbDetailN" min="0" max="2" value="0.3" step="0.01"></div>
+        <div class="proc-cloud-param"><label>RAY MARCH</label><input type="range" id="turbRay" min="4" max="64" value="16" step="1"><input type="number" id="turbRayN" min="4" max="64" value="16" step="1"></div>
+        <div class="proc-cloud-param"><label>LIGHT SAMPLES</label><input type="range" id="turbLight" min="1" max="8" value="2" step="1"><input type="number" id="turbLightN" min="1" max="8" value="2" step="1"></div>
+        <div class="proc-cloud-param"><label>SHADOW SAMPLES</label><input type="range" id="turbShadow" min="0" max="32" value="8" step="1"><input type="number" id="turbShadowN" min="0" max="32" value="8" step="1"></div>
+        <div class="proc-cloud-param"><label>SUN INTENSITY</label><input type="range" id="turbSun" min="0" max="50" value="15" step="1"><input type="number" id="turbSunN" min="0" max="50" value="15" step="1"></div>
+        <div class="proc-cloud-param"><label>HEIGHT SCALE</label><input type="range" id="turbHeight" min="0" max="20" value="5" step="0.1"><input type="number" id="turbHeightN" min="0" max="20" value="5" step="0.1"></div>
+        <div class="proc-cloud-param"><label>CACHE RES</label><input type="range" id="turbCache" min="16" max="128" value="64" step="8"><input type="number" id="turbCacheN" min="16" max="128" value="64" step="8"></div>
+        <div class="proc-cloud-param"><label>UPDATE RATE</label><input type="range" id="turbUpdate" min="0.1" max="4" value="1" step="0.1"><input type="number" id="turbUpdateN" min="0.1" max="4" value="1" step="0.1"></div>
+        <div class="proc-cloud-param"><label>SMOOTHING</label><input type="range" id="turbSmooth" min="0" max="1" value="0.95" step="0.01"><input type="number" id="turbSmoothN" min="0" max="1" value="0.95" step="0.01"></div>
+      </div>
+
+      <div class="proc-transform">
+        <header><b>WORLD TRANSFORM</b><span id="turbReadout">POS: 0,0,0  SCL: 1,1,1</span></header>
+        <div class="proc-tool-row">
+          <label class="check-row"><input type="checkbox" id="turbEditMode"> EDIT IN VIEW</label>
+          <button id="turbToolMove" class="active">MOVE</button>
+          <button id="turbToolScale">SCALE</button>
+          <button id="turbToolRotate">ROTATE</button>
+        </div>
+        <div class="proc-axis-row">
+          <button id="turbAxisX">X</button>
+          <button id="turbAxisY">Y</button>
+          <button id="turbAxisZ">Z</button>
+        </div>
+        <div class="proc-vector"><b>POS</b><label>X<input type="number" id="turbPosX" value="0" step="0.1"></label><label>Y<input type="number" id="turbPosY" value="0" step="0.1"></label><label>Z<input type="number" id="turbPosZ" value="0" step="0.1"></label></div>
+        <div class="proc-vector"><b>SCL</b><label>X<input type="number" id="turbSclX" value="1" step="0.1"></label><label>Y<input type="number" id="turbSclY" value="1" step="0.1"></label><label>Z<input type="number" id="turbSclZ" value="1" step="0.1"></label></div>
+        <div class="proc-vector"><b>ROT</b><label>X<input type="number" id="turbRotX" value="0" step="1"></label><label>Y<input type="number" id="turbRotY" value="0" step="1"></label><label>Z<input type="number" id="turbRotZ" value="0" step="1"></label></div>
+        <p class="proc-cloud-note">TURBULENCE VOLUME DRIVES PLASMA DENSITY FLUCTUATIONS. EDIT IN VIEW TO POSITION RELATIVE TO WAFER.</p>
+      </div>
+
+      <details><summary>ADVANCED TURBULENCE</summary>
+        <div class="proc-cloud-advanced">
+          <div class="proc-cloud-param"><label>NOISE TYPE</label><input type="range" id="turbNoiseType" min="0" max="3" value="1" step="1"><input type="number" id="turbNoiseTypeN" min="0" max="3" value="1" step="1"></div>
+          <div class="proc-cloud-param"><label>OCTAVES</label><input type="range" id="turbOctaves" min="1" max="8" value="4" step="1"><input type="number" id="turbOctavesN" min="1" max="8" value="4" step="1"></div>
+          <div class="proc-cloud-param"><label>LACUNARITY</label><input type="range" id="turbLacunarity" min="1.5" max="3.5" value="2.0" step="0.05"><input type="number" id="turbLacunarityN" min="1.5" max="3.5" value="2.0" step="0.05"></div>
+          <div class="proc-cloud-param"><label>GAIN</label><input type="range" id="turbGain" min="0.3" max="0.7" value="0.5" step="0.01"><input type="number" id="turbGainN" min="0.3" max="0.7" value="0.5" step="0.01"></div>
+          <div class="proc-cloud-param"><label>ANISOTROPY</label><input type="range" id="turbAniso" min="0" max="2" value="0.5" step="0.05"><input type="number" id="turbAnisoN" min="0" max="2" value="0.5" step="0.05"></div>
+          <div class="proc-cloud-param"><label>TEMPORAL FREQ</label><input type="range" id="turbTempFreq" min="0" max="2" value="0.5" step="0.01"><input type="number" id="turbTempFreqN" min="0" max="2" value="0.5" step="0.01"></div>
+        </div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<!-- chamber-vendor:begin -->
+<!-- plasma-profiler:start -->
+<script>
+/* @include src/profiling.js */</script>
+<!-- plasma-profiler:end -->
+<script>/* @include src/vendor/xenofield.js */</script>
+<!-- chamber-vendor:end -->
+<!-- chamber-scene:begin -->
+<script>/* @include src/scene.js */</script>
+<!-- chamber-scene:end -->
+
+<script>/* @include src/presets.js */</script>
+
+<script>/* @include src/application.js */</script>
+</body>
+</html>

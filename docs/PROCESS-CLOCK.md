@@ -2,8 +2,8 @@
 
 The illustrative process now has canonical source in `models/process-kernel.js`
 and a bounded fixed-step clock in `src/process-clock.js`. Both are embedded in
-the offline HTML. `node tools/sync-embedded.mjs --check` verifies all five
-canonical modules; `--write` refreshes their embedded copies.
+the offline HTML. `node tools/build-standalone.mjs --check` verifies the complete
+canonical source graph; `--write` refreshes the generated application.
 
 ## Clock contract
 

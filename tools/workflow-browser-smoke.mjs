@@ -49,9 +49,11 @@ try{
     setWindowVisible('rfPanel',true);return {reset,hidden,shown,bounded,blank,integer,defaults};
   })()`);
   assert.ok(Object.values(evidence.laboratory).every(Boolean),JSON.stringify(evidence.laboratory));
+  evidence.resizedPanel=await run("(()=>{const w=document.getElementById('turbPanel');w.style.height='500px';const full=w.offsetHeight,button=w.querySelector('[data-minimize]');button.click();const folded=w.offsetHeight,announced=button.getAttribute('aria-expanded')==='false';button.click();return {full,folded,restored:w.offsetHeight,announced};})()");
+  assert.equal(evidence.resizedPanel.full,500);assert.ok(evidence.resizedPanel.folded<=32&&evidence.resizedPanel.announced);assert.equal(evidence.resizedPanel.restored,500);
   await call('Accessibility.enable');const dom=await call('DOM.getDocument');
   evidence.accessibleNames={};
-  for(const selector of ['#icpPower','#turbDensity','#rfPanel [data-minimize]','#showDensity']){
+  for(const selector of ['#icpPower','#turbDensity','#rfPanel [data-minimize]','#showDensity','#preset-rf','#preset-gas','#preset-wafer','#preset-turb']){
     const node=await call('DOM.querySelector',{nodeId:dom.root.nodeId,selector});
     const tree=await call('Accessibility.getPartialAXTree',{nodeId:node.nodeId,fetchRelatives:false});
     const name=tree.nodes.find(n=>!n.ignored)?.name?.value||'';assert.ok(name.trim(),selector+' has no accessible name');evidence.accessibleNames[selector]=name;
@@ -79,6 +81,20 @@ try{
   assert.equal(touchEnd.x,touchStart.left+50);assert.equal(touchEnd.y,touchStart.top+40);
   evidence.panelInput={clampedPointer:true,keyboardMove:true,homeReset:touchStart.left===12,touchMove:true};
   assert.equal(evidence.panelInput.homeReset,true);
+  evidence.presetSemantics=await run(`(()=>{
+    const reserved=['physics','process','perf'].map(group=>{const e=document.getElementById('preset-'+group),button=document.querySelector('[data-panel-load="'+group+'"]'),before=JSON.stringify(sim);button.click();return e.disabled&&button.disabled&&JSON.stringify(sim)===before;});
+    const gas=document.getElementById('preset-gas'),rows=[];
+    for(const [name,mode] of [['SiO2 etch','sio2'],['Si3N4 etch','sin'],['PR strip','pr_strip'],['Chamber clean','clean']]){
+      Object.assign(sim,structuredClone(initialSim));gas.value=name;document.querySelector('[data-panel-load="gas"]').click();document.getElementById('toggleRF').click();document.getElementById('startProcess').click();
+      rows.push({name,mode:sim.recipeMode,blocked:!sim.running,labelled:gas.selectedOptions[0].textContent.includes('VISUAL ONLY'),expected:mode});
+    }
+    const prompt=window.prompt;window.prompt=()=> 'Saved clean demonstration';try{document.querySelector('[data-panel-save="gas"]').click();}finally{window.prompt=prompt;}
+    sim.recipeMode='custom';document.querySelector('[data-panel-load="gas"]').click();const savedClass=sim.recipeMode==='clean'&&gas.selectedOptions[0].textContent.includes('VISUAL ONLY');
+    const flow=document.getElementById('flowSF6');flow.value='100';flow.dispatchEvent(new Event('change'));const manual=sim.recipeMode==='custom';
+    Object.assign(sim,structuredClone(initialSim));if(typeof resetProcessTiming==='function')resetProcessTiming();syncUIFromSim();syncVisualUI();rememberLook();return {reserved,rows,savedClass,manual};
+  })()`);
+  assert.ok(evidence.presetSemantics.reserved.every(Boolean)&&evidence.presetSemantics.savedClass&&evidence.presetSemantics.manual);
+  assert.ok(evidence.presetSemantics.rows.every(r=>r.mode===r.expected&&r.blocked&&r.labelled),JSON.stringify(evidence.presetSemantics));
   const processBefore=await run("JSON.stringify({rfOn:sim.rfOn,running:sim.running,icpPower:sim.icpPower,flows:sim.flows,orbit:sim.orbit,dimension:sim.dimension})");
   await run("teachingSetMode('teaching');true");
   evidence.search=await run(`(()=>{
@@ -128,6 +144,31 @@ try{
   })()`);
   assert.ok(Object.values(evidence.quota).every(Boolean),JSON.stringify(evidence.quota));
   assert.equal(await run("JSON.stringify({rfOn:sim.rfOn,running:sim.running,icpPower:sim.icpPower,flows:sim.flows,orbit:sim.orbit,dimension:sim.dimension})"),processBefore,'teaching session changed process settings');
+  // Slow asynchronous gallery imports must queue a fresh recovery after application.
+  await run(`(()=>{
+    document.getElementById('teachingRecoveryEnabled').checked=true;teachingRecoveryFlush();
+    window.workflowGalleryText=JSON.stringify({...structuredClone(teachingGallery),title:'Delayed imported gallery'});
+    window.workflowOriginalFileText=File.prototype.text;File.prototype.text=function(){if(this.name==='delayed-gallery.json')return new Promise(resolve=>window.workflowResolveGallery=resolve);return workflowOriginalFileText.call(this);};
+    const transfer=new DataTransfer();transfer.items.add(new File(['{}'],'delayed-gallery.json',{type:'application/json'}));const input=document.getElementById('teachingFile');input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true;
+  })()`);
+  await sleep(900);
+  await run("workflowResolveGallery(workflowGalleryText);File.prototype.text=workflowOriginalFileText;delete window.workflowResolveGallery;delete window.workflowOriginalFileText;delete window.workflowGalleryText;true");
+  await until(()=>run("teachingGallery.title==='Delayed imported gallery'&&JSON.parse(localStorage.getItem(TEACHING_RECOVERY_KEY)).gallery.title==='Delayed imported gallery'"));
+  evidence.delayedGalleryRecovery=true;
+  // Toolbar and drag/drop changes bypass the editor's input/change/click roots.
+  await run("document.getElementById('view2d').click();true");
+  await until(()=>run("JSON.parse(localStorage.getItem(TEACHING_RECOVERY_KEY)).drafts.some(d=>d.id===teachingGallery.steps[teachingIndex].id&&d.dimension==='2d')"));
+  await run("teachingNavigate(2);teachingRecoveryFlush();document.getElementById('cameraHome').click();true");
+  await until(()=>run("JSON.parse(localStorage.getItem(TEACHING_RECOVERY_KEY)).drafts.some(d=>d.id===teachingGallery.steps[teachingIndex].id&&JSON.stringify(d.orbit)===JSON.stringify(teachingPose(viewPoses.chamber)))"));
+  const orderBefore=await run("teachingGallery.steps.map(step=>step.id).join(',')");
+  await run(`(()=>{
+    const thumbs=document.getElementById('teachingStepList').children,data=new DataTransfer();
+    thumbs[0].dispatchEvent(new DragEvent('dragstart',{bubbles:true,dataTransfer:data}));
+    thumbs[1].dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:data}));return true;
+  })()`);
+  const orderAfter=await run("teachingGallery.steps.map(step=>step.id).join(',')");assert.notEqual(orderAfter,orderBefore);
+  await until(()=>run("JSON.parse(localStorage.getItem(TEACHING_RECOVERY_KEY)).gallery.steps.map(step=>step.id).join(',')==="+JSON.stringify(orderAfter)));
+  evidence.semanticRecovery={toolbarDimension:true,cameraReset:true,dragReorder:true};
   await run("document.getElementById('teachingRecovery').open=true;teachingScrollTo(document.getElementById('teachingRecovery'),true);true");
   const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync('plasma-workflow-recovery.png',Buffer.from(shot.data,'base64'));
   await call('Emulation.setDeviceMetricsOverride',{width:480,height:800,deviceScaleFactor:1,mobile:false});
@@ -136,5 +177,5 @@ try{
   assert.ok(evidence.narrowLayout.scrollWidth<=evidence.narrowLayout.panelWidth+1,JSON.stringify(evidence.narrowLayout));
   evidence.noProcessMutation=true;evidence.errors=errors;assert.equal(errors.length,0,errors.join('\n'));
   fs.writeFileSync('plasma-workflow-browser.json',JSON.stringify(evidence,null,2)+'\n');
-  console.log('PASS bounded mouse/touch/keyboard panels, accessible names, numeric edits, draft-aware search, session backup/import, reload recovery protection, undo/redo, quota failure, process isolation and narrow layout');
+  console.log('PASS bounded mouse/touch/keyboard panels, accessible names, numeric edits, draft-aware search, session backup/import, reload protection, semantic view/camera/reorder recovery, undo/redo, quota failure, process isolation and narrow layout');
 }finally{ws?.close();child.kill('SIGTERM');await sleep(300);try{fs.rmSync(dir,{recursive:true,force:true});}catch{}}

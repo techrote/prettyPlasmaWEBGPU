@@ -78,6 +78,7 @@ input[type=range] { accent-color: var(--accent); min-height: 13px; padding: 0; b
 .titlebar { height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 6px; background: var(--title); border-bottom: 1px solid #2a4a5a; cursor: move; touch-action: none; }
 .titlebar-name { font-size: 9px; letter-spacing: .13em; color: var(--accent); }
 .titlebar-spacer { flex: 1; }
+.window[data-minimized=true] { height:auto!important; resize:none; }
 .window :is(button,input,select,textarea,summary):focus-visible,.titlebar:focus-visible { outline:2px solid var(--accent2); outline-offset:2px; }
 .titlebar-number { display: flex; align-items: center; gap: 2px; font-size: 7px; }
 .titlebar-number input { width: 47px; height: 20px; min-height: 20px; padding: 1px 3px; }
@@ -766,7 +767,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
 
       <details open><summary>THERMAL CONTROL</summary>
         <div class="quick-params" id="thermalParams">
-          <div class="param"><label>ELECTRODE TEMP (°C)</label><input type="number" id="electrodeTemp" value="20" min="-50" max="150" step="1"><button data-target="electrodeTemp" data-dir="-">−</button><div class="track"><span>-50</span><input type="range" id="electrodeTempR" min="-50" max="150" value="20" step="1"><span>150</span></div></div>
+          <div class="param"><label>ELECTRODE TEMP (°C)</label><input type="number" id="electrodeTemp" value="20" min="-100" max="250" step="1"><button data-target="electrodeTemp" data-dir="-">−</button><div class="track"><span>-100</span><input type="range" id="electrodeTempR" min="-100" max="250" value="20" step="1"><span>250</span></div></div>
           <div class="param"><label>HE BACKSIDE (Torr)</label><input type="number" id="heBack" value="10" min="0" max="50" step="1"><button data-target="heBack" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="heBackR" min="0" max="50" value="10" step="1"><span>50</span></div></div>
           <div class="param"><label>HE FLOW (sccm)</label><input type="number" id="heFlow" value="5" min="0" max="50" step="1"><button data-target="heFlow" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="heFlowR" min="0" max="50" value="5" step="1"><span>50</span></div></div>
           <div class="param"><label>THERMAL COND (W/mK)</label><input type="number" id="thermalCond" value="0.1" min="0.01" max="10" step="0.01" readonly></div>
@@ -776,7 +777,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
       <details open><summary>PROCESS TARGETS</summary>
         <div class="quick-params" id="targetParams">
           <div class="param"><label>TARGET DEPTH (µm)</label><input type="number" id="targetDepth" value="2.0" min="0" max="50" step="0.01"><button data-target="targetDepth" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="targetDepthR" min="0" max="50" value="2" step="0.01"><span>50</span></div></div>
-          <div class="param"><label>SELECTIVITY</label><input type="number" id="selectivity" value="50" min="5" max="500" step="1"><button data-target="selectivity" data-dir="-">−</button><div class="track"><span>5</span><input type="range" id="selectivityR" min="5" max="500" value="50" step="1"><span>500</span></div></div>
+          <div class="param"><label>SELECTIVITY</label><input type="number" id="selectivity" value="50" min="1" max="1000" step="1"><button data-target="selectivity" data-dir="-">−</button><div class="track"><span>1</span><input type="range" id="selectivityR" min="1" max="1000" value="50" step="1"><span>1000</span></div></div>
           <div class="param"><label>TARGET RATE (nm/min)</label><input type="number" id="targetRate" value="200" min="10" max="2000" step="10"><button data-target="targetRate" data-dir="-">−</button><div class="track"><span>10</span><input type="range" id="targetRateR" min="10" max="2000" value="200" step="10"><span>2000</span></div></div>
           <div class="param"><label>UNIFORMITY (±%)</label><input type="number" id="uniformityTarget" value="3" min="0.5" max="10" step="0.1"><button data-target="uniformityTarget" data-dir="-">−</button><div class="track"><span>0.5</span><input type="range" id="uniformityTargetR" min="0.5" max="10" value="3" step="0.1"><span>10</span></div></div>
         </div>
@@ -929,8 +930,8 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         <div class="quick-params" id="effectParams">
           <div class="param"><label>BLOOM INTENSITY</label><input type="number" id="bloomInt" value="1.5" min="0" max="5" step="0.1"><button data-target="bloomInt" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="bloomIntR" min="0" max="5" value="1.5" step="0.1"><span>5</span></div></div>
           <div class="param"><label>BLOOM THRESHOLD</label><input type="number" id="bloomThresh" value="0.8" min="0" max="2" step="0.01"><button data-target="bloomThresh" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="bloomThreshR" min="0" max="2" value="0.8" step="0.01"><span>2</span></div></div>
-          <div class="param"><label>EXPOSURE</label><input type="number" id="exposure" value="1.0" min="0.1" max="4" step="0.05"><button data-target="exposure" data-dir="-">−</button><div class="track"><span>0.1</span><input type="range" id="exposureR" min="0.1" max="4" value="1" step="0.05"><span>4</span></div></div>
-          <div class="param"><label>GAMMA</label><input type="number" id="gamma" value="2.2" min="1" max="3" step="0.05"><button data-target="gamma" data-dir="-">−</button><div class="track"><span>1</span><input type="range" id="gammaR" min="1" max="3" value="2.2" step="0.05"><span>3</span></div></div>
+          <div class="param"><label>EXPOSURE</label><input type="number" id="exposure" value="1.0" min="0" max="10" step="0.05"><button data-target="exposure" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="exposureR" min="0" max="10" value="1" step="0.05"><span>10</span></div></div>
+          <div class="param"><label>GAMMA</label><input type="number" id="gamma" value="2.2" min="0.1" max="5" step="0.05"><button data-target="gamma" data-dir="-">−</button><div class="track"><span>0.1</span><input type="range" id="gammaR" min="0.1" max="5" value="2.2" step="0.05"><span>5</span></div></div>
           <div class="param"><label>PARTICLE COUNT</label><input type="number" id="particleCount" value="50000" min="1000" max="500000" step="1000"><button data-target="particleCount" data-dir="-">−</button><div class="track"><span>1000</span><input type="range" id="particleCountR" min="1000" max="500000" value="50000" step="1000"><span>500K</span></div></div>
           <div class="param"><label>TRAIL LENGTH</label><input type="number" id="trailLength" value="16" min="1" max="64" step="1"><button data-target="trailLength" data-dir="-">−</button><div class="track"><span>1</span><input type="range" id="trailLengthR" min="1" max="64" value="16" step="1"><span>64</span></div></div>
         </div>
@@ -956,9 +957,9 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
           <label>Custom highlight<input id="editLut" type="color" value="#a468ff"></label>
         </div>
         <div class="quick-params" id="lutParams">
-          <div class="param"><label>CONTRAST</label><input type="number" id="lutContrast" value="1.0" min="0.2" max="3" step="0.05"><button data-target="lutContrast" data-dir="-">−</button><div class="track"><span>0.2</span><input type="range" id="lutContrastR" min="0.2" max="3" value="1" step="0.05"><span>3</span></div></div>
-          <div class="param"><label>SATURATION</label><input type="number" id="lutSat" value="1.0" min="0" max="2" step="0.05"><button data-target="lutSat" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="lutSatR" min="0" max="2" value="1" step="0.05"><span>2</span></div></div>
-          <div class="param"><label>HUE SHIFT</label><input type="number" id="lutHue" value="0" min="-180" max="180" step="1"><button data-target="lutHue" data-dir="-">−</button><div class="track"><span>-180</span><input type="range" id="lutHueR" min="-180" max="180" value="0" step="1"><span>180</span></div></div>
+          <div class="param"><label>CONTRAST</label><input type="number" id="lutContrast" value="1.0" min="0" max="10" step="0.05"><button data-target="lutContrast" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="lutContrastR" min="0" max="10" value="1" step="0.05"><span>10</span></div></div>
+          <div class="param"><label>SATURATION</label><input type="number" id="lutSat" value="1.0" min="0" max="10" step="0.05"><button data-target="lutSat" data-dir="-">−</button><div class="track"><span>0</span><input type="range" id="lutSatR" min="0" max="10" value="1" step="0.05"><span>10</span></div></div>
+          <div class="param"><label>HUE SHIFT</label><input type="number" id="lutHue" value="0" min="-360" max="360" step="1"><button data-target="lutHue" data-dir="-">−</button><div class="track"><span>-360</span><input type="range" id="lutHueR" min="-360" max="360" value="0" step="1"><span>360</span></div></div>
         </div>
       </details>
     </div>
@@ -1161,7 +1162,9 @@ const PlasmaProfile = (() => {
       this.peak=Math.max(this.peak,this.bytes.buffer+this.bytes.texture);noteResource(this);
     }
     retire(row){if(!this.closed&&!row.retired){row.retired=true;this.retired+=row.bytes;this.peakRetired=Math.max(this.peakRetired,this.retired);noteResource(this);}}
-    release(row){if(this.closed)return;this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
+    // A readback can settle after device detach. Its original ledger must still
+    // record destruction; it never writes into the replacement session.
+    release(row){this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
     snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,trackedLiveCount:this.created-this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
   }
   function allocate(d,type,desc,owner) {
@@ -3150,6 +3153,8 @@ fn cubic(x:f32)->f32{let a=abs(x);if(a<=1.0){return (1.5*a-2.5)*a*a+1.0;}if(a<2.
       this.blooms = {};
       this.passCounts = {};
       this.previousImageValid = false;
+      this.bindingCache=new Map();this.bindingIDs=new WeakMap();this.defaultViews=new WeakMap();this.nextBindingID=1;
+      this.bindingStats={hits:0,misses:0,evictions:0,invalidations:0,viewsCreated:0};
       this.timing = (label) => {
         this.passCounts[label] = (this.passCounts[label] || 0) + 1;
         return this.r.gpuTimestampWrites(label);
@@ -3207,9 +3212,29 @@ fn cubic(x:f32)->f32{let a=abs(x);if(a<=1.0){return (1.5*a-2.5)*a*a+1.0;}if(a<2.
     resources(overrides = {}) {
       return { image: this.r.hdr || this.black, depth: this.auxActive ? this.aux.depth : this.far, aux: this.auxActive ? this.aux.surface : this.black, volume: this.volumeResult || (this.cloudActive ? this.cloud.raw : this.black), signals: this.volumeActive ? this.volume.signals : this.black, history: this.temporal?.current("scene") || (this.previousImageValid ? this.previousImage : null) || this.black, historyDepth: this.temporal?.tracks.get("scene")?.depth || this.far, feedback: this.temporal?.current("feedback") || this.black, atlas: this.r.detail, environment: this.r.plasmaEnvironment, lut: this.r.lutTexture, noise: this.noise, pyramid: this.pyramidActive ? this.aux.pyramid : this.auxActive ? this.aux.depth : this.far, extra: this.black, router: this.preMask || this.white, hdri: this.r.chamberLayers || this.r.hdriEnvironment || this.black, ...overrides };
     }
+    invalidateBindings() {
+      this.bindingCache.clear();this.defaultViews=new WeakMap();this.bindingStats.invalidations++;
+    }
+    bindingID(resource) {
+      let id=this.bindingIDs.get(resource);
+      if(!id){id=this.nextBindingID++;this.bindingIDs.set(resource,id);}
+      return id;
+    }
+    defaultView(texture) {
+      let view=this.defaultViews.get(texture);
+      if(!view){view=texture.createView();this.defaultViews.set(texture,view);this.bindingStats.viewsCreated++;}
+      return view;
+    }
     group(overrides = {}) {
       const q = this.resources(overrides), keys = ["image", "depth", "aux", "volume", "signals", "history", "historyDepth", "feedback", "atlas", "environment", "lut", "noise", "pyramid", "extra", "router", "hdri"];
-      return this.d.createBindGroup({ layout: this.layout, entries: [{ binding: 0, resource: { buffer: q.buffer || this.buffer } }, { binding: 1, resource: this.sampler }, ...keys.map((key, i) => ({ binding: i + 2, resource: q[key].createView() }))] });
+      const buffer=q.buffer||this.buffer,resources=keys.map(key=>q[key]),key=[buffer,...resources].map(resource=>this.bindingID(resource)).join(':');
+      const cached=this.bindingCache.get(key);
+      if(cached){this.bindingStats.hits++;return cached;}
+      const group=this.d.createBindGroup({layout:this.layout,entries:[{binding:0,resource:{buffer}},{binding:1,resource:this.sampler},...resources.map((resource,i)=>({binding:i+2,resource:this.defaultView(resource)}))]});
+      // A bounded FIFO covers alternating temporal targets and ordinary pass
+      // combinations. Contents/uniform updates preserve binding identity.
+      if(this.bindingCache.size>=128){this.bindingCache.delete(this.bindingCache.keys().next().value);this.bindingStats.evictions++;}
+      this.bindingCache.set(key,group);this.bindingStats.misses++;return group;
     }
     prepare(s, dt) {
       this.settings = s;
@@ -3378,6 +3403,7 @@ fn cubic(x:f32)->f32{let a=abs(x);if(a<=1.0){return (1.5*a-2.5)*a*a+1.0;}if(a<2.
       return current;
     }
     releaseScreen() {
+      this.invalidateBindings();
       this.r.retire([...this.ping || [], this.preMask, this.resolved, this.previousImage, ...Object.values(this.blooms).flatMap((v) => v.textures)]);
       this.ping = null;
       this.preMask = null;
@@ -3390,7 +3416,7 @@ fn cubic(x:f32)->f32{let a=abs(x);if(a<=1.0){return (1.5*a-2.5)*a*a+1.0;}if(a<2.
       this.r.rebuildSceneGroup();
     }
     metrics() {
-      return { active: this.active, passes: { ...this.passCounts }, timingActivity: Object.fromEntries(Object.entries(TIMING_KEYS).map(([label, key]) => [key, this.passCounts[label] || 0])), errors: { ...this.errors }, volume: this.volume?.metrics() || null, proceduralCloud: this.cloud?.metrics() || null, historyResets: this.temporal?.resetCount || 0, lastHistoryReset: this.temporal?.lastReset, historyTracks: Object.fromEntries([...this.temporal?.tracks || []].map(([key, t]) => [key, { size: [t.width, t.height], age: t.age, valid: t.valid }])), maskLatency: "Current depth/normal; previous-frame volume/history in scene materials. Current volume/history in compositor.", depthPyramidLevels: this.pyramidActive ? this.aux?.mipCount : 0 };
+      return { active: this.active, bindings:{...this.bindingStats,entries:this.bindingCache.size,maxEntries:128}, passes: { ...this.passCounts }, timingActivity: Object.fromEntries(Object.entries(TIMING_KEYS).map(([label, key]) => [key, this.passCounts[label] || 0])), errors: { ...this.errors }, volume: this.volume?.metrics() || null, proceduralCloud: this.cloud?.metrics() || null, historyResets: this.temporal?.resetCount || 0, lastHistoryReset: this.temporal?.lastReset, historyTracks: Object.fromEntries([...this.temporal?.tracks || []].map(([key, t]) => [key, { size: [t.width, t.height], age: t.age, valid: t.valid }])), maskLatency: "Current depth/normal; previous-frame volume/history in scene materials. Current volume/history in compositor.", depthPyramidLevels: this.pyramidActive ? this.aux?.mipCount : 0 };
     }
     dispose() {
       if (this.disposed) return;
@@ -5181,19 +5207,22 @@ function unpackGPUCanvas(bytes,width,height,stride,format,premultiplied=false){
   }
   return {width,height,pixels};
 }
-function encodeGPUCanvasReadback(device,encoder,texture,format,premultiplied=false){
+function encodeGPUCanvasReadback(device,encoder,texture,format,premultiplied=false,readbacks){
   const width=texture.width,height=texture.height,stride=Math.ceil(width*4/256)*256,size=stride*height;
   if(!['rgba8unorm','bgra8unorm'].includes(format)||!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||!Number.isSafeInteger(size)||size>64*1024*1024||size>(device.limits?.maxBufferSize??Infinity))throw Error('GPU capture exceeds bounded readback domain');
   let buffer=PlasmaProfile.allocate(device,'buffer',{label:'explicit GPU canvas capture',size,usage:GPUBufferUsage.COPY_DST|GPUBufferUsage.MAP_READ});
-  const discard=()=>{if(buffer){const b=buffer;buffer=null;PlasmaProfile.destroy(b);}};
+  let readback,reading=false;
+  const discard=()=>{readbacks?.delete(readback);if(buffer){const b=buffer;buffer=null;PlasmaProfile.destroy(b);}};
   try{encoder.copyTextureToBuffer({texture},{buffer,bytesPerRow:stride,rowsPerImage:height},{width,height,depthOrArrayLayers:1});}
   catch(error){discard();throw error;}
-  return {discard,async read(){
+  readback={discard,async read(){
     if(!buffer)throw Error('GPU capture retired');
-    const b=buffer;
-    try{await b.mapAsync(GPUMapMode.READ);const result=unpackGPUCanvas(new Uint8Array(b.getMappedRange()),width,height,stride,format,premultiplied);b.unmap();return result;}
+    if(reading)throw Error('GPU capture already being read');
+    const b=buffer;reading=true;
+    try{await b.mapAsync(GPUMapMode.READ);if(buffer!==b)throw Error('GPU capture retired');const result=unpackGPUCanvas(new Uint8Array(b.getMappedRange()),width,height,stride,format,premultiplied);b.unmap();return result;}
     finally{discard();}
   }};
+  readbacks?.add(readback);return readback;
 }
 function gpuReadbackCanvas(frame){
   const c=document.createElement('canvas');c.width=frame.width;c.height=frame.height;
@@ -5359,11 +5388,15 @@ function buildReferenceWorldContext(p,grid,disk=null,profile=null,box=null){
       if(!seen.has(key)){seen.add(key);line(a,b,'gaussBox');}
     }
     const q=R.magneticBoxAt(box,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode);
-    if(q){
-      const peak=Math.max(1e-30,...q.faces.map(f=>Math.abs(f.flux)));
+    if(q&&Math.abs(q.I/R.C.current)>1e-8){
+      // These arrows show relative face flux, not a physical amplitude. Reject
+      // the floating-point cosine remainder at a nominal current zero before
+      // normalizing, then use geometry so length mapping cannot change the
+      // overlay without changing its deliberately scale-independent cache key.
+      const peak=Math.max(1e-30,...box.faces.map(f=>Math.abs(f.flux)));
       for(let i=0;i<6;i++){
-        const f=box.faces[i],value=q.faces[i].flux,r=Math.abs(value)/peak;
-        if(peak<1e-24||r<1e-4)continue;
+        const f=box.faces[i],value=f.flux*Math.sign(q.I),r=Math.abs(value)/peak;
+        if(r<1e-4)continue;
         tint.gaussFlux=value>0?[.2,2.6,.65,1]:[2.3,.24,1.3,1];
         const len=6+18*Math.sqrt(r),n=R.mul(f.n,Math.sign(value));
         arrow(R.sub(f.center,R.mul(n,2)),R.add(f.center,R.mul(n,len)),'gaussFlux',f.u);
@@ -5577,6 +5610,7 @@ class ChamberRenderer3D {
     this.opaqueRanges=[]; this.pendingDestroy=[]; this.lastFrameTime=-1;this.impactsClearPending=false;
     this.camera={orbit:307}; this.passStats={};
     this.disposed=false;this.effectsGeneration=0;this.ownedResources=new Map();this.destroyedResources=new WeakSet();
+    this.readbacks=new Set();
     this.kinetic=this.pendingKinetic=this.ocean=null;
     this.worldReferenceStats={B:0,E:0,trace:0,section:0,probe:0,disk:0,normal:0,circulation:0,transect:0,gaussBox:0,gaussFlux:0,marker:'hidden',emfSign:0,diskStatus:'hidden',boxStatus:'hidden',uploads:0};this.worldReferenceKey=null;this.worldReferenceBuffer=null;
     this.scalarSectionKey=null;this.scalarSectionStyleKey=null;this.scalarSectionBuffer=null;this.scalarStyleBuffer=null;this.scalarSectionStats={tiles:0,excluded:0,vertices:0,uploads:0,styleUploads:0,active:false};
@@ -5591,7 +5625,12 @@ class ChamberRenderer3D {
   retire(resources) {
     // A history resize may retire a texture referenced by an earlier pass in
     // the *same unsubmitted encoder*. Release it just after this frame submits.
-    for(const r of resources) if(r&&!this.pendingDestroy.includes(r)){PlasmaProfile.retire(r);this.pendingDestroy.push(r);}
+    const changed=new Set();
+    for(const r of resources)if(r&&!this.pendingDestroy.includes(r)){
+      const owner=this.ownedResources.get(r);if(owner?.invalidateBindings)changed.add(owner);
+      PlasmaProfile.retire(r);this.pendingDestroy.push(r);
+    }
+    for(const owner of changed)owner.invalidateBindings();
     if(this.disposed)this.flushRetired();
   }
   flushRetired() {
@@ -5612,6 +5651,7 @@ class ChamberRenderer3D {
   dispose() {
     if(this.disposed)return;
     this.disposed=true;
+    for(const readback of [...this.readbacks])readback.discard();
     this.disposeEffects();
     const fields=['buffer','hits','impact','meshBuffer','lutTexture','white','detail','plasmaEnvironment','skyUniform',
       'hdr','depth','msaa','chamberLayers','layerMSAA','particles','worldReferenceBuffer','scalarSectionBuffer','scalarStyleBuffer'];
@@ -6019,7 +6059,7 @@ class ChamberRenderer3D {
       view:target.createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:0,b:0,a:1}}]});
     out.setPipeline(this.display);out.setBindGroup(0,this.displayGroup);PlasmaProfile.draw(out,3);out.end();
     let readback,captureError;
-    if(capture)try{readback=encodeGPUCanvasReadback(d,encoder,target,this.format);}catch(e){captureError=e;}
+    if(capture)try{readback=encodeGPUCanvasReadback(d,encoder,target,this.format,false,this.readbacks);}catch(e){captureError=e;}
     try{PlasmaProfile.submit(d,encoder);}catch(e){readback?.discard();throw e;}
     if(clearImpacts)this.impactsClearPending=false;
     this.flushRetired();
@@ -6389,14 +6429,16 @@ async function makeParticleRenderer(device, format, signal) {
   if(signal?.aborted)return null;
   const uniform = PlasmaProfile.allocate(device,'buffer',{ label:'2D particle controls',size: 48, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   const words = new Float32Array(12);
+  const readbacks=new Set();
   let capacity = 0, particles, stepGroup, drawGroup,lastFrameTime=-1,disposed=false;
   const palettes = { thermal: [1,.25,.06], scientific: [.35,1,.65], falsecolor: [1,.24,.74] };
   return {
-    device,
+    device,readbacks,
     get bytes() { return capacity * 16 + uniform.size; },
     get lastFrameTime(){return lastFrameTime;},
     dispose(){
       if(disposed)return;disposed=true;
+      for(const readback of [...readbacks])readback.discard();
       PlasmaProfile.destroy(particles);PlasmaProfile.destroy(uniform);
       particles=stepGroup=drawGroup=null;capacity=0;
     },
@@ -6437,7 +6479,7 @@ async function makeParticleRenderer(device, format, signal) {
       }
       pass.end();
       let readback,captureError;
-      if(capture)try{readback=encodeGPUCanvasReadback(device,encoder,target,format,true);}catch(e){captureError=e;}
+      if(capture)try{readback=encodeGPUCanvasReadback(device,encoder,target,format,true,readbacks);}catch(e){captureError=e;}
       try{PlasmaProfile.submit(device,encoder);}catch(e){readback?.discard();throw e;}lastFrameTime=sim.time;
       if(capture)return captureError?Promise.reject(captureError):readback.read();
     }
@@ -6770,7 +6812,7 @@ function positionWindow(win,left=win.offsetLeft,top=win.offsetTop){
 }
 function minimizeWindow(win,minimized){
   const body=win.querySelector('.window-body'),button=win.querySelector('[data-minimize]'),name=win.getAttribute('aria-label')||win.id;
-  body.style.display=minimized?'none':'';button.setAttribute('aria-expanded',String(!minimized));
+  win.dataset.minimized=String(minimized);body.style.display=minimized?'none':'';button.setAttribute('aria-expanded',String(!minimized));
   button.setAttribute('aria-label',(minimized?'Expand ':'Minimize ')+name);button.title=(minimized?'Expand ':'Minimize ')+name;
 }
 function setupWindowDrag(windowEl) {
@@ -7168,21 +7210,21 @@ function syncUIFromSim() {
   document.getElementById('selectivityR').value = sim.selectivity;
 }
 
-function setDimension(value) {
-  if(teachingPresentation){
-    teachingCancelCamera();teachingPresentation.dimension=value;teachingSyncRenderer();teachingHistoryReset();return;
+function setDimension(value,laboratoryOnly=false) {
+  if(teachingPresentation&&!laboratoryOnly){
+    teachingCancelCamera();teachingPresentation.dimension=value;teachingSyncRenderer();teachingHistoryReset();teachingQueueRecovery();return;
   }
   sim.dimension=value;
   rememberLook();
   gpu?.chamber?.kinetic?.temporal?.reset(null,'view switched');
   showRenderer();
-  if(value==='3d'&&gpu) prepare3D(gpu,gpuSession.signal);
+  if(teachingDimension()==='3d'&&gpu) prepare3D(gpu,gpuSession.signal);
 }
 document.getElementById('view2d').onclick=()=>setDimension('2d');
 document.getElementById('view3d').onclick=()=>setDimension('3d');
 document.getElementById('openFX').onclick=()=>toggleWindow('vizPanel');
 function resetView() {
-  if(teachingPresentation){teachingCancelCamera();teachingPresentation.orbit=[...viewPoses.chamber];return;}
+  if(teachingPresentation){teachingCancelCamera();teachingPresentation.orbit=[...viewPoses.chamber];teachingQueueRecovery();return;}
   document.getElementById('viewMode').value=sim.viewMode='chamber';
   sim.orbit=[...viewPoses.chamber];
 }
@@ -7345,7 +7387,7 @@ toolbarPreset.onchange=()=>{
 };
 window.addEventListener('hashchange',()=>{
   if(!readLinkedLook()) return;
-  syncVisualUI();refreshEffects();setDimension(sim.dimension);
+  syncVisualUI();refreshEffects();setDimension(sim.dimension,true);
 });
 document.getElementById('resetFX').onclick=()=>{
   const graph=gpu?.chamber?.kinetic;
@@ -7386,7 +7428,7 @@ for(const tool of ['Move','Scale','Rotate']) document.getElementById('turbTool'+
     };
   }
 });
-function zoom(factor){teachingCancelCamera();const o=teachingOrbit();o[2]=clamp(o[2]*factor,64,750);}
+function zoom(factor){teachingCancelCamera();const o=teachingOrbit();o[2]=clamp(o[2]*factor,64,750);if(teachingPresentation)teachingQueueRecovery();}
 let orbitGesture=null;
 canvas3D.addEventListener('pointerdown',e=>{
   if(e.button!==0 || orbitGesture) return;
@@ -7601,7 +7643,7 @@ document.getElementById('importProject').addEventListener('click', () => {
         resetProcessTiming();
         gpu?.chamber?.clearImpacts();
         syncUIFromSim();
-        syncVisualUI();refreshEffects();setDimension(sim.dimension);
+        syncVisualUI();refreshEffects();setDimension(sim.dimension,true);
         showNotification('PROJECT IMPORTED');
       } catch (err) {
         showNotification('IMPORT FAILED: ' + err.message, 'error');
@@ -7806,10 +7848,10 @@ const panelPresets = {
     'Default': { sf6:100, o2:20, ar:50, he:0, cl2:0, chf3:0, pressure:20, throttle:50, pumpSpeed:80 },
     'Deep Si etch': { sf6:130, o2:15, ar:80, he:0, cl2:0, chf3:0, pressure:15, throttle:40, pumpSpeed:90 },
     'Shallow etch': { sf6:50, o2:25, ar:30, he:0, cl2:0, chf3:0, pressure:30, throttle:60, pumpSpeed:70 },
-    'SiO2 etch': { sf6:30, o2:10, ar:50, he:0, cl2:0, chf3:40, pressure:20, throttle:50, pumpSpeed:80 },
-    'Si3N4 etch': { sf6:40, o2:0, ar:50, he:0, cl2:0, chf3:30, pressure:10, throttle:45, pumpSpeed:85 },
-    'PR strip': { sf6:0, o2:200, ar:0, he:0, cl2:0, chf3:0, pressure:100, throttle:80, pumpSpeed:60 },
-    'Chamber clean': { sf6:200, o2:50, ar:0, he:0, cl2:0, chf3:0, pressure:50, throttle:70, pumpSpeed:90 },
+    'SiO2 etch': { recipeMode:'sio2', sf6:30, o2:10, ar:50, he:0, cl2:0, chf3:40, pressure:20, throttle:50, pumpSpeed:80 },
+    'Si3N4 etch': { recipeMode:'sin', sf6:40, o2:0, ar:50, he:0, cl2:0, chf3:30, pressure:10, throttle:45, pumpSpeed:85 },
+    'PR strip': { recipeMode:'pr_strip', sf6:0, o2:200, ar:0, he:0, cl2:0, chf3:0, pressure:100, throttle:80, pumpSpeed:60 },
+    'Chamber clean': { recipeMode:'clean', sf6:200, o2:50, ar:0, he:0, cl2:0, chf3:0, pressure:50, throttle:70, pumpSpeed:90 },
   },
   wafer: {
     'Default': { waferSize:150, maskType:'pr', electrodeTemp:20, heBack:10, targetDepth:2.0, selectivity:50, targetRate:200 },
@@ -7847,9 +7889,11 @@ const panelPresets = {
 for (const [panel, presets] of Object.entries(panelPresets)) {
   const select = document.getElementById('preset-' + panel);
   if (!select) continue;
+  select.setAttribute('aria-label',(select.closest('.window')?.getAttribute('aria-label')||panel)+' preset');
   select.options.length = 0;
   for (const name of Object.keys(presets)) {
-    select.add(new Option(name, name));
+    const visualOnly=panel==='gas'&&['sio2','sin','pr_strip','clean'].includes(presets[name].recipeMode);
+    select.add(new Option(name+(visualOnly?' · VISUAL ONLY':''),name));
   }
 }
 
@@ -7859,7 +7903,7 @@ document.querySelectorAll('[data-panel-load]').forEach(btn => {
     const panel = btn.dataset.panelLoad;
     const select = document.getElementById('preset-' + panel);
     const name = select.value;
-    const preset = panelPresets[panel]?.[name];
+    const presets=panelPresets[panel],preset=presets&&Object.hasOwn(presets,name)?presets[name]:null;
     if (!preset) return;
     if(['rf','gas','wafer','process'].includes(panel))settleProcessInputs();
     // Apply preset values to sim
@@ -7880,7 +7924,7 @@ document.querySelectorAll('[data-panel-load]').forEach(btn => {
         sim.pumpSpeed = val;
       }
     }
-    if(panel==='gas')sim.recipeMode='custom';
+    if(panel==='gas')sim.recipeMode=preset.recipeMode??'custom';
     syncUIFromSim();
     syncVisualUI();
     showNotification(panel.toUpperCase() + ' PRESET LOADED: ' + name);
@@ -7892,7 +7936,7 @@ document.querySelectorAll('[data-panel-save]').forEach(btn => {
   btn.addEventListener('click', () => {
     const panel = btn.dataset.panelSave;
     const select = document.getElementById('preset-' + panel);
-    const name = prompt('Preset name:');
+    const name = prompt('Preset name (saved for this tab session):')?.trim();
     if (!name) return;
     if (!panelPresets[panel]) panelPresets[panel] = {};
     // Capture current values
@@ -7902,6 +7946,7 @@ document.querySelectorAll('[data-panel-save]').forEach(btn => {
       preset.icpPower = sim.icpPower; preset.biasPower = sim.biasPower;
       preset.biasFreq = sim.biasFreq; preset.pulseDuty = sim.pulseDuty; preset.pulseFreq = sim.pulseFreq;
     } else if (panel === 'gas') {
+      preset.recipeMode=sim.recipeMode;
       preset.sf6 = sim.flows.sf6; preset.o2 = sim.flows.o2; preset.ar = sim.flows.ar;
       preset.he = sim.flows.he; preset.cl2 = sim.flows.cl2; preset.chf3 = sim.flows.chf3;
       preset.pressure = sim.pressure; preset.throttle = sim.throttle; preset.pumpSpeed = sim.pumpSpeed;
@@ -7919,10 +7964,14 @@ document.querySelectorAll('[data-panel-save]').forEach(btn => {
       preset.turbCache = sim.turbCache; preset.turbUpdate = sim.turbUpdate;
       preset.turbSmooth = sim.turbSmooth;
     }
-    panelPresets[panel][name] = preset;
-    select.add(new Option(name, name));
+    // A preset name is a dictionary key, including names such as __proto__.
+    Object.defineProperty(panelPresets[panel],name,{value:preset,enumerable:true,configurable:true,writable:true});
+    const visualOnly=panel==='gas'&&['sio2','sin','pr_strip','clean'].includes(preset.recipeMode);
+    const label=name+(visualOnly?' · VISUAL ONLY':''),existing=[...select.options].filter(option=>option.value===name);
+    if(existing.length){existing[0].textContent=label;for(const duplicate of existing.slice(1))duplicate.remove();}
+    else select.add(new Option(label,name));
     select.value = name;
-    showNotification(panel.toUpperCase() + ' PRESET SAVED: ' + name);
+    showNotification(panel.toUpperCase() + ' PRESET SAVED FOR THIS TAB: ' + name);
   });
 });
 
@@ -7932,9 +7981,9 @@ document.querySelectorAll('[data-panel-delete]').forEach(btn => {
     const panel = btn.dataset.panelDelete;
     const select = document.getElementById('preset-' + panel);
     const name = select.value;
-    if (panelPresets[panel] && panelPresets[panel][name]) {
+    if (panelPresets[panel] && Object.hasOwn(panelPresets[panel],name)) {
       delete panelPresets[panel][name];
-      select.remove(select.selectedIndex);
+      for(const option of [...select.options])if(option.value===name)option.remove();
       showNotification(panel.toUpperCase() + ' PRESET DELETED: ' + name);
     }
   });
@@ -8044,7 +8093,7 @@ function teachingUndoRedo(redo=false){
 }
 function teachingNavigate(index){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length||index===teachingIndex)return;
-  teachingStashDraft();teachingApply(index,true,true);teachingQueueRecovery();
+  teachingStashDraft();teachingApply(index,true,true);
 }
 function teachingRevert(){
   if(!teachingPresentation)return;if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Current step already matches its saved state';return;}
@@ -8343,6 +8392,9 @@ function teachingApply(index,animate=true,restoreDraft=false){
   teachEl('teachingGalleryTitle').value=teachingGallery.title;
   teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
   teachingRenderLayers();teachingRenderList();teachingRenderAnnotations();teachingFieldRender();physicalReferenceRender();teachingSyncRenderer();teachingHistoryReset();teachingUXSync(true);
+  // Apply also follows drag/drop, undo and delayed reads, which need not emit
+  // an input/change/click event inside the editor's delegated recovery roots.
+  teachingQueueRecovery();
 }
 function teachingSetMode(mode){
   if(!['laboratory','teaching','creative'].includes(mode))return;
@@ -8575,7 +8627,7 @@ function initTeachingUI(){
       if(file.size>524288)throw Error('Gallery exceeds 512 KiB');
       const next=validateTeachingGallery(JSON.parse(await file.text()));
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
-      teachingRemember();teachingDrafts.clear();teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachEl('teachingSearch').value='';teachEl('teachingDraftFilter').checked=false;teachingApply(0,false);showNotification('Gallery imported · Undo available');
+      teachingRemember();teachingDrafts.clear();teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachEl('teachingSearch').value='';teachEl('teachingDraftFilter').checked=false;teachingApply(0,false);showNotification('Gallery imported · Undo available');teachingQueueRecovery();
     }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}
   };
   document.addEventListener('keydown',e=>{

@@ -47,10 +47,19 @@ directory. It verifies every declared file and the application hash. The source
 commit/tree and application SHA-256 are in the manifest. `package.SHA256`, beside
 the ZIP artifact, records the complete archive hash.
 
-For source work, use Node 22 or later:
+The archive also includes its canonical `src/` and `models/` files, their
+`source-bundle.json` inventory and the dependency-free assembler. With Node 22
+or later, verify or rebuild the extracted application offline:
 
 ```
-node tools/sync-embedded.mjs --check
+node tools/build-standalone.mjs --check
+node tools/build-standalone.mjs --output rebuilt.html
+```
+
+For the complete tests and package creation, use a repository checkout:
+
+```
+node tools/build-standalone.mjs --check
 node --test tests/*.test.mjs
 python tools/package-evaluator.py
 ```

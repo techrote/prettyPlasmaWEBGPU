@@ -5,9 +5,11 @@ function createPlasmaReference(winding,frame){
   const C=Object.freeze({mu:4*Math.PI*1e-7,e:1.602176634e-19,me:9.1093837e-31,eps:8.8541878128e-12,mi:39.948*1.6605390666e-27,frequency:1e6,current:1,nu:1e6,light:299792458});
   const tau=2*Math.PI, norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k);
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const finitePoint=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
   function segment(a,b){
+    if(!finitePoint(a)||!finitePoint(b))throw Error('Invalid segment endpoints');
     const d=sub(b,a), len2=dot(d,d);
-    if(!(len2>0))throw Error('Zero-length segment');
+    if(!(len2>0)||!Number.isFinite(len2))throw Error('Invalid segment length');
     return {a:a.slice(),b:b.slice(),m:mul(add(a,b),.5),d,len2};
   }
   function polyline(points,maxLength){
@@ -32,7 +34,7 @@ function createPlasmaReference(winding,frame){
   // Midpoint filament sums, with an exclusion distance to each finite chord.
   // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
   function geometry(p,segments,exclude){
-    if(!p.every(Number.isFinite)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
     let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
     const near=exclude*exclude;
     for(const {m,d,len2} of segments){
@@ -229,6 +231,7 @@ function createPlasmaReference(winding,frame){
     return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
   }
   function loop(radius,y,n){
+    if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(y)||!Number.isInteger(n)||n<3||n>16384)throw Error('Invalid reference loop');
     const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
     return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
   }
@@ -236,6 +239,7 @@ function createPlasmaReference(winding,frame){
   // Actual 3-D integral curve of normalized B, independent of RF amplitude.
   // RK4 with bounded arc length, stopping on excluded geometry or domain exit.
   function trace(seed,segments,{step=1,maxSteps=350,extent=165,exclude=winding.tube+1.5,sign=1}={}){
+    if(!finitePoint(seed)||!Number.isFinite(step)||step<=0||!Number.isInteger(maxSteps)||maxSteps<0||maxSteps>4096||!Number.isFinite(extent)||extent<=0||!Number.isFinite(exclude)||exclude<=0||![-1,1].includes(sign))throw Error('Invalid field trace');
     const tangent=p=>{if(p.some(v=>Math.abs(v)>extent))return null;const g=geometry(p,segments,exclude),m=g?norm(g.B):0;return m>1e-12?mul(g.B,sign/m):null;};
     let p=seed.slice();const path=[];
     for(let i=0;i<maxSteps;i++){
@@ -251,6 +255,10 @@ function createPlasmaReference(winding,frame){
   // Normalized quasineutral global population: g=neutral, p=ion=electron.
   // dg/dt=(1-g)/tauG-k*g*p; dp/dt=k*g*p-loss*p.
   // Exact subflows + symmetric splitting. No arbitrary density-to-glow mapping.
+  function populationParams({k,loss,tauG}){
+    if(![k,loss,tauG].every(Number.isFinite)||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
+    return {k,loss,tauG};
+  }
   function populationStep(state,dt,{k,loss,tauG}){
     if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
     let {g,p}=state;
@@ -266,11 +274,13 @@ function createPlasmaReference(winding,frame){
     return {g,p};
   }
   function equilibrium({k,loss,tauG}){
+    populationParams({k,loss,tauG});
     if(k<=loss)return {g:1,p:0};
     const g=loss/k;return {g,p:(1-g)/(tauG*loss)};
   }
   function populationCurve(params,{duration=20,dt=.025,seed=.04}={}){
-    if(!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
+    populationParams(params);
+    if(![duration,dt,seed].every(Number.isFinite)||!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
     let s={g:1,p:seed},t=0;const out=[{t,...s}];
     while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
     return out;
@@ -314,7 +324,7 @@ function createPlasmaReference(winding,frame){
     const q=energyParams(params);
     if(![duration,dt,seed,Te0].every(Number.isFinite)||duration<0||duration>100||dt<.0005||dt>.05||duration/dt>200000||seed<0||seed>.2||Te0<.5||Te0>10)throw Error('Invalid energy integration domain');
     const U0=1.5*seed*Te0;
-    let a=[1,seed,U0,0,0,0,0,0,0],t=0,steps=0,retries=0,minState=0,maxParticleResidual=0,maxEnergyResidual=0;
+    let a=[1,seed,U0,0,0,0,0,0,0],t=0,steps=0,retries=0,minState=Math.min(1,seed,U0),maxParticleResidual=0,maxEnergyResidual=0;
     const out=[];
     const push=()=>{
       const r=energyRates(a,q),[g,p,U,feed,wall,absorb,ion,cold,wallEnergy]=a;
@@ -353,11 +363,13 @@ function createPlasmaReference(winding,frame){
   // Explicit Euler r<=1/4 is positive even in the boundary cells (1-3r).
   function slabDiffusion({cells=48,theta=.1,cfl=.24}={}){
     if(!Number.isInteger(cells)||cells<8||cells>128||!Number.isFinite(theta)||theta<0||theta>.5||!Number.isFinite(cfl)||cfl<=0||cfl>.25)throw Error('Invalid slab reference');
-    const dx=1/cells,average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
+    const dx=1/cells,steps=theta===0?0:Math.ceil(theta/(cfl*dx*dx));
+    if(!Number.isFinite(steps)||steps>100000)throw Error('Slab integration bound exhausted');
+    const average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
     const modes=Array.from({length:cells},(_,i)=>[.75*average(i,1),.25*average(i,3)]);
     let u=Float64Array.from(modes,m=>m[0]+m[1]),v=new Float64Array(cells);
     const initial=Array.from(u),mass=a=>a.reduce((s,x)=>s+x,0)*dx,m0=mass(u);
-    const steps=Math.ceil(theta/(cfl*dx*dx)),dt=steps?theta/steps:0,r=dt/(dx*dx);
+    const dt=steps?theta/steps:0,r=dt/(dx*dx);
     let lostLeft=0,lostRight=0,minDensity=Math.min(...u),maxDensity=Math.max(...u);
     for(let step=0;step<steps;step++){
       lostLeft+=dt*2*u[0]/dx;lostRight+=dt*2*u[cells-1]/dx;
@@ -399,6 +411,7 @@ function createPlasmaReference(winding,frame){
     const floating=Math.log(Math.sqrt(C.mi/(2*Math.PI*C.me))/M),wall=drop===null?floating:drop;
     if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
     const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
+    if(!Number.isFinite(lambda)||lambda<=0||!Number.isFinite(cs)||cs<=0||!Number.isFinite(edgeField*edgeField)||edgeField*edgeField===0)throw Error('Sheath dimensional range exhausted');
     const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
     const data=[];let xi=0;const h=wall/steps;
     for(let i=0;i<=steps;i++){

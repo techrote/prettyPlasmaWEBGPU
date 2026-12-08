@@ -138,15 +138,15 @@ try{
   evidence.quota=await run(`(()=>{
     const previous=localStorage.getItem(TEACHING_RECOVERY_KEY),set=Storage.prototype.setItem;
     Storage.prototype.setItem=function(k,v){if(k===TEACHING_RECOVERY_KEY)throw new DOMException('Storage quota exceeded','QuotaExceededError');return set.call(this,k,v);};
-    try{document.getElementById('teachingRecoveryEnabled').checked=true;document.getElementById('teachingEditNotes').value='Not yet backed up';teachingRecoveryFlush();
+    try{const enabled=document.getElementById('teachingRecoveryEnabled');enabled.checked=true;enabled.dispatchEvent(new Event('change'));document.getElementById('teachingEditNotes').value='Not yet backed up';teachingRecoveryFlush();
       return {preserved:localStorage.getItem(TEACHING_RECOVERY_KEY)===previous,reported:document.getElementById('teachingRecoveryStatus').textContent.includes('Recovery not saved'),draftRetained:document.getElementById('teachingEditNotes').value==='Not yet backed up'};
-    }finally{Storage.prototype.setItem=set;document.getElementById('teachingRecoveryEnabled').checked=false;}
+    }finally{Storage.prototype.setItem=set;const enabled=document.getElementById('teachingRecoveryEnabled');enabled.checked=false;enabled.dispatchEvent(new Event('change'));}
   })()`);
   assert.ok(Object.values(evidence.quota).every(Boolean),JSON.stringify(evidence.quota));
   assert.equal(await run("JSON.stringify({rfOn:sim.rfOn,running:sim.running,icpPower:sim.icpPower,flows:sim.flows,orbit:sim.orbit,dimension:sim.dimension})"),processBefore,'teaching session changed process settings');
   // Slow asynchronous gallery imports must queue a fresh recovery after application.
   await run(`(()=>{
-    document.getElementById('teachingRecoveryEnabled').checked=true;teachingRecoveryFlush();
+    const enabled=document.getElementById('teachingRecoveryEnabled');enabled.checked=true;enabled.dispatchEvent(new Event('change'));teachingRecoveryFlush();
     window.workflowGalleryText=JSON.stringify({...structuredClone(teachingGallery),title:'Delayed imported gallery'});
     window.workflowOriginalFileText=File.prototype.text;File.prototype.text=function(){if(this.name==='delayed-gallery.json')return new Promise(resolve=>window.workflowResolveGallery=resolve);return workflowOriginalFileText.call(this);};
     const transfer=new DataTransfer();transfer.items.add(new File(['{}'],'delayed-gallery.json',{type:'application/json'}));const input=document.getElementById('teachingFile');input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}));return true;

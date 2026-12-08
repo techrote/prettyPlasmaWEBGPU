@@ -6,6 +6,7 @@ import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../plasma-chamber-webgpu.html',import.meta.url),'utf8');
 const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const sim = {'));
 const imports=app.slice(app.indexOf('// Export/Import'),app.indexOf('// PNG capture:'));
+const History=new Function(fs.readFileSync(new URL('../models/process-history.js',import.meta.url),'utf8')+';return PlasmaHistory;')();
 function importHarness(){
   const buttons=new Map(),readers=[],messages=[];
   let file,clears=0,resets=0;
@@ -20,7 +21,7 @@ function importHarness(){
   }
   const document={getElementById(id){return {addEventListener(_event,fn){buttons.set(id,fn);}};},
     createElement(){return {click(){this.onchange?.({target:{files:file?[file]:[]}});}};}};
-  const ctx=vm.createContext({document,sim,FileReader:Reader,Date,Blob,URL,setTimeout,
+  const ctx=vm.createContext({document,sim,FileReader:Reader,Date,Blob,URL,setTimeout,processHistory:History.create(),
     showNotification:(...m)=>messages.push(m),validateProject:data=>{
       if(!Number.isFinite(data?.sim?.icpPower))throw Error('Invalid setting');
       return {...data.sim,running:false};
@@ -91,8 +92,8 @@ test('session parser rejects foreign selection, duplicate/malformed drafts and i
   ];
   for(const change of changes){const data=structuredClone(before);change(data);assert.throws(()=>h.validate(data));}
   assert.deepEqual(h.data,before);
-  h.ctx.text=' '.repeat(1048577);assert.throws(()=>h.run('teachingParseSession(text)'),/1 MiB/);
-  h.ctx.text='漢'.repeat(400000);assert.throws(()=>h.run('teachingParseSession(text)'),/1 MiB/);
+  h.ctx.text=' '.repeat(h.run('TEACHING_FILE_LIMITS.session.bytes')+1);assert.throws(()=>h.run('teachingParseSession(text)'),/4 MiB/);
+  h.ctx.text='漢'.repeat(Math.ceil(h.run('TEACHING_FILE_LIMITS.session.bytes')/3));assert.throws(()=>h.run('teachingParseSession(text)'),/4 MiB/);
 });
 test('session migration uses the embedded gallery version for saved steps and draft settings',()=>{
   const h=sessionHarness(),legacy=structuredClone(h.data);legacy.gallery.schema='prettyplasma.gallery/10';
@@ -104,7 +105,7 @@ test('session migration uses the embedded gallery version for saved steps and dr
 
 const recovery=app.split('// plasma-teaching-recovery:start')[1].split('// plasma-teaching-recovery:end')[0];
 function recoveryHarness(initial={}){
-  const h=sessionHarness(),ctx=h.ctx,elements=new Map(),store=new Map(Object.entries(initial)),writes=[],timers=new Map();
+  const h=sessionHarness(),ctx=h.ctx,elements=new Map(),store=new Map(Object.entries(initial)),writes=[],timers=new Map(),windowListeners=new Map();
   let nextTimer=0,failWrite=false,remembered=0;
   const el=id=>{if(!elements.has(id))elements.set(id,{id,checked:false,disabled:false,value:'',textContent:'',listeners:{},addEventListener(k,fn){this.listeners[k]=fn;},click(){this.onclick?.();}});return elements.get(id);};
   Object.assign(ctx,{teachEl:el,teachingGallery:structuredClone(h.data.gallery),teachingDrafts:new Map(h.data.drafts.map(d=>[d.id,structuredClone(d)])),selected:h.data.selected,teachingImportGeneration:0,presentationMode:'teaching',teachingLiveThumbs:new Map(),teachingThumbCache:new Map(),
@@ -112,9 +113,9 @@ function recoveryHarness(initial={}){
     setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),
     teachingSnapshot:()=>({gallery:structuredClone(ctx.teachingGallery),drafts:[...ctx.teachingDrafts],id:ctx.selected}),
     teachingRemember:()=>remembered++,teachingApply:i=>{ctx.selected=ctx.teachingGallery.steps[i].id;},
-    document:{addEventListener(){}},window:{addEventListener(){}},canvas3D:{addEventListener(){}}});
+    document:{addEventListener(){}},window:{addEventListener(name,fn){windowListeners.set(name,fn);}},canvas3D:{addEventListener(){}}});
   vm.runInContext(recovery,ctx);vm.runInContext('initTeachingRecovery()',ctx);
-  return {...h,el,store,writes,timers,get remembered(){return remembered;},failWrites(){failWrite=true;},call:expr=>vm.runInContext(expr,ctx)};
+  return {...h,el,store,writes,timers,get remembered(){return remembered;},failWrites(){failWrite=true;},event:(name,event)=>windowListeners.get(name)?.(event),call:expr=>vm.runInContext(expr,ctx)};
 }
 const recoveryKey='prettyplasma.teaching-recovery/1',recoveryPref='prettyplasma.teaching-recovery-enabled/1';
 test('an enabled browser recovery never overwrites an existing session before explicit restore',()=>{
@@ -147,4 +148,25 @@ test('external recovery changes are detected before writing and malformed recove
   h.el('teachingRecoveryDelete').click();assert.equal(h.store.has(recoveryKey),false);assert.equal(h.store.has(recoveryPref),false);
   assert.equal(h.el('teachingRecoveryEnabled').checked,false);assert.equal(h.call('teachingRecoveryWrite()'),false);
   assert.equal(JSON.stringify(h.ctx.teachingGallery),before);
+});
+test('external recovery opt-out cancels queued writes and cannot be bypassed before its event arrives',()=>{
+  for(const deliverEvent of [false,true]){
+    const h=recoveryHarness({[recoveryPref]:'1'});h.call('teachingRecoveryWrite()');
+    h.ctx.teachingDrafts.get(h.ctx.selected).notes='Keep this local draft';h.call('teachingQueueRecovery()');assert.equal(h.timers.size,1);
+    h.store.delete(recoveryPref);h.store.delete(recoveryKey);
+    if(deliverEvent)h.event('storage',{key:recoveryPref});
+    else assert.equal(h.call('teachingRecoveryWrite()'),false);
+    assert.equal(h.el('teachingRecoveryEnabled').checked,false);assert.equal(h.timers.size,0);
+    assert.equal(h.call('teachingRecoveryWrite()'),false);assert.equal(h.store.has(recoveryKey),false);
+    assert.equal(h.ctx.teachingDrafts.get(h.ctx.selected).notes,'Keep this local draft');
+    assert.match(h.el('teachingRecoveryStatus').textContent,/turned off in another tab/);
+  }
+});
+test('external copy deletion pauses this tab until its user explicitly enables recovery again',()=>{
+  const h=recoveryHarness({[recoveryPref]:'1'});h.call('teachingRecoveryWrite()');h.store.delete(recoveryKey);
+  h.event('storage',{key:recoveryKey});assert.equal(h.el('teachingRecoveryEnabled').checked,false);
+  h.call('teachingQueueRecovery()');assert.equal(h.timers.size,0);assert.equal(h.store.has(recoveryKey),false);
+  h.event('storage',{key:recoveryPref});assert.equal(h.el('teachingRecoveryEnabled').checked,false,'external enable is not local consent');
+  const enabled=h.el('teachingRecoveryEnabled');enabled.checked=true;enabled.onchange();
+  assert.equal(h.timers.size,1);assert.equal(h.call('teachingRecoveryWrite()'),true);assert.equal(h.store.has(recoveryKey),true);
 });

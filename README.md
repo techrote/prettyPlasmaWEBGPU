@@ -10,6 +10,8 @@ A hybrid semi-physical plasma chamber and computational visual instrument built 
 
 **Integrated experimental workbench and teaching instrument.** The correctness, profiling, teaching-gallery and physical-reference programmes were merged in [the cumulative source integration](https://github.com/techrote/prettyPlasmaWEBGPU/pull/16). Continued work adds deterministic process timing, bounded GPU lifetimes, reliable session recovery and reproducible builds. Physical GPU acceptance and replacement of the public PoC remain separate decisions.
 
+[Sustained software-rendering qualification remains open](docs/RUNTIME-INVESTIGATION.md): long Chromium/SwiftShader trials exposed native GPU-process memory growth and termination. Short correctness and recovery checks are separate evidence; investigation and exact input identities are retained.
+
 The original standalone HTML remains preserved in the first commit, `4f9b2a4e11aaf943f9c570f457cce4d3e22efe14`, blob `cd7823190e63912e6972465e9ad01e6f52a2a711` (384,564 bytes). The public workbench link above still identifies that separate proof of concept.
 
 This is an illustrative educational and creative simulation, not a calibrated plasma reactor model, predictive etch tool or equipment controller. Do not use its current values as real equipment setpoints or process predictions.
@@ -36,7 +38,7 @@ See [the evaluator quickstart](docs/EVALUATOR-QUICKSTART.md) and
 
 ## Develop and verify
 
-The standalone HTML is generated from 19 canonical source files using a small
+The standalone HTML is generated from 21 canonical source files using a small
 dependency-free assembler. Edit the mapped sources, rebuild, and test:
 
 ```sh
@@ -65,6 +67,6 @@ and [physical evaluation protocol](docs/PHYSICAL-EVALUATOR.md).
 
 ## Source and provenance
 
-The current HTML includes embedded XenoField 4.4b code and third-party notices. The embedded vendor comment names `techrote/XenoField` at `e6bdf5e741a69976be81066329cecda4cd6e20f6`. Upstream identity, licensing scope and exact adaptations will be reconciled in [#8](https://github.com/techrote/prettyPlasmaWEBGPU/issues/8). Preserve all existing notices. No new project-wide licence is asserted by this import.
+The current HTML includes adapted XenoField 4.4b code pinned to `techrote/XenoField` at `e6bdf5e741a69976be81066329cecda4cd6e20f6`. The [host contract and provenance review](docs/XENOFIELD-HOST.md) verifies the origin, 24 imported module paths and preserved third-party notices, and provides an independent optical-host fixture. The upstream reference notices do not establish a licence for the whole codebase; no new project-wide licence is asserted. Recovering the original vendor bundling recipe and separating the remaining chamber-specific optical terms remain work under [#8](https://github.com/techrote/prettyPlasmaWEBGPU/issues/8).
 
 See [ROADMAP](docs/ROADMAP.md), [historical baseline review](docs/BASELINE.md), and [AGENTS.md](AGENTS.md). Numerical witnesses, Canvas tests, software WebGPU evidence and physical hardware acceptance are distinct gates.

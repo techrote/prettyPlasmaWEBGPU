@@ -96,6 +96,8 @@
             <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="145" aria-label="Ionization pair production and pair loss rates"></canvas></div>
           </div>
           <output id="physicalRefEnergyReadout"></output>
+          <button type="button" id="physicalRefEnergyExport" disabled>Export energy trajectory CSV</button><p id="physicalRefEnergyExportStatus" role="status"></p>
+          <p>CSV includes the full cached trajectory, input coefficients and energy ledger. Manual time remains normalized; probe time uses the stated illustrative scale. Undefined temperature is an empty cell.</p>
           <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
         </section>
         <div id="physicalRefFieldControls">
@@ -125,7 +127,7 @@
         <div id="physicalRefMaps">
         <div id="physicalRefBView" class="physical-view"><h4 id="physicalRefBLabel">Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
         <div id="physicalRefEView" class="physical-view"><h4 id="physicalRefELabel">Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
-        <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
+        <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Unmagnetized harmonic response with a prescribed collision frequency; cycle average per electron. No electron temperature, ionization or field loading is solved.</p></div>
         </div>
         <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
         <section id="physicalRefSurveyView" class="physical-view hidden">
@@ -191,15 +193,17 @@
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
         <div id="physicalRefTransport">
-        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><button type="button" id="physicalRefPopulationExport" disabled>Export normalized population CSV</button><p id="physicalRefPopulationExportStatus" role="status"></p><p>CSV contains the full cached trajectory and coefficients, with arbitrary reference density and normalized time. Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
           <div id="physicalRefSlabRanges"></div>
           <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
           <output id="physicalRefSlabReadout"></output>
+          <button type="button" id="physicalRefSlabExport" disabled>Export diffusion profile CSV</button><p id="physicalRefSlabExportStatus" role="status"></p>
+          <p>CSV contains the current numerical and analytical cell averages, physical coordinates and inventory ledger. Density remains normalized to an arbitrary reference.</p>
           <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
         </section>
         </div>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><button type="button" id="physicalRefSheathExport" disabled>Export sheath profile CSV</button><p id="physicalRefSheathExportStatus" role="status"></p><p>CSV contains the cached profile in both normalized and SI units with its independent edge parameters. Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The reported width depends on the chosen edge field and wall drop. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
         <output id="physicalRefCost"></output>
         <details id="referenceEquations"><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Slab: ∂n/∂θ=∂²n/∂X², X=x/L, θ=Dₐt/L², n(0)=n(1)=0. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ/M²)⁻¹/²−exp(−ψ), ξ=x/λ_D. Energy-aware balance: S=k(Tₑ)gp; U=1.5pTₑ; U′=Hp−EᵢS−(ℓ+γ)U. The optional probe input is one-way; no electromagnetic or chamber feedback is solved.</p></details>
       </div>
@@ -462,6 +466,18 @@
         </div>
       </details>
 
+      <details id="processHistoryDetails"><summary>RUN HISTORY · ILLUSTRATIVE</summary>
+        <p class="history-note">Record observations every 0.5 admitted simulation seconds, plus control markers. Hidden and discarded wall time is excluded. Values are model proxies.</p>
+        <div class="button-row">
+          <button id="recordProcessHistory" type="button" aria-pressed="false">RECORD HISTORY</button>
+          <button id="exportProcessHistory" type="button" disabled>EXPORT CSV</button>
+          <button id="clearProcessHistory" type="button" disabled>CLEAR HISTORY</button>
+        </div>
+        <output id="processHistoryStatus" class="source-state" aria-live="off">Paused · 0 / 2048 observations</output>
+        <canvas id="processHistoryChart" width="640" height="260" role="img" aria-label="Empty illustrative process history"></canvas>
+        <p class="history-note">The latest 2,048 observations stay in this tab. Export before closing. Clearing history preserves the wafer and process.</p>
+      </details>
+
       <details><summary>ENDPOINT DETECTION</summary>
         <div class="quick-params" id="endpointParams">
           <div class="param"><label>OES 704nm (SiF)</label><input type="number" id="oes704" value="0" min="0" max="1000" step="1" readonly></div>
@@ -649,7 +665,7 @@
         <div class="proc-vector"><b>POS</b><label>X<input type="number" id="turbPosX" value="0" step="0.1"></label><label>Y<input type="number" id="turbPosY" value="0" step="0.1"></label><label>Z<input type="number" id="turbPosZ" value="0" step="0.1"></label></div>
         <div class="proc-vector"><b>SCL</b><label>X<input type="number" id="turbSclX" value="1" step="0.1"></label><label>Y<input type="number" id="turbSclY" value="1" step="0.1"></label><label>Z<input type="number" id="turbSclZ" value="1" step="0.1"></label></div>
         <div class="proc-vector"><b>ROT</b><label>X<input type="number" id="turbRotX" value="0" step="1"></label><label>Y<input type="number" id="turbRotY" value="0" step="1"></label><label>Z<input type="number" id="turbRotZ" value="0" step="1"></label></div>
-        <p class="proc-cloud-note">TURBULENCE VOLUME DRIVES PLASMA DENSITY FLUCTUATIONS. EDIT IN VIEW TO POSITION RELATIVE TO WAFER.</p>
+        <p class="proc-cloud-note">TURBULENCE CONTROLS VISUAL DENSITY FLUCTUATIONS. EDIT IN VIEW TO POSITION RELATIVE TO WAFER. PROCESS DENSITY IS INDEPENDENT.</p>
       </div>
 
       <details><summary>ADVANCED TURBULENCE</summary>

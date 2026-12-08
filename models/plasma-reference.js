@@ -32,7 +32,8 @@ function createPlasmaReference(winding,frame){
     return wire.concat(polyline([b,out(b),out(a),a],tau*winding.radius/perTurn));
   }
   // Midpoint filament sums, with an exclusion distance to each finite chord.
-  // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
+  // g.B scales as inverse scene length; g.A is a scale-free line integral.
+  // fields() applies metres per scene unit before reporting B in tesla.
   function geometry(p,segments,exclude){
     if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
     let bx=0,by=0,bz=0,ax=0,ay=0,az=0;

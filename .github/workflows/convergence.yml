@@ -42,9 +42,17 @@ jobs:
           node tools/browser-smoke.mjs
           node tools/convergence-browser-smoke.mjs
           node tools/process-browser-smoke.mjs
+          node tools/process-history-browser-smoke.mjs
+          node tools/schematic-browser-smoke.mjs
           node tools/workflow-browser-smoke.mjs
+          node tools/teaching-capacity-browser-smoke.mjs
+          node tools/teaching-import-browser-smoke.mjs
           node tools/configuration-browser-smoke.mjs
+          node tools/accessibility-browser-smoke.mjs
           node tools/reference-browser-smoke.mjs
+          node tools/reference-cache-browser-smoke.mjs
+          node tools/reference-exports-browser-smoke.mjs
+          node tools/recovery-multitab-browser-smoke.mjs
           node tools/profile-browser-smoke.mjs
       - name: Upload exact evaluator and separate evidence
         if: always()
@@ -56,10 +64,20 @@ jobs:
             dist/package.SHA256
             dist/identity.json
             dist/extracted/plasma-process-browser.json
+            dist/extracted/plasma-process-history-browser.json
+            dist/extracted/plasma-process-history-browser.png
+            dist/extracted/plasma-schematic-browser.json
             dist/extracted/plasma-workflow-browser.json
+            dist/extracted/plasma-teaching-capacity-browser.json
+            dist/extracted/plasma-teaching-import-browser.json
             dist/extracted/plasma-configuration-browser.json
+            dist/extracted/plasma-accessibility-browser.json
+            dist/extracted/plasma-accessibility-*.png
             dist/extracted/plasma-workflow-recovery.png
             dist/extracted/plasma-probe-browser.json*
+            dist/extracted/plasma-reference-cache-browser.json
+            dist/extracted/plasma-reference-exports.json*
+            dist/extracted/plasma-recovery-multitab-browser.json
             dist/extracted/plasma-profile-ci-canvas.json
             dist/extracted/plasma-reference-fields.png
             dist/extracted/plasma-reference-sheath.png
@@ -96,6 +114,7 @@ jobs:
           git show 4f9b2a4e11aaf943f9c570f457cce4d3e22efe14:plasma-chamber-webgpu.html > frozen-poc.html
           PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs frozen-poc.html baseline-software.json
           REQUIRE_PRESENTATION=1 REQUIRE_TEACHING_GPU=1 REQUIRE_LIFECYCLE=1 REQUIRE_BINDINGS=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
+          node tools/optical-host-smoke.mjs optical-host.json
       - name: Upload observed diagnostics (not physical acceptance)
         if: always()
         uses: actions/upload-artifact@v4
@@ -105,6 +124,7 @@ jobs:
             baseline-software.json
             candidate-software.json
             *-software.json.*.png
+            optical-host.json*
           if-no-files-found: error
 
   windows-portability:
@@ -153,6 +173,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/process-browser-smoke.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/process-history-browser-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -162,5 +184,7 @@ jobs:
             dist/package.SHA256
             dist/identity.json
             dist/extracted/plasma-process-browser.json
+            dist/extracted/plasma-process-history-browser.json
+            dist/extracted/plasma-process-history-browser.png
           if-no-files-found: error
           retention-days: 14

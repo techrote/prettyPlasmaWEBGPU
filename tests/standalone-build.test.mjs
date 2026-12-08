@@ -14,7 +14,7 @@ test('canonical source rebuild preserves every standalone byte and inline script
   const first=buildStandalone(),second=buildStandalone();
   assert.deepEqual(Buffer.from(first.html),actual);assert.deepEqual(first,second);
   assert.equal(first.manifest.applicationSHA256,createHash('sha256').update(actual).digest('hex'));
-  assert.equal(first.manifest.sources.length,19);
+  assert.equal(first.manifest.sources.length,21);
   for(const row of first.manifest.sources){const bytes=fs.readFileSync(path.join(root,row.path));assert.equal(row.bytes,bytes.length);assert.equal(row.sha256,createHash('sha256').update(bytes).digest('hex'));}
   const scripts=[...first.html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length,5);for(const script of scripts)new vm.Script(script[1]);

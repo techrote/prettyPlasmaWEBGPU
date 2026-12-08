@@ -1,6 +1,7 @@
 
 /* @include models/process-kernel.js */
 /* @include src/process-clock.js */
+/* @include models/process-history.js */
 // The wafer, chamber fittings, particle transport and field geometry share one
 // world space. SceneAux uses exactly the visible opaque surfaces, so a glass
 // wall transmits the plasma while the chuck occludes it.

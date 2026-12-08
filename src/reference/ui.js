@@ -10,6 +10,115 @@ let referenceDiskSweep=null,referenceDiskSweepBuilds=0,referenceDiskSweepDrawKey
 let referenceGauss=null,referenceGaussBuilds=0,referenceGaussDrawKey=null;
 let referenceSurvey=null,referenceAtlas=null,referenceSurveyBuilds=0,referenceAtlasBuilds=0,referenceSurveyDrawKey=null,referenceAtlasDrawKey=null;
 let referenceConvergence=null,referenceConvergenceDrawKey=null,referenceConvergenceBuilds=0;
+// Six bounded independent charts retain their bitmap until a plotted input or
+// intrinsic Canvas size changes. CSS resizing and visibility preserve pixels.
+const referencePlotDrawKeys=new Map();
+function referenceCachedPlot(id,dependencies,paint){
+  const canvas=teachEl(id),key=JSON.stringify([dependencies,canvas.width,canvas.height]);
+  if(referencePlotDrawKeys.get(id)===key)return;
+  paint();referencePlotDrawKeys.set(id,key);
+}
+const REFERENCE_EXPORT_NAMES=Object.freeze({population:'Population',slab:'Slab',sheath:'Sheath',energy:'Energy'});
+const referenceExportStatusKeys=new Map();
+function referenceTrajectoryStatusKey(kind,p){
+  if(!p?.enabled)return null;
+  if(kind==='population')return p.neutral||p.electron||p.ion||p.production?JSON.stringify([p.rate,p.loss,p.popSeed,p.popTime]):null;
+  if(kind==='slab')return p.slab?JSON.stringify([p.slabTheta,p.slabWidth,p.slabD]):null;
+  if(kind==='sheath')return p.potential||p.sheath||p.impact?JSON.stringify([p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge]):null;
+  if(kind==='energy')return p.energy?JSON.stringify([p.energyK,p.energyLoss,p.energyCooling,p.energySeed,p.energyTe0,p.energyTime,p.energyUseProbe,
+    p.energyUseProbe?[...referenceConvergencePoint(p),p.scale,p.collision,p.mode]:p.energyH]):null;
+  return null;
+}
+function referenceTrajectoryPacket(kind,metadata,headings,rows){
+  const cell=value=>{
+    if(value===null)return '';
+    if(typeof value==='number'){if(!Number.isFinite(value))throw Error('Nonfinite reference export value');return String(value);}
+    if(typeof value==='boolean')return value?'1':'0';
+    if(typeof value!=='string')throw Error('Missing reference export value');
+    return '"'+value.replaceAll('"','""')+'"';
+  };
+  const prefix=Object.values(metadata).map(cell),columns=[...Object.keys(metadata),...headings];
+  const lines=[columns.join(',')];
+  for(const row of rows){
+    if(row.length!==headings.length)throw Error('Incomplete reference export row');
+    lines.push([...prefix,...row.map(cell)].join(','));
+  }
+  return {filename:'plasma-reference-'+kind+'.csv',rows:rows.length,csv:lines.join('\r\n')+'\r\n'};
+}
+// Explicit downloads only: reuse the displayed model cache, never integrate a
+// hidden trajectory. Current keys and probe validity protect retained old data.
+function referenceTrajectoryExport(kind,p=teachingPresentation?.physical){
+  if(!p?.enabled)return null;
+  const packet=(metadata,headings,rows)=>referenceTrajectoryPacket(kind,metadata,headings,rows);
+  if(kind==='population'){
+    if(!(p.neutral||p.electron||p.ion||p.production)||referencePop?.key!==[p.rate,p.loss,p.popSeed].join('/'))return null;
+    return packet({reference_model:'normalized-particle-balance/1',limitations:'arbitrary density and time; teaching coefficients; no reactor coupling',
+      ionization_k_normalized:p.rate,paired_loss_per_tau:p.loss,reservoir_relaxation_tau:2,initial_pairs_over_nref:p.popSeed,selected_time_tau:p.popTime},
+    ['time_tau','neutral_n_over_nref','electron_n_over_nref','ion_n_over_nref','pair_source_over_nref_per_tau','pair_loss_over_nref_per_tau','neutral_feed_over_nref_per_tau'],
+    referencePop.rows.map(r=>[r.t,r.g,r.p,r.p,p.rate*r.g*r.p,p.loss*r.p,(1-r.g)/2]));
+  }
+  if(kind==='slab'){
+    if(!p.slab||referenceSlab?.key!==p.slabTheta)return null;
+    const s=referenceSlab.data,L=p.slabWidth*.001,time=p.slabTheta*L*L/p.slabD;
+    return packet({reference_model:'absorbing-ambipolar-slab/1',limitations:'arbitrary density; prescribed constant diffusivity; independent source-free slab',
+      theta:p.slabTheta,illustrative_time_s:time,width_m:L,diffusivity_m2_per_s:p.slabD,cells:s.cells,integration_steps:s.steps,
+      initial_inventory_over_nref_L:s.initialMass,remaining_inventory_over_nref_L:s.remaining,left_absorbed_over_nref_L:s.lostLeft,right_absorbed_over_nref_L:s.lostRight,
+      inventory_balance_residual:s.balanceResidual,density_error_L1:s.errorL1},
+    ['cell_index','cell_left_X','cell_right_X','cell_center_X','cell_center_m','initial_n_over_nref','numerical_n_over_nref','analytical_n_over_nref'],
+    s.final.map((value,i)=>[i,i/s.cells,(i+1)/s.cells,(i+.5)/s.cells,(i+.5)*L/s.cells,s.initial[i],value,s.exact[i]]));
+  }
+  if(kind==='sheath'){
+    if(!(p.potential||p.sheath||p.impact)||referenceSheath?.key!==[p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge].join('/'))return null;
+    const s=referenceSheath.data,ns=10**p.sheathLogN;
+    return packet({reference_model:'collisionless-planar-sheath/1',limitations:'cold Ar+; Boltzmann electrons; no RF collisions emission or reactor coupling',coordinate_direction:'edge_to_wall',
+      electron_temperature_eV:p.sheathTe,edge_density_per_m3:ns,entry_Mach:p.sheathM,edge_field_normalized:p.sheathEdge,
+      wall_mode:p.wallDrop===0?'floating':'prescribed',wall_drop_over_Te:s.wall,floating_drop_over_Te:s.floating,Debye_length_m:s.lambda,width_m:s.thickness,
+      ion_flux_per_m2_per_s:s.ionFlux,electron_flux_per_m2_per_s:s.electronFlux,wall_conventional_current_A_per_m2:R.C.e*(s.ionFlux-s.electronFlux)},
+    ['distance_Debye_lengths','distance_m','psi','potential_relative_to_edge_V','ion_n_over_ns','electron_n_over_ns','ion_density_per_m3','electron_density_per_m3',
+      'charge_density_C_per_m3','ion_speed_m_per_s','electric_field_edge_to_wall_V_per_m','ion_kinetic_energy_eV'],
+    s.data.map(r=>[r.xi,r.xi*s.lambda,r.psi,-p.sheathTe*r.psi,r.ni,r.ne,r.ni*ns,r.ne*ns,R.C.e*ns*(r.ni-r.ne),r.speed*s.cs,p.sheathTe*r.field/s.lambda,r.ionEV]));
+  }
+  if(kind==='energy'){
+    if(!p.energy)return null;
+    let H=p.energyH,probe=null,point=null;
+    if(p.energyUseProbe){
+      const key=[p.plane,p.plane==='horizontal'?0:p.angle,p.offset].join('/');
+      if(referenceGrid?.key!==key)return null;
+      const sample=referenceGrid.samples.find(s=>s.u===p.probeU&&s.v===p.probeV);
+      probe=R.probeEnergyInput(sample?.g,p.scale*.001,p.collision*1e6,p.mode);
+      if(probe.status!=='ok')return null;
+      H=probe.heating;point=sample.point;
+    }
+    if(referenceEnergy?.key!==JSON.stringify([H,p.energyK,p.energyLoss,p.energyCooling,p.energySeed,p.energyTe0]))return null;
+    const s=referenceEnergy.data;
+    return packet({reference_model:'normalized-electron-energy-balance/1',limitations:'arbitrary reference density; idealized threshold rate; uncalibrated losses and cooling; no reactor coupling',
+      input_source:probe?'one-way-RF-probe':'manual',heating_eV_per_electron_per_tau:H,rate_prefactor_normalized:p.energyK,paired_loss_per_tau:p.energyLoss,cooling_per_tau:p.energyCooling,
+      initial_pairs_over_nref:p.energySeed,initial_electron_temperature_eV:p.energyTe0,ionization_threshold_eV:R.IONIZATION_EV,selected_time_tau:p.energyTime,
+      illustrative_seconds_per_tau:probe?R.PROBE_TIME_S:null,probe_absorption_eV_per_electron_per_s:probe?probe.rawEVPerS:null,
+      probe_x_scene:point?.[0]??null,probe_y_scene:point?.[1]??null,probe_z_scene:point?.[2]??null,length_m_per_scene_unit:probe?p.scale*.001:null,
+      reference_current_peak_A:probe?R.C.current:null,reference_frequency_Hz:probe?R.C.frequency:null,drive_mode:probe?p.mode:null,collision_per_s:probe?p.collision*1e6:null},
+    ['time_tau','illustrative_time_s','neutral_n_over_nref','pair_n_over_nref','electron_energy_eV_per_reference_particle','electron_temperature_eV','ionization_k_normalized',
+      'pair_source_over_nref_per_tau','pair_loss_over_nref_per_tau','absorbed_eV_per_reference_particle_per_tau','threshold_eV_per_reference_particle_per_tau',
+      'cooling_eV_per_reference_particle_per_tau','wall_energy_eV_per_reference_particle_per_tau','neutral_feed_integral_over_nref','wall_pairs_integral_over_nref',
+      'absorbed_eV_per_reference_particle','ionized_pairs_integral_over_nref','cooling_eV_per_reference_particle','wall_energy_eV_per_reference_particle',
+      'particle_balance_residual','energy_balance_residual_eV_per_reference_particle'],
+    s.rows.map(r=>[r.t,probe?r.t*R.PROBE_TIME_S:null,r.g,r.p,r.U,r.Te,r.k,r.S,r.wallRate,r.absorbRate,r.ionRateEV,r.coldRate,r.wallEnergyRate,
+      r.feed,r.wall,r.absorb,r.ion,r.cold,r.wallEnergy,r.particleResidual,r.energyResidual]));
+  }
+  return null;
+}
+function referenceTrajectoryDownload(kind){
+  const name=REFERENCE_EXPORT_NAMES[kind];if(!name)return;
+  const status=teachEl('physicalRef'+name+'ExportStatus');
+  try{
+    const result=referenceTrajectoryExport(kind);
+    if(!result){teachEl('physicalRef'+name+'Export').disabled=true;status.textContent='Current reference data unavailable; select valid inputs.';return;}
+    const url=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'}));
+    try{const link=document.createElement('a');link.href=url;link.download=result.filename;link.click();}
+    finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    status.textContent=result.rows+' reference samples exported.';
+  }catch(error){status.textContent='Reference export unavailable: '+error.message;}
+}
 function referenceBasis(p){
   if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0],viewN:[0,-1,0]};
   const a=p.angle*Math.PI/180,n=[-Math.sin(a),0,Math.cos(a)];return {u:[Math.cos(a),0,Math.sin(a)],v:[0,1,0],n,viewN:n};
@@ -219,6 +328,7 @@ function referenceEnergyRender(p){
     const grid=referenceSamples(p),s=grid.samples.find(s=>s.u===p.probeU&&s.v===p.probeV);
     const q=R.probeEnergyInput(s?.g,p.scale*.001,p.collision*1e6,p.mode);
     if(q.status!=='ok'){
+      teachEl('physicalRefEnergyExportStatus').textContent='';
       refShow('physicalRefEnergyPlots',false);teachEl('physicalRefEnergyInput').textContent=q.status==='excluded'?'Probe excluded near conductor; select another point or manual mode.':'Probe-derived heating exceeds the bounded 80 eV/τ domain; no integration performed. Select another probe or manual mode.';
       teachEl('physicalRefEnergyReadout').textContent='No energy trajectory for excluded/out-of-domain input.';return;
     }
@@ -230,6 +340,7 @@ function referenceEnergyRender(p){
     referenceEnergy={key,data:R.energyCurve({H,kappa:p.energyK,loss:p.energyLoss,cooling:p.energyCooling},{seed:p.energySeed,Te0:p.energyTe0})};referenceEnergyBuilds++;
   }
   const data=referenceEnergy.data,rows=data.rows,s=rows[Math.min(rows.length-1,Math.round(p.energyTime/.1))],eq=data.equilibrium;
+  teachEl('physicalRefEnergyExport').disabled=false;
   const drawKey=key+'/'+p.energyTime;
   if(referenceEnergyDrawKey!==drawKey){
     referenceEnergyDrawKey=drawKey;
@@ -370,38 +481,49 @@ function referenceGaussRender(p){
   refShow('physicalRefGaussView',p.gauss);refShow('physicalRefGaussConvergence',p.gauss&&p.gaussConvergence);
   if(!p.gauss)return;
   const box=referenceGaussBox(p),q=R.magneticBoxAt(box,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),fmt=x=>x===null?'excluded':x.toExponential(4);
-  const key=JSON.stringify([gaussBoxKey(p),p.gaussResolution,p.gaussConvergence,p.phase,p.mode,p.polarity,p.scale]);
-  if(key===referenceGaussDrawKey)return;
-  referenceGaussDrawKey=key;
-  const {c,ctx}=refCanvas('physicalRefGaussFaces'),left=62,right=c.width-10,mid=(left+right)*.5,span=(right-left)*.48;
-  const peak=Math.max(1e-30,...(q?q.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
-  ctx.strokeStyle='#45636f';ctx.beginPath();ctx.moveTo(mid,8);ctx.lineTo(mid,c.height-24);ctx.stroke();ctx.font='11px system-ui';ctx.fillStyle='#c5dae3';
-  box.faces.forEach((f,i)=>{
-    const y=10+i*26;ctx.fillStyle='#c5dae3';ctx.fillText(f.id,8,y+13);
-    if(q){
-      for(const [k,color,dy] of [['flux','#7cdbff',0],['contour','#ffc46a',9]]){
-        const a=q.faces[i][k]/peak*span;ctx.fillStyle=color;ctx.fillRect(mid+Math.min(0,a),y+dy,Math.abs(a),7);
-      }
-    }else{ctx.fillStyle='#d98a7e';ctx.fillText('excluded boundary',left,y+13);}
-  });
-  ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?'-'+fmt(peak):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText('0',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?fmt(peak)+' Wb':'',right,c.height-8);ctx.textAlign='left';
-  const lines=['Box '+box.half.map(x=>(2*x*p.scale).toFixed(1)).join(' × ')+' mm',
-    'Boundary clearance ≥ '+(box.clearanceLower*p.scale).toFixed(3)+' mm · required > '+(box.exclude*p.scale).toFixed(3)+' mm',
-    box.cells+'² per face · '+6*box.cells*box.cells+' B samples'];
-  if(q)lines.push('Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
-    'Relative closure residual '+fmt(q.closure),'Face B / ∮A consistency residual '+fmt(q.faceGap),'Shared-edge circulation sum '+fmt(q.netContour)+' Wb · '+box.edges+' edges',
-    'Face B flux / independent A circulation (Wb):',...q.faces.map(f=>f.id+'  '+fmt(f.flux)+' / '+fmt(f.contour)));
-  else lines.push('Excluded closed boundary: '+box.reason+' · no flux reported.');
-  teachEl('physicalRefGaussReadout').textContent=lines.join('\n');
+  const canvas=teachEl('physicalRefGaussFaces'),key=JSON.stringify([gaussBoxKey(p),p.gaussResolution,p.phase,p.mode,p.polarity,p.scale,canvas.width,canvas.height]);
+  if(key!==referenceGaussDrawKey){
+    const {c,ctx}=refCanvas('physicalRefGaussFaces'),left=62,right=c.width-10,mid=(left+right)*.5,span=(right-left)*.48;
+    const peak=Math.max(1e-30,...(q?q.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
+    ctx.strokeStyle='#45636f';ctx.beginPath();ctx.moveTo(mid,8);ctx.lineTo(mid,c.height-24);ctx.stroke();ctx.font='11px system-ui';ctx.fillStyle='#c5dae3';
+    box.faces.forEach((f,i)=>{
+      const y=10+i*26;ctx.fillStyle='#c5dae3';ctx.fillText(f.id,8,y+13);
+      if(q){
+        for(const [k,color,dy] of [['flux','#7cdbff',0],['contour','#ffc46a',9]]){
+          const a=q.faces[i][k]/peak*span;ctx.fillStyle=color;ctx.fillRect(mid+Math.min(0,a),y+dy,Math.abs(a),7);
+        }
+      }else{ctx.fillStyle='#d98a7e';ctx.fillText('excluded boundary',left,y+13);}
+    });
+    ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?'-'+fmt(peak):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText('0',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?fmt(peak)+' Wb':'',right,c.height-8);ctx.textAlign='left';
+    const lines=['Box '+box.half.map(x=>(2*x*p.scale).toFixed(1)).join(' × ')+' mm',
+      'Boundary clearance ≥ '+(box.clearanceLower*p.scale).toFixed(3)+' mm · required > '+(box.exclude*p.scale).toFixed(3)+' mm',
+      box.cells+'² per face · '+6*box.cells*box.cells+' B samples'];
+    if(q)lines.push('Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
+      'Relative closure residual '+fmt(q.closure),'Face B / ∮A consistency residual '+fmt(q.faceGap),'Shared-edge circulation sum '+fmt(q.netContour)+' Wb · '+box.edges+' edges',
+      'Face B flux / independent A circulation (Wb):',...q.faces.map(f=>f.id+'  '+fmt(f.flux)+' / '+fmt(f.contour)));
+    else lines.push('Excluded closed boundary: '+box.reason+' · no flux reported.');
+    teachEl('physicalRefGaussReadout').textContent=lines.join('\n');
+    referenceGaussDrawKey=key;
+  }
   if(p.gaussConvergence){
     const rows=[16,32,64].map(n=>referenceGaussBox(p,n)),valid=rows.filter(r=>r.valid);
-    const points=k=>rows.map(r=>[r.cells,r.valid?Math.log10(Math.max(1e-18,r[k])):null]);
-    refPlot('physicalRefGaussErrors',[{color:'#7cdbff',points:points('closure'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('faceGap'),markers:true}],{xmin:16,xmax:64,ymin:-18,ymax:1,axis:'samples per face edge',ylabel:'log₁₀ residual'});
+    referenceCachedPlot('physicalRefGaussErrors',gaussBoxKey(p),()=>{
+      const points=k=>rows.map(r=>[r.cells,r.valid?Math.log10(Math.max(1e-18,r[k])):null]);
+      refPlot('physicalRefGaussErrors',[{color:'#7cdbff',points:points('closure'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('faceGap'),markers:true}],{xmin:16,xmax:64,ymin:-18,ymax:1,axis:'samples per face edge',ylabel:'log₁₀ residual'});
+    });
     teachEl('physicalRefGaussConvergenceReadout').textContent=['Cyan: net closure · amber: face consistency (geometry, independent of drive)',...rows.map(r=>r.cells+'²: '+(r.valid?fmt(r.closure)+' / '+fmt(r.faceGap):'excluded')),'Geometry builds '+referenceGaussBuilds+' · '+valid.length+'/3 valid resolutions'].join('\n');
   }
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
+  for(const [kind,name] of Object.entries(REFERENCE_EXPORT_NAMES)){
+    teachEl('physicalRef'+name+'Export').disabled=true;
+    const key=referenceTrajectoryStatusKey(kind,p);
+    if(referenceExportStatusKeys.get(kind)!==key){
+      const status=teachEl('physicalRef'+name+'ExportStatus');if(status.textContent)status.textContent='';
+      referenceExportStatusKeys.set(kind,key);
+    }
+  }
   if(!p||!p.enabled){referenceStop();refShow('physicalRefContent',false);teachEl('physicalRefEnabled').checked=false;if(typeof teachingUXSync==='function'){teachingUXSync();teachingLectureLayoutSync();}return;}
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E',scalar=p.scalarKind!=='none',survey=p.profileKind!=='none';
@@ -452,22 +574,29 @@ function physicalReferenceRender(){
   if(pop){
     const params={k:p.rate,loss:p.loss,tauG:2},key=[p.rate,p.loss,p.popSeed].join('/');
     if(referencePop?.key!==key)referencePop={key,rows:R.populationCurve(params,{seed:p.popSeed}),eq:R.equilibrium(params)};
-    const rows=referencePop.rows,series=[];
-    for(const k of ['neutral','electron','ion','production'])if(p[k])series.push({color:refColor[k],alpha:p['alpha'+k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
-    refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
+    teachEl('physicalRefPopulationExport').disabled=false;
+    const rows=referencePop.rows,kinds=['neutral','electron','ion','production'];
+    referenceCachedPlot('physicalRefPopulation',[key,p.popTime,...kinds.map(k=>[p[k],p['alpha'+k]])],()=>{
+      const series=[];
+      for(const k of kinds)if(p[k])series.push({color:refColor[k],alpha:p['alpha'+k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
+      refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
+    });
     const s=rows[Math.min(rows.length-1,Math.round(p.popTime/.025))],eq=referencePop.eq;
     teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nNonnegative equilibrium branch g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+(p.popSeed===0?' · zero seed remains extinct':'')+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
   }
   refShow('physicalRefSlabView',p.slab);
   if(p.slab){
     if(referenceSlab?.key!==p.slabTheta)referenceSlab={key:p.slabTheta,data:R.slabDiffusion({theta:p.slabTheta})};
+    teachEl('physicalRefSlabExport').disabled=false;
     const s=referenceSlab.data,L=p.slabWidth*.001,rate=R.slabLoss(p.slabD,L),time=p.slabTheta*L*L/p.slabD;
-    const pts=a=>[[0,0],...a.map((y,i)=>[(i+.5)*p.slabWidth/s.cells,y]),[p.slabWidth,0]];
-    refPlot('physicalRefSlab',[
-      {color:'#89969d',points:pts(s.initial),dash:[2,3]},
-      {color:'#7cdbff',points:pts(s.final)},
-      {color:'#ffc46a',points:pts(s.exact),dash:[4,3]}
-    ],{xmax:p.slabWidth,ymax:1.15,axis:'distance across slab (mm)'});
+    referenceCachedPlot('physicalRefSlab',[p.slabTheta,p.slabWidth],()=>{
+      const pts=a=>[[0,0],...a.map((y,i)=>[(i+.5)*p.slabWidth/s.cells,y]),[p.slabWidth,0]];
+      refPlot('physicalRefSlab',[
+        {color:'#89969d',points:pts(s.initial),dash:[2,3]},
+        {color:'#7cdbff',points:pts(s.final)},
+        {color:'#ffc46a',points:pts(s.exact),dash:[4,3]}
+      ],{xmax:p.slabWidth,ymax:1.15,axis:'distance across slab (mm)'});
+    });
     teachEl('physicalRefSlabReadout').textContent=[
       'θ = '+p.slabTheta.toFixed(2)+' · t = '+(time*1000).toPrecision(4)+' ms',
       'Fundamental decay rate = '+rate.toPrecision(4)+' s⁻¹ · τ₁ = '+(1000/rate).toPrecision(4)+' ms',
@@ -482,16 +611,18 @@ function physicalReferenceRender(){
   if(sheath){
     const key=[p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge].join('/');
     if(referenceSheath?.key!==key)referenceSheath={key,data:R.sheath({Te:p.sheathTe,ns:10**p.sheathLogN,M:p.sheathM,edgeField:p.sheathEdge,drop:p.wallDrop||null})};
+    teachEl('physicalRefSheathExport').disabled=false;
     const s=referenceSheath.data,rows=s.data,end=rows.at(-1),xscale=p.sheathPhysicalX?s.lambda*1000:1,xmax=end.xi*xscale,axis=p.sheathPhysicalX?'distance from sheath edge (mm)':'distance from sheath edge (Debye lengths)',points=k=>rows.map(r=>[r.xi*xscale,k==='potential'?-p.sheathTe*r.psi:k==='charge'?r.ni-r.ne:r[k]]);
-    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-p.sheathTe*s.wall,ymax:0,axis});
-    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')},{color:'#f08fdb',alpha:p.alphasheath,points:points('charge'),dash:[3,3]}],{xmax,ymax:1,axis});
-    if(p.impact)refPlot('physicalRefImpact',[{color:refColor.impact,alpha:p.alphaimpact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis});
+    if(p.potential)referenceCachedPlot('physicalRefPotential',[key,p.sheathPhysicalX,p.alphapotential],()=>refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-p.sheathTe*s.wall,ymax:0,axis}));
+    if(p.sheath)referenceCachedPlot('physicalRefDensity',[key,p.sheathPhysicalX,p.alphasheath],()=>refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')},{color:'#f08fdb',alpha:p.alphasheath,points:points('charge'),dash:[3,3]}],{xmax,ymax:1,axis}));
+    if(p.impact)referenceCachedPlot('physicalRefImpact',[key,p.sheathPhysicalX,p.alphaimpact],()=>refPlot('physicalRefImpact',[{color:refColor.impact,alpha:p.alphaimpact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis}));
     teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(p.sheathTe*s.wall).toFixed(3)+' V\nFloating drop: '+(p.sheathTe*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nWall E normal = '+(p.sheathTe*end.field/s.lambda).toExponential(3)+' V/m\nNet conventional wall current density = '+(R.C.e*(s.ionFlux-s.electronFlux)).toExponential(3)+' A/m²\nAmber ions · blue electrons · dashed magenta net charge; prescribed drop need not float.';
   }
   teachEl('physicalRefCost').textContent='Reference CPU draw/update '+(performance.now()-start).toFixed(2)+' ms · grid last build '+referenceGeometryMs.toFixed(2)+' ms (#'+referenceBuilds+') · path last build '+referenceTraceMs.toFixed(2)+' ms. Canvas only; no extra WebGPU submission.';
   if(typeof teachingReferenceUX==='function'){teachingReferenceUX();teachingUXSync();teachingLectureLayoutSync();}
 }
 function initPhysicalReferenceUI(){
+  for(const [kind,name] of Object.entries(REFERENCE_EXPORT_NAMES))teachEl('physicalRef'+name+'Export').onclick=()=>referenceTrajectoryDownload(kind);
   teachEl('physicalRefConvergenceRun').onclick=referenceConvergenceCompute;
   teachEl('physicalRefConvergenceExport').onclick=()=>{
     const p=teachingPresentation?.physical;if(!p||referenceConvergence?.key!==referenceConvergencePoint(p).join('/'))return;

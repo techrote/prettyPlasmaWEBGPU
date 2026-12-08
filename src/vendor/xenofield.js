@@ -934,7 +934,7 @@ fn previewTone(x:vec3f)->vec3f{return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14
     return Math.min(requested, maxN);
   }
   function hasKineticWork(s) {
-    return s.depthEnabled || s.volumeEnabled || s.procCloudEnabled || s.distortionEnabled || s.feedbackEnabled || s.positiveEnabled || s.darkEnabled || s.colourEnabled || s.temporalEnabled || s.temporalSamples !== "off" || s.kineticDebug !== "final" || s.maskEnabled && [s.maskSourceA, s.maskSourceB].some((v) => /^(scene-|inverse-|depth-|normal-|surface-|volume-|history-|feedback|silhouette)/.test(v));
+    return s.depthEnabled || s.volumeEnabled || s.procCloudEnabled || s.distortionEnabled || s.feedbackEnabled || s.positiveEnabled || s.darkEnabled || s.colourEnabled || s.temporalEnabled || s.temporalSamples !== "off" || s.kineticDebug !== "final" || s.maskEnabled && [s.maskSourceA, s.maskSourceB].some((v) => /^(scene-|inverse-|depth-|normal-|surface-|volume-|history-|feedback|silhouette|chamber-|silicon-|plasma-|ion-|gas-|rf-)/.test(v));
   }
   function textureBytesPerPixel(s, msaa = Number(s.msaa) || 1) {
     let b = 8 + 4 * msaa + (msaa === 4 ? 32 : 0);

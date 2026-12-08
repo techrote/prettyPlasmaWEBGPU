@@ -12,6 +12,21 @@ const TEACHING_V3_SCHEMA='prettyplasma.gallery/3';
 const TEACHING_V2_SCHEMA='prettyplasma.gallery/2';
 const TEACHING_LEGACY_SCHEMA='prettyplasma.gallery/1';
 const TEACHING_LIMIT=64;
+// All bounded lesson text can expand to six ASCII bytes per UTF-16 code unit
+// in JSON. These shared budgets also accommodate a complete working draft for
+// each of the 64 saved lessons, without serializing thumbnail image caches.
+const TEACHING_FILE_LIMITS=Object.freeze(Object.fromEntries([
+  ['gallery',2,'Gallery'],['session',4,'Teaching session']
+].map(([kind,mib,label])=>[kind,Object.freeze({bytes:mib*1048576,message:label+' exceeds '+mib+' MiB'})])));
+function teachingCheckFileSize(kind,size){
+  if(size>TEACHING_FILE_LIMITS[kind].bytes)throw Error(TEACHING_FILE_LIMITS[kind].message);
+}
+function teachingFileText(kind,text){
+  if(typeof text!=='string')throw Error('Invalid '+kind+' file text');
+  teachingCheckFileSize(kind,text.length);
+  teachingCheckFileSize(kind,new TextEncoder().encode(text).length);
+  return text;
+}
 const TEACHING_LAYERS=Object.freeze([
   ['base','Lower flange'],['chuck','Wafer chuck'],['top','Upper flange / fasteners'],
   ['showerhead','Showerhead'],['supports','Support bars'],['glass','Quartz envelope'],
@@ -165,6 +180,12 @@ function validateTeachingGallery(data){
     return {id:step.id,title:teachingText(step.title,96,true),description:teachingText(step.description,1200),notes:teachingText(step.notes,1200),layers:teachingMask(TEACHING_KEYS.filter(k=>step.layers[k])),orbit:o.slice(),dimension:step.dimension,look:step.look,annotations,fieldStudy,physical:legacy||v2?physicalReferenceDefault(step.id):validatePhysicalReference(step.physical,v3?3:v4?4:v5?5:v6?6:v7?7:v8?8:v9?9:v10?10:11,step.id)};
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
+}
+function teachingGalleryText(data){
+  return teachingFileText('gallery',JSON.stringify(validateTeachingGallery(data),null,2));
+}
+function teachingParseGallery(text){
+  return validateTeachingGallery(JSON.parse(teachingFileText('gallery',text)));
 }
 function teachingPose(orbit){
   const o=orbit.slice();o[0]=((o[0]%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return o;

@@ -13,6 +13,9 @@ explicit reduced-model assumptions. Neither is a calibrated reactor predictor.
 - **Laboratory:** use the panel buttons along the bottom to open RF, gas,
   wafer, process, visual, performance and turbulence controls. Ignite RF to
   see the discharge. Start/stop processing and RESET WAFER are separate actions.
+- **Run history:** Process control → Run history records bounded observations of
+  the illustrative process, with density/depth plots and a CSV export containing
+  units and control markers. Recording is off initially; export before closing.
 - **Teaching:** choose Teaching in the top-left selector, choose a lesson, and
   use Lesson, Lab, Layers or Edit to reach the corresponding controls. Present
   lesson opens the lecture layout. The full laboratory remains available by

@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {launchBrowser} from './browser-session.mjs';
@@ -21,8 +22,27 @@ const evidence={schema:'prettyplasma.runtime-soak/1',status:'starting',startedAt
   node:process.version,host:{platform:os.platform(),architecture:os.arch(),release:os.release()},backend:mode,
   scope:'Continuous production animation loop, actual DOM control events and periodic lifecycle actions on an immutable offline HTML copy. Descriptor payload estimates and sampled heap are not driver VRAM or physical GPU performance.',
   samples:[],actions:[],closedSessions:[],errors:[]};
+evidence.harness=Object.fromEntries(['runtime-soak.mjs','browser-session.mjs'].map(name=>[name,createHash('sha256').update(fs.readFileSync(new URL(name,import.meta.url))).digest('hex')]));
+evidence.closedReferencePolicy='Only device-free allocation ledgers retained';
 const persist=()=>{fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');};
 let browser,start;
+function hostMemory(){
+  const result={freeBytes:os.freemem(),totalBytes:os.totalmem(),availableBytes:null,processes:null};
+  if(process.platform==='linux'&&browser?.processId)try{
+    const memory=fs.readFileSync('/proc/meminfo','utf8').match(/^MemAvailable:\s+(\d+)\s+kB$/m);
+    if(memory)result.availableBytes=Number(memory[1])*1024;
+    const rows=execFileSync('ps',['-eo','pid=,ppid=,rss=,comm='],{encoding:'utf8',timeout:2000}).trim().split('\n').map(line=>{
+      const [pid,parent,rss,...name]=line.trim().split(/\s+/);return {pid:Number(pid),parent:Number(parent),residentBytes:Number(rss)*1024,name:name.join(' ')};
+    });
+    const owned=new Set([browser.processId]);let changed=true;
+    while(changed){changed=false;for(const row of rows)if(owned.has(row.parent)&&!owned.has(row.pid)){owned.add(row.pid);changed=true;}}
+    result.processes=rows.filter(row=>owned.has(row.pid)).map(row=>{
+      let type='browser';try{const args=fs.readFileSync('/proc/'+row.pid+'/cmdline','utf8');type=args.match(/--type=([^\0 ]+)/)?.[1]||type;}catch{}
+      return {...row,type};
+    });
+  }catch(error){result.error=error.message;}
+  return result;
+}
 try{
   browser=await launchBrowser({file,mode,width:900,height:700,initScript:`document.addEventListener('DOMContentLoaded',()=>{
     const viewport=document.getElementById('viewport');viewport.style.width='640px';viewport.style.height='360px';
@@ -57,7 +77,9 @@ try{
         let lifecycle=null;
         if(phase===6&&gpu){
           const old=PlasmaProfile.session();gpuSession.abort();
-          window.__soakClosed.push(old);
+          // Retain only the ledger: retaining Session would keep GPUDevice and
+          // native implementation caches alive after the application's teardown.
+          window.__soakClosed.push(old.ledger);
           lifecycle={kind:'abort-and-restart',before:old.ledger.snapshot()};
           await startGPU();
         }
@@ -75,10 +97,11 @@ try{
         frame:sim.frame,chamberFrames:c?.frames??null,effectWarning:c?.effectWarning??null,effectErrors:c?.kinetic?{...c.kinetic.errors}:null,
         output:c?[c.outputWidth,c.outputHeight]:[fallbackCanvas.width,fallbackCanvas.height],
         bindingCacheEntries:c?.kinetic?.bindingCache?.size??null,
-        closed:window.__soakClosed.map(session=>session.ledger.snapshot()),window:PlasmaProfile.flush()};
+        closed:window.__soakClosed.map(ledger=>ledger.snapshot()),window:PlasmaProfile.flush()};
     })()`);
     const metrics=await browser.call('Performance.getMetrics');
     sample.heap=Object.fromEntries(metrics.metrics.filter(m=>['JSHeapUsedSize','JSHeapTotalSize','Nodes','Documents','JSEventListeners'].includes(m.name)).map(m=>[m.name,m.value]));
+    sample.hostMemory=hostMemory();
     evidence.samples.push({index:index++,elapsed:(performance.now()-start)/1000,...sample});
     evidence.closedSessions=sample.closed;evidence.errors=[...browser.errors];persist();
     for(const [key,value] of Object.entries(sample.state))if(typeof value==='number')assert.ok(Number.isFinite(value)&&value>=0,'finite nonnegative '+key);
@@ -102,7 +125,7 @@ try{
 }catch(error){evidence.status='failed';evidence.failure=error.stack;process.exitCode=1;console.error(error.stack);}
 finally{
   evidence.elapsedSeconds=start?(performance.now()-start)/1000:0;evidence.finishedAt=new Date().toISOString();
-  if(browser){evidence.errors=[...browser.errors];await browser.close();}
+  if(browser){evidence.errors=[...browser.errors];evidence.browserDiagnostics=browser.diagnostics();await browser.close();}
   persist();fs.rmSync(temporary,{recursive:true,force:true});
   console.log(evidence.status.toUpperCase()+' '+evidence.samples.length+' samples over '+evidence.elapsedSeconds.toFixed(1)+' seconds; '+output);
 }

@@ -61,6 +61,26 @@ across different callback schedules, and close the elapsed-time ledger through
 suspension and overload. Browser witnesses additionally invoke the real UI
 handlers under a controlled monotonic timeline.
 
+`tests/process-control-property.test.mjs` extends this comparison to 64 seeded
+input histories at four callback schedules: 256 replays, 12,544 control/lifecycle
+transitions and more than 100,000 callbacks. A separate event-only timeline
+advances the same pure kernel once per constant-input interval. Every replay compares the
+complete derived process state both before and after each event, and closes the
+visible/suspended time ledger. The histories include chemistry changes, target
+and mask endpoints, imported density above the new equilibrium, hidden periods
+and resets. Inputs, timestamps and random seeds remain explicit and reproducible.
+
+`CHROME_BIN=/path/to/chromium node tools/process-browser-smoke.mjs` exercises
+the offline application's actual handlers and emits `plasma-process-browser.json`.
+Alongside the callback-cadence cases, it covers duplicate visibility events,
+pagehide before visibility notification, pageshow while hidden, callbacks during
+suspension, a sixty-second page absence, and wafer reset/start while hidden.
+Visibility state and lifecycle events are controlled by the witness; this does
+not claim a real operating-system suspension test. Both lifecycle cases admit
+exactly 0.418 seconds and exclude 60.814 seconds, with no overload or unreported
+discard. The hidden wafer reset correctly changes the process elapsed-time
+readout to 0.281 seconds without changing the clock's cumulative diagnostics.
+
 These are deterministic software witnesses. They do not establish hardware
 rendering performance or physical plasma accuracy. The GPU impact map and
 tracer paths remain illustrative and renderer-owned; this change does not

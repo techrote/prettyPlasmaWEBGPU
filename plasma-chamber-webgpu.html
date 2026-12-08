@@ -71,10 +71,10 @@ input[type=range] { accent-color: var(--accent); min-height: 13px; padding: 0; b
 #dock button[data-open=true] { color: var(--accent); border-color: #3a6a5a; }
 .ui-menu { position: relative; margin: 0; border: 0; padding: 0; }
 .ui-menu summary { list-style: none; border: 1px solid #2a4a5a; padding: 4px 6px; color: var(--fg); background: #081820; }
-.ui-menu[open] > div { position: absolute; right: 0; top: 27px; width: 130px; padding: 8px; background: #08161c; border: 1px solid var(--line); box-shadow: 0 10px 30px #0009; }
+.ui-menu[open] > div { position: fixed; left:8px; top:calc(var(--bar-height,40px) + 4px); width:130px; max-height:calc(100dvh - 16px); overflow:auto; padding:8px; background:#08161c; border:1px solid var(--line); box-shadow:0 10px 30px #0009; }
 .header-number { display: flex; align-items: center; gap: 3px; font-size: 8px; }
 .header-number input { width: 62px; }
-.window { position: absolute; background: var(--panel); border: 1px solid #2a4a5a; box-shadow: 0 10px 42px #0008; min-width: 320px; width: 360px; max-width: calc(100vw - 18px); max-height: calc(100dvh - 52px); overflow: visible; z-index: 10; }
+.window { position: absolute; background: var(--panel); border: 1px solid #2a4a5a; box-shadow: 0 10px 42px #0008; min-width:min(320px,calc(100vw - 18px)); width:360px; max-width:calc(100vw - 18px); max-height:calc(100dvh - var(--bar-height,40px) - 16px); overflow:visible; z-index:10; }
 .titlebar { height: 28px; display: flex; align-items: center; gap: 5px; padding: 0 6px; background: var(--title); border-bottom: 1px solid #2a4a5a; cursor: move; touch-action: none; }
 .titlebar-name { font-size: 9px; letter-spacing: .13em; color: var(--accent); }
 .titlebar-spacer { flex: 1; }
@@ -83,7 +83,10 @@ input[type=range] { accent-color: var(--accent); min-height: 13px; padding: 0; b
 .titlebar-number { display: flex; align-items: center; gap: 2px; font-size: 7px; }
 .titlebar-number input { width: 47px; height: 20px; min-height: 20px; padding: 1px 3px; }
 .titlebar-number button, .panel-toggle { height: 20px; min-height: 20px; padding: 1px 5px; font-size: 7px; }
-.window-body { height: calc(100% - 28px); max-height: calc(100dvh - 84px); overflow: auto; padding: 7px; scrollbar-width: thin; scrollbar-color: #3d5058 transparent; }
+.window-body { height:calc(100% - 28px); max-height:calc(100dvh - var(--bar-height,40px) - 46px); overflow:auto; padding:7px; scrollbar-width:thin; scrollbar-color:#3d5058 transparent; }
+#processHistoryChart { display:block; width:100%; height:auto; margin-top:8px; background:#0a1319; border:1px solid #314650; }
+#processHistoryStatus { display:block; }
+.history-note { margin:8px 0; color:#b7cad2; font-size:11px; line-height:1.5; }
 .panel-preset { display: grid; grid-template-columns: auto minmax(0,1fr) auto auto auto; gap: 3px; align-items: center; padding: 4px; margin: 0 0 6px; border: 1px solid var(--line2); background: #051018; }
 .panel-preset > b { font-size: 7px; color: var(--accent2); }
 .panel-preset select { min-width: 0; width: 100%; height: 22px; min-height: 22px; font-size: 8px; }
@@ -105,9 +108,10 @@ input[type=range] { accent-color: var(--accent); min-height: 13px; padding: 0; b
 .param > button { padding: 1px; width: 20px; }
 .track { grid-column: 1/-1; display: grid; grid-template-columns: 28px minmax(0,1fr) 28px; gap: 3px; align-items: center; color: var(--muted); font-size: 7px; margin-top: -3px; }
 .track span:last-child { text-align: right; }
-.quick-params .param { grid-template-columns: 1fr 50px 18px; }
+.quick-params .param { grid-template-columns:minmax(0,1fr) 80px 18px; }
+.quick-params .param label { white-space:normal; overflow:visible; text-overflow:clip; line-height:1.2; }
 .quick-params .track { display: none; }
-.quick-params input[type=number] { width: 50px !important; }
+.quick-params input[type=number] { width:80px!important; }
 .keycap-functions { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 3px; margin: 5px 0; }
 .key-function { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
 .key-function > label { grid-column: 1/-1; text-align: center; color: var(--muted); font-size: 6px; }
@@ -172,9 +176,9 @@ input[type=range]::-moz-range-progress { height: 4px; background: var(--accent);
 input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 2px solid #fff; box-shadow: 0 0 0 1px #1a2a3a; }
 
 /* V4.4b style procedural cloud window */
-.proc-cloud-window { width: 350px; min-width: 330px; height: auto; max-height: calc(100vh - 52px); z-index: 92; background: #081014; border-color: #3a5a6a; resize: both; overflow: hidden; }
+.proc-cloud-window { width:350px; min-width:min(330px,calc(100vw - 18px)); height:auto; max-height:calc(100dvh - var(--bar-height,40px) - 16px); z-index:92; background:#081014; border-color:#3a5a6a; resize:both; overflow:hidden; }
 .proc-cloud-title { background: #101c22; }
-.proc-cloud-body { height: auto; max-height: calc(100vh - 80px); overflow: auto; padding: 4px; scrollbar-width: thin; }
+.proc-cloud-body { height:auto; max-height:calc(100dvh - var(--bar-height,40px) - 46px); overflow:auto; padding:4px; scrollbar-width:thin; }
 .proc-master { display: flex; align-items: center; gap: 3px; font-size: 8px; color: #fff; }
 .proc-cloud-params, .proc-cloud-advanced { display: grid; grid-template-columns: 1fr; gap: 0; border: 1px solid #2a3a42; background: #0d1418; padding: 2px 4px; }
 .proc-cloud-param { display: grid; grid-template-columns: 122px minmax(82px,1fr) 55px; gap: 4px; align-items: center; min-height: 28px; border-bottom: 1px solid #1a2a32; }
@@ -206,9 +210,10 @@ input[type=range]::-moz-range-thumb { width: 11px; height: 11px; border-radius: 
   .keycap-functions { grid-template-columns: repeat(3,1fr); }
   .advanced-grid { grid-template-columns: 1fr; }
   .tabs { grid-template-columns: repeat(3,1fr); }
-  .proc-cloud-window { width: calc(100vw - 8px); min-width: 300px; }
+  .proc-cloud-window { width:calc(100vw - 8px); min-width:min(300px,calc(100vw - 18px)); }
   .proc-cloud-param { grid-template-columns: 115px minmax(65px,1fr) 54px; }
 }
+@media(max-width:380px) { .quick-params { grid-template-columns:minmax(0,1fr); } }
 
 /* Teaching layout is an independent presentation, not a rewrite of window positions. */
 #presentationMode { min-width:105px; }
@@ -262,7 +267,7 @@ body.mode-teaching.teaching-present #teachingFieldInset:not(:empty) { display:bl
 #physicalRefContent label { display:flex; align-items:center; gap:5px; min-width:0; }
 #physicalRefContent .physical-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px 8px; }
 #physicalRefContent .physical-range { display:grid; grid-template-columns:minmax(0,1fr) 46px; gap:2px; margin:4px 0; }
-#physicalRefContent .physical-range input { grid-column:1/-1; width:100%; min-width:0; }
+#physicalRefContent .physical-range input { grid-column:1/-1; width:100%; min-width:0; margin:0; }
 #physicalRefContent canvas { display:block; width:100%; height:auto; background:#08131b; border:1px solid #294653; }
 #physicalRefContent output { display:block; font:11px/1.5 ui-monospace,monospace; white-space:pre-wrap; overflow-wrap:anywhere; }
 #physicalRefContent .physical-layer-control { display:grid; grid-template-columns:minmax(0,1fr); gap:1px; border-bottom:1px solid #203540; padding-bottom:3px; }
@@ -510,6 +515,8 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
             <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="145" aria-label="Ionization pair production and pair loss rates"></canvas></div>
           </div>
           <output id="physicalRefEnergyReadout"></output>
+          <button type="button" id="physicalRefEnergyExport" disabled>Export energy trajectory CSV</button><p id="physicalRefEnergyExportStatus" role="status"></p>
+          <p>CSV includes the full cached trajectory, input coefficients and energy ledger. Manual time remains normalized; probe time uses the stated illustrative scale. Undefined temperature is an empty cell.</p>
           <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
         </section>
         <div id="physicalRefFieldControls">
@@ -539,7 +546,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         <div id="physicalRefMaps">
         <div id="physicalRefBView" class="physical-view"><h4 id="physicalRefBLabel">Magnetic flux density B · cyan</h4><canvas id="physicalRefB" width="320" height="220" aria-label="Computed magnetic sectional vectors and projected 3D field lines"></canvas></div>
         <div id="physicalRefEView" class="physical-view"><h4 id="physicalRefELabel">Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
-        <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Not an ionization map; no electron temperature or power loading is solved.</p></div>
+        <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Unmagnetized harmonic response with a prescribed collision frequency; cycle average per electron. No electron temperature, ionization or field loading is solved.</p></div>
         </div>
         <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
         <section id="physicalRefSurveyView" class="physical-view hidden">
@@ -605,15 +612,17 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
         <div id="physicalRefTransport">
-        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><p>Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><button type="button" id="physicalRefPopulationExport" disabled>Export normalized population CSV</button><p id="physicalRefPopulationExportStatus" role="status"></p><p>CSV contains the full cached trajectory and coefficients, with arbitrary reference density and normalized time. Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
           <div id="physicalRefSlabRanges"></div>
           <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
           <output id="physicalRefSlabReadout"></output>
+          <button type="button" id="physicalRefSlabExport" disabled>Export diffusion profile CSV</button><p id="physicalRefSlabExportStatus" role="status"></p>
+          <p>CSV contains the current numerical and analytical cell averages, physical coordinates and inventory ledger. Density remains normalized to an arbitrary reference.</p>
           <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
         </section>
         </div>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><p>Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><button type="button" id="physicalRefSheathExport" disabled>Export sheath profile CSV</button><p id="physicalRefSheathExportStatus" role="status"></p><p>CSV contains the cached profile in both normalized and SI units with its independent edge parameters. Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The reported width depends on the chosen edge field and wall drop. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
         <output id="physicalRefCost"></output>
         <details id="referenceEquations"><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Slab: ∂n/∂θ=∂²n/∂X², X=x/L, θ=Dₐt/L², n(0)=n(1)=0. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ/M²)⁻¹/²−exp(−ψ), ξ=x/λ_D. Energy-aware balance: S=k(Tₑ)gp; U=1.5pTₑ; U′=Hp−EᵢS−(ℓ+γ)U. The optional probe input is one-way; no electromagnetic or chamber feedback is solved.</p></details>
       </div>
@@ -876,6 +885,18 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         </div>
       </details>
 
+      <details id="processHistoryDetails"><summary>RUN HISTORY · ILLUSTRATIVE</summary>
+        <p class="history-note">Record observations every 0.5 admitted simulation seconds, plus control markers. Hidden and discarded wall time is excluded. Values are model proxies.</p>
+        <div class="button-row">
+          <button id="recordProcessHistory" type="button" aria-pressed="false">RECORD HISTORY</button>
+          <button id="exportProcessHistory" type="button" disabled>EXPORT CSV</button>
+          <button id="clearProcessHistory" type="button" disabled>CLEAR HISTORY</button>
+        </div>
+        <output id="processHistoryStatus" class="source-state" aria-live="off">Paused · 0 / 2048 observations</output>
+        <canvas id="processHistoryChart" width="640" height="260" role="img" aria-label="Empty illustrative process history"></canvas>
+        <p class="history-note">The latest 2,048 observations stay in this tab. Export before closing. Clearing history preserves the wafer and process.</p>
+      </details>
+
       <details><summary>ENDPOINT DETECTION</summary>
         <div class="quick-params" id="endpointParams">
           <div class="param"><label>OES 704nm (SiF)</label><input type="number" id="oes704" value="0" min="0" max="1000" step="1" readonly></div>
@@ -1063,7 +1084,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         <div class="proc-vector"><b>POS</b><label>X<input type="number" id="turbPosX" value="0" step="0.1"></label><label>Y<input type="number" id="turbPosY" value="0" step="0.1"></label><label>Z<input type="number" id="turbPosZ" value="0" step="0.1"></label></div>
         <div class="proc-vector"><b>SCL</b><label>X<input type="number" id="turbSclX" value="1" step="0.1"></label><label>Y<input type="number" id="turbSclY" value="1" step="0.1"></label><label>Z<input type="number" id="turbSclZ" value="1" step="0.1"></label></div>
         <div class="proc-vector"><b>ROT</b><label>X<input type="number" id="turbRotX" value="0" step="1"></label><label>Y<input type="number" id="turbRotY" value="0" step="1"></label><label>Z<input type="number" id="turbRotZ" value="0" step="1"></label></div>
-        <p class="proc-cloud-note">TURBULENCE VOLUME DRIVES PLASMA DENSITY FLUCTUATIONS. EDIT IN VIEW TO POSITION RELATIVE TO WAFER.</p>
+        <p class="proc-cloud-note">TURBULENCE CONTROLS VISUAL DENSITY FLUCTUATIONS. EDIT IN VIEW TO POSITION RELATIVE TO WAFER. PROCESS DENSITY IS INDEPENDENT.</p>
       </div>
 
       <details><summary>ADVANCED TURBULENCE</summary>
@@ -2238,7 +2259,7 @@ fn previewTone(x:vec3f)->vec3f{return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14
     return Math.min(requested, maxN);
   }
   function hasKineticWork(s) {
-    return s.depthEnabled || s.volumeEnabled || s.procCloudEnabled || s.distortionEnabled || s.feedbackEnabled || s.positiveEnabled || s.darkEnabled || s.colourEnabled || s.temporalEnabled || s.temporalSamples !== "off" || s.kineticDebug !== "final" || s.maskEnabled && [s.maskSourceA, s.maskSourceB].some((v) => /^(scene-|inverse-|depth-|normal-|surface-|volume-|history-|feedback|silhouette)/.test(v));
+    return s.depthEnabled || s.volumeEnabled || s.procCloudEnabled || s.distortionEnabled || s.feedbackEnabled || s.positiveEnabled || s.darkEnabled || s.colourEnabled || s.temporalEnabled || s.temporalSamples !== "off" || s.kineticDebug !== "final" || s.maskEnabled && [s.maskSourceA, s.maskSourceB].some((v) => /^(scene-|inverse-|depth-|normal-|surface-|volume-|history-|feedback|silhouette|chamber-|silicon-|plasma-|ion-|gas-|rf-)/.test(v));
   }
   function textureBytesPerPixel(s, msaa = Number(s.msaa) || 1) {
     let b = 8 + 4 * msaa + (msaa === 4 ? 32 : 0);
@@ -3913,6 +3934,77 @@ const PlasmaClock = (() => {
 })();
 // plasma-process-clock:end
 
+// Bounded observations of the illustrative process. This observer never mutates
+// process state, advances the kernel, interpolates measurements or owns its clock.
+const PlasmaHistory=(()=>{
+  'use strict';
+  const columns=[
+    ['elapsedSeconds','admitted_simulation_s','s'],['event','event',''],
+    ['processTime','process_elapsed_s','s'],['ne','electron_density_proxy_cm-3','cm^-3'],
+    ['ni','ion_density_proxy_cm-3','cm^-3'],['Te','electron_temperature_proxy_eV','eV'],
+    ['ionEnergy','ion_energy_proxy_eV','eV'],['dcBias','dc_bias_proxy_V','V'],
+    ['etchRate','etch_rate_proxy_nm_per_min','nm/min'],['etchDepth','etch_depth_proxy_um','µm'],
+    ['maskRemain','mask_remaining_proxy_um','µm'],['rfOn','rf_enabled','boolean'],
+    ['running','process_running','boolean'],['icpPower','icp_power_W','W'],
+    ['biasPower','bias_power_W','W'],['pressure','pressure_mTorr','mTorr'],
+    ['targetDepth','target_depth_um','µm'],['maskThickness','initial_mask_um','µm'],
+    ['selectivity','selectivity','ratio'],['electrodeTemp','electrode_temperature_C','°C'],
+    ['heBack','helium_backside_Torr','Torr'],['recipeMode','recipe',''],
+    ...['sf6','o2','ar','he','cl2','chf3'].map(key=>['flow_'+key,key+'_flow_sccm','sccm'])
+  ].map(([key,heading,unit])=>Object.freeze({key,heading,unit}));
+  Object.freeze(columns);
+  const events=new Set(['sample','recording-start','recording-stop','clear','rf-on','rf-off','start','stop','reset','project-import','recipe-change','input-change','preset-load','endpoint','hidden','visible']);
+  function create({capacity=2048,intervalSeconds=.5}={}){
+    if(!Number.isInteger(capacity)||capacity<2||capacity>8192||!Number.isFinite(intervalSeconds)||intervalSeconds<.1||intervalSeconds>60)throw Error('Invalid process history bounds');
+    const ring=new Array(capacity);
+    let head=0,count=0,dropped=0,elapsed=0,compensation=0,recording=false,nextSample=Infinity,version=0,invalidSamples=0,lastError=null;
+    function invalid(message){invalidSamples++;lastError=message;version++;return false;}
+    function append(event,state){
+      if(!events.has(event))return invalid('Unknown history event');
+      const row={elapsedSeconds:elapsed,event};
+      for(const {key} of columns.slice(2)){
+        const value=key.startsWith('flow_')?state?.flows?.[key.slice(5)]:state?.[key];
+        if(key==='rfOn'||key==='running'){
+          if(typeof value!=='boolean')return invalid('Invalid history flag: '+key);
+        }else if(key==='recipeMode'){
+          if(typeof value!=='string'||!/^[a-z][a-z0-9_]{0,31}$/.test(value))return invalid('Invalid history recipe');
+        }else if(typeof value!=='number'||!Number.isFinite(value)||Math.abs(value)>1e15)return invalid('Invalid history quantity: '+key);
+        row[key]=value;
+      }
+      if(count===capacity){ring[head]=row;head=(head+1)%capacity;dropped++;}
+      else {ring[(head+count)%capacity]=row;count++;}
+      version++;return true;
+    }
+    function advance(dt,state){
+      if(!Number.isFinite(dt)||dt<0||dt>1)return invalid('Invalid admitted history interval');
+      // Compensated summation avoids accumulating clock drift during long runs.
+      const increment=dt-compensation,total=elapsed+increment;
+      compensation=(total-elapsed)-increment;elapsed=total;
+      if(recording&&elapsed+1e-10>=nextSample){
+        append('sample',state);
+        // A long admitted interval yields one actual observation, never invented
+        // intermediate states. Normal kernel steps are 1/120 second or shorter.
+        nextSample+=Math.max(1,Math.floor((elapsed-nextSample+1e-10)/intervalSeconds)+1)*intervalSeconds;
+      }
+    }
+    function start(state){if(recording)return false;recording=true;nextSample=elapsed+intervalSeconds;version++;return append('recording-start',state);}
+    function stop(state){if(!recording)return false;append('recording-stop',state);recording=false;nextSample=Infinity;version++;return true;}
+    function mark(event,state){return recording?append(event,state):false;}
+    function clear(state){ring.fill(undefined);head=count=dropped=invalidSamples=0;lastError=null;version++;nextSample=recording?elapsed+intervalSeconds:Infinity;if(recording)append('clear',state);}
+    const rows=()=>Array.from({length:count},(_,i)=>({...ring[(head+i)%capacity]}));
+    const info=()=>({recording,count,capacity,dropped,elapsedSeconds:elapsed,intervalSeconds,invalidSamples,lastError,version});
+    function snapshot(){return {schema:'prettyplasma.process-history/1',model:'Illustrative equilibrium-relaxation and silicon/SF6 etch proxy; not a calibrated measurement',
+      clock:'Admitted simulation seconds since page load; hidden and discarded wall time excluded. Rows are actual observations, not interpolated states.',
+      ...info(),columns:columns.map(item=>({...item})),rows:rows()};}
+    function csv(){
+      const escape=value=>typeof value==='string'?'"'+value.replaceAll('"','""')+'"':typeof value==='boolean'?value?'1':'0':String(value);
+      return columns.map(item=>item.heading).join(',')+'\r\n'+rows().map(row=>columns.map(item=>escape(row[item.key])).join(',')).join('\r\n')+(count?'\r\n':'');
+    }
+    return Object.freeze({advance,start,stop,mark,clear,rows,info,snapshot,csv});
+  }
+  return Object.freeze({create,columns});
+})();
+
 // The wafer, chamber fittings, particle transport and field geometry share one
 // world space. SceneAux uses exactly the visible opaque surfaces, so a glass
 // wall transmits the plasma while the chuck occludes it.
@@ -3930,6 +4022,21 @@ const TEACHING_V3_SCHEMA='prettyplasma.gallery/3';
 const TEACHING_V2_SCHEMA='prettyplasma.gallery/2';
 const TEACHING_LEGACY_SCHEMA='prettyplasma.gallery/1';
 const TEACHING_LIMIT=64;
+// All bounded lesson text can expand to six ASCII bytes per UTF-16 code unit
+// in JSON. These shared budgets also accommodate a complete working draft for
+// each of the 64 saved lessons, without serializing thumbnail image caches.
+const TEACHING_FILE_LIMITS=Object.freeze(Object.fromEntries([
+  ['gallery',2,'Gallery'],['session',4,'Teaching session']
+].map(([kind,mib,label])=>[kind,Object.freeze({bytes:mib*1048576,message:label+' exceeds '+mib+' MiB'})])));
+function teachingCheckFileSize(kind,size){
+  if(size>TEACHING_FILE_LIMITS[kind].bytes)throw Error(TEACHING_FILE_LIMITS[kind].message);
+}
+function teachingFileText(kind,text){
+  if(typeof text!=='string')throw Error('Invalid '+kind+' file text');
+  teachingCheckFileSize(kind,text.length);
+  teachingCheckFileSize(kind,new TextEncoder().encode(text).length);
+  return text;
+}
 const TEACHING_LAYERS=Object.freeze([
   ['base','Lower flange'],['chuck','Wafer chuck'],['top','Upper flange / fasteners'],
   ['showerhead','Showerhead'],['supports','Support bars'],['glass','Quartz envelope'],
@@ -4084,6 +4191,12 @@ function validateTeachingGallery(data){
   });
   return {schema:TEACHING_SCHEMA,title:teachingText(data.title,96,true),steps};
 }
+function teachingGalleryText(data){
+  return teachingFileText('gallery',JSON.stringify(validateTeachingGallery(data),null,2));
+}
+function teachingParseGallery(text){
+  return validateTeachingGallery(JSON.parse(teachingFileText('gallery',text)));
+}
 function teachingPose(orbit){
   const o=orbit.slice();o[0]=((o[0]%(2*Math.PI))+2*Math.PI)%(2*Math.PI);return o;
 }
@@ -4106,7 +4219,7 @@ function teachingMergeDrafts(gallery,drafts){
 }
 // A session backup is distinct from a publishable gallery: incomplete draft
 // titles are preserved, while every rendering parameter still passes validation.
-const TEACHING_SESSION_SCHEMA='prettyplasma.teaching-session/1',TEACHING_SESSION_MAX_BYTES=1048576;
+const TEACHING_SESSION_SCHEMA='prettyplasma.teaching-session/1',TEACHING_SESSION_MAX_BYTES=TEACHING_FILE_LIMITS.session.bytes;
 function validateTeachingSession(data){
   teachingRecord(data,['schema','gallery','drafts','selected'],'teaching session');
   if(data.schema!==TEACHING_SESSION_SCHEMA)throw Error('Unsupported teaching session schema');
@@ -4122,13 +4235,10 @@ function validateTeachingSession(data){
   return {schema:TEACHING_SESSION_SCHEMA,gallery,drafts,selected:data.selected};
 }
 function teachingSessionText(data){
-  const text=JSON.stringify(validateTeachingSession(data));
-  if(new TextEncoder().encode(text).length>TEACHING_SESSION_MAX_BYTES)throw Error('Teaching session exceeds 1 MiB');
-  return text;
+  return teachingFileText('session',JSON.stringify(validateTeachingSession(data)));
 }
 function teachingParseSession(text){
-  if(typeof text!=='string'||text.length>TEACHING_SESSION_MAX_BYTES||new TextEncoder().encode(text).length>TEACHING_SESSION_MAX_BYTES)throw Error('Teaching session exceeds 1 MiB');
-  return validateTeachingSession(JSON.parse(text));
+  return validateTeachingSession(JSON.parse(teachingFileText('session',text)));
 }
 const TEACHING_INSTRUMENTS=Object.freeze({
   field:{target:'physicalRefFieldControls',groups:['physicalRefFieldControls','physicalRefMaps','physicalRefTelemetry','physicalRefFieldNotes']},
@@ -4482,7 +4592,8 @@ function createPlasmaReference(winding,frame){
     return wire.concat(polyline([b,out(b),out(a),a],tau*winding.radius/perTurn));
   }
   // Midpoint filament sums, with an exclusion distance to each finite chord.
-  // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
+  // g.B scales as inverse scene length; g.A is a scale-free line integral.
+  // fields() applies metres per scene unit before reporting B in tesla.
   function geometry(p,segments,exclude){
     if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
     let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
@@ -6212,6 +6323,7 @@ const sim = {
 };
 const initialSim=structuredClone(sim);
 const processClock=PlasmaClock.create();
+const processHistory=PlasmaHistory.create();
 
 const preview = fallbackCanvas.getContext('2d');
 const viewport = document.getElementById('viewport');
@@ -6228,6 +6340,26 @@ function clamp(value, min, max) {
 
 // Both layers use the same 720 × 480 chamber coordinates. Painting the vessel
 // and the low-density preview never depends on an adapter, shader or GPU fence.
+let schematicICPPaths=null;
+function getSchematicICPPaths(){
+  if(typeof Path2D!=='function')return null;
+  if(schematicICPPaths)return schematicICPPaths;
+  const line=(point,steps)=>{
+    const path=new Path2D();
+    for(let i=0;i<=steps;i++){
+      const [x,y,z]=point(i/steps),u=360+x*2.78,v=95+(55-y)*2.35+z*.40;
+      if(i===0)path.moveTo(u,v);else path.lineTo(u,v);
+    }
+    return path;
+  };
+  // This immutable winding is shared by every schematic size and lesson. Canvas
+  // transforms/style remain per draw; only its fixed projected paths are reused.
+  schematicICPPaths=Object.freeze({
+    coil:line(t=>icpFrame(t).center,ICP_WINDING.turns*96),
+    field:Object.freeze(Array.from({length:ICP_WINDING.localCount+ICP_WINDING.bundleCount},(_,k)=>line(t=>icpFluxPoint(k,t),64)))
+  });
+  return schematicICPPaths;
+}
 function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,state=sim,readouts=true) {
   const ctx=target===fallbackCanvas?preview:target.getContext('2d');
   const layer=(key,legacy=true)=>presentation?presentation.layers[key]===true:legacy;
@@ -6328,13 +6460,16 @@ function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,sta
   const discharge=state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0;
   if(layer('field',state.showFieldLines)&&(discharge||presentation)){
     ctx.save();ctx.strokeStyle='#bca0ff80';ctx.lineWidth=1;
-    for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
+    const paths=getSchematicICPPaths();
+    if(paths)for(const path of paths.field)ctx.stroke(path);
+    else for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
     ctx.restore();
   }
   if (layer('coil',state.showCoil)) {
     ctx.save();ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.strokeStyle=discharge?'#ffb57f':'#aa795c';
-    strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
+    const paths=getSchematicICPPaths();
+    if(paths)ctx.stroke(paths.coil);else strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
     ctx.restore();
   }
   ctx.font = '12px monospace';
@@ -6760,6 +6895,7 @@ function updateUI() {
   setVal('maskErode', (sim.etchRate / Math.max(1,sim.selectivity)).toFixed(1));
   
   updateProfileUI();
+  updateProcessHistoryUI();
 
   // Turbulence readout
   document.getElementById('turbReadout').textContent =
@@ -6798,17 +6934,23 @@ function showNotification(msg, type = 'info') {
 
 // Window management
 const windows = ['rfPanel', 'gasPanel', 'waferPanel', 'physicsPanel', 'processPanel', 'vizPanel', 'perfPanel', 'turbPanel'];
-let activeWindow = null,windowZIndex=10;
 const laboratoryWindowDefaults=new Map(windows.map(id=>{
   const e=document.getElementById(id);return [id,{left:parseFloat(e.style.left)||12,top:parseFloat(e.style.top)||43,width:e.style.width,height:e.style.height}];
 }));
-function boundedWindowPosition(left,top,width,viewportWidth,viewportHeight,barHeight,titleHeight=28){
-  const x0=4,y0=Math.max(4,barHeight+8),x1=Math.max(x0,viewportWidth-width-4),y1=Math.max(y0,viewportHeight-titleHeight-28);
+function boundedWindowPosition(left,top,width,viewportWidth,viewportHeight,barHeight,height=28){
+  const x0=4,y0=Math.max(4,barHeight+8),x1=Math.max(x0,viewportWidth-width-4),y1=Math.max(y0,viewportHeight-height-4);
   return [Math.max(x0,Math.min(x1,Number.isFinite(left)?left:x0)),Math.max(y0,Math.min(y1,Number.isFinite(top)?top:y0))];
 }
 function positionWindow(win,left=win.offsetLeft,top=win.offsetTop){
-  const [x,y]=boundedWindowPosition(left,top,win.offsetWidth,innerWidth,innerHeight,document.getElementById('mainbar').offsetHeight,win.querySelector('.titlebar').offsetHeight);
+  const [x,y]=boundedWindowPosition(left,top,win.offsetWidth,innerWidth,innerHeight,document.getElementById('mainbar').offsetHeight,win.offsetHeight);
   win.style.left=x+'px';win.style.top=y+'px';
+}
+function raiseWindow(win){
+  // Keep the focused panel above its peers without eventually outranking the
+  // toolbar or notifications after a long keyboard-editing session.
+  const others=windows.map(id=>document.getElementById(id)).filter(other=>other!==win);
+  others.sort((a,b)=>Number(getComputedStyle(a).zIndex)-Number(getComputedStyle(b).zIndex));
+  [...others,win].forEach((other,index)=>other.style.zIndex=String(10+index));
 }
 function minimizeWindow(win,minimized){
   const body=win.querySelector('.window-body'),button=win.querySelector('[data-minimize]'),name=win.getAttribute('aria-label')||win.id;
@@ -6822,10 +6964,11 @@ function setupWindowDrag(windowEl) {
   titlebar.tabIndex=0;titlebar.setAttribute('role','group');titlebar.setAttribute('aria-label',(windowEl.getAttribute('aria-label')||windowEl.id)+' panel position');
   titlebar.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown ArrowLeft ArrowRight Home');
   titlebar.title='Drag to move. Arrow keys move this panel; Shift moves faster. Home restores its position.';
+  windowEl.addEventListener('focusin',()=>{positionWindow(windowEl);raiseWindow(windowEl);});
   titlebar.addEventListener('pointerdown',e=>{
     if(e.button!==0||gesture||e.target.closest('button,input,select,a'))return;
     const rect=windowEl.getBoundingClientRect();gesture={id:e.pointerId,x:e.clientX-rect.left,y:e.clientY-rect.top};
-    windowEl.style.zIndex=++windowZIndex;titlebar.setPointerCapture(e.pointerId);titlebar.focus({preventScroll:true});e.preventDefault();
+    raiseWindow(windowEl);titlebar.setPointerCapture(e.pointerId);titlebar.focus({preventScroll:true});e.preventDefault();
   });
   const endGesture=e=>{if(gesture?.id!==e.pointerId)return;gesture=null;if(titlebar.hasPointerCapture(e.pointerId))titlebar.releasePointerCapture(e.pointerId);};
   titlebar.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId){if(!e.buttons)endGesture(e);else positionWindow(windowEl,e.clientX-gesture.x,e.clientY-gesture.y);}});
@@ -6842,11 +6985,18 @@ function setupWindowDrag(windowEl) {
       case 'Home':({left,top}=laboratoryWindowDefaults.get(windowEl.id));break;
       default:return;
     }
-    e.preventDefault();windowEl.style.zIndex=++windowZIndex;positionWindow(windowEl,left,top);
+    e.preventDefault();raiseWindow(windowEl);positionWindow(windowEl,left,top);
   });
   button.addEventListener('click',()=>minimizeWindow(windowEl,body.style.display!=='none'));
 }
 windows.forEach(id=>setupWindowDrag(document.getElementById(id)));
+// Disclosure growth and native resizing must keep the whole scroll container
+// onscreen; focusing an offscreen child would otherwise scroll the root page
+// and hide the toolbar even though the document uses overflow:hidden.
+const laboratoryPanelSizeObserver=new ResizeObserver(entries=>{
+  for(const {target:win} of entries)if(win.offsetParent!==null)positionWindow(win);
+});
+windows.forEach(id=>laboratoryPanelSizeObserver.observe(document.getElementById(id)));
 
 // Dock state describes the requested laboratory panel visibility in every path.
 const dock=document.getElementById('dock');
@@ -6858,7 +7008,7 @@ windows.forEach(id=>{
 function setWindowVisible(id,visible,focus=false){
   const win=document.getElementById(id),btn=dock.querySelector(`[data-window="${id}"]`);
   win.style.display=visible?'block':'none';btn.dataset.open=String(visible);btn.setAttribute('aria-pressed',String(visible));
-  if(visible){positionWindow(win);win.style.zIndex=++windowZIndex;if(focus)win.querySelector('.titlebar').focus({preventScroll:true});}
+  if(visible){positionWindow(win);raiseWindow(win);if(focus)win.querySelector('.titlebar').focus({preventScroll:true});}
   else if(focus)btn.focus({preventScroll:true});
 }
 function toggleWindow(id,focus=false){setWindowVisible(id,document.getElementById(id).style.display==='none',focus);}
@@ -6880,6 +7030,23 @@ document.getElementById('fullscreen').addEventListener('click',async()=>{
   try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}
   catch(error){showNotification('FULLSCREEN UNAVAILABLE: '+error.message,'error');}
 });
+
+const settingsMenu=document.getElementById('uiSettingsMenu'),settingsSummary=settingsMenu.querySelector('summary');
+function positionSettingsMenu(){
+  if(!settingsMenu.open)return;
+  const panel=settingsMenu.querySelector('div'),anchor=settingsSummary.getBoundingClientRect();
+  panel.style.left=clamp(anchor.right-panel.offsetWidth,8,Math.max(8,innerWidth-panel.offsetWidth-8))+'px';
+  panel.style.top=clamp(anchor.bottom+4,8,Math.max(8,innerHeight-panel.offsetHeight-8))+'px';
+}
+settingsMenu.addEventListener('toggle',positionSettingsMenu);
+document.getElementById('mainbar').addEventListener('scroll',positionSettingsMenu);
+window.addEventListener('resize',positionSettingsMenu);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&settingsMenu.open&&settingsMenu.contains(document.activeElement)){
+    e.preventDefault();settingsMenu.open=false;settingsSummary.focus({preventScroll:true});
+  }
+});
+document.addEventListener('pointerdown',e=>{if(settingsMenu.open&&!settingsMenu.contains(e.target))settingsMenu.open=false;});
 
 // Parameter sync (range <-> number)
 document.querySelectorAll('.param').forEach(param => {
@@ -7019,6 +7186,7 @@ function updateSimFromUI(id, val) {
     case 'turbAniso': sim.turbAniso = val; break;
     case 'turbTempFreq': sim.turbTempFreq = val; break;
   }
+  if(PROCESS_INPUT_IDS.has(id))processHistory.mark('input-change',sim);
 }
 
 // Select handlers
@@ -7074,6 +7242,7 @@ Object.entries(checkboxMap).forEach(([id, simProp]) => {
 document.getElementById('toggleRF').addEventListener('click', () => {
   settleProcessInputs();
   sim.rfOn = !sim.rfOn;
+  processHistory.mark(sim.rfOn?'rf-on':'rf-off',sim);
   rememberLook();
   const btn = document.getElementById('toggleRF');
   btn.textContent = sim.rfOn ? '■ EXTINGUISH' : '▶ IGNITE';
@@ -7082,7 +7251,10 @@ document.getElementById('toggleRF').addEventListener('click', () => {
 });
 
 function processTick(dt) {
+  const wasRunning=sim.running;
   updatePhysics(dt);
+  processHistory.advance(dt,sim);
+  if(wasRunning&&!sim.running)processHistory.mark('endpoint',sim);
   PlasmaProfile.event('simulationSteps');
 }
 
@@ -7102,10 +7274,11 @@ function syncProcessVisibility() {
   const now=performance.now();
   if(document.hidden)processClock.settle(now,processTick);
   processClock.setPaused(document.hidden,now);
+  processHistory.mark(document.hidden?'hidden':'visible',sim);
   previousFrame = 0;
 }
 document.addEventListener('visibilitychange', syncProcessVisibility);
-window.addEventListener('pagehide', () => {const now=performance.now();processClock.settle(now,processTick);processClock.setPaused(true,now);});
+window.addEventListener('pagehide', () => {const now=performance.now();processClock.settle(now,processTick);processClock.setPaused(true,now);processHistory.mark('hidden',sim);});
 window.addEventListener('pageshow', syncProcessVisibility);
 
 // Process Control
@@ -7121,12 +7294,14 @@ document.getElementById('startProcess').addEventListener('click', () => {
     showNotification('NO QUALIFIED SILICON ETCH PROFILE — VISUAL ONLY','error');return;
   }
   sim.running=true;
+  processHistory.mark('start',sim);
   showNotification('PROCESS STARTED');
 });
 
 document.getElementById('stopProcess').addEventListener('click', () => {
   settleProcessInputs();
   sim.running = false;
+  processHistory.mark('stop',sim);
   showNotification('PROCESS STOPPED');
 });
 
@@ -7136,6 +7311,7 @@ document.getElementById('resetProcess').addEventListener('click', () => {
   sim.etchDepth=0;
   sim.maskRemain=sim.maskThickness;
   sim.processTime=0;
+  processHistory.mark('reset',sim);
   resetProcessTiming();
   gpu?.chamber?.clearImpacts();
   updateUI();
@@ -7168,6 +7344,7 @@ document.getElementById('applyRecipe').addEventListener('click', () => {
       else if (k === 'targetDepth') sim.targetDepth = v;
       else if (k === 'selectivity') sim.selectivity = v;
     });
+    processHistory.mark('recipe-change',sim);
     syncUIFromSim();
     showNotification(`RECIPE APPLIED: ${recipe.toUpperCase()}`);
   }
@@ -7401,11 +7578,14 @@ document.getElementById('fxTarget').onchange=e=>{sim.fxTarget=e.target.value;ref
 bankSelect.onchange=renderEffectBank;
 for(const range of document.querySelectorAll('#turbPanel input[type=range]')){
   const number=document.getElementById(range.id+'N');
-  const change=()=>{
-    const value=range.valueAsNumber;
-    sim[range.id]=value;number.value=value;
+  const change=entered=>{
+    // Assigning an empty number to a range invokes the browser's midpoint
+    // default. Validate first so an unfinished edit cannot alter the volume.
+    let value=Number.isFinite(entered)?clamp(entered,Number(range.min),Number(range.max)):sim[range.id];
+    if(['turbRay','turbLight','turbShadow','turbCache','turbNoiseType','turbOctaves'].includes(range.id))value=Math.round(value);
+    sim[range.id]=value;range.value=String(value);number.value=String(value);
   };
-  range.oninput=change;number.onchange=()=>{range.value=number.value;change();};
+  range.oninput=()=>change(range.valueAsNumber);number.onchange=()=>change(number.valueAsNumber);
 }
 const cloudVectors={Pos:'cloudPosition',Scl:'cloudScale',Rot:'cloudRotation'};
 function syncCloudTransform() {
@@ -7640,6 +7820,7 @@ document.getElementById('importProject').addEventListener('click', () => {
         const next=validateProject(JSON.parse(e.target.result));
         settleProcessInputs();
         Object.assign(sim,next);
+        processHistory.mark('project-import',sim);
         resetProcessTiming();
         gpu?.chamber?.clearImpacts();
         syncUIFromSim();
@@ -7819,6 +8000,52 @@ document.getElementById('exportProfile').addEventListener('click',async()=>{
   a.href=url;a.download='plasma-profile-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 // plasma-profile-panel:end
+// Process observations are optional, bounded, and separate from project state.
+let processHistoryDrawKey=null;
+function updateProcessHistoryUI(){
+  const info=processHistory.info(),button=document.getElementById('recordProcessHistory');
+  button.textContent=info.recording?'PAUSE RECORDING':'RECORD HISTORY';button.setAttribute('aria-pressed',String(info.recording));
+  document.getElementById('exportProcessHistory').disabled=!info.count;
+  document.getElementById('clearProcessHistory').disabled=!info.count;
+  document.getElementById('processHistoryStatus').textContent=(info.recording?'Recording':'Paused')+' · '+info.count+' / '+info.capacity+' observations'+
+    (info.dropped?' · '+info.dropped+' oldest replaced':'')+(info.lastError?' · '+info.lastError:'');
+  const details=document.getElementById('processHistoryDetails'),canvas=document.getElementById('processHistoryChart');
+  if(!details.open||!canvas.offsetWidth||!canvas.offsetHeight)return;
+  const key=[info.version,canvas.width,canvas.height].join('|');if(key===processHistoryDrawKey)return;
+  processHistoryDrawKey=key;
+  const rows=processHistory.rows(),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  ctx.clearRect(0,0,W,H);ctx.font='13px monospace';ctx.fillStyle='#b7cad2';
+  if(!rows.length){canvas.setAttribute('aria-label','Empty illustrative process history');ctx.fillText('Record a run to inspect its illustrative history.',12,30);return;}
+  const first=rows[0].elapsedSeconds,last=rows.at(-1).elapsedSeconds,span=Math.max(.5,last-first);
+  const draw=(field,label,top,color)=>{
+    const left=16,right=W-18,bottom=top+77,max=Math.max(field==='ne'?1:1e-6,...rows.map(row=>row[field]))*1.05;
+    ctx.fillStyle=color;ctx.fillText(label+' · 0–'+(max>=1e4||max<.001?max.toExponential(2):max.toPrecision(3)),left,top-7);
+    ctx.strokeStyle='#314650';ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
+    ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.beginPath();let connected=false;
+    for(const row of rows){
+      if(['recording-start','clear','reset','project-import'].includes(row.event))connected=false;
+      const x=left+(right-left)*(row.elapsedSeconds-first)/span,y=bottom-72*row[field]/max;
+      if(connected)ctx.lineTo(x,y);else ctx.moveTo(x,y);connected=row.event!=='recording-stop';
+    }
+    ctx.stroke();
+  };
+  draw('ne','Electron density [cm⁻³]',28,'#8edaf7');draw('etchDepth','Etch depth [µm]',146,'#dbb671');
+  ctx.fillStyle='#b7cad2';ctx.fillText(first.toFixed(2)+'–'+last.toFixed(2)+' admitted simulation seconds',16,H-10);
+  canvas.setAttribute('aria-label','Illustrative process history: '+rows.length+' observations from '+first.toFixed(2)+' to '+last.toFixed(2)+' admitted simulation seconds. Latest electron density '+rows.at(-1).ne.toExponential(3)+' per cubic centimetre; etch depth '+rows.at(-1).etchDepth.toPrecision(5)+' micrometres. Full values are available in CSV.');
+}
+document.getElementById('recordProcessHistory').addEventListener('click',()=>{
+  if(processHistory.info().recording)processHistory.stop(sim);else processHistory.start(sim);
+  updateProcessHistoryUI();
+});
+document.getElementById('clearProcessHistory').addEventListener('click',()=>{processHistory.clear(sim);updateProcessHistoryUI();});
+document.getElementById('processHistoryDetails').addEventListener('toggle',updateProcessHistoryUI);
+document.getElementById('exportProcessHistory').addEventListener('click',()=>{
+  if(!processHistory.info().count)return;
+  const url=URL.createObjectURL(new Blob([processHistory.csv()],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
+  link.href=url;link.download='plasma-process-history-'+Date.now()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showNotification('ILLUSTRATIVE PROCESS HISTORY EXPORTED');
+});
+
 
 // Start with the RF and process controls beside the viewport rather than
 // covering the first frame with every instrument window.
@@ -7925,6 +8152,7 @@ document.querySelectorAll('[data-panel-load]').forEach(btn => {
       }
     }
     if(panel==='gas')sim.recipeMode=preset.recipeMode??'custom';
+    if(['rf','gas','wafer','process'].includes(panel))processHistory.mark('preset-load',sim);
     syncUIFromSim();
     syncVisualUI();
     showNotification(panel.toUpperCase() + ' PRESET LOADED: ' + name);
@@ -8467,10 +8695,23 @@ function teachingRecoveryRead(external=false){
   if(teachingRecoveryPending)teachingRecoveryMessage((external?'Another tab changed the recovery copy. ':'Recovery copy available. ')+'Restore or forget it before automatic recovery can replace it.');
   else teachingRecoveryMessage(teachEl('teachingRecoveryEnabled').checked?'Automatic recovery is on. No recovery copy yet.':'Automatic recovery is off. Export a session backup to keep working drafts.');
 }
+function teachingRecoveryExternal(){
+  if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;
+  const permitted=localStorage.getItem(TEACHING_RECOVERY_PREF)==='1',stored=localStorage.getItem(TEACHING_RECOVERY_KEY);
+  if(stored!==teachingRecoveryRaw)teachingRecoveryRead(true);
+  if(!permitted||stored===null){
+    // An external opt-out must win over this tab's stale checkbox and timers.
+    // Another tab enabling recovery never opts this tab in automatically.
+    teachEl('teachingRecoveryEnabled').checked=false;
+    teachingRecoveryMessage(!permitted?'Automatic recovery was turned off in another tab. Current drafts are unchanged.':'Another tab removed the recovery copy. Automatic recovery is paused; enable it again to resume.');
+  }
+}
 function teachingRecoveryWrite(){
   if(!teachEl('teachingRecoveryEnabled').checked||teachingRecoveryPending)return false;
   try{
-    if(localStorage.getItem(TEACHING_RECOVERY_KEY)!==teachingRecoveryRaw){teachingRecoveryRead(true);return false;}
+    // Check the stored preference as well as events: a pagehide flush or timer
+    // can run before the external storage event has been delivered to this tab.
+    if(localStorage.getItem(TEACHING_RECOVERY_PREF)!=='1'||localStorage.getItem(TEACHING_RECOVERY_KEY)!==teachingRecoveryRaw){teachingRecoveryExternal();return false;}
     const snapshot=teachingSessionSnapshot(),text=teachingSessionText(snapshot);
     if(text!==teachingRecoveryRaw){
       localStorage.setItem(TEACHING_RECOVERY_KEY,text);teachingRecoveryRaw=text;teachingRecoveryButtons();
@@ -8527,7 +8768,7 @@ function initTeachingRecovery(){
     const file=e.target.files?.[0];e.target.value='';if(!file)return;
     const generation=++teachingImportGeneration;
     try{
-      if(file.size>TEACHING_SESSION_MAX_BYTES)throw Error('Teaching session exceeds 1 MiB');
+      teachingCheckFileSize('session',file.size);
       const next=teachingParseSession(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRestoreSession(next);teachingRecoveryMessage('Session backup imported · saved steps and working drafts restored · Undo available.');teachingQueueRecovery();
@@ -8538,8 +8779,8 @@ function initTeachingRecovery(){
   window.addEventListener('pagehide',teachingRecoveryFlush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)teachingRecoveryFlush();});
   window.addEventListener('storage',e=>{
-    if(e.key!==TEACHING_RECOVERY_KEY&&e.key!==null)return;
-    try{if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;teachingRecoveryRead(true);}
+    if(e.key!==TEACHING_RECOVERY_KEY&&e.key!==TEACHING_RECOVERY_PREF&&e.key!==null)return;
+    try{teachingRecoveryExternal();}
     catch(error){teachingRecoveryMessage('Could not read recovery copy: '+error.message);}
   });
 }
@@ -8615,17 +8856,19 @@ function initTeachingUI(){
     else teachingOpenInstrument(teachEl('referenceJumpSelect').value,true);
   };
   teachEl('teachingExport').onclick=()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify(teachingGallery,null,2)],{type:'application/json'})),a=document.createElement('a');
-    a.href=url;a.download='plasma-teaching-gallery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    const count=teachingDraftIds().size;if(count)teachEl('teachingStatus').textContent='Exported saved gallery · '+count+' session draft(s) not included';
+    try{
+      const text=teachingGalleryText(teachingGallery),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
+      a.href=url;a.download='plasma-teaching-gallery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const count=teachingDraftIds().size;teachEl('teachingStatus').textContent=count?'Exported saved gallery · '+count+' session draft(s) not included':'Saved gallery exported';
+    }catch(error){teachEl('teachingStatus').textContent='Gallery export rejected: '+error.message;}
   };
   teachEl('teachingImport').onclick=()=>teachEl('teachingFile').click();
   teachEl('teachingFile').onchange=async e=>{
     const file=e.target.files?.[0];e.target.value='';if(!file)return;
     const generation=++teachingImportGeneration;
     try{
-      if(file.size>524288)throw Error('Gallery exceeds 512 KiB');
-      const next=validateTeachingGallery(JSON.parse(await file.text()));
+      teachingCheckFileSize('gallery',file.size);
+      const next=teachingParseGallery(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRemember();teachingDrafts.clear();teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachEl('teachingSearch').value='';teachEl('teachingDraftFilter').checked=false;teachingApply(0,false);showNotification('Gallery imported · Undo available');teachingQueueRecovery();
     }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}
@@ -8650,6 +8893,115 @@ let referenceDiskSweep=null,referenceDiskSweepBuilds=0,referenceDiskSweepDrawKey
 let referenceGauss=null,referenceGaussBuilds=0,referenceGaussDrawKey=null;
 let referenceSurvey=null,referenceAtlas=null,referenceSurveyBuilds=0,referenceAtlasBuilds=0,referenceSurveyDrawKey=null,referenceAtlasDrawKey=null;
 let referenceConvergence=null,referenceConvergenceDrawKey=null,referenceConvergenceBuilds=0;
+// Six bounded independent charts retain their bitmap until a plotted input or
+// intrinsic Canvas size changes. CSS resizing and visibility preserve pixels.
+const referencePlotDrawKeys=new Map();
+function referenceCachedPlot(id,dependencies,paint){
+  const canvas=teachEl(id),key=JSON.stringify([dependencies,canvas.width,canvas.height]);
+  if(referencePlotDrawKeys.get(id)===key)return;
+  paint();referencePlotDrawKeys.set(id,key);
+}
+const REFERENCE_EXPORT_NAMES=Object.freeze({population:'Population',slab:'Slab',sheath:'Sheath',energy:'Energy'});
+const referenceExportStatusKeys=new Map();
+function referenceTrajectoryStatusKey(kind,p){
+  if(!p?.enabled)return null;
+  if(kind==='population')return p.neutral||p.electron||p.ion||p.production?JSON.stringify([p.rate,p.loss,p.popSeed,p.popTime]):null;
+  if(kind==='slab')return p.slab?JSON.stringify([p.slabTheta,p.slabWidth,p.slabD]):null;
+  if(kind==='sheath')return p.potential||p.sheath||p.impact?JSON.stringify([p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge]):null;
+  if(kind==='energy')return p.energy?JSON.stringify([p.energyK,p.energyLoss,p.energyCooling,p.energySeed,p.energyTe0,p.energyTime,p.energyUseProbe,
+    p.energyUseProbe?[...referenceConvergencePoint(p),p.scale,p.collision,p.mode]:p.energyH]):null;
+  return null;
+}
+function referenceTrajectoryPacket(kind,metadata,headings,rows){
+  const cell=value=>{
+    if(value===null)return '';
+    if(typeof value==='number'){if(!Number.isFinite(value))throw Error('Nonfinite reference export value');return String(value);}
+    if(typeof value==='boolean')return value?'1':'0';
+    if(typeof value!=='string')throw Error('Missing reference export value');
+    return '"'+value.replaceAll('"','""')+'"';
+  };
+  const prefix=Object.values(metadata).map(cell),columns=[...Object.keys(metadata),...headings];
+  const lines=[columns.join(',')];
+  for(const row of rows){
+    if(row.length!==headings.length)throw Error('Incomplete reference export row');
+    lines.push([...prefix,...row.map(cell)].join(','));
+  }
+  return {filename:'plasma-reference-'+kind+'.csv',rows:rows.length,csv:lines.join('\r\n')+'\r\n'};
+}
+// Explicit downloads only: reuse the displayed model cache, never integrate a
+// hidden trajectory. Current keys and probe validity protect retained old data.
+function referenceTrajectoryExport(kind,p=teachingPresentation?.physical){
+  if(!p?.enabled)return null;
+  const packet=(metadata,headings,rows)=>referenceTrajectoryPacket(kind,metadata,headings,rows);
+  if(kind==='population'){
+    if(!(p.neutral||p.electron||p.ion||p.production)||referencePop?.key!==[p.rate,p.loss,p.popSeed].join('/'))return null;
+    return packet({reference_model:'normalized-particle-balance/1',limitations:'arbitrary density and time; teaching coefficients; no reactor coupling',
+      ionization_k_normalized:p.rate,paired_loss_per_tau:p.loss,reservoir_relaxation_tau:2,initial_pairs_over_nref:p.popSeed,selected_time_tau:p.popTime},
+    ['time_tau','neutral_n_over_nref','electron_n_over_nref','ion_n_over_nref','pair_source_over_nref_per_tau','pair_loss_over_nref_per_tau','neutral_feed_over_nref_per_tau'],
+    referencePop.rows.map(r=>[r.t,r.g,r.p,r.p,p.rate*r.g*r.p,p.loss*r.p,(1-r.g)/2]));
+  }
+  if(kind==='slab'){
+    if(!p.slab||referenceSlab?.key!==p.slabTheta)return null;
+    const s=referenceSlab.data,L=p.slabWidth*.001,time=p.slabTheta*L*L/p.slabD;
+    return packet({reference_model:'absorbing-ambipolar-slab/1',limitations:'arbitrary density; prescribed constant diffusivity; independent source-free slab',
+      theta:p.slabTheta,illustrative_time_s:time,width_m:L,diffusivity_m2_per_s:p.slabD,cells:s.cells,integration_steps:s.steps,
+      initial_inventory_over_nref_L:s.initialMass,remaining_inventory_over_nref_L:s.remaining,left_absorbed_over_nref_L:s.lostLeft,right_absorbed_over_nref_L:s.lostRight,
+      inventory_balance_residual:s.balanceResidual,density_error_L1:s.errorL1},
+    ['cell_index','cell_left_X','cell_right_X','cell_center_X','cell_center_m','initial_n_over_nref','numerical_n_over_nref','analytical_n_over_nref'],
+    s.final.map((value,i)=>[i,i/s.cells,(i+1)/s.cells,(i+.5)/s.cells,(i+.5)*L/s.cells,s.initial[i],value,s.exact[i]]));
+  }
+  if(kind==='sheath'){
+    if(!(p.potential||p.sheath||p.impact)||referenceSheath?.key!==[p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge].join('/'))return null;
+    const s=referenceSheath.data,ns=10**p.sheathLogN;
+    return packet({reference_model:'collisionless-planar-sheath/1',limitations:'cold Ar+; Boltzmann electrons; no RF collisions emission or reactor coupling',coordinate_direction:'edge_to_wall',
+      electron_temperature_eV:p.sheathTe,edge_density_per_m3:ns,entry_Mach:p.sheathM,edge_field_normalized:p.sheathEdge,
+      wall_mode:p.wallDrop===0?'floating':'prescribed',wall_drop_over_Te:s.wall,floating_drop_over_Te:s.floating,Debye_length_m:s.lambda,width_m:s.thickness,
+      ion_flux_per_m2_per_s:s.ionFlux,electron_flux_per_m2_per_s:s.electronFlux,wall_conventional_current_A_per_m2:R.C.e*(s.ionFlux-s.electronFlux)},
+    ['distance_Debye_lengths','distance_m','psi','potential_relative_to_edge_V','ion_n_over_ns','electron_n_over_ns','ion_density_per_m3','electron_density_per_m3',
+      'charge_density_C_per_m3','ion_speed_m_per_s','electric_field_edge_to_wall_V_per_m','ion_kinetic_energy_eV'],
+    s.data.map(r=>[r.xi,r.xi*s.lambda,r.psi,-p.sheathTe*r.psi,r.ni,r.ne,r.ni*ns,r.ne*ns,R.C.e*ns*(r.ni-r.ne),r.speed*s.cs,p.sheathTe*r.field/s.lambda,r.ionEV]));
+  }
+  if(kind==='energy'){
+    if(!p.energy)return null;
+    let H=p.energyH,probe=null,point=null;
+    if(p.energyUseProbe){
+      const key=[p.plane,p.plane==='horizontal'?0:p.angle,p.offset].join('/');
+      if(referenceGrid?.key!==key)return null;
+      const sample=referenceGrid.samples.find(s=>s.u===p.probeU&&s.v===p.probeV);
+      probe=R.probeEnergyInput(sample?.g,p.scale*.001,p.collision*1e6,p.mode);
+      if(probe.status!=='ok')return null;
+      H=probe.heating;point=sample.point;
+    }
+    if(referenceEnergy?.key!==JSON.stringify([H,p.energyK,p.energyLoss,p.energyCooling,p.energySeed,p.energyTe0]))return null;
+    const s=referenceEnergy.data;
+    return packet({reference_model:'normalized-electron-energy-balance/1',limitations:'arbitrary reference density; idealized threshold rate; uncalibrated losses and cooling; no reactor coupling',
+      input_source:probe?'one-way-RF-probe':'manual',heating_eV_per_electron_per_tau:H,rate_prefactor_normalized:p.energyK,paired_loss_per_tau:p.energyLoss,cooling_per_tau:p.energyCooling,
+      initial_pairs_over_nref:p.energySeed,initial_electron_temperature_eV:p.energyTe0,ionization_threshold_eV:R.IONIZATION_EV,selected_time_tau:p.energyTime,
+      illustrative_seconds_per_tau:probe?R.PROBE_TIME_S:null,probe_absorption_eV_per_electron_per_s:probe?probe.rawEVPerS:null,
+      probe_x_scene:point?.[0]??null,probe_y_scene:point?.[1]??null,probe_z_scene:point?.[2]??null,length_m_per_scene_unit:probe?p.scale*.001:null,
+      reference_current_peak_A:probe?R.C.current:null,reference_frequency_Hz:probe?R.C.frequency:null,drive_mode:probe?p.mode:null,collision_per_s:probe?p.collision*1e6:null},
+    ['time_tau','illustrative_time_s','neutral_n_over_nref','pair_n_over_nref','electron_energy_eV_per_reference_particle','electron_temperature_eV','ionization_k_normalized',
+      'pair_source_over_nref_per_tau','pair_loss_over_nref_per_tau','absorbed_eV_per_reference_particle_per_tau','threshold_eV_per_reference_particle_per_tau',
+      'cooling_eV_per_reference_particle_per_tau','wall_energy_eV_per_reference_particle_per_tau','neutral_feed_integral_over_nref','wall_pairs_integral_over_nref',
+      'absorbed_eV_per_reference_particle','ionized_pairs_integral_over_nref','cooling_eV_per_reference_particle','wall_energy_eV_per_reference_particle',
+      'particle_balance_residual','energy_balance_residual_eV_per_reference_particle'],
+    s.rows.map(r=>[r.t,probe?r.t*R.PROBE_TIME_S:null,r.g,r.p,r.U,r.Te,r.k,r.S,r.wallRate,r.absorbRate,r.ionRateEV,r.coldRate,r.wallEnergyRate,
+      r.feed,r.wall,r.absorb,r.ion,r.cold,r.wallEnergy,r.particleResidual,r.energyResidual]));
+  }
+  return null;
+}
+function referenceTrajectoryDownload(kind){
+  const name=REFERENCE_EXPORT_NAMES[kind];if(!name)return;
+  const status=teachEl('physicalRef'+name+'ExportStatus');
+  try{
+    const result=referenceTrajectoryExport(kind);
+    if(!result){teachEl('physicalRef'+name+'Export').disabled=true;status.textContent='Current reference data unavailable; select valid inputs.';return;}
+    const url=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'}));
+    try{const link=document.createElement('a');link.href=url;link.download=result.filename;link.click();}
+    finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    status.textContent=result.rows+' reference samples exported.';
+  }catch(error){status.textContent='Reference export unavailable: '+error.message;}
+}
 function referenceBasis(p){
   if(p.plane==='horizontal')return {u:[1,0,0],v:[0,0,1],n:[0,1,0],viewN:[0,-1,0]};
   const a=p.angle*Math.PI/180,n=[-Math.sin(a),0,Math.cos(a)];return {u:[Math.cos(a),0,Math.sin(a)],v:[0,1,0],n,viewN:n};
@@ -8859,6 +9211,7 @@ function referenceEnergyRender(p){
     const grid=referenceSamples(p),s=grid.samples.find(s=>s.u===p.probeU&&s.v===p.probeV);
     const q=R.probeEnergyInput(s?.g,p.scale*.001,p.collision*1e6,p.mode);
     if(q.status!=='ok'){
+      teachEl('physicalRefEnergyExportStatus').textContent='';
       refShow('physicalRefEnergyPlots',false);teachEl('physicalRefEnergyInput').textContent=q.status==='excluded'?'Probe excluded near conductor; select another point or manual mode.':'Probe-derived heating exceeds the bounded 80 eV/τ domain; no integration performed. Select another probe or manual mode.';
       teachEl('physicalRefEnergyReadout').textContent='No energy trajectory for excluded/out-of-domain input.';return;
     }
@@ -8870,6 +9223,7 @@ function referenceEnergyRender(p){
     referenceEnergy={key,data:R.energyCurve({H,kappa:p.energyK,loss:p.energyLoss,cooling:p.energyCooling},{seed:p.energySeed,Te0:p.energyTe0})};referenceEnergyBuilds++;
   }
   const data=referenceEnergy.data,rows=data.rows,s=rows[Math.min(rows.length-1,Math.round(p.energyTime/.1))],eq=data.equilibrium;
+  teachEl('physicalRefEnergyExport').disabled=false;
   const drawKey=key+'/'+p.energyTime;
   if(referenceEnergyDrawKey!==drawKey){
     referenceEnergyDrawKey=drawKey;
@@ -9010,38 +9364,49 @@ function referenceGaussRender(p){
   refShow('physicalRefGaussView',p.gauss);refShow('physicalRefGaussConvergence',p.gauss&&p.gaussConvergence);
   if(!p.gauss)return;
   const box=referenceGaussBox(p),q=R.magneticBoxAt(box,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode),fmt=x=>x===null?'excluded':x.toExponential(4);
-  const key=JSON.stringify([gaussBoxKey(p),p.gaussResolution,p.gaussConvergence,p.phase,p.mode,p.polarity,p.scale]);
-  if(key===referenceGaussDrawKey)return;
-  referenceGaussDrawKey=key;
-  const {c,ctx}=refCanvas('physicalRefGaussFaces'),left=62,right=c.width-10,mid=(left+right)*.5,span=(right-left)*.48;
-  const peak=Math.max(1e-30,...(q?q.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
-  ctx.strokeStyle='#45636f';ctx.beginPath();ctx.moveTo(mid,8);ctx.lineTo(mid,c.height-24);ctx.stroke();ctx.font='11px system-ui';ctx.fillStyle='#c5dae3';
-  box.faces.forEach((f,i)=>{
-    const y=10+i*26;ctx.fillStyle='#c5dae3';ctx.fillText(f.id,8,y+13);
-    if(q){
-      for(const [k,color,dy] of [['flux','#7cdbff',0],['contour','#ffc46a',9]]){
-        const a=q.faces[i][k]/peak*span;ctx.fillStyle=color;ctx.fillRect(mid+Math.min(0,a),y+dy,Math.abs(a),7);
-      }
-    }else{ctx.fillStyle='#d98a7e';ctx.fillText('excluded boundary',left,y+13);}
-  });
-  ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?'-'+fmt(peak):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText('0',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?fmt(peak)+' Wb':'',right,c.height-8);ctx.textAlign='left';
-  const lines=['Box '+box.half.map(x=>(2*x*p.scale).toFixed(1)).join(' × ')+' mm',
-    'Boundary clearance ≥ '+(box.clearanceLower*p.scale).toFixed(3)+' mm · required > '+(box.exclude*p.scale).toFixed(3)+' mm',
-    box.cells+'² per face · '+6*box.cells*box.cells+' B samples'];
-  if(q)lines.push('Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
-    'Relative closure residual '+fmt(q.closure),'Face B / ∮A consistency residual '+fmt(q.faceGap),'Shared-edge circulation sum '+fmt(q.netContour)+' Wb · '+box.edges+' edges',
-    'Face B flux / independent A circulation (Wb):',...q.faces.map(f=>f.id+'  '+fmt(f.flux)+' / '+fmt(f.contour)));
-  else lines.push('Excluded closed boundary: '+box.reason+' · no flux reported.');
-  teachEl('physicalRefGaussReadout').textContent=lines.join('\n');
+  const canvas=teachEl('physicalRefGaussFaces'),key=JSON.stringify([gaussBoxKey(p),p.gaussResolution,p.phase,p.mode,p.polarity,p.scale,canvas.width,canvas.height]);
+  if(key!==referenceGaussDrawKey){
+    const {c,ctx}=refCanvas('physicalRefGaussFaces'),left=62,right=c.width-10,mid=(left+right)*.5,span=(right-left)*.48;
+    const peak=Math.max(1e-30,...(q?q.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
+    ctx.strokeStyle='#45636f';ctx.beginPath();ctx.moveTo(mid,8);ctx.lineTo(mid,c.height-24);ctx.stroke();ctx.font='11px system-ui';ctx.fillStyle='#c5dae3';
+    box.faces.forEach((f,i)=>{
+      const y=10+i*26;ctx.fillStyle='#c5dae3';ctx.fillText(f.id,8,y+13);
+      if(q){
+        for(const [k,color,dy] of [['flux','#7cdbff',0],['contour','#ffc46a',9]]){
+          const a=q.faces[i][k]/peak*span;ctx.fillStyle=color;ctx.fillRect(mid+Math.min(0,a),y+dy,Math.abs(a),7);
+        }
+      }else{ctx.fillStyle='#d98a7e';ctx.fillText('excluded boundary',left,y+13);}
+    });
+    ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?'-'+fmt(peak):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText('0',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?fmt(peak)+' Wb':'',right,c.height-8);ctx.textAlign='left';
+    const lines=['Box '+box.half.map(x=>(2*x*p.scale).toFixed(1)).join(' × ')+' mm',
+      'Boundary clearance ≥ '+(box.clearanceLower*p.scale).toFixed(3)+' mm · required > '+(box.exclude*p.scale).toFixed(3)+' mm',
+      box.cells+'² per face · '+6*box.cells*box.cells+' B samples'];
+    if(q)lines.push('Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
+      'Relative closure residual '+fmt(q.closure),'Face B / ∮A consistency residual '+fmt(q.faceGap),'Shared-edge circulation sum '+fmt(q.netContour)+' Wb · '+box.edges+' edges',
+      'Face B flux / independent A circulation (Wb):',...q.faces.map(f=>f.id+'  '+fmt(f.flux)+' / '+fmt(f.contour)));
+    else lines.push('Excluded closed boundary: '+box.reason+' · no flux reported.');
+    teachEl('physicalRefGaussReadout').textContent=lines.join('\n');
+    referenceGaussDrawKey=key;
+  }
   if(p.gaussConvergence){
     const rows=[16,32,64].map(n=>referenceGaussBox(p,n)),valid=rows.filter(r=>r.valid);
-    const points=k=>rows.map(r=>[r.cells,r.valid?Math.log10(Math.max(1e-18,r[k])):null]);
-    refPlot('physicalRefGaussErrors',[{color:'#7cdbff',points:points('closure'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('faceGap'),markers:true}],{xmin:16,xmax:64,ymin:-18,ymax:1,axis:'samples per face edge',ylabel:'log₁₀ residual'});
+    referenceCachedPlot('physicalRefGaussErrors',gaussBoxKey(p),()=>{
+      const points=k=>rows.map(r=>[r.cells,r.valid?Math.log10(Math.max(1e-18,r[k])):null]);
+      refPlot('physicalRefGaussErrors',[{color:'#7cdbff',points:points('closure'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('faceGap'),markers:true}],{xmin:16,xmax:64,ymin:-18,ymax:1,axis:'samples per face edge',ylabel:'log₁₀ residual'});
+    });
     teachEl('physicalRefGaussConvergenceReadout').textContent=['Cyan: net closure · amber: face consistency (geometry, independent of drive)',...rows.map(r=>r.cells+'²: '+(r.valid?fmt(r.closure)+' / '+fmt(r.faceGap):'excluded')),'Geometry builds '+referenceGaussBuilds+' · '+valid.length+'/3 valid resolutions'].join('\n');
   }
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
+  for(const [kind,name] of Object.entries(REFERENCE_EXPORT_NAMES)){
+    teachEl('physicalRef'+name+'Export').disabled=true;
+    const key=referenceTrajectoryStatusKey(kind,p);
+    if(referenceExportStatusKeys.get(kind)!==key){
+      const status=teachEl('physicalRef'+name+'ExportStatus');if(status.textContent)status.textContent='';
+      referenceExportStatusKeys.set(kind,key);
+    }
+  }
   if(!p||!p.enabled){referenceStop();refShow('physicalRefContent',false);teachEl('physicalRefEnabled').checked=false;if(typeof teachingUXSync==='function'){teachingUXSync();teachingLectureLayoutSync();}return;}
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E',scalar=p.scalarKind!=='none',survey=p.profileKind!=='none';
@@ -9092,22 +9457,29 @@ function physicalReferenceRender(){
   if(pop){
     const params={k:p.rate,loss:p.loss,tauG:2},key=[p.rate,p.loss,p.popSeed].join('/');
     if(referencePop?.key!==key)referencePop={key,rows:R.populationCurve(params,{seed:p.popSeed}),eq:R.equilibrium(params)};
-    const rows=referencePop.rows,series=[];
-    for(const k of ['neutral','electron','ion','production'])if(p[k])series.push({color:refColor[k],alpha:p['alpha'+k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
-    refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
+    teachEl('physicalRefPopulationExport').disabled=false;
+    const rows=referencePop.rows,kinds=['neutral','electron','ion','production'];
+    referenceCachedPlot('physicalRefPopulation',[key,p.popTime,...kinds.map(k=>[p[k],p['alpha'+k]])],()=>{
+      const series=[];
+      for(const k of kinds)if(p[k])series.push({color:refColor[k],alpha:p['alpha'+k],dash:k==='ion'?[4,3]:[],points:rows.map(r=>[r.t,k==='neutral'?r.g:k==='production'?p.rate*r.g*r.p:r.p])});
+      refPlot('physicalRefPopulation',series,{xmax:20,ymax:Math.max(1,...series.flatMap(s=>s.points.map(q=>q[1])))*1.05,cursor:p.popTime,axis:'normalized time'});
+    });
     const s=rows[Math.min(rows.length-1,Math.round(p.popTime/.025))],eq=referencePop.eq;
     teachEl('physicalRefPopulationReadout').textContent='Green neutral · blue e− · dashed amber ion · magenta ionization rate\nAt τ='+p.popTime.toFixed(1)+': g='+s.g.toFixed(4)+'  e=i='+s.p.toFixed(4)+'\nSource='+ (p.rate*s.g*s.p).toFixed(4)+' · pair loss='+(p.loss*s.p).toFixed(4)+'\nNonnegative equilibrium branch g='+eq.g.toFixed(4)+' · e=i='+eq.p.toFixed(4)+(p.popSeed===0?' · zero seed remains extinct':'')+'\nIdeal slab λ=Dₐπ²/L²; current normalized λ='+p.loss.toFixed(2);
   }
   refShow('physicalRefSlabView',p.slab);
   if(p.slab){
     if(referenceSlab?.key!==p.slabTheta)referenceSlab={key:p.slabTheta,data:R.slabDiffusion({theta:p.slabTheta})};
+    teachEl('physicalRefSlabExport').disabled=false;
     const s=referenceSlab.data,L=p.slabWidth*.001,rate=R.slabLoss(p.slabD,L),time=p.slabTheta*L*L/p.slabD;
-    const pts=a=>[[0,0],...a.map((y,i)=>[(i+.5)*p.slabWidth/s.cells,y]),[p.slabWidth,0]];
-    refPlot('physicalRefSlab',[
-      {color:'#89969d',points:pts(s.initial),dash:[2,3]},
-      {color:'#7cdbff',points:pts(s.final)},
-      {color:'#ffc46a',points:pts(s.exact),dash:[4,3]}
-    ],{xmax:p.slabWidth,ymax:1.15,axis:'distance across slab (mm)'});
+    referenceCachedPlot('physicalRefSlab',[p.slabTheta,p.slabWidth],()=>{
+      const pts=a=>[[0,0],...a.map((y,i)=>[(i+.5)*p.slabWidth/s.cells,y]),[p.slabWidth,0]];
+      refPlot('physicalRefSlab',[
+        {color:'#89969d',points:pts(s.initial),dash:[2,3]},
+        {color:'#7cdbff',points:pts(s.final)},
+        {color:'#ffc46a',points:pts(s.exact),dash:[4,3]}
+      ],{xmax:p.slabWidth,ymax:1.15,axis:'distance across slab (mm)'});
+    });
     teachEl('physicalRefSlabReadout').textContent=[
       'θ = '+p.slabTheta.toFixed(2)+' · t = '+(time*1000).toPrecision(4)+' ms',
       'Fundamental decay rate = '+rate.toPrecision(4)+' s⁻¹ · τ₁ = '+(1000/rate).toPrecision(4)+' ms',
@@ -9122,16 +9494,18 @@ function physicalReferenceRender(){
   if(sheath){
     const key=[p.wallDrop,p.sheathTe,p.sheathLogN,p.sheathM,p.sheathEdge].join('/');
     if(referenceSheath?.key!==key)referenceSheath={key,data:R.sheath({Te:p.sheathTe,ns:10**p.sheathLogN,M:p.sheathM,edgeField:p.sheathEdge,drop:p.wallDrop||null})};
+    teachEl('physicalRefSheathExport').disabled=false;
     const s=referenceSheath.data,rows=s.data,end=rows.at(-1),xscale=p.sheathPhysicalX?s.lambda*1000:1,xmax=end.xi*xscale,axis=p.sheathPhysicalX?'distance from sheath edge (mm)':'distance from sheath edge (Debye lengths)',points=k=>rows.map(r=>[r.xi*xscale,k==='potential'?-p.sheathTe*r.psi:k==='charge'?r.ni-r.ne:r[k]]);
-    if(p.potential)refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-p.sheathTe*s.wall,ymax:0,axis});
-    if(p.sheath)refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')},{color:'#f08fdb',alpha:p.alphasheath,points:points('charge'),dash:[3,3]}],{xmax,ymax:1,axis});
-    if(p.impact)refPlot('physicalRefImpact',[{color:refColor.impact,alpha:p.alphaimpact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis});
+    if(p.potential)referenceCachedPlot('physicalRefPotential',[key,p.sheathPhysicalX,p.alphapotential],()=>refPlot('physicalRefPotential',[{color:refColor.potential,alpha:p.alphapotential,points:points('potential')}],{xmax,ymin:-p.sheathTe*s.wall,ymax:0,axis}));
+    if(p.sheath)referenceCachedPlot('physicalRefDensity',[key,p.sheathPhysicalX,p.alphasheath],()=>refPlot('physicalRefDensity',[{color:refColor.ion,alpha:p.alphasheath,points:points('ni')},{color:refColor.electron,alpha:p.alphasheath,points:points('ne')},{color:'#f08fdb',alpha:p.alphasheath,points:points('charge'),dash:[3,3]}],{xmax,ymax:1,axis}));
+    if(p.impact)referenceCachedPlot('physicalRefImpact',[key,p.sheathPhysicalX,p.alphaimpact],()=>refPlot('physicalRefImpact',[{color:refColor.impact,alpha:p.alphaimpact,points:points('ionEV')}],{xmax,ymax:end.ionEV*1.05,axis}));
     teachEl('physicalRefSheathReadout').textContent='Wall relative to edge: −'+(p.sheathTe*s.wall).toFixed(3)+' V\nFloating drop: '+(p.sheathTe*s.floating).toFixed(3)+' V (edge→wall)\nλ_D='+(s.lambda*1000).toFixed(3)+' mm · reference width='+(s.thickness*1000).toFixed(3)+' mm\nIon energy at wall='+end.ionEV.toFixed(3)+' eV\nIon flux='+s.ionFlux.toExponential(3)+' m⁻²s⁻¹\nElectron flux='+s.electronFlux.toExponential(3)+' m⁻²s⁻¹\nWall E normal = '+(p.sheathTe*end.field/s.lambda).toExponential(3)+' V/m\nNet conventional wall current density = '+(R.C.e*(s.ionFlux-s.electronFlux)).toExponential(3)+' A/m²\nAmber ions · blue electrons · dashed magenta net charge; prescribed drop need not float.';
   }
   teachEl('physicalRefCost').textContent='Reference CPU draw/update '+(performance.now()-start).toFixed(2)+' ms · grid last build '+referenceGeometryMs.toFixed(2)+' ms (#'+referenceBuilds+') · path last build '+referenceTraceMs.toFixed(2)+' ms. Canvas only; no extra WebGPU submission.';
   if(typeof teachingReferenceUX==='function'){teachingReferenceUX();teachingUXSync();teachingLectureLayoutSync();}
 }
 function initPhysicalReferenceUI(){
+  for(const [kind,name] of Object.entries(REFERENCE_EXPORT_NAMES))teachEl('physicalRef'+name+'Export').onclick=()=>referenceTrajectoryDownload(kind);
   teachEl('physicalRefConvergenceRun').onclick=referenceConvergenceCompute;
   teachEl('physicalRefConvergenceExport').onclick=()=>{
     const p=teachingPresentation?.physical;if(!p||referenceConvergence?.key!==referenceConvergencePoint(p).join('/'))return;

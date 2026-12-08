@@ -4,14 +4,16 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const html=fs.readFileSync(new URL('../plasma-chamber-webgpu.html',import.meta.url),'utf8');
 const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]).find(s=>s.includes('const sim = {'));
-test('panel positions retain a reachable title bar across shrink, drag extremes and invalid coordinates',()=>{
+test('panel positions retain the complete bounded body across shrink, drag extremes and invalid coordinates',()=>{
   const ctx=vm.createContext({});vm.runInContext(app.slice(app.indexOf('function boundedWindowPosition('),app.indexOf('function positionWindow(')),ctx);
-  for(const [width,height,panel] of [[1920,1080,360],[1280,720,350],[480,800,360],[320,240,320],[160,120,320]])for(const [x,y] of [[-1000,-400],[9999,9999],[12,47],[NaN,Infinity]]){
-    ctx.args=[x,y,panel,width,height,39,28];const [left,top]=vm.runInContext('boundedWindowPosition(...args)',ctx);
+  for(const [width,height,panel,panelHeight] of [[1920,1080,360,410],[1280,720,350,420],[480,800,360,600],[320,240,302,180],[160,120,320,180]])for(const [x,y] of [[-1000,-400],[9999,9999],[12,47],[NaN,Infinity]]){
+    ctx.args=[x,y,panel,width,height,39,panelHeight];const [left,top]=vm.runInContext('boundedWindowPosition(...args)',ctx);
     assert.ok(Number.isFinite(left)&&Number.isFinite(top));assert.ok(left>=4&&top>=47);
-    assert.ok(left<=Math.max(4,width-panel-4)&&top<=Math.max(47,height-56));
+    assert.ok(left<=Math.max(4,width-panel-4)&&top<=Math.max(47,height-panelHeight-4));
   }
   assert.deepEqual(Array.from(vm.runInContext('boundedWindowPosition(12,47,360,1280,900,39)',ctx)),[12,47]);
+  assert.deepEqual(Array.from(vm.runInContext('boundedWindowPosition(440,160,360,1280,900,39,410)',ctx)),[440,160],'fitting desktop positions remain unchanged');
+  assert.deepEqual(Array.from(vm.runInContext('boundedWindowPosition(12,520,302,320,640,167,457)',ctx)),[12,179],'narrow process body stays above the viewport edge');
 });
 test('actual number commit and state handlers reject blank values, clamp bounds and keep allocation counts integral',()=>{
   const elements=new Map(),sim={icpPower:1200,particleCount:50000,trailLength:16,maskThickness:1.5,maskRemain:.5,flows:{ar:50},recipeMode:'si_deep'};

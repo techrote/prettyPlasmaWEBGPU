@@ -33,6 +33,7 @@ That identity describes the mechanical extraction checkpoint, not later edits.
 | `src/reference/` | Reference display geometry, surveys and instruments |
 | `models/` | Pure process and independent physical reference kernels |
 | `src/process-clock.js` | Bounded process clock and event-time settlement |
+| `models/process-history.js`, `src/process-history-ui.js` | Optional bounded process observations, chart and dimensional CSV |
 | `src/profiling.js`, `src/profile-panel.js` | Measurement core and application bridge |
 
 `/* @include src/path.js */` is a build directive. It is expanded exactly once,
@@ -44,7 +45,7 @@ to the full build.
 ## Reproducibility and validation
 
 `--output PATH` assembles an additional copy without replacing the distribution.
-`--manifest PATH` writes a deterministic SHA-256 inventory of all 19 canonical
+`--manifest PATH` writes a deterministic SHA-256 inventory of all 21 canonical
 source files and the resulting application. Source graph cycles, duplicate
 inclusion, path traversal, invalid UTF-8, inconsistent line endings and excessive
 input/expanded sizes are rejected. JavaScript and CSS cannot introduce HTML

@@ -15,7 +15,7 @@ function teachingMergeDrafts(gallery,drafts){
 }
 // A session backup is distinct from a publishable gallery: incomplete draft
 // titles are preserved, while every rendering parameter still passes validation.
-const TEACHING_SESSION_SCHEMA='prettyplasma.teaching-session/1',TEACHING_SESSION_MAX_BYTES=1048576;
+const TEACHING_SESSION_SCHEMA='prettyplasma.teaching-session/1',TEACHING_SESSION_MAX_BYTES=TEACHING_FILE_LIMITS.session.bytes;
 function validateTeachingSession(data){
   teachingRecord(data,['schema','gallery','drafts','selected'],'teaching session');
   if(data.schema!==TEACHING_SESSION_SCHEMA)throw Error('Unsupported teaching session schema');
@@ -31,13 +31,10 @@ function validateTeachingSession(data){
   return {schema:TEACHING_SESSION_SCHEMA,gallery,drafts,selected:data.selected};
 }
 function teachingSessionText(data){
-  const text=JSON.stringify(validateTeachingSession(data));
-  if(new TextEncoder().encode(text).length>TEACHING_SESSION_MAX_BYTES)throw Error('Teaching session exceeds 1 MiB');
-  return text;
+  return teachingFileText('session',JSON.stringify(validateTeachingSession(data)));
 }
 function teachingParseSession(text){
-  if(typeof text!=='string'||text.length>TEACHING_SESSION_MAX_BYTES||new TextEncoder().encode(text).length>TEACHING_SESSION_MAX_BYTES)throw Error('Teaching session exceeds 1 MiB');
-  return validateTeachingSession(JSON.parse(text));
+  return validateTeachingSession(JSON.parse(teachingFileText('session',text)));
 }
 const TEACHING_INSTRUMENTS=Object.freeze({
   field:{target:'physicalRefFieldControls',groups:['physicalRefFieldControls','physicalRefMaps','physicalRefTelemetry','physicalRefFieldNotes']},

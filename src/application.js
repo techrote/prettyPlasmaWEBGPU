@@ -122,6 +122,7 @@ const sim = {
 };
 const initialSim=structuredClone(sim);
 const processClock=PlasmaClock.create();
+const processHistory=PlasmaHistory.create();
 
 const preview = fallbackCanvas.getContext('2d');
 const viewport = document.getElementById('viewport');
@@ -138,6 +139,26 @@ function clamp(value, min, max) {
 
 // Both layers use the same 720 × 480 chamber coordinates. Painting the vessel
 // and the low-density preview never depends on an adapter, shader or GPU fence.
+let schematicICPPaths=null;
+function getSchematicICPPaths(){
+  if(typeof Path2D!=='function')return null;
+  if(schematicICPPaths)return schematicICPPaths;
+  const line=(point,steps)=>{
+    const path=new Path2D();
+    for(let i=0;i<=steps;i++){
+      const [x,y,z]=point(i/steps),u=360+x*2.78,v=95+(55-y)*2.35+z*.40;
+      if(i===0)path.moveTo(u,v);else path.lineTo(u,v);
+    }
+    return path;
+  };
+  // This immutable winding is shared by every schematic size and lesson. Canvas
+  // transforms/style remain per draw; only its fixed projected paths are reused.
+  schematicICPPaths=Object.freeze({
+    coil:line(t=>icpFrame(t).center,ICP_WINDING.turns*96),
+    field:Object.freeze(Array.from({length:ICP_WINDING.localCount+ICP_WINDING.bundleCount},(_,k)=>line(t=>icpFluxPoint(k,t),64)))
+  });
+  return schematicICPPaths;
+}
 function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,state=sim,readouts=true) {
   const ctx=target===fallbackCanvas?preview:target.getContext('2d');
   const layer=(key,legacy=true)=>presentation?presentation.layers[key]===true:legacy;
@@ -238,13 +259,16 @@ function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,sta
   const discharge=state.rfOn&&state.ne>0&&state.icpPower>0&&flow>0&&state.pressure>0;
   if(layer('field',state.showFieldLines)&&(discharge||presentation)){
     ctx.save();ctx.strokeStyle='#bca0ff80';ctx.lineWidth=1;
-    for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
+    const paths=getSchematicICPPaths();
+    if(paths)for(const path of paths.field)ctx.stroke(path);
+    else for(let k=0;k<ICP_WINDING.localCount+ICP_WINDING.bundleCount;k++)strokeICP(t=>icpFluxPoint(k,t),64);
     ctx.restore();
   }
   if (layer('coil',state.showCoil)) {
     ctx.save();ctx.lineWidth=6;ctx.lineCap='round';ctx.lineJoin='round';
     ctx.strokeStyle=discharge?'#ffb57f':'#aa795c';
-    strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
+    const paths=getSchematicICPPaths();
+    if(paths)ctx.stroke(paths.coil);else strokeICP(t=>icpFrame(t).center,ICP_WINDING.turns*96);
     ctx.restore();
   }
   ctx.font = '12px monospace';
@@ -670,6 +694,7 @@ function updateUI() {
   setVal('maskErode', (sim.etchRate / Math.max(1,sim.selectivity)).toFixed(1));
   
   updateProfileUI();
+  updateProcessHistoryUI();
 
   // Turbulence readout
   document.getElementById('turbReadout').textContent =
@@ -708,17 +733,23 @@ function showNotification(msg, type = 'info') {
 
 // Window management
 const windows = ['rfPanel', 'gasPanel', 'waferPanel', 'physicsPanel', 'processPanel', 'vizPanel', 'perfPanel', 'turbPanel'];
-let activeWindow = null,windowZIndex=10;
 const laboratoryWindowDefaults=new Map(windows.map(id=>{
   const e=document.getElementById(id);return [id,{left:parseFloat(e.style.left)||12,top:parseFloat(e.style.top)||43,width:e.style.width,height:e.style.height}];
 }));
-function boundedWindowPosition(left,top,width,viewportWidth,viewportHeight,barHeight,titleHeight=28){
-  const x0=4,y0=Math.max(4,barHeight+8),x1=Math.max(x0,viewportWidth-width-4),y1=Math.max(y0,viewportHeight-titleHeight-28);
+function boundedWindowPosition(left,top,width,viewportWidth,viewportHeight,barHeight,height=28){
+  const x0=4,y0=Math.max(4,barHeight+8),x1=Math.max(x0,viewportWidth-width-4),y1=Math.max(y0,viewportHeight-height-4);
   return [Math.max(x0,Math.min(x1,Number.isFinite(left)?left:x0)),Math.max(y0,Math.min(y1,Number.isFinite(top)?top:y0))];
 }
 function positionWindow(win,left=win.offsetLeft,top=win.offsetTop){
-  const [x,y]=boundedWindowPosition(left,top,win.offsetWidth,innerWidth,innerHeight,document.getElementById('mainbar').offsetHeight,win.querySelector('.titlebar').offsetHeight);
+  const [x,y]=boundedWindowPosition(left,top,win.offsetWidth,innerWidth,innerHeight,document.getElementById('mainbar').offsetHeight,win.offsetHeight);
   win.style.left=x+'px';win.style.top=y+'px';
+}
+function raiseWindow(win){
+  // Keep the focused panel above its peers without eventually outranking the
+  // toolbar or notifications after a long keyboard-editing session.
+  const others=windows.map(id=>document.getElementById(id)).filter(other=>other!==win);
+  others.sort((a,b)=>Number(getComputedStyle(a).zIndex)-Number(getComputedStyle(b).zIndex));
+  [...others,win].forEach((other,index)=>other.style.zIndex=String(10+index));
 }
 function minimizeWindow(win,minimized){
   const body=win.querySelector('.window-body'),button=win.querySelector('[data-minimize]'),name=win.getAttribute('aria-label')||win.id;
@@ -732,10 +763,11 @@ function setupWindowDrag(windowEl) {
   titlebar.tabIndex=0;titlebar.setAttribute('role','group');titlebar.setAttribute('aria-label',(windowEl.getAttribute('aria-label')||windowEl.id)+' panel position');
   titlebar.setAttribute('aria-keyshortcuts','ArrowUp ArrowDown ArrowLeft ArrowRight Home');
   titlebar.title='Drag to move. Arrow keys move this panel; Shift moves faster. Home restores its position.';
+  windowEl.addEventListener('focusin',()=>{positionWindow(windowEl);raiseWindow(windowEl);});
   titlebar.addEventListener('pointerdown',e=>{
     if(e.button!==0||gesture||e.target.closest('button,input,select,a'))return;
     const rect=windowEl.getBoundingClientRect();gesture={id:e.pointerId,x:e.clientX-rect.left,y:e.clientY-rect.top};
-    windowEl.style.zIndex=++windowZIndex;titlebar.setPointerCapture(e.pointerId);titlebar.focus({preventScroll:true});e.preventDefault();
+    raiseWindow(windowEl);titlebar.setPointerCapture(e.pointerId);titlebar.focus({preventScroll:true});e.preventDefault();
   });
   const endGesture=e=>{if(gesture?.id!==e.pointerId)return;gesture=null;if(titlebar.hasPointerCapture(e.pointerId))titlebar.releasePointerCapture(e.pointerId);};
   titlebar.addEventListener('pointermove',e=>{if(gesture?.id===e.pointerId){if(!e.buttons)endGesture(e);else positionWindow(windowEl,e.clientX-gesture.x,e.clientY-gesture.y);}});
@@ -752,11 +784,18 @@ function setupWindowDrag(windowEl) {
       case 'Home':({left,top}=laboratoryWindowDefaults.get(windowEl.id));break;
       default:return;
     }
-    e.preventDefault();windowEl.style.zIndex=++windowZIndex;positionWindow(windowEl,left,top);
+    e.preventDefault();raiseWindow(windowEl);positionWindow(windowEl,left,top);
   });
   button.addEventListener('click',()=>minimizeWindow(windowEl,body.style.display!=='none'));
 }
 windows.forEach(id=>setupWindowDrag(document.getElementById(id)));
+// Disclosure growth and native resizing must keep the whole scroll container
+// onscreen; focusing an offscreen child would otherwise scroll the root page
+// and hide the toolbar even though the document uses overflow:hidden.
+const laboratoryPanelSizeObserver=new ResizeObserver(entries=>{
+  for(const {target:win} of entries)if(win.offsetParent!==null)positionWindow(win);
+});
+windows.forEach(id=>laboratoryPanelSizeObserver.observe(document.getElementById(id)));
 
 // Dock state describes the requested laboratory panel visibility in every path.
 const dock=document.getElementById('dock');
@@ -768,7 +807,7 @@ windows.forEach(id=>{
 function setWindowVisible(id,visible,focus=false){
   const win=document.getElementById(id),btn=dock.querySelector(`[data-window="${id}"]`);
   win.style.display=visible?'block':'none';btn.dataset.open=String(visible);btn.setAttribute('aria-pressed',String(visible));
-  if(visible){positionWindow(win);win.style.zIndex=++windowZIndex;if(focus)win.querySelector('.titlebar').focus({preventScroll:true});}
+  if(visible){positionWindow(win);raiseWindow(win);if(focus)win.querySelector('.titlebar').focus({preventScroll:true});}
   else if(focus)btn.focus({preventScroll:true});
 }
 function toggleWindow(id,focus=false){setWindowVisible(id,document.getElementById(id).style.display==='none',focus);}
@@ -790,6 +829,23 @@ document.getElementById('fullscreen').addEventListener('click',async()=>{
   try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen();}
   catch(error){showNotification('FULLSCREEN UNAVAILABLE: '+error.message,'error');}
 });
+
+const settingsMenu=document.getElementById('uiSettingsMenu'),settingsSummary=settingsMenu.querySelector('summary');
+function positionSettingsMenu(){
+  if(!settingsMenu.open)return;
+  const panel=settingsMenu.querySelector('div'),anchor=settingsSummary.getBoundingClientRect();
+  panel.style.left=clamp(anchor.right-panel.offsetWidth,8,Math.max(8,innerWidth-panel.offsetWidth-8))+'px';
+  panel.style.top=clamp(anchor.bottom+4,8,Math.max(8,innerHeight-panel.offsetHeight-8))+'px';
+}
+settingsMenu.addEventListener('toggle',positionSettingsMenu);
+document.getElementById('mainbar').addEventListener('scroll',positionSettingsMenu);
+window.addEventListener('resize',positionSettingsMenu);
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&settingsMenu.open&&settingsMenu.contains(document.activeElement)){
+    e.preventDefault();settingsMenu.open=false;settingsSummary.focus({preventScroll:true});
+  }
+});
+document.addEventListener('pointerdown',e=>{if(settingsMenu.open&&!settingsMenu.contains(e.target))settingsMenu.open=false;});
 
 // Parameter sync (range <-> number)
 document.querySelectorAll('.param').forEach(param => {
@@ -929,6 +985,7 @@ function updateSimFromUI(id, val) {
     case 'turbAniso': sim.turbAniso = val; break;
     case 'turbTempFreq': sim.turbTempFreq = val; break;
   }
+  if(PROCESS_INPUT_IDS.has(id))processHistory.mark('input-change',sim);
 }
 
 // Select handlers
@@ -984,6 +1041,7 @@ Object.entries(checkboxMap).forEach(([id, simProp]) => {
 document.getElementById('toggleRF').addEventListener('click', () => {
   settleProcessInputs();
   sim.rfOn = !sim.rfOn;
+  processHistory.mark(sim.rfOn?'rf-on':'rf-off',sim);
   rememberLook();
   const btn = document.getElementById('toggleRF');
   btn.textContent = sim.rfOn ? '■ EXTINGUISH' : '▶ IGNITE';
@@ -992,7 +1050,10 @@ document.getElementById('toggleRF').addEventListener('click', () => {
 });
 
 function processTick(dt) {
+  const wasRunning=sim.running;
   updatePhysics(dt);
+  processHistory.advance(dt,sim);
+  if(wasRunning&&!sim.running)processHistory.mark('endpoint',sim);
   PlasmaProfile.event('simulationSteps');
 }
 
@@ -1012,10 +1073,11 @@ function syncProcessVisibility() {
   const now=performance.now();
   if(document.hidden)processClock.settle(now,processTick);
   processClock.setPaused(document.hidden,now);
+  processHistory.mark(document.hidden?'hidden':'visible',sim);
   previousFrame = 0;
 }
 document.addEventListener('visibilitychange', syncProcessVisibility);
-window.addEventListener('pagehide', () => {const now=performance.now();processClock.settle(now,processTick);processClock.setPaused(true,now);});
+window.addEventListener('pagehide', () => {const now=performance.now();processClock.settle(now,processTick);processClock.setPaused(true,now);processHistory.mark('hidden',sim);});
 window.addEventListener('pageshow', syncProcessVisibility);
 
 // Process Control
@@ -1031,12 +1093,14 @@ document.getElementById('startProcess').addEventListener('click', () => {
     showNotification('NO QUALIFIED SILICON ETCH PROFILE — VISUAL ONLY','error');return;
   }
   sim.running=true;
+  processHistory.mark('start',sim);
   showNotification('PROCESS STARTED');
 });
 
 document.getElementById('stopProcess').addEventListener('click', () => {
   settleProcessInputs();
   sim.running = false;
+  processHistory.mark('stop',sim);
   showNotification('PROCESS STOPPED');
 });
 
@@ -1046,6 +1110,7 @@ document.getElementById('resetProcess').addEventListener('click', () => {
   sim.etchDepth=0;
   sim.maskRemain=sim.maskThickness;
   sim.processTime=0;
+  processHistory.mark('reset',sim);
   resetProcessTiming();
   gpu?.chamber?.clearImpacts();
   updateUI();
@@ -1078,6 +1143,7 @@ document.getElementById('applyRecipe').addEventListener('click', () => {
       else if (k === 'targetDepth') sim.targetDepth = v;
       else if (k === 'selectivity') sim.selectivity = v;
     });
+    processHistory.mark('recipe-change',sim);
     syncUIFromSim();
     showNotification(`RECIPE APPLIED: ${recipe.toUpperCase()}`);
   }
@@ -1311,11 +1377,14 @@ document.getElementById('fxTarget').onchange=e=>{sim.fxTarget=e.target.value;ref
 bankSelect.onchange=renderEffectBank;
 for(const range of document.querySelectorAll('#turbPanel input[type=range]')){
   const number=document.getElementById(range.id+'N');
-  const change=()=>{
-    const value=range.valueAsNumber;
-    sim[range.id]=value;number.value=value;
+  const change=entered=>{
+    // Assigning an empty number to a range invokes the browser's midpoint
+    // default. Validate first so an unfinished edit cannot alter the volume.
+    let value=Number.isFinite(entered)?clamp(entered,Number(range.min),Number(range.max)):sim[range.id];
+    if(['turbRay','turbLight','turbShadow','turbCache','turbNoiseType','turbOctaves'].includes(range.id))value=Math.round(value);
+    sim[range.id]=value;range.value=String(value);number.value=String(value);
   };
-  range.oninput=change;number.onchange=()=>{range.value=number.value;change();};
+  range.oninput=()=>change(range.valueAsNumber);number.onchange=()=>change(number.valueAsNumber);
 }
 const cloudVectors={Pos:'cloudPosition',Scl:'cloudScale',Rot:'cloudRotation'};
 function syncCloudTransform() {
@@ -1550,6 +1619,7 @@ document.getElementById('importProject').addEventListener('click', () => {
         const next=validateProject(JSON.parse(e.target.result));
         settleProcessInputs();
         Object.assign(sim,next);
+        processHistory.mark('project-import',sim);
         resetProcessTiming();
         gpu?.chamber?.clearImpacts();
         syncUIFromSim();
@@ -1598,6 +1668,7 @@ document.getElementById('diagnostics').addEventListener('click', () => {
 });
 // plasma-profile-panel:start
 /* @include src/profile-panel.js */// plasma-profile-panel:end
+/* @include src/process-history-ui.js */
 
 // Start with the RF and process controls beside the viewport rather than
 // covering the first frame with every instrument window.
@@ -1704,6 +1775,7 @@ document.querySelectorAll('[data-panel-load]').forEach(btn => {
       }
     }
     if(panel==='gas')sim.recipeMode=preset.recipeMode??'custom';
+    if(['rf','gas','wafer','process'].includes(panel))processHistory.mark('preset-load',sim);
     syncUIFromSim();
     syncVisualUI();
     showNotification(panel.toUpperCase() + ' PRESET LOADED: ' + name);

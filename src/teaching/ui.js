@@ -420,10 +420,23 @@ function teachingRecoveryRead(external=false){
   if(teachingRecoveryPending)teachingRecoveryMessage((external?'Another tab changed the recovery copy. ':'Recovery copy available. ')+'Restore or forget it before automatic recovery can replace it.');
   else teachingRecoveryMessage(teachEl('teachingRecoveryEnabled').checked?'Automatic recovery is on. No recovery copy yet.':'Automatic recovery is off. Export a session backup to keep working drafts.');
 }
+function teachingRecoveryExternal(){
+  if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;
+  const permitted=localStorage.getItem(TEACHING_RECOVERY_PREF)==='1',stored=localStorage.getItem(TEACHING_RECOVERY_KEY);
+  if(stored!==teachingRecoveryRaw)teachingRecoveryRead(true);
+  if(!permitted||stored===null){
+    // An external opt-out must win over this tab's stale checkbox and timers.
+    // Another tab enabling recovery never opts this tab in automatically.
+    teachEl('teachingRecoveryEnabled').checked=false;
+    teachingRecoveryMessage(!permitted?'Automatic recovery was turned off in another tab. Current drafts are unchanged.':'Another tab removed the recovery copy. Automatic recovery is paused; enable it again to resume.');
+  }
+}
 function teachingRecoveryWrite(){
   if(!teachEl('teachingRecoveryEnabled').checked||teachingRecoveryPending)return false;
   try{
-    if(localStorage.getItem(TEACHING_RECOVERY_KEY)!==teachingRecoveryRaw){teachingRecoveryRead(true);return false;}
+    // Check the stored preference as well as events: a pagehide flush or timer
+    // can run before the external storage event has been delivered to this tab.
+    if(localStorage.getItem(TEACHING_RECOVERY_PREF)!=='1'||localStorage.getItem(TEACHING_RECOVERY_KEY)!==teachingRecoveryRaw){teachingRecoveryExternal();return false;}
     const snapshot=teachingSessionSnapshot(),text=teachingSessionText(snapshot);
     if(text!==teachingRecoveryRaw){
       localStorage.setItem(TEACHING_RECOVERY_KEY,text);teachingRecoveryRaw=text;teachingRecoveryButtons();
@@ -480,7 +493,7 @@ function initTeachingRecovery(){
     const file=e.target.files?.[0];e.target.value='';if(!file)return;
     const generation=++teachingImportGeneration;
     try{
-      if(file.size>TEACHING_SESSION_MAX_BYTES)throw Error('Teaching session exceeds 1 MiB');
+      teachingCheckFileSize('session',file.size);
       const next=teachingParseSession(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRestoreSession(next);teachingRecoveryMessage('Session backup imported · saved steps and working drafts restored · Undo available.');teachingQueueRecovery();
@@ -491,8 +504,8 @@ function initTeachingRecovery(){
   window.addEventListener('pagehide',teachingRecoveryFlush);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)teachingRecoveryFlush();});
   window.addEventListener('storage',e=>{
-    if(e.key!==TEACHING_RECOVERY_KEY&&e.key!==null)return;
-    try{if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;teachingRecoveryRead(true);}
+    if(e.key!==TEACHING_RECOVERY_KEY&&e.key!==TEACHING_RECOVERY_PREF&&e.key!==null)return;
+    try{teachingRecoveryExternal();}
     catch(error){teachingRecoveryMessage('Could not read recovery copy: '+error.message);}
   });
 }
@@ -568,17 +581,19 @@ function initTeachingUI(){
     else teachingOpenInstrument(teachEl('referenceJumpSelect').value,true);
   };
   teachEl('teachingExport').onclick=()=>{
-    const url=URL.createObjectURL(new Blob([JSON.stringify(teachingGallery,null,2)],{type:'application/json'})),a=document.createElement('a');
-    a.href=url;a.download='plasma-teaching-gallery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-    const count=teachingDraftIds().size;if(count)teachEl('teachingStatus').textContent='Exported saved gallery · '+count+' session draft(s) not included';
+    try{
+      const text=teachingGalleryText(teachingGallery),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
+      a.href=url;a.download='plasma-teaching-gallery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+      const count=teachingDraftIds().size;teachEl('teachingStatus').textContent=count?'Exported saved gallery · '+count+' session draft(s) not included':'Saved gallery exported';
+    }catch(error){teachEl('teachingStatus').textContent='Gallery export rejected: '+error.message;}
   };
   teachEl('teachingImport').onclick=()=>teachEl('teachingFile').click();
   teachEl('teachingFile').onchange=async e=>{
     const file=e.target.files?.[0];e.target.value='';if(!file)return;
     const generation=++teachingImportGeneration;
     try{
-      if(file.size>524288)throw Error('Gallery exceeds 512 KiB');
-      const next=validateTeachingGallery(JSON.parse(await file.text()));
+      teachingCheckFileSize('gallery',file.size);
+      const next=teachingParseGallery(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRemember();teachingDrafts.clear();teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachEl('teachingSearch').value='';teachEl('teachingDraftFilter').checked=false;teachingApply(0,false);showNotification('Gallery imported · Undo available');teachingQueueRecovery();
     }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}

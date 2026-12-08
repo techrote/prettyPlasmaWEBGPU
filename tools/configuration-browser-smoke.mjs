@@ -74,6 +74,23 @@ try{
     restore();rememberLook();return {tested,failed};
   })()`);
   assert.ok(evidence.controlRoundTrips.tested>1000);assert.deepEqual(evidence.controlRoundTrips.failed,[]);
+  evidence.turbulenceNumbers=await run(`(()=>{
+    const rows=[];
+    for(const range of document.querySelectorAll('#turbPanel input[type=range]')){
+      Object.assign(sim,structuredClone(initialSim));syncVisualUI();
+      const number=document.getElementById(range.id+'N'),before=sim[range.id];
+      number.value='';number.dispatchEvent(new Event('change',{bubbles:true}));
+      const restored=sim[range.id]===before&&number.valueAsNumber===before;
+      const entered=Number(range.min)+(Number(range.max)-Number(range.min))*.317;
+      number.value=String(entered);number.dispatchEvent(new Event('change',{bubbles:true}));
+      const precise=number.valueAsNumber===sim[range.id],integer=!['turbRay','turbLight','turbShadow','turbCache','turbNoiseType','turbOctaves'].includes(range.id)||Number.isInteger(sim[range.id]);
+      range.value=range.max;range.dispatchEvent(new Event('input',{bubbles:true}));
+      rows.push({id:range.id,restored,precise,integer,rangeWorks:sim[range.id]===range.valueAsNumber&&number.valueAsNumber===sim[range.id]});
+    }
+    Object.assign(sim,structuredClone(initialSim));syncUIFromSim();syncVisualUI();return rows;
+  })()`);
+  assert.equal(evidence.turbulenceNumbers.length,19);
+  assert.ok(evidence.turbulenceNumbers.every(row=>row.restored&&row.precise&&row.integer&&row.rangeWorks),JSON.stringify(evidence.turbulenceNumbers));
   evidence.presets=await run(`(()=>{
     const prompt=window.prompt,select=document.getElementById('preset-rf'),save=document.querySelector('[data-panel-save=rf]'),load=document.querySelector('[data-panel-load=rf]'),remove=document.querySelector('[data-panel-delete=rf]');
     const prototype=Object.getPrototypeOf(panelPresets.rf),rows=[];

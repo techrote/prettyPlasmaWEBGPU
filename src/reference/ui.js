@@ -192,7 +192,7 @@ function referencePaths(grid,p){
   referenceTrace={key:grid.key,paths,worldPaths};referenceTraceMs=performance.now()-start;return paths;
 }
 function refCanvas(id){
-  const c=teachEl(id),ctx=c.getContext('2d');ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle='#08131b';ctx.fillRect(0,0,c.width,c.height);ctx.font='10px system-ui';return {c,ctx};
+  const c=teachEl(id),ctx=c.getContext('2d',{willReadFrequently:true});ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle='#08131b';ctx.fillRect(0,0,c.width,c.height);ctx.font='10px system-ui';return {c,ctx};
 }
 function refShow(id,on){teachEl(id).classList.toggle('hidden',!on);}
 function refArrow(ctx,x,y,dx,dy,normal,color,len){
@@ -257,12 +257,12 @@ function referenceMap(id,p,grid,kind){
   ctx.fillStyle='#c6dce2';ctx.fillText(p.plane==='vertical'?'u radial / v vertical':'u x / v z',12,215);ctx.textAlign='right';ctx.fillText('±135 × ±90 scene units',308,215);ctx.textAlign='left';
   return peak;
 }
-function refPlot(id,series,{xmin=0,xmax=1,ymin=0,ymax=1,cursor=null,axis='',ylabel=''}={}){
+function refPlot(id,series,{xmin=0,xmax=1,ymin=0,ymax=1,yticks=null,cursor=null,axis='',ylabel=''}={}){
   const {c,ctx}=refCanvas(id),left=42,right=c.width-8,top=10,bottom=c.height-28,px=x=>left+(x-xmin)/(xmax-xmin)*(right-left),py=y=>bottom-(y-ymin)/(ymax-ymin)*(bottom-top);
   ctx.strokeStyle='#34505d';ctx.fillStyle='#bdd1d8';
-  for(let i=0;i<=4;i++){const y=ymin+(ymax-ymin)*i/4;ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();ctx.fillText(y.toPrecision(2),2,py(y)+3);}
+  for(const y of yticks??Array.from({length:5},(_,i)=>ymin+(ymax-ymin)*i/4)){ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();ctx.fillText(y.toPrecision(2),2,py(y)+3);}
   ctx.fillText(String(xmin),left,bottom+12);ctx.textAlign='right';ctx.fillText(String(Number(xmax.toPrecision(3))),right,bottom+12);ctx.textAlign='center';ctx.fillText(axis,(left+right)/2,c.height-3);ctx.textAlign='left';
-  if(ylabel)ctx.fillText(ylabel,2,8);
+  if(ylabel)ctx.fillText(ylabel,left,8);
   ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
   for(const s of series){ctx.globalAlpha=s.alpha??1;ctx.strokeStyle=s.color;ctx.lineWidth=1.8;ctx.setLineDash(s.dash||[]);ctx.beginPath();let pen=false;s.points.forEach(([x,y])=>{if(y===null||!Number.isFinite(y)){pen=false;return;}if(!pen){ctx.moveTo(px(x),py(y));pen=true;}else ctx.lineTo(px(x),py(y));});ctx.stroke();if(s.markers){ctx.fillStyle=s.color;for(const [x,y] of s.points)if(y!==null&&Number.isFinite(y)){ctx.beginPath();ctx.arc(px(x),py(y),2.2,0,2*Math.PI);ctx.fill();}}}
   ctx.globalAlpha=1;ctx.setLineDash([]);if(cursor!==null){ctx.strokeStyle='#eee';ctx.beginPath();ctx.moveTo(px(cursor),top);ctx.lineTo(px(cursor),bottom);ctx.stroke();}
@@ -306,14 +306,20 @@ function referenceFaradayRender(p){
   teachEl('physicalRefFaradayReadout').textContent=lines.join('\n');
   const sweep=p.faradaySweep!=='none';refShow('physicalRefFaradaySweepView',sweep);if(!sweep)return;
   const data=referenceFaradaySweep(p),axis=data.axis,unit=axis==='tilt'?'deg':'mm',xscale=axis==='tilt'?1:p.scale,cursor=(axis==='radius'?p.faradayRadius:axis==='height'?p.faradayY:p.faradayTilt)*xscale;
-  const key=JSON.stringify([referenceDiskSweep.key,p.scale,p.phase,p.polarity,p.mode,cursor]);
+  const sizes=['physicalRefFluxSweep','physicalRefEmfSweep'].map(id=>{const c=teachEl(id);return [c.width,c.height];});
+  const key=JSON.stringify([referenceDiskSweep.key,p.scale,p.phase,p.polarity,p.mode,cursor,sizes]);
   if(key===referenceDiskSweepDrawKey)return;referenceDiskSweepDrawKey=key;
   const rows=data.rows.map(r=>({x:r.t*xscale,disk:r.disk,q:R.inductionAt(r.disk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode)}));
-  const points=k=>rows.map(r=>[r.x,r.q?.[k]??null]),bounds=keys=>{const a=rows.flatMap(r=>r.q?keys.map(k=>Math.abs(r.q[k])):[]),m=Math.max(1e-30,...a)*1.08;return {ymin:-m,ymax:m};};
-  const opts={xmin:rows[0].x,xmax:rows.at(-1).x,cursor,axis:axis+' ('+unit+')'};
-  refPlot('physicalRefFluxSweep',[{color:'#8bd9ff',points:points('flux'),markers:true}],{...opts,...bounds(['flux']),ylabel:'Wb'});
-  refPlot('physicalRefEmfSweep',[{color:'#85e4cd',points:points('minusFluxRate'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('emf'),markers:true}],{...opts,...bounds(['minusFluxRate','emf']),ylabel:'V'});
+  // Scale to the prescribed drive amplitude, not the instantaneous signal.
+  // Otherwise cos(pi/2) or sin(pi) roundoff expands to a full-height curve.
+  // These conversions reuse geometry; the plotted/exported values are unchanged.
+  const amplitudes=rows.filter(r=>r.q).map(r=>({flux:R.inductionAt(r.disk,p.scale*.001,0,1,'dc'),emf:R.inductionAt(r.disk,p.scale*.001,Math.PI/2,1,'rf')}));
+  const points=k=>rows.map(r=>[r.x,r.q?.[k]??null]),bounds=(kind,keys)=>{const a=amplitudes.flatMap(r=>keys.map(k=>Math.abs(r[kind][k]))),m=Math.max(1e-30,...a)*1.08;return {ymin:-m,ymax:m};};
   const valid=rows.filter(r=>r.q),gap=valid.length?Math.max(...valid.map(r=>r.q.relativeGap)):null;
+  const axisState=(unit,zero,label)=>({yticks:!valid.length?[]:zero?[0]:null,ylabel:unit+' · '+(!valid.length?'unavailable':zero?label:'fixed reference peak scale')});
+  const opts={xmin:rows[0].x,xmax:rows.at(-1).x,cursor,axis:axis+' ('+unit+')'};
+  refPlot('physicalRefFluxSweep',[{color:'#8bd9ff',points:points('flux'),markers:true}],{...opts,...bounds('flux',['flux']),...axisState('Wb',p.mode==='off','drive off: zero')});
+  refPlot('physicalRefEmfSweep',[{color:'#85e4cd',points:points('minusFluxRate'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('emf'),markers:true}],{...opts,...bounds('emf',['minusFluxRate','emf']),...axisState('V',p.mode!=='rf',p.mode==='dc'?'DC: zero induction':'drive off: zero')});
   teachEl('physicalRefFaradaySweepReadout').textContent=[valid.length+'/'+rows.length+' valid disks · '+(rows.length-valid.length)+' excluded','Maximum relative integral gap '+(gap===null?'unavailable':(gap*100).toPrecision(4)+'%'),'Disk geometry builds '+referenceFaradayBuilds+' · sweep builds '+referenceDiskSweepBuilds+' · shared standard quadrature'].join('\n');
 }
 function referenceSignedLabel(value){
@@ -484,7 +490,8 @@ function referenceGaussRender(p){
   const canvas=teachEl('physicalRefGaussFaces'),key=JSON.stringify([gaussBoxKey(p),p.gaussResolution,p.phase,p.mode,p.polarity,p.scale,canvas.width,canvas.height]);
   if(key!==referenceGaussDrawKey){
     const {c,ctx}=refCanvas('physicalRefGaussFaces'),left=62,right=c.width-10,mid=(left+right)*.5,span=(right-left)*.48;
-    const peak=Math.max(1e-30,...(q?q.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
+    const amplitude=R.magneticBoxAt(box,p.scale*.001,0,1,'dc');
+    const peak=Math.max(1e-30,...(amplitude?amplitude.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
     ctx.strokeStyle='#45636f';ctx.beginPath();ctx.moveTo(mid,8);ctx.lineTo(mid,c.height-24);ctx.stroke();ctx.font='11px system-ui';ctx.fillStyle='#c5dae3';
     box.faces.forEach((f,i)=>{
       const y=10+i*26;ctx.fillStyle='#c5dae3';ctx.fillText(f.id,8,y+13);
@@ -494,11 +501,12 @@ function referenceGaussRender(p){
         }
       }else{ctx.fillStyle='#d98a7e';ctx.fillText('excluded boundary',left,y+13);}
     });
-    ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?'-'+fmt(peak):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText('0',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?fmt(peak)+' Wb':'',right,c.height-8);ctx.textAlign='left';
+    ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?(p.mode==='off'?'Drive off':'-'+fmt(peak)):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText(q?'0':'',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?(p.mode==='off'?'Wb':fmt(peak)+' Wb'):'',right,c.height-8);ctx.textAlign='left';
     const lines=['Box '+box.half.map(x=>(2*x*p.scale).toFixed(1)).join(' × ')+' mm',
       'Boundary clearance ≥ '+(box.clearanceLower*p.scale).toFixed(3)+' mm · required > '+(box.exclude*p.scale).toFixed(3)+' mm',
       box.cells+'² per face · '+6*box.cells*box.cells+' B samples'];
-    if(q)lines.push('Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
+    if(q)lines.push(p.mode==='off'?'Face axis: drive off; all signed fluxes are zero':'Face axis: fixed reference peak at '+R.C.current+' A',
+      'Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
       'Relative closure residual '+fmt(q.closure),'Face B / ∮A consistency residual '+fmt(q.faceGap),'Shared-edge circulation sum '+fmt(q.netContour)+' Wb · '+box.edges+' edges',
       'Face B flux / independent A circulation (Wb):',...q.faces.map(f=>f.id+'  '+fmt(f.flux)+' / '+fmt(f.contour)));
     else lines.push('Excluded closed boundary: '+box.reason+' · no flux reported.');

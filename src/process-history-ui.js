@@ -11,7 +11,7 @@ function updateProcessHistoryUI(){
   if(!details.open||!canvas.offsetWidth||!canvas.offsetHeight)return;
   const key=[info.version,canvas.width,canvas.height].join('|');if(key===processHistoryDrawKey)return;
   processHistoryDrawKey=key;
-  const rows=processHistory.rows(),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const rows=processHistory.rows(),ctx=canvas.getContext('2d',{willReadFrequently:true}),W=canvas.width,H=canvas.height;
   ctx.clearRect(0,0,W,H);ctx.font='13px monospace';ctx.fillStyle='#b7cad2';
   if(!rows.length){canvas.setAttribute('aria-label','Empty illustrative process history');ctx.fillText('Record a run to inspect its illustrative history.',12,30);return;}
   const first=rows[0].elapsedSeconds,last=rows.at(-1).elapsedSeconds,span=Math.max(.5,last-first);

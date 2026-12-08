@@ -70,19 +70,43 @@ try{
         const input=inputs[kind];input.files=new DataTransfer().files;input.dispatchEvent(new Event('change',{bubbles:true}));const stillCurrent=teachingImportGeneration===generation;await old.finish(false);
         rows.push({case:kind+' empty selection',stillCurrent,chosenFileApplied:teachingGallery.title==='Chosen before empty picker '+kind});
       }
+      // A selected file may finish after the user starts presenting. Rejected
+      // imports must remain visible when their editor-only status is hidden.
+      const alert=document.getElementById('notification');
+      for(const kind of ['gallery','session'])for(const failure of ['invalid JSON','read error']){
+        teachingPresent(false);const baseline=select('session',payload('session','Preserved lecture '+kind+' '+failure));await baseline.done();
+        const expected=state(),read=select(kind,'{',true);
+        document.getElementById('teachingPresentToggle').click();alert.classList.add('hidden');await read.finish(failure==='read error');
+        const status=document.getElementById(kind==='gallery'?'teachingStatus':'teachingRecoveryStatus');
+        rows.push({case:kind+' '+failure+' after entering lecture',rejected:/import rejected:/.test(status.textContent),statePreserved:state()===expected,
+          lectureRetained:teachingPresenting,editorStatusHidden:status.getClientRects().length===0,alertVisible:alert.getClientRects().length>0,
+          alertMatches:alert.textContent===status.textContent,accessibleAlert:alert.getAttribute('role')==='alert'});
+      }
+      teachingPresent(false);localStorage.removeItem(TEACHING_RECOVERY_KEY);localStorage.removeItem(TEACHING_RECOVERY_PREF);teachingRecoveryRaw=null;teachingRecoveryPending=false;
+      const enabled=document.getElementById('teachingRecoveryEnabled');enabled.checked=true;enabled.onchange();teachingRecoveryFlush();
+      const savedCopy=localStorage.getItem(TEACHING_RECOVERY_KEY),setItem=Storage.prototype.setItem;
+      try{
+        Storage.prototype.setItem=function(key,value){if(key===TEACHING_RECOVERY_KEY)throw new DOMException('Controlled quota exhausted','QuotaExceededError');return setItem.call(this,key,value);};
+        const notes=document.getElementById('teachingEditNotes');notes.value='Retain these notes after recovery fails';notes.dispatchEvent(new Event('input',{bubbles:true}));const expected=state();
+        document.getElementById('teachingPresentToggle').click();alert.classList.add('hidden');await new Promise(resolve=>setTimeout(resolve,950));
+        const status=document.getElementById('teachingRecoveryStatus');
+        rows.push({case:'automatic recovery quota failure after entering lecture',rejected:/Recovery not saved:.*quota/.test(status.textContent),statePreserved:state()===expected,
+          oldCopyPreserved:localStorage.getItem(TEACHING_RECOVERY_KEY)===savedCopy,lectureRetained:teachingPresenting,editorStatusHidden:status.getClientRects().length===0,
+          alertVisible:alert.getClientRects().length>0,alertMatches:alert.textContent===status.textContent,accessibleAlert:alert.getAttribute('role')==='alert'});
+      }finally{Storage.prototype.setItem=setItem;enabled.checked=false;enabled.onchange();}
       return {rows,simUnchanged:JSON.stringify(sim)===simBefore,pending:pending.size,delayedReadsObserved};
     }finally{File.prototype.text=originalText;for(const [input,handler] of originalHandlers)input.onchange=handler;}
   })()`);
   evidence.errors=browser.errors;
   // Preserve complete bad responses before reporting any regression.
   fs.writeFileSync('plasma-teaching-import-browser.json',JSON.stringify(evidence,null,2)+'\n');
-  assert.equal(evidence.imports.rows.length,22);assert.equal(evidence.imports.pending,0);assert.equal(evidence.imports.simUnchanged,true);
-  assert.equal(evidence.imports.delayedReadsObserved,22);
+  assert.equal(evidence.imports.rows.length,27);assert.equal(evidence.imports.pending,0);assert.equal(evidence.imports.simUnchanged,true);
+  assert.equal(evidence.imports.delayedReadsObserved,26);
   for(const row of evidence.imports.rows){
     for(const [key,value] of Object.entries(row))if(typeof value==='boolean')assert.equal(value,true,row.case+': '+key);
     if('expectedDrafts' in row)assert.equal(row.drafts,row.expectedDrafts,row.case);
     if('mode' in row)assert.equal(row.mode,'teaching',row.case);
   }
   assert.deepEqual(evidence.errors,[]);
-  console.log('PASS 22 delayed gallery/session selection, stale success/error, invalid/oversized replacement, mode/recovery cancellation and empty-picker cases without process mutation');
+  console.log('PASS 27 delayed gallery/session ordering, rejection, cancellation and visible lecture file/recovery failure cases without process mutation');
 }finally{await browser.close();}

@@ -465,16 +465,31 @@ function createPlasmaReference(winding,frame){
     if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
     const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
     if(!Number.isFinite(lambda)||lambda<=0||!Number.isFinite(cs)||cs<=0||!Number.isFinite(edgeField*edgeField)||edgeField*edgeField===0)throw Error('Sheath dimensional range exhausted');
-    const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
+    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
+    if(!Number.isFinite(ionFlux)||ionFlux<=0||!Number.isFinite(electronFlux)||electronFlux<=0)throw Error('Sheath dimensional range exhausted (wall flux)');
+    const w=q=>{
+      const ion=2*q/(Math.sqrt(1+2*q/(M*M))+1),electron=Math.expm1(-q),square=edgeField*edgeField+2*(ion+electron);
+      // Near M=1, the O(q) terms cancel through O(q^2). With an extremely
+      // small edge field, a positive physical first integral can be unresolved
+      // in binary64. Reject that scale; never repair it by clipping the root.
+      const resolution=8*Number.EPSILON*(edgeField*edgeField+2*(Math.abs(ion)+Math.abs(electron)));
+      if(!Number.isFinite(square)||square<=resolution)throw Error('Sheath first-integral scale is numerically unresolved');
+      return Math.sqrt(square);
+    };
     const data=[];let xi=0;const h=wall/steps;
+    if(!(h>0))throw Error('Sheath integration range exhausted (potential interval)');
     for(let i=0;i<=steps;i++){
       const psi=i*h;
-      if(i>0)xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+      if(i>0){
+        xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+        if(!Number.isFinite(xi)||xi<=0)throw Error('Sheath integration range exhausted (normalized width)');
+      }
       const speed=Math.sqrt(M*M+2*psi);
       data.push({xi,psi,ni:M/speed,ne:Math.exp(-psi),speed,field:w(psi),ionEV:Te*speed*speed/2});
     }
-    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
-    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
+    const thickness=xi*lambda;
+    if(!Number.isFinite(thickness)||thickness<=0)throw Error('Sheath dimensional range exhausted (profile width)');
+    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness};
   }
   return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,geometryExact,probeConvergence,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }

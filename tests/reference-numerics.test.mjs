@@ -57,6 +57,29 @@ test('sheath rejects nonrepresentable dimensional scales instead of publishing i
   }
 });
 
+test('sonic sheath cancellation reports an unresolved numerical scale, not an invalid physical state',()=>{
+  // Independent small-psi expansion at M=1:
+  // E^2 = edge^2 + (2/3)psi^3 - (7/6)psi^4 + O(psi^5).
+  // The next term is positive. Both bounds are positive at the reproduced
+  // sample, despite the original binary64 subtraction returning a negative
+  // radicand and contaminating the remaining profile with NaN.
+  const psi=1e-6/256*2,edge=1e-12,upper=edge*edge+2*psi**3/3,lower=upper-7*psi**4/6;
+  const independentDecimal=1.317891434455911368907739122530789e-24;
+  assert.ok(lower>0&&independentDecimal>=lower&&independentDecimal<=upper);
+  assert.throws(()=>run('PlasmaReference.sheath({M:1,edgeField:1e-12,drop:1e-6})'),/first-integral scale is numerically unresolved/);
+});
+
+test('sheath guards finite intermediate scales whose wall flux or physical width is unrepresentable',()=>{
+  assert.throws(()=>run('PlasmaReference.sheath({ns:1e308,Te:1})'),/dimensional range exhausted \(wall flux\)/);
+  assert.throws(()=>run('PlasmaReference.sheath({ns:1e-200,Te:1e-300})'),/dimensional range exhausted \(wall flux\)/);
+  assert.throws(()=>run('PlasmaReference.sheath({ns:1e-300,edgeField:1e-160,drop:1})'),/dimensional range exhausted \(profile width\)/);
+});
+
+test('sheath rejects an unrepresentable potential interval or normalized width',()=>{
+  assert.throws(()=>run('PlasmaReference.sheath({drop:Number.MIN_VALUE})'),/integration range exhausted \(potential interval\)/);
+  assert.throws(()=>run('PlasmaReference.sheath({drop:1e-300,edgeField:1e150})'),/integration range exhausted \(normalized width\)/);
+});
+
 test('exact chord reference matches independent finite-wire formulas and preserves axial zero field',()=>{
   for(const length of [2,10,160])for(const distance of [.1,1,20,500]){
     const segment=P.segment([-length/2,0,0],[length/2,0,0]);

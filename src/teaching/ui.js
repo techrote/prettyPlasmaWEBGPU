@@ -36,6 +36,7 @@ function teachingSnapshot(){
 function teachingPushHistory(stack,snapshot){stack.push(snapshot);if(stack.length>TEACHING_HISTORY_LIMIT)stack.shift();}
 function teachingRemember(){teachingPushHistory(teachingUndoStack,teachingSnapshot());teachingRedoStack.length=0;}
 function teachingUndoRedo(redo=false){
+  const focus=document.activeElement;
   const source=redo?teachingRedoStack:teachingUndoStack,target=redo?teachingUndoStack:teachingRedoStack;
   if(!source.length)return;
   const current=teachingSnapshot(),next=source.pop();teachingPushHistory(target,current);
@@ -43,15 +44,33 @@ function teachingUndoRedo(redo=false){
   const ids=new Set(teachingGallery.steps.map(s=>s.id));for(const id of teachingLiveThumbs.keys())if(!ids.has(id))teachingLiveThumbs.delete(id);
   teachingApply(Math.max(0,teachingGallery.steps.findIndex(s=>s.id===next.id)),false,true);
   teachEl('teachingStatus').textContent=(redo?'Redid':'Undid')+' gallery change · session snapshot restored';teachingUXSync();
+  teachingFocusAfterChange(focus);
+}
+function teachingFocusAfterChange(previous,fallback=null){
+  if(!previous||previous===document.body)return;
+  // A render may already have restored a replaced thumbnail by stable ID.
+  if(document.activeElement!==document.body&&document.activeElement!==previous)return;
+  if(previous.isConnected&&!previous.disabled&&previous.getClientRects().length)return;
+  const target=fallback??teachEl(teachingPresenting?'teachingPresentTitle':'teachingSelect');
+  if(target.tabIndex<0&&!target.hasAttribute('tabindex'))target.tabIndex=-1;
+  target.focus();
 }
 function teachingNavigate(index){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length||index===teachingIndex)return;
-  teachingStashDraft();teachingApply(index,true,true);
+  const focus=document.activeElement,fromCard=focus?.closest?.('.teaching-thumb');
+  teachingStashDraft();teachingApply(index,true,true,fromCard?teachingGallery.steps[index].id:undefined);
+  teachingFocusAfterChange(focus);
 }
 function teachingRevert(){
   if(!teachingPresentation)return;if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Current step already matches its saved state';return;}
   teachingRemember();teachingDrafts.delete(teachingGallery.steps[teachingIndex].id);
   teachingApply(teachingIndex,false);teachEl('teachingStatus').textContent='Working draft reverted · Undo can restore it';teachingUXSync();
+}
+function teachingReportRejection(message){
+  teachEl('teachingStatus').textContent=message;
+  // The editor status is hidden during lecture; retain it and also expose the
+  // reason through the existing visible, accessible application alert.
+  if(teachingPresenting)showNotification(message,'error');
 }
 function teachingSaveAllDrafts(){
   if(!teachingPresentation)return;
@@ -60,7 +79,7 @@ function teachingSaveAllDrafts(){
     // Validate the complete candidate before any saved gallery mutation.
     const next=teachingMergeDrafts(teachingGallery,teachingDrafts),count=teachingDrafts.size;
     teachingCommit(next.steps,teachingIndex);teachingDrafts.clear();teachingApply(teachingIndex,false);teachEl('teachingStatus').textContent='Saved '+count+' draft'+(count===1?'':'s');
-  }catch(e){teachEl('teachingStatus').textContent='Save all rejected: '+e.message+' · no saved steps changed';}
+  }catch(e){teachingReportRejection('Save all rejected: '+e.message+' · no saved steps changed');}
   teachingUXSync();
 }
 function teachingFilterThumbs(reveal=false,ids=teachingDraftIds()){
@@ -80,13 +99,16 @@ function teachingFilterThumbs(reveal=false,ids=teachingDraftIds()){
     if(tag.textContent!==label)tag.textContent=label;
     if(show)count++;if(show&&i===teachingIndex)active=thumb;
   }
-  teachEl('teachingBrowseCount').textContent=count+'/'+teachingGallery.steps.length;
+  const countText=count+'/'+teachingGallery.steps.length;
+  if(teachEl('teachingBrowseCount').textContent!==countText)teachEl('teachingBrowseCount').textContent=countText;
   teachEl('teachingNoMatches').classList.toggle('hidden',count!==0);
-  if(reveal&&active&&teachEl('teachingBrowser').open){
-    const a=active.getBoundingClientRect(),b=list.getBoundingClientRect();
-    if(list.classList.contains('compact-gallery')){if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}
-    else{if(a.left<b.left)list.scrollLeft+=a.left-b.left;else if(a.right>b.right)list.scrollLeft+=a.right-b.right;}
-  }
+  if(reveal&&active)teachingRevealThumb(active);
+}
+function teachingRevealThumb(thumb){
+  if(!teachEl('teachingBrowser').open)return;
+  const list=teachEl('teachingStepList'),a=thumb.getBoundingClientRect(),b=list.getBoundingClientRect();
+  if(list.classList.contains('compact-gallery')){if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}
+  else{if(a.left<b.left)list.scrollLeft+=a.left-b.left;else if(a.right>b.right)list.scrollLeft+=a.right-b.right;}
 }
 function teachingUXSync(force=false){
   if(!teachingPresentation)return;
@@ -107,7 +129,7 @@ function teachingScrollTo(target,focus=false){
   const root=teachingPresenting?teachEl('teachingFieldInset'):teachEl('teachingPanel'),sticky=teachingPresenting?teachEl('referenceNavigator'):teachEl('teachingWorkspaceBar');
   const pad=(getComputedStyle(sticky).position==='sticky'?sticky.offsetHeight:0)+12,top=root.scrollTop+target.getBoundingClientRect().top-root.getBoundingClientRect().top-pad;
   root.scrollTop=Math.max(0,top);
-  if(focus){const node=target.querySelector('summary,h4,h3')||target;node.tabIndex=-1;node.focus({preventScroll:true});}
+  if(focus){const node=target.querySelector('summary,h4,h3')||target;if(node.tabIndex<0&&!node.hasAttribute('tabindex'))node.tabIndex=-1;node.focus({preventScroll:true});}
 }
 const REFERENCE_UX_GROUPS=Object.freeze([...new Set(Object.values(TEACHING_INSTRUMENTS).flatMap(x=>x.groups))]);
 function teachingReferenceUX(){
@@ -186,7 +208,7 @@ function teachingFinishThumbnail(source,kind,expected=teachingPendingThumb){
   if(performance.now()>request.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';return;}
   teachingPendingThumb=null;
   try{
-    const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d');
+    const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='#06111a';ctx.fillRect(0,0,180,120);
     const scale=Math.min(180/source.width,120/source.height),w=source.width*scale,h=source.height*scale;
     ctx.drawImage(source,(180-w)/2,(120-h)/2,w,h);
@@ -208,7 +230,7 @@ function teachingFieldRender(){
   teachEl('teachingFieldContent').classList.toggle('hidden',!on);
   if(on)teachEl('teachingFieldPanel').open=true;
   if(!on||teachingFieldDrawn)return;
-  const ctx=teachEl('teachingFieldCanvas').getContext('2d');
+  const ctx=teachEl('teachingFieldCanvas').getContext('2d',{willReadFrequently:true});
   const angle=Number(teachEl('teachingFieldPlane').value)*Math.PI/180,sign=Number(teachEl('teachingFieldPolarity').value);
   const samples=teachingFieldSamples(angle),ref=Math.max(...samples.map(p=>p.magnitude)),px=x=>160+x*1.03,py=y=>105-y*1.03;
   ctx.fillStyle='#07151f';ctx.fillRect(0,0,320,210);
@@ -269,7 +291,8 @@ function teachingPresent(value){
 }
 function teachingPresentReadout(){
   const step=teachingReadDraft()??teachingGallery.steps[teachingIndex];
-  teachEl('teachingPresentTitle').textContent=(teachingIndex+1)+' / '+teachingGallery.steps.length+' · '+(step.title||'Untitled draft');
+  const title=(teachingIndex+1)+' / '+teachingGallery.steps.length+' · '+(step.title||'Untitled draft');
+  if(teachEl('teachingPresentTitle').textContent!==title)teachEl('teachingPresentTitle').textContent=title;
   teachEl('teachingPresentText').textContent=step.description;
   teachEl('teachingPresentPrev').disabled=teachingIndex===0;
   teachEl('teachingPresentNext').disabled=teachingIndex===teachingGallery.steps.length-1;
@@ -299,8 +322,10 @@ function teachingSetLayers(keys){
   teachingPresentation.layers=teachingMask(keys);
   teachingRenderLayers();teachingHistoryReset();teachingLastAnnotationFrame=-1;teachingUXSync();
 }
-function teachingRenderList(){
+function teachingRenderList(focusStepId){
   const select=teachEl('teachingSelect'),list=teachEl('teachingStepList');
+  const focused=list.contains(document.activeElement)?document.activeElement.closest('.teaching-thumb'):null;
+  const restoreId=focusStepId??focused?.dataset.stepId;
   select.replaceChildren();list.replaceChildren();
   teachingGallery.steps.forEach((step,i)=>{
     const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+step.title;select.append(opt);
@@ -323,8 +348,13 @@ function teachingRenderList(){
   teachEl('teachingDelete').disabled=teachingGallery.steps.length===1;
   teachEl('teachingCapture').disabled=teachEl('teachingDuplicate').disabled=teachingGallery.steps.length>=TEACHING_LIMIT;
   teachingPresentReadout();teachingFilterThumbs(true);teachingUXSync(true);
+  if(restoreId){
+    const cards=[...list.children],thumb=cards.find(card=>card.dataset.stepId===restoreId&&!card.hidden)||cards.find(card=>card.dataset.stepId===teachingGallery.steps[teachingIndex].id&&!card.hidden);
+    if(thumb){teachingRevealThumb(thumb);thumb.focus({preventScroll:true});}
+    else teachEl('teachingSearch').focus();
+  }
 }
-function teachingApply(index,animate=true,restoreDraft=false){
+function teachingApply(index,animate=true,restoreDraft=false,focusStepId){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length)return;
   const previous=teachingPresentation,oldIndex=teachingIndex;teachingCancelCamera();teachingPendingThumb=null;
   referenceStop();teachingIndex=index;
@@ -344,7 +374,7 @@ function teachingApply(index,animate=true,restoreDraft=false){
   teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;
   teachEl('teachingGalleryTitle').value=teachingGallery.title;
   teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
-  teachingRenderLayers();teachingRenderList();teachingRenderAnnotations();teachingFieldRender();physicalReferenceRender();teachingSyncRenderer();teachingHistoryReset();teachingUXSync(true);
+  teachingRenderLayers();teachingRenderList(focusStepId);teachingRenderAnnotations();teachingFieldRender();physicalReferenceRender();teachingSyncRenderer();teachingHistoryReset();teachingUXSync(true);
   // Apply also follows drag/drop, undo and delayed reads, which need not emit
   // an input/change/click event inside the editor's delegated recovery roots.
   teachingQueueRecovery();
@@ -361,7 +391,8 @@ function teachingSetMode(mode){
   resizeView();teachingSyncRenderer();
 }
 function teachingWorkingStep(id){
-  return {id,title:teachEl('teachingEditTitle').value.trim(),description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
+  const title=teachEl('teachingEditTitle').value.trim();if(!title)throw Error('Enter a lesson title before saving or capturing');
+  return {id,title,description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
     layers:{...teachingPresentation.layers},orbit:teachingPose(teachingCameraTransition?.to??teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look,annotations:teachingPresentation.annotations.map(a=>({...a})),fieldStudy:teachingPresentation.fieldStudy,physical:validatePhysicalReference(teachingPresentation.physical)};
 }
 function teachingCommit(steps,index){
@@ -373,6 +404,7 @@ function teachingCommit(steps,index){
   teachingApply(index,false,true);
 }
 function teachingEdit(action){
+  const focus=document.activeElement;
   try{
     const steps=teachingGallery.steps.slice(),i=teachingIndex,current=steps[i];let target=i;
     if(action==='save'){if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Step already saved';return;}steps[i]=teachingWorkingStep(current.id);}
@@ -391,8 +423,8 @@ function teachingEdit(action){
     teachingCommit(steps,target);
     if(action==='capture'){teachingDrafts.delete(current.id);teachingUXSync(true);}
     if(action==='save'){teachingDrafts.delete(current.id);teachingApply(target,false);}
-    showNotification('Gallery step updated');teachingUXSync(true);
-  }catch(e){teachEl('teachingStatus').textContent='Gallery edit rejected: '+e.message;}
+    showNotification('Gallery step updated');teachingUXSync(true);teachingFocusAfterChange(focus);
+  }catch(e){teachingReportRejection('Gallery edit rejected: '+e.message);}
 }
 // plasma-teaching-recovery:start
 const TEACHING_RECOVERY_KEY='prettyplasma.teaching-recovery/1',TEACHING_RECOVERY_PREF='prettyplasma.teaching-recovery-enabled/1';
@@ -410,7 +442,11 @@ function teachingRestoreSession(data){
   teachEl('teachingStatus').textContent='Teaching session restored · '+next.drafts.length+' working draft(s) · Undo available';
   return next;
 }
-function teachingRecoveryMessage(text){teachEl('teachingRecoveryStatus').textContent=text;}
+function teachingRecoveryMessage(text,error=false){
+  teachEl('teachingRecoveryStatus').textContent=text;
+  // A file read or automatic recovery can finish after the editor is hidden.
+  if(error&&teachingPresenting)showNotification(text,'error');
+}
 function teachingRecoveryButtons(){
   for(const id of ['teachingRecoveryRestore','teachingRecoveryDelete'])teachEl(id).disabled=teachingRecoveryRaw===null;
 }
@@ -443,7 +479,7 @@ function teachingRecoveryWrite(){
       teachingRecoveryMessage('Recovery copy saved · '+snapshot.drafts.length+' working draft(s). Export a backup for portable storage.');
     }
     return true;
-  }catch(e){teachingRecoveryMessage('Recovery not saved: '+e.message+' · Export a session backup instead.');return false;}
+  }catch(e){teachingRecoveryMessage('Recovery not saved: '+e.message+' · Export a session backup instead.',true);return false;}
 }
 function teachingQueueRecovery(){
   if(teachingRecoveryTimer!==null||!teachEl('teachingRecoveryEnabled').checked||teachingRecoveryPending)return;
@@ -456,14 +492,14 @@ function teachingRecoveryFlush(){
 function initTeachingRecovery(){
   const enabled=teachEl('teachingRecoveryEnabled');
   try{enabled.checked=localStorage.getItem(TEACHING_RECOVERY_PREF)==='1';teachingRecoveryRead();}
-  catch(e){enabled.disabled=true;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.');}
+  catch(e){enabled.disabled=true;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.',true);}
   enabled.onchange=()=>{
     try{
       if(enabled.checked)localStorage.setItem(TEACHING_RECOVERY_PREF,'1');else localStorage.removeItem(TEACHING_RECOVERY_PREF);
       if(!enabled.checked){if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;teachingRecoveryMessage('Automatic recovery is off. Existing recovery copy retained.');}
       else if(teachingRecoveryPending)teachingRecoveryMessage('Restore or forget the existing recovery copy before automatic recovery can replace it.');
       else teachingQueueRecovery();
-    }catch(e){enabled.checked=false;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.');}
+    }catch(e){enabled.checked=false;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.',true);}
   };
   teachEl('teachingRecoveryRestore').onclick=()=>{
     ++teachingImportGeneration;
@@ -471,22 +507,24 @@ function initTeachingRecovery(){
       const text=localStorage.getItem(TEACHING_RECOVERY_KEY);if(text===null)throw Error('Recovery copy is no longer available');
       teachingRestoreSession(teachingParseSession(text));teachingRecoveryRaw=text;teachingRecoveryPending=false;teachingRecoveryButtons();
       teachingRecoveryMessage('Recovery copy restored · Undo can restore the previous working session.');
-    }catch(e){teachingRecoveryMessage('Recovery rejected: '+e.message);}
+    }catch(e){teachingRecoveryMessage('Recovery rejected: '+e.message,true);}
   };
   teachEl('teachingRecoveryDelete').onclick=()=>{
+    const focus=document.activeElement;
     enabled.checked=false;if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;
     try{
       localStorage.removeItem(TEACHING_RECOVERY_PREF);localStorage.removeItem(TEACHING_RECOVERY_KEY);
       teachingRecoveryRaw=null;teachingRecoveryPending=false;
       teachingRecoveryButtons();teachingRecoveryMessage('Recovery copy forgotten and automatic recovery turned off. Current session is unchanged.');
-    }catch(e){teachingRecoveryMessage('Could not forget recovery copy: '+e.message);}
+      teachingFocusAfterChange(focus,enabled.disabled?teachEl('teachingSessionExport'):enabled);
+    }catch(e){teachingRecoveryMessage('Could not forget recovery copy: '+e.message,true);}
   };
   teachEl('teachingSessionExport').onclick=()=>{
     try{
       const text=teachingSessionText(teachingSessionSnapshot()),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
       a.href=url;a.download='plasma-teaching-session-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
       teachingRecoveryMessage('Session backup exported with saved gallery and working drafts.');
-    }catch(e){teachingRecoveryMessage('Session export rejected: '+e.message);}
+    }catch(e){teachingRecoveryMessage('Session export rejected: '+e.message,true);}
   };
   teachEl('teachingSessionImport').onclick=()=>teachEl('teachingSessionFile').click();
   teachEl('teachingSessionFile').onchange=async e=>{
@@ -497,7 +535,7 @@ function initTeachingRecovery(){
       const next=teachingParseSession(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRestoreSession(next);teachingRecoveryMessage('Session backup imported · saved steps and working drafts restored · Undo available.');teachingQueueRecovery();
-    }catch(error){if(generation===teachingImportGeneration)teachingRecoveryMessage('Session import rejected: '+error.message);}
+    }catch(error){if(generation===teachingImportGeneration)teachingRecoveryMessage('Session import rejected: '+error.message,true);}
   };
   for(const root of ['teachingPanel','teachingFieldInset','teachingPresenter'])for(const event of ['input','change','click'])teachEl(root).addEventListener(event,e=>{if(!e.target.closest?.('#teachingRecovery'))teachingQueueRecovery();});
   for(const event of ['lostpointercapture','wheel','keydown'])canvas3D.addEventListener(event,teachingQueueRecovery,{passive:true});
@@ -506,7 +544,7 @@ function initTeachingRecovery(){
   window.addEventListener('storage',e=>{
     if(e.key!==TEACHING_RECOVERY_KEY&&e.key!==TEACHING_RECOVERY_PREF&&e.key!==null)return;
     try{teachingRecoveryExternal();}
-    catch(error){teachingRecoveryMessage('Could not read recovery copy: '+error.message);}
+    catch(error){teachingRecoveryMessage('Could not read recovery copy: '+error.message,true);}
   });
 }
 // plasma-teaching-recovery:end
@@ -596,7 +634,7 @@ function initTeachingUI(){
       const next=teachingParseGallery(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRemember();teachingDrafts.clear();teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachEl('teachingSearch').value='';teachEl('teachingDraftFilter').checked=false;teachingApply(0,false);showNotification('Gallery imported · Undo available');teachingQueueRecovery();
-    }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}
+    }catch(error){if(generation===teachingImportGeneration)teachingReportRejection('Gallery import rejected: '+error.message);}
   };
   document.addEventListener('keydown',e=>{
     if(teachingPresenting&&e.key==='Escape'){e.preventDefault();teachingPresent(false);return;}

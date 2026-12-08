@@ -479,7 +479,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
       <div class="teaching-actions teaching-quick-actions"><button id="teachingSave" title="Save current step (Ctrl/Cmd+S)">Save step</button><button id="teachingRestore" title="Discard current working draft">Revert</button><button id="teachingSaveAll" title="Validate and save all session drafts">Save all</button></div>
       <nav id="teachingWorkspaceNav" aria-label="Teaching workspace navigation"><button type="button" data-teaching-jump="teachingLesson">Lesson</button><button type="button" data-teaching-jump="physicalRefPanel">Lab</button><button type="button" data-teaching-jump="teachingSceneLayers">Layers</button><button type="button" data-teaching-jump="teachingEditor">Edit</button></nav>
     </div>
-    <details id="teachingBrowser" open><summary>Browse lessons <span id="teachingBrowseCount"></span></summary>
+    <details id="teachingBrowser" open><summary>Browse lessons <span id="teachingBrowseCount" role="status" aria-live="polite" aria-atomic="true"></span></summary>
       <label for="teachingSearch">Find lessons</label><div class="teaching-search-row"><input type="search" id="teachingSearch" placeholder="Title, topic or notes" maxlength="120"><button type="button" id="teachingSearchClear" aria-label="Clear lesson search">Clear</button></div>
       <div class="teaching-search-options"><label><input type="checkbox" id="teachingDraftFilter"> Drafts only</label><label><input type="checkbox" id="teachingCompactGallery"> Compact list</label></div>
       <div id="teachingStepList" aria-label="Rendered lesson thumbnails"></div>
@@ -582,7 +582,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
           <label><input type="checkbox" data-phys="gaussConvergence"> Compare three quadrature resolutions</label>
           <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout"></output></div>
           <button type="button" id="physicalRefGaussExport">Export six-face flux experiment CSV</button>
-          <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
+          <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. The face-bar axis is fixed to the 1 A reference peak for this box, so RF bars shrink through each zero crossing. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
         </section>
         <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output>
@@ -606,7 +606,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
             <canvas id="physicalRefEmfSweep" width="480" height="170" aria-label="Independent induction integrals across disk parameter sweep"></canvas>
             <output id="physicalRefFaradaySweepReadout"></output>
             <button type="button" id="physicalRefFaradayExport">Export integral experiment CSV</button>
-            <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
+            <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. RF axes stay fixed to the 1 A, 1 MHz reference peak for these disks as phase changes. Off mode and DC induction show only a zero baseline. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
           </div>
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
@@ -657,7 +657,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
       </details>
     </details>
   </aside>
-  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle"></h3><p id="teachingPresentText"></p><small id="teachingPresentDraft"></small></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentRF">RF off</button><button id="teachingPresentLab" aria-pressed="true" title="Show or hide the reference lab">Lab</button><button id="teachingPresentSave" title="Save current lesson">Save</button><button id="teachingPresentExit">Exit</button></aside>
+  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle" aria-live="polite" aria-atomic="true"></h3><p id="teachingPresentText"></p><small id="teachingPresentDraft"></small></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentRF">RF off</button><button id="teachingPresentLab" aria-pressed="true" title="Show or hide the reference lab">Lab</button><button id="teachingPresentSave" title="Save current lesson">Save</button><button id="teachingPresentExit">Exit</button></aside>
   <div id="identity"><b>PLASMA CHAMBER</b><span>ICP-RIE</span><p>SILICON WAFER PROCESSING SIMULATION</p></div>
   <div id="status" role="status">Chamber ready · Canvas preview</div>
   <div id="notification" role="alert" class="hidden"></div>
@@ -1032,11 +1032,12 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
       <div class="button-row">
         <button id="restartRenderer">RESTART RENDERER</button>
         <button id="diagnostics">DIAGNOSTICS</button>
-        <button id="benchmark">BENCHMARK 3×10s</button>
+        <button type="button" id="benchmark">BENCHMARK 3×10s</button>
+        <button type="button" id="cancelBenchmark" disabled>CANCEL BENCHMARK</button>
         <button id="exportProfile">EXPORT PROFILE JSON</button>
         <label>CASE <input type="text" id="profileCase" value="default" maxlength="80"></label>
       </div>
-      <pre id="metrics"></pre>
+      <pre id="metrics" role="status" aria-live="polite" aria-atomic="true"></pre>
     </div>
   </section>
 
@@ -4213,8 +4214,10 @@ function teachingSearchMatches(step,query){
   return String(query).trim().toLocaleLowerCase().split(/\s+/).filter(Boolean).every(s=>hay.includes(s));
 }
 function teachingMergeDrafts(gallery,drafts){
-  return validateTeachingGallery({...gallery,steps:gallery.steps.map(s=>{
-    const d=drafts.get(s.id);return d?{...d,id:s.id,title:d.title.trim()}:s;
+  return validateTeachingGallery({...gallery,steps:gallery.steps.map((s,index)=>{
+    const d=drafts.get(s.id);
+    if(d&&typeof d.title==='string'&&!d.title.trim())throw Error('Lesson '+(index+1)+' needs a title before saving');
+    return d?{...d,id:s.id,title:d.title.trim()}:s;
   })});
 }
 // A session backup is distinct from a publishable gallery: incomplete draft
@@ -5025,16 +5028,31 @@ function createPlasmaReference(winding,frame){
     if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
     const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
     if(!Number.isFinite(lambda)||lambda<=0||!Number.isFinite(cs)||cs<=0||!Number.isFinite(edgeField*edgeField)||edgeField*edgeField===0)throw Error('Sheath dimensional range exhausted');
-    const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
+    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
+    if(!Number.isFinite(ionFlux)||ionFlux<=0||!Number.isFinite(electronFlux)||electronFlux<=0)throw Error('Sheath dimensional range exhausted (wall flux)');
+    const w=q=>{
+      const ion=2*q/(Math.sqrt(1+2*q/(M*M))+1),electron=Math.expm1(-q),square=edgeField*edgeField+2*(ion+electron);
+      // Near M=1, the O(q) terms cancel through O(q^2). With an extremely
+      // small edge field, a positive physical first integral can be unresolved
+      // in binary64. Reject that scale; never repair it by clipping the root.
+      const resolution=8*Number.EPSILON*(edgeField*edgeField+2*(Math.abs(ion)+Math.abs(electron)));
+      if(!Number.isFinite(square)||square<=resolution)throw Error('Sheath first-integral scale is numerically unresolved');
+      return Math.sqrt(square);
+    };
     const data=[];let xi=0;const h=wall/steps;
+    if(!(h>0))throw Error('Sheath integration range exhausted (potential interval)');
     for(let i=0;i<=steps;i++){
       const psi=i*h;
-      if(i>0)xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+      if(i>0){
+        xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+        if(!Number.isFinite(xi)||xi<=0)throw Error('Sheath integration range exhausted (normalized width)');
+      }
       const speed=Math.sqrt(M*M+2*psi);
       data.push({xi,psi,ni:M/speed,ne:Math.exp(-psi),speed,field:w(psi),ionEV:Te*speed*speed/2});
     }
-    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
-    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
+    const thickness=xi*lambda;
+    if(!Number.isFinite(thickness)||thickness<=0)throw Error('Sheath dimensional range exhausted (profile width)');
+    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness};
   }
   return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,geometryExact,probeConvergence,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
@@ -6325,7 +6343,11 @@ const initialSim=structuredClone(sim);
 const processClock=PlasmaClock.create();
 const processHistory=PlasmaHistory.create();
 
-const preview = fallbackCanvas.getContext('2d');
+// Request the readback-oriented 2D path for our diagrams. A minimal Canvas-path
+// reproduction exposed native growth in the tested software-GPU backend;
+// this standard hint avoids it there without changing the WebGPU renderer.
+// Backend choice and physical-device performance remain browser dependent.
+const preview = fallbackCanvas.getContext('2d',{willReadFrequently:true});
 const viewport = document.getElementById('viewport');
 let gpu = null;
 let gpuSession;
@@ -6361,7 +6383,7 @@ function getSchematicICPPaths(){
   return schematicICPPaths;
 }
 function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,state=sim,readouts=true) {
-  const ctx=target===fallbackCanvas?preview:target.getContext('2d');
+  const ctx=target===fallbackCanvas?preview:target.getContext('2d',{willReadFrequently:true});
   const layer=(key,legacy=true)=>presentation?presentation.layers[key]===true:legacy;
   const flow=Object.values(state.flows).reduce((a,b)=>a+b,0);
   ctx.setTransform(target.width/720,0,0,target.height/480,0,0);
@@ -7870,9 +7892,16 @@ document.getElementById('diagnostics').addEventListener('click', () => {
 // plasma-profile-panel:start
 // PLASMA-PROFILING-001 — application bridge, embedded in final script.
 const profileHistory=[], profileResults=[];
-let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0;
+let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0,profileCancelRequested=false;
 // Changes that revert before the polling interval still invalidate the run.
-const profileInvalidate=()=>{if(profileRunning)profileRunRevision++;};
+const profileInvalidate=event=>{
+  if(!profileRunning)return;
+  // Focus navigation does not change the measured configuration. A Cancel
+  // press may remain held across several polls before its native click fires.
+  if(event?.type==='keydown'&&event.key==='Tab')return;
+  if(event?.target?.id==='cancelBenchmark'&&['keydown','pointerdown'].includes(event.type))return;
+  profileRunRevision++;
+};
 for(const name of ['input','change','pointerdown','keydown'])document.addEventListener(name,profileInvalidate,true);
 window.addEventListener('resize',profileInvalidate);document.addEventListener('visibilitychange',profileInvalidate);
 const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
@@ -7937,7 +7966,7 @@ function updateProfileUI(){
   if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
   document.getElementById('profileReadout').textContent=lines.join('\n');
   if(w===profileChartStamp)return;profileChartStamp=w;
-  const chart=document.getElementById('profilerChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const chart=document.getElementById('profilerChart'),ctx=chart.getContext('2d',{willReadFrequently:true}),W=chart.width,H=chart.height;
   const series=[['callbacks','#8edaf7'],['simulationSteps','#dbb671'],['frameSubmitted','#95d985'],['frameCompleted','#cb9bf4'],['skipped','#f58f8f']];
   const peak=Math.max(10,...profileHistory.flatMap(x=>series.map(([key])=>x.ratesPerSecond[key]||0)));
   ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('events/s · scale 0–'+peak.toFixed(0),5,12);
@@ -7948,7 +7977,7 @@ function updateProfileUI(){
   drawProfileTimingChart();
 }
 function drawProfileTimingChart(){
-  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d',{willReadFrequently:true}),W=chart.width,H=chart.height;
   const series=[['#dbb671',w=>w.cpuMs.update.mean],['#8edaf7',w=>w.cpuMs.encode.mean],['#cb9bf4',w=>w.gpuSummedPassMs.mean]];
   const peak=Math.max(1,...profileHistory.flatMap(w=>series.map(([,get])=>get(w)||0)));
   ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('ms (mean) · scale 0–'+peak.toFixed(1),5,12);
@@ -7965,17 +7994,27 @@ async function profileIdentity(){
   return {mission:'PLASMA-PROFILING-001',baselineBlob:'cd7823190e63912e6972465e9ad01e6f52a2a711',inlineScriptsSHA256,identityMethod:'SHA-256 of JSON array of inline script text as parsed; match tools/profile-identity.mjs; not an HTML byte hash',location:location.protocol};
 }
 async function profileWait(ms,key){
+  const check=()=>{
+    if(profileCancelRequested){const error=new Error('cancelled by user');error.name='AbortError';throw error;}
+    if(document.hidden||profileStableKey()!==key)throw new Error('configuration, renderer, viewport or visibility changed; retry after warm-up');
+  };
+  check();
   const deadline=performance.now()+ms;
   while(performance.now()<deadline){
     await new Promise(resolve=>setTimeout(resolve,100));
-    if(document.hidden||profileStableKey()!==key)throw new Error('configuration, renderer, viewport or visibility changed; retry after warm-up');
+    check();
   }
 }
+document.getElementById('cancelBenchmark').addEventListener('click',()=>{
+  if(!profileRunning)return;
+  profileCancelRequested=true;
+  document.getElementById('metrics').textContent='Cancelling benchmark; completed repeats will be retained.';
+});
 document.getElementById('benchmark').addEventListener('click',async e=>{
   if(profileRunning)return;
-  profileRunning=true;
-  const button=e.currentTarget,progress=document.getElementById('metrics'),caseName=document.getElementById('profileCase').value.trim()||'unnamed';
-  button.disabled=true;
+  profileRunning=true;profileCancelRequested=false;
+  const button=e.currentTarget,cancel=document.getElementById('cancelBenchmark'),progress=document.getElementById('metrics'),caseName=document.getElementById('profileCase').value.trim()||'unnamed';
+  button.disabled=true;cancel.disabled=false;cancel.focus();
   const entry={case:caseName,startedAt:new Date().toISOString(),warmupSeconds:5,targetSampleSeconds:10,repeats:[],status:'running'};
   try{
     entry.identity=await profileIdentity();entry.environment=profileEnvironment();
@@ -7989,8 +8028,14 @@ document.getElementById('benchmark').addEventListener('click',async e=>{
       entry.repeats.push({sample:PlasmaProfile.endSample(),allocationStart:before,allocationEnd:PlasmaProfile.resources(),effectiveEnd:profileEnvironment()});
     }
     entry.status='complete';progress.textContent='Benchmark complete. Queue completion is not display FPS. Export JSON.';
-  }catch(err){PlasmaProfile.cancelSample();entry.status='aborted';entry.error=err.message;progress.textContent='Benchmark aborted: '+err.message;}
-  finally{profileResults.push(entry);if(profileResults.length>32)profileResults.shift();profileRunning=false;button.disabled=false;}
+  }catch(err){
+    PlasmaProfile.cancelSample();entry.status=err.name==='AbortError'?'cancelled':'aborted';entry.error=err.message;
+    progress.textContent=entry.status==='cancelled'?'Benchmark cancelled. '+entry.repeats.length+' complete repeat'+(entry.repeats.length===1?'':'s')+' retained.':'Benchmark aborted: '+err.message;
+  }
+  finally{
+    profileResults.push(entry);if(profileResults.length>32)profileResults.shift();profileRunning=false;button.disabled=false;
+    const returnFocus=document.activeElement===cancel;cancel.disabled=true;if(returnFocus)button.focus();
+  }
 });
 document.getElementById('exportProfile').addEventListener('click',async()=>{
   const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),
@@ -8013,7 +8058,7 @@ function updateProcessHistoryUI(){
   if(!details.open||!canvas.offsetWidth||!canvas.offsetHeight)return;
   const key=[info.version,canvas.width,canvas.height].join('|');if(key===processHistoryDrawKey)return;
   processHistoryDrawKey=key;
-  const rows=processHistory.rows(),ctx=canvas.getContext('2d'),W=canvas.width,H=canvas.height;
+  const rows=processHistory.rows(),ctx=canvas.getContext('2d',{willReadFrequently:true}),W=canvas.width,H=canvas.height;
   ctx.clearRect(0,0,W,H);ctx.font='13px monospace';ctx.fillStyle='#b7cad2';
   if(!rows.length){canvas.setAttribute('aria-label','Empty illustrative process history');ctx.fillText('Record a run to inspect its illustrative history.',12,30);return;}
   const first=rows[0].elapsedSeconds,last=rows.at(-1).elapsedSeconds,span=Math.max(.5,last-first);
@@ -8311,6 +8356,7 @@ function teachingSnapshot(){
 function teachingPushHistory(stack,snapshot){stack.push(snapshot);if(stack.length>TEACHING_HISTORY_LIMIT)stack.shift();}
 function teachingRemember(){teachingPushHistory(teachingUndoStack,teachingSnapshot());teachingRedoStack.length=0;}
 function teachingUndoRedo(redo=false){
+  const focus=document.activeElement;
   const source=redo?teachingRedoStack:teachingUndoStack,target=redo?teachingUndoStack:teachingRedoStack;
   if(!source.length)return;
   const current=teachingSnapshot(),next=source.pop();teachingPushHistory(target,current);
@@ -8318,15 +8364,33 @@ function teachingUndoRedo(redo=false){
   const ids=new Set(teachingGallery.steps.map(s=>s.id));for(const id of teachingLiveThumbs.keys())if(!ids.has(id))teachingLiveThumbs.delete(id);
   teachingApply(Math.max(0,teachingGallery.steps.findIndex(s=>s.id===next.id)),false,true);
   teachEl('teachingStatus').textContent=(redo?'Redid':'Undid')+' gallery change · session snapshot restored';teachingUXSync();
+  teachingFocusAfterChange(focus);
+}
+function teachingFocusAfterChange(previous,fallback=null){
+  if(!previous||previous===document.body)return;
+  // A render may already have restored a replaced thumbnail by stable ID.
+  if(document.activeElement!==document.body&&document.activeElement!==previous)return;
+  if(previous.isConnected&&!previous.disabled&&previous.getClientRects().length)return;
+  const target=fallback??teachEl(teachingPresenting?'teachingPresentTitle':'teachingSelect');
+  if(target.tabIndex<0&&!target.hasAttribute('tabindex'))target.tabIndex=-1;
+  target.focus();
 }
 function teachingNavigate(index){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length||index===teachingIndex)return;
-  teachingStashDraft();teachingApply(index,true,true);
+  const focus=document.activeElement,fromCard=focus?.closest?.('.teaching-thumb');
+  teachingStashDraft();teachingApply(index,true,true,fromCard?teachingGallery.steps[index].id:undefined);
+  teachingFocusAfterChange(focus);
 }
 function teachingRevert(){
   if(!teachingPresentation)return;if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Current step already matches its saved state';return;}
   teachingRemember();teachingDrafts.delete(teachingGallery.steps[teachingIndex].id);
   teachingApply(teachingIndex,false);teachEl('teachingStatus').textContent='Working draft reverted · Undo can restore it';teachingUXSync();
+}
+function teachingReportRejection(message){
+  teachEl('teachingStatus').textContent=message;
+  // The editor status is hidden during lecture; retain it and also expose the
+  // reason through the existing visible, accessible application alert.
+  if(teachingPresenting)showNotification(message,'error');
 }
 function teachingSaveAllDrafts(){
   if(!teachingPresentation)return;
@@ -8335,7 +8399,7 @@ function teachingSaveAllDrafts(){
     // Validate the complete candidate before any saved gallery mutation.
     const next=teachingMergeDrafts(teachingGallery,teachingDrafts),count=teachingDrafts.size;
     teachingCommit(next.steps,teachingIndex);teachingDrafts.clear();teachingApply(teachingIndex,false);teachEl('teachingStatus').textContent='Saved '+count+' draft'+(count===1?'':'s');
-  }catch(e){teachEl('teachingStatus').textContent='Save all rejected: '+e.message+' · no saved steps changed';}
+  }catch(e){teachingReportRejection('Save all rejected: '+e.message+' · no saved steps changed');}
   teachingUXSync();
 }
 function teachingFilterThumbs(reveal=false,ids=teachingDraftIds()){
@@ -8355,13 +8419,16 @@ function teachingFilterThumbs(reveal=false,ids=teachingDraftIds()){
     if(tag.textContent!==label)tag.textContent=label;
     if(show)count++;if(show&&i===teachingIndex)active=thumb;
   }
-  teachEl('teachingBrowseCount').textContent=count+'/'+teachingGallery.steps.length;
+  const countText=count+'/'+teachingGallery.steps.length;
+  if(teachEl('teachingBrowseCount').textContent!==countText)teachEl('teachingBrowseCount').textContent=countText;
   teachEl('teachingNoMatches').classList.toggle('hidden',count!==0);
-  if(reveal&&active&&teachEl('teachingBrowser').open){
-    const a=active.getBoundingClientRect(),b=list.getBoundingClientRect();
-    if(list.classList.contains('compact-gallery')){if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}
-    else{if(a.left<b.left)list.scrollLeft+=a.left-b.left;else if(a.right>b.right)list.scrollLeft+=a.right-b.right;}
-  }
+  if(reveal&&active)teachingRevealThumb(active);
+}
+function teachingRevealThumb(thumb){
+  if(!teachEl('teachingBrowser').open)return;
+  const list=teachEl('teachingStepList'),a=thumb.getBoundingClientRect(),b=list.getBoundingClientRect();
+  if(list.classList.contains('compact-gallery')){if(a.top<b.top)list.scrollTop+=a.top-b.top;else if(a.bottom>b.bottom)list.scrollTop+=a.bottom-b.bottom;}
+  else{if(a.left<b.left)list.scrollLeft+=a.left-b.left;else if(a.right>b.right)list.scrollLeft+=a.right-b.right;}
 }
 function teachingUXSync(force=false){
   if(!teachingPresentation)return;
@@ -8382,7 +8449,7 @@ function teachingScrollTo(target,focus=false){
   const root=teachingPresenting?teachEl('teachingFieldInset'):teachEl('teachingPanel'),sticky=teachingPresenting?teachEl('referenceNavigator'):teachEl('teachingWorkspaceBar');
   const pad=(getComputedStyle(sticky).position==='sticky'?sticky.offsetHeight:0)+12,top=root.scrollTop+target.getBoundingClientRect().top-root.getBoundingClientRect().top-pad;
   root.scrollTop=Math.max(0,top);
-  if(focus){const node=target.querySelector('summary,h4,h3')||target;node.tabIndex=-1;node.focus({preventScroll:true});}
+  if(focus){const node=target.querySelector('summary,h4,h3')||target;if(node.tabIndex<0&&!node.hasAttribute('tabindex'))node.tabIndex=-1;node.focus({preventScroll:true});}
 }
 const REFERENCE_UX_GROUPS=Object.freeze([...new Set(Object.values(TEACHING_INSTRUMENTS).flatMap(x=>x.groups))]);
 function teachingReferenceUX(){
@@ -8461,7 +8528,7 @@ function teachingFinishThumbnail(source,kind,expected=teachingPendingThumb){
   if(performance.now()>request.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';return;}
   teachingPendingThumb=null;
   try{
-    const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d');
+    const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='#06111a';ctx.fillRect(0,0,180,120);
     const scale=Math.min(180/source.width,120/source.height),w=source.width*scale,h=source.height*scale;
     ctx.drawImage(source,(180-w)/2,(120-h)/2,w,h);
@@ -8483,7 +8550,7 @@ function teachingFieldRender(){
   teachEl('teachingFieldContent').classList.toggle('hidden',!on);
   if(on)teachEl('teachingFieldPanel').open=true;
   if(!on||teachingFieldDrawn)return;
-  const ctx=teachEl('teachingFieldCanvas').getContext('2d');
+  const ctx=teachEl('teachingFieldCanvas').getContext('2d',{willReadFrequently:true});
   const angle=Number(teachEl('teachingFieldPlane').value)*Math.PI/180,sign=Number(teachEl('teachingFieldPolarity').value);
   const samples=teachingFieldSamples(angle),ref=Math.max(...samples.map(p=>p.magnitude)),px=x=>160+x*1.03,py=y=>105-y*1.03;
   ctx.fillStyle='#07151f';ctx.fillRect(0,0,320,210);
@@ -8544,7 +8611,8 @@ function teachingPresent(value){
 }
 function teachingPresentReadout(){
   const step=teachingReadDraft()??teachingGallery.steps[teachingIndex];
-  teachEl('teachingPresentTitle').textContent=(teachingIndex+1)+' / '+teachingGallery.steps.length+' · '+(step.title||'Untitled draft');
+  const title=(teachingIndex+1)+' / '+teachingGallery.steps.length+' · '+(step.title||'Untitled draft');
+  if(teachEl('teachingPresentTitle').textContent!==title)teachEl('teachingPresentTitle').textContent=title;
   teachEl('teachingPresentText').textContent=step.description;
   teachEl('teachingPresentPrev').disabled=teachingIndex===0;
   teachEl('teachingPresentNext').disabled=teachingIndex===teachingGallery.steps.length-1;
@@ -8574,8 +8642,10 @@ function teachingSetLayers(keys){
   teachingPresentation.layers=teachingMask(keys);
   teachingRenderLayers();teachingHistoryReset();teachingLastAnnotationFrame=-1;teachingUXSync();
 }
-function teachingRenderList(){
+function teachingRenderList(focusStepId){
   const select=teachEl('teachingSelect'),list=teachEl('teachingStepList');
+  const focused=list.contains(document.activeElement)?document.activeElement.closest('.teaching-thumb'):null;
+  const restoreId=focusStepId??focused?.dataset.stepId;
   select.replaceChildren();list.replaceChildren();
   teachingGallery.steps.forEach((step,i)=>{
     const opt=document.createElement('option');opt.value=String(i);opt.textContent=(i+1)+'. '+step.title;select.append(opt);
@@ -8598,8 +8668,13 @@ function teachingRenderList(){
   teachEl('teachingDelete').disabled=teachingGallery.steps.length===1;
   teachEl('teachingCapture').disabled=teachEl('teachingDuplicate').disabled=teachingGallery.steps.length>=TEACHING_LIMIT;
   teachingPresentReadout();teachingFilterThumbs(true);teachingUXSync(true);
+  if(restoreId){
+    const cards=[...list.children],thumb=cards.find(card=>card.dataset.stepId===restoreId&&!card.hidden)||cards.find(card=>card.dataset.stepId===teachingGallery.steps[teachingIndex].id&&!card.hidden);
+    if(thumb){teachingRevealThumb(thumb);thumb.focus({preventScroll:true});}
+    else teachEl('teachingSearch').focus();
+  }
 }
-function teachingApply(index,animate=true,restoreDraft=false){
+function teachingApply(index,animate=true,restoreDraft=false,focusStepId){
   if(!Number.isInteger(index)||index<0||index>=teachingGallery.steps.length)return;
   const previous=teachingPresentation,oldIndex=teachingIndex;teachingCancelCamera();teachingPendingThumb=null;
   referenceStop();teachingIndex=index;
@@ -8619,7 +8694,7 @@ function teachingApply(index,animate=true,restoreDraft=false){
   teachEl('teachingPanel').querySelector('h2').textContent=teachingGallery.title;
   teachEl('teachingGalleryTitle').value=teachingGallery.title;
   teachEl('teachingStatus').textContent=(index+1)+' / '+teachingGallery.steps.length+' · Presentation only · process continues';
-  teachingRenderLayers();teachingRenderList();teachingRenderAnnotations();teachingFieldRender();physicalReferenceRender();teachingSyncRenderer();teachingHistoryReset();teachingUXSync(true);
+  teachingRenderLayers();teachingRenderList(focusStepId);teachingRenderAnnotations();teachingFieldRender();physicalReferenceRender();teachingSyncRenderer();teachingHistoryReset();teachingUXSync(true);
   // Apply also follows drag/drop, undo and delayed reads, which need not emit
   // an input/change/click event inside the editor's delegated recovery roots.
   teachingQueueRecovery();
@@ -8636,7 +8711,8 @@ function teachingSetMode(mode){
   resizeView();teachingSyncRenderer();
 }
 function teachingWorkingStep(id){
-  return {id,title:teachEl('teachingEditTitle').value.trim(),description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
+  const title=teachEl('teachingEditTitle').value.trim();if(!title)throw Error('Enter a lesson title before saving or capturing');
+  return {id,title,description:teachEl('teachingEditDescription').value,notes:teachEl('teachingEditNotes').value,
     layers:{...teachingPresentation.layers},orbit:teachingPose(teachingCameraTransition?.to??teachingPresentation.orbit),dimension:teachingPresentation.dimension,look:teachingPresentation.look,annotations:teachingPresentation.annotations.map(a=>({...a})),fieldStudy:teachingPresentation.fieldStudy,physical:validatePhysicalReference(teachingPresentation.physical)};
 }
 function teachingCommit(steps,index){
@@ -8648,6 +8724,7 @@ function teachingCommit(steps,index){
   teachingApply(index,false,true);
 }
 function teachingEdit(action){
+  const focus=document.activeElement;
   try{
     const steps=teachingGallery.steps.slice(),i=teachingIndex,current=steps[i];let target=i;
     if(action==='save'){if(!teachingIsDirty()){teachEl('teachingStatus').textContent='Step already saved';return;}steps[i]=teachingWorkingStep(current.id);}
@@ -8666,8 +8743,8 @@ function teachingEdit(action){
     teachingCommit(steps,target);
     if(action==='capture'){teachingDrafts.delete(current.id);teachingUXSync(true);}
     if(action==='save'){teachingDrafts.delete(current.id);teachingApply(target,false);}
-    showNotification('Gallery step updated');teachingUXSync(true);
-  }catch(e){teachEl('teachingStatus').textContent='Gallery edit rejected: '+e.message;}
+    showNotification('Gallery step updated');teachingUXSync(true);teachingFocusAfterChange(focus);
+  }catch(e){teachingReportRejection('Gallery edit rejected: '+e.message);}
 }
 // plasma-teaching-recovery:start
 const TEACHING_RECOVERY_KEY='prettyplasma.teaching-recovery/1',TEACHING_RECOVERY_PREF='prettyplasma.teaching-recovery-enabled/1';
@@ -8685,7 +8762,11 @@ function teachingRestoreSession(data){
   teachEl('teachingStatus').textContent='Teaching session restored · '+next.drafts.length+' working draft(s) · Undo available';
   return next;
 }
-function teachingRecoveryMessage(text){teachEl('teachingRecoveryStatus').textContent=text;}
+function teachingRecoveryMessage(text,error=false){
+  teachEl('teachingRecoveryStatus').textContent=text;
+  // A file read or automatic recovery can finish after the editor is hidden.
+  if(error&&teachingPresenting)showNotification(text,'error');
+}
 function teachingRecoveryButtons(){
   for(const id of ['teachingRecoveryRestore','teachingRecoveryDelete'])teachEl(id).disabled=teachingRecoveryRaw===null;
 }
@@ -8718,7 +8799,7 @@ function teachingRecoveryWrite(){
       teachingRecoveryMessage('Recovery copy saved · '+snapshot.drafts.length+' working draft(s). Export a backup for portable storage.');
     }
     return true;
-  }catch(e){teachingRecoveryMessage('Recovery not saved: '+e.message+' · Export a session backup instead.');return false;}
+  }catch(e){teachingRecoveryMessage('Recovery not saved: '+e.message+' · Export a session backup instead.',true);return false;}
 }
 function teachingQueueRecovery(){
   if(teachingRecoveryTimer!==null||!teachEl('teachingRecoveryEnabled').checked||teachingRecoveryPending)return;
@@ -8731,14 +8812,14 @@ function teachingRecoveryFlush(){
 function initTeachingRecovery(){
   const enabled=teachEl('teachingRecoveryEnabled');
   try{enabled.checked=localStorage.getItem(TEACHING_RECOVERY_PREF)==='1';teachingRecoveryRead();}
-  catch(e){enabled.disabled=true;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.');}
+  catch(e){enabled.disabled=true;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.',true);}
   enabled.onchange=()=>{
     try{
       if(enabled.checked)localStorage.setItem(TEACHING_RECOVERY_PREF,'1');else localStorage.removeItem(TEACHING_RECOVERY_PREF);
       if(!enabled.checked){if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;teachingRecoveryMessage('Automatic recovery is off. Existing recovery copy retained.');}
       else if(teachingRecoveryPending)teachingRecoveryMessage('Restore or forget the existing recovery copy before automatic recovery can replace it.');
       else teachingQueueRecovery();
-    }catch(e){enabled.checked=false;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.');}
+    }catch(e){enabled.checked=false;teachingRecoveryMessage('Browser recovery unavailable: '+e.message+' · Export a session backup instead.',true);}
   };
   teachEl('teachingRecoveryRestore').onclick=()=>{
     ++teachingImportGeneration;
@@ -8746,22 +8827,24 @@ function initTeachingRecovery(){
       const text=localStorage.getItem(TEACHING_RECOVERY_KEY);if(text===null)throw Error('Recovery copy is no longer available');
       teachingRestoreSession(teachingParseSession(text));teachingRecoveryRaw=text;teachingRecoveryPending=false;teachingRecoveryButtons();
       teachingRecoveryMessage('Recovery copy restored · Undo can restore the previous working session.');
-    }catch(e){teachingRecoveryMessage('Recovery rejected: '+e.message);}
+    }catch(e){teachingRecoveryMessage('Recovery rejected: '+e.message,true);}
   };
   teachEl('teachingRecoveryDelete').onclick=()=>{
+    const focus=document.activeElement;
     enabled.checked=false;if(teachingRecoveryTimer!==null)clearTimeout(teachingRecoveryTimer);teachingRecoveryTimer=null;
     try{
       localStorage.removeItem(TEACHING_RECOVERY_PREF);localStorage.removeItem(TEACHING_RECOVERY_KEY);
       teachingRecoveryRaw=null;teachingRecoveryPending=false;
       teachingRecoveryButtons();teachingRecoveryMessage('Recovery copy forgotten and automatic recovery turned off. Current session is unchanged.');
-    }catch(e){teachingRecoveryMessage('Could not forget recovery copy: '+e.message);}
+      teachingFocusAfterChange(focus,enabled.disabled?teachEl('teachingSessionExport'):enabled);
+    }catch(e){teachingRecoveryMessage('Could not forget recovery copy: '+e.message,true);}
   };
   teachEl('teachingSessionExport').onclick=()=>{
     try{
       const text=teachingSessionText(teachingSessionSnapshot()),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
       a.href=url;a.download='plasma-teaching-session-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
       teachingRecoveryMessage('Session backup exported with saved gallery and working drafts.');
-    }catch(e){teachingRecoveryMessage('Session export rejected: '+e.message);}
+    }catch(e){teachingRecoveryMessage('Session export rejected: '+e.message,true);}
   };
   teachEl('teachingSessionImport').onclick=()=>teachEl('teachingSessionFile').click();
   teachEl('teachingSessionFile').onchange=async e=>{
@@ -8772,7 +8855,7 @@ function initTeachingRecovery(){
       const next=teachingParseSession(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRestoreSession(next);teachingRecoveryMessage('Session backup imported · saved steps and working drafts restored · Undo available.');teachingQueueRecovery();
-    }catch(error){if(generation===teachingImportGeneration)teachingRecoveryMessage('Session import rejected: '+error.message);}
+    }catch(error){if(generation===teachingImportGeneration)teachingRecoveryMessage('Session import rejected: '+error.message,true);}
   };
   for(const root of ['teachingPanel','teachingFieldInset','teachingPresenter'])for(const event of ['input','change','click'])teachEl(root).addEventListener(event,e=>{if(!e.target.closest?.('#teachingRecovery'))teachingQueueRecovery();});
   for(const event of ['lostpointercapture','wheel','keydown'])canvas3D.addEventListener(event,teachingQueueRecovery,{passive:true});
@@ -8781,7 +8864,7 @@ function initTeachingRecovery(){
   window.addEventListener('storage',e=>{
     if(e.key!==TEACHING_RECOVERY_KEY&&e.key!==TEACHING_RECOVERY_PREF&&e.key!==null)return;
     try{teachingRecoveryExternal();}
-    catch(error){teachingRecoveryMessage('Could not read recovery copy: '+error.message);}
+    catch(error){teachingRecoveryMessage('Could not read recovery copy: '+error.message,true);}
   });
 }
 // plasma-teaching-recovery:end
@@ -8871,7 +8954,7 @@ function initTeachingUI(){
       const next=teachingParseGallery(await file.text());
       if(generation!==teachingImportGeneration||presentationMode!=='teaching')return;
       teachingRemember();teachingDrafts.clear();teachingLiveThumbs.clear();teachingThumbCache.clear();teachingGallery=next;teachEl('teachingSearch').value='';teachEl('teachingDraftFilter').checked=false;teachingApply(0,false);showNotification('Gallery imported · Undo available');teachingQueueRecovery();
-    }catch(error){if(generation===teachingImportGeneration)teachEl('teachingStatus').textContent='Gallery import rejected: '+error.message;}
+    }catch(error){if(generation===teachingImportGeneration)teachingReportRejection('Gallery import rejected: '+error.message);}
   };
   document.addEventListener('keydown',e=>{
     if(teachingPresenting&&e.key==='Escape'){e.preventDefault();teachingPresent(false);return;}
@@ -9075,7 +9158,7 @@ function referencePaths(grid,p){
   referenceTrace={key:grid.key,paths,worldPaths};referenceTraceMs=performance.now()-start;return paths;
 }
 function refCanvas(id){
-  const c=teachEl(id),ctx=c.getContext('2d');ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle='#08131b';ctx.fillRect(0,0,c.width,c.height);ctx.font='10px system-ui';return {c,ctx};
+  const c=teachEl(id),ctx=c.getContext('2d',{willReadFrequently:true});ctx.globalAlpha=1;ctx.setLineDash([]);ctx.fillStyle='#08131b';ctx.fillRect(0,0,c.width,c.height);ctx.font='10px system-ui';return {c,ctx};
 }
 function refShow(id,on){teachEl(id).classList.toggle('hidden',!on);}
 function refArrow(ctx,x,y,dx,dy,normal,color,len){
@@ -9140,12 +9223,12 @@ function referenceMap(id,p,grid,kind){
   ctx.fillStyle='#c6dce2';ctx.fillText(p.plane==='vertical'?'u radial / v vertical':'u x / v z',12,215);ctx.textAlign='right';ctx.fillText('±135 × ±90 scene units',308,215);ctx.textAlign='left';
   return peak;
 }
-function refPlot(id,series,{xmin=0,xmax=1,ymin=0,ymax=1,cursor=null,axis='',ylabel=''}={}){
+function refPlot(id,series,{xmin=0,xmax=1,ymin=0,ymax=1,yticks=null,cursor=null,axis='',ylabel=''}={}){
   const {c,ctx}=refCanvas(id),left=42,right=c.width-8,top=10,bottom=c.height-28,px=x=>left+(x-xmin)/(xmax-xmin)*(right-left),py=y=>bottom-(y-ymin)/(ymax-ymin)*(bottom-top);
   ctx.strokeStyle='#34505d';ctx.fillStyle='#bdd1d8';
-  for(let i=0;i<=4;i++){const y=ymin+(ymax-ymin)*i/4;ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();ctx.fillText(y.toPrecision(2),2,py(y)+3);}
+  for(const y of yticks??Array.from({length:5},(_,i)=>ymin+(ymax-ymin)*i/4)){ctx.beginPath();ctx.moveTo(left,py(y));ctx.lineTo(right,py(y));ctx.stroke();ctx.fillText(y.toPrecision(2),2,py(y)+3);}
   ctx.fillText(String(xmin),left,bottom+12);ctx.textAlign='right';ctx.fillText(String(Number(xmax.toPrecision(3))),right,bottom+12);ctx.textAlign='center';ctx.fillText(axis,(left+right)/2,c.height-3);ctx.textAlign='left';
-  if(ylabel)ctx.fillText(ylabel,2,8);
+  if(ylabel)ctx.fillText(ylabel,left,8);
   ctx.save();ctx.beginPath();ctx.rect(left,top,right-left,bottom-top);ctx.clip();
   for(const s of series){ctx.globalAlpha=s.alpha??1;ctx.strokeStyle=s.color;ctx.lineWidth=1.8;ctx.setLineDash(s.dash||[]);ctx.beginPath();let pen=false;s.points.forEach(([x,y])=>{if(y===null||!Number.isFinite(y)){pen=false;return;}if(!pen){ctx.moveTo(px(x),py(y));pen=true;}else ctx.lineTo(px(x),py(y));});ctx.stroke();if(s.markers){ctx.fillStyle=s.color;for(const [x,y] of s.points)if(y!==null&&Number.isFinite(y)){ctx.beginPath();ctx.arc(px(x),py(y),2.2,0,2*Math.PI);ctx.fill();}}}
   ctx.globalAlpha=1;ctx.setLineDash([]);if(cursor!==null){ctx.strokeStyle='#eee';ctx.beginPath();ctx.moveTo(px(cursor),top);ctx.lineTo(px(cursor),bottom);ctx.stroke();}
@@ -9189,14 +9272,20 @@ function referenceFaradayRender(p){
   teachEl('physicalRefFaradayReadout').textContent=lines.join('\n');
   const sweep=p.faradaySweep!=='none';refShow('physicalRefFaradaySweepView',sweep);if(!sweep)return;
   const data=referenceFaradaySweep(p),axis=data.axis,unit=axis==='tilt'?'deg':'mm',xscale=axis==='tilt'?1:p.scale,cursor=(axis==='radius'?p.faradayRadius:axis==='height'?p.faradayY:p.faradayTilt)*xscale;
-  const key=JSON.stringify([referenceDiskSweep.key,p.scale,p.phase,p.polarity,p.mode,cursor]);
+  const sizes=['physicalRefFluxSweep','physicalRefEmfSweep'].map(id=>{const c=teachEl(id);return [c.width,c.height];});
+  const key=JSON.stringify([referenceDiskSweep.key,p.scale,p.phase,p.polarity,p.mode,cursor,sizes]);
   if(key===referenceDiskSweepDrawKey)return;referenceDiskSweepDrawKey=key;
   const rows=data.rows.map(r=>({x:r.t*xscale,disk:r.disk,q:R.inductionAt(r.disk,p.scale*.001,p.phase*Math.PI/180,p.polarity,p.mode)}));
-  const points=k=>rows.map(r=>[r.x,r.q?.[k]??null]),bounds=keys=>{const a=rows.flatMap(r=>r.q?keys.map(k=>Math.abs(r.q[k])):[]),m=Math.max(1e-30,...a)*1.08;return {ymin:-m,ymax:m};};
-  const opts={xmin:rows[0].x,xmax:rows.at(-1).x,cursor,axis:axis+' ('+unit+')'};
-  refPlot('physicalRefFluxSweep',[{color:'#8bd9ff',points:points('flux'),markers:true}],{...opts,...bounds(['flux']),ylabel:'Wb'});
-  refPlot('physicalRefEmfSweep',[{color:'#85e4cd',points:points('minusFluxRate'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('emf'),markers:true}],{...opts,...bounds(['minusFluxRate','emf']),ylabel:'V'});
+  // Scale to the prescribed drive amplitude, not the instantaneous signal.
+  // Otherwise cos(pi/2) or sin(pi) roundoff expands to a full-height curve.
+  // These conversions reuse geometry; the plotted/exported values are unchanged.
+  const amplitudes=rows.filter(r=>r.q).map(r=>({flux:R.inductionAt(r.disk,p.scale*.001,0,1,'dc'),emf:R.inductionAt(r.disk,p.scale*.001,Math.PI/2,1,'rf')}));
+  const points=k=>rows.map(r=>[r.x,r.q?.[k]??null]),bounds=(kind,keys)=>{const a=amplitudes.flatMap(r=>keys.map(k=>Math.abs(r[kind][k]))),m=Math.max(1e-30,...a)*1.08;return {ymin:-m,ymax:m};};
   const valid=rows.filter(r=>r.q),gap=valid.length?Math.max(...valid.map(r=>r.q.relativeGap)):null;
+  const axisState=(unit,zero,label)=>({yticks:!valid.length?[]:zero?[0]:null,ylabel:unit+' · '+(!valid.length?'unavailable':zero?label:'fixed reference peak scale')});
+  const opts={xmin:rows[0].x,xmax:rows.at(-1).x,cursor,axis:axis+' ('+unit+')'};
+  refPlot('physicalRefFluxSweep',[{color:'#8bd9ff',points:points('flux'),markers:true}],{...opts,...bounds('flux',['flux']),...axisState('Wb',p.mode==='off','drive off: zero')});
+  refPlot('physicalRefEmfSweep',[{color:'#85e4cd',points:points('minusFluxRate'),markers:true},{color:'#ffc46a',dash:[4,3],points:points('emf'),markers:true}],{...opts,...bounds('emf',['minusFluxRate','emf']),...axisState('V',p.mode!=='rf',p.mode==='dc'?'DC: zero induction':'drive off: zero')});
   teachEl('physicalRefFaradaySweepReadout').textContent=[valid.length+'/'+rows.length+' valid disks · '+(rows.length-valid.length)+' excluded','Maximum relative integral gap '+(gap===null?'unavailable':(gap*100).toPrecision(4)+'%'),'Disk geometry builds '+referenceFaradayBuilds+' · sweep builds '+referenceDiskSweepBuilds+' · shared standard quadrature'].join('\n');
 }
 function referenceSignedLabel(value){
@@ -9367,7 +9456,8 @@ function referenceGaussRender(p){
   const canvas=teachEl('physicalRefGaussFaces'),key=JSON.stringify([gaussBoxKey(p),p.gaussResolution,p.phase,p.mode,p.polarity,p.scale,canvas.width,canvas.height]);
   if(key!==referenceGaussDrawKey){
     const {c,ctx}=refCanvas('physicalRefGaussFaces'),left=62,right=c.width-10,mid=(left+right)*.5,span=(right-left)*.48;
-    const peak=Math.max(1e-30,...(q?q.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
+    const amplitude=R.magneticBoxAt(box,p.scale*.001,0,1,'dc');
+    const peak=Math.max(1e-30,...(amplitude?amplitude.faces.flatMap(f=>[Math.abs(f.flux),Math.abs(f.contour)]):[0]));
     ctx.strokeStyle='#45636f';ctx.beginPath();ctx.moveTo(mid,8);ctx.lineTo(mid,c.height-24);ctx.stroke();ctx.font='11px system-ui';ctx.fillStyle='#c5dae3';
     box.faces.forEach((f,i)=>{
       const y=10+i*26;ctx.fillStyle='#c5dae3';ctx.fillText(f.id,8,y+13);
@@ -9377,11 +9467,12 @@ function referenceGaussRender(p){
         }
       }else{ctx.fillStyle='#d98a7e';ctx.fillText('excluded boundary',left,y+13);}
     });
-    ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?'-'+fmt(peak):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText('0',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?fmt(peak)+' Wb':'',right,c.height-8);ctx.textAlign='left';
+    ctx.fillStyle='#c5dae3';ctx.textAlign='left';ctx.fillText(q?(p.mode==='off'?'Drive off':'-'+fmt(peak)):'Unavailable',left,c.height-8);ctx.textAlign='center';ctx.fillText(q?'0':'',mid,c.height-8);ctx.textAlign='right';ctx.fillText(q?(p.mode==='off'?'Wb':fmt(peak)+' Wb'):'',right,c.height-8);ctx.textAlign='left';
     const lines=['Box '+box.half.map(x=>(2*x*p.scale).toFixed(1)).join(' × ')+' mm',
       'Boundary clearance ≥ '+(box.clearanceLower*p.scale).toFixed(3)+' mm · required > '+(box.exclude*p.scale).toFixed(3)+' mm',
       box.cells+'² per face · '+6*box.cells*box.cells+' B samples'];
-    if(q)lines.push('Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
+    if(q)lines.push(p.mode==='off'?'Face axis: drive off; all signed fluxes are zero':'Face axis: fixed reference peak at '+R.C.current+' A',
+      'Net outward flux '+fmt(q.net)+' Wb','Sum of unsigned point contributions '+fmt(q.absoluteSamples)+' Wb',
       'Relative closure residual '+fmt(q.closure),'Face B / ∮A consistency residual '+fmt(q.faceGap),'Shared-edge circulation sum '+fmt(q.netContour)+' Wb · '+box.edges+' edges',
       'Face B flux / independent A circulation (Wb):',...q.faces.map(f=>f.id+'  '+fmt(f.flux)+' / '+fmt(f.contour)));
     else lines.push('Excluded closed boundary: '+box.reason+' · no flux reported.');

@@ -187,3 +187,42 @@ actual Chromium control-event witness executes the real renderer cache method
 with a recording CPU upload fixture: both cached and fresh quarter-cycle states
 have zero arrows, while the current extremum has six. This is host/cache and
 browser evidence, not a shader or physical-GPU measurement.
+
+## Sheath output and first-integral resolution guards
+
+A subsequent pure-kernel audit reproduced failures outside the permitted
+UI/import controls. These are numerical range limits, not new restrictions on
+the physical sheath assumptions:
+
+| Accepted API input | Prior result | Current result |
+| --- | --- | --- |
+| `M=1, edgeField=1e-12, drop=1e-6` | A cancellation error in the first integral contaminated the width with NaN from the second nonzero sample. | Explicitly reports that the first-integral scale is numerically unresolved. |
+| `ns=1e308, Te=1` | Debye length and sound speed remained finite, but both wall fluxes overflowed. | Rejects the nonrepresentable wall flux before building a profile. |
+| `ns=1e-200, Te=1e-300` | Finite Debye length and sound speed but underflow to zero for strictly positive wall fluxes. | Reports the wall-flux numerical range limit. |
+| `ns=1e-300, edgeField=1e-160, drop=1` | Normalized width and Debye length were individually finite; their product was infinite. | Rejects the nonrepresentable dimensional width. |
+| A positive potential interval or width too small to represent | Returned a degenerate zero-width profile. | Reports integration-range exhaustion. |
+
+For the sonic case, the independent small-potential expansion is
+`E² = edgeField² + (2/3)ψ³ − (7/6)ψ⁴ + O(ψ⁵)`.
+At `ψ = 2e-6/256`, 70-digit Decimal evaluation gives
+`E² = 1.317891434455911368907739122530789e-24`, strictly positive and between
+the retained asymptotic bounds. The failure therefore must not be described as
+an invalid physical state. The guard compares the computed first integral
+against a conservative floating-point cancellation scale; it does not clamp a
+negative root, replace NaN with zero, or claim a resolved profile in this regime.
+It is a rejection criterion, not a new accuracy certificate for accepted cases.
+
+The permitted UI edge field is at least 0.025, so its square alone is many
+orders of magnitude above this cancellation threshold. The existing expression
+and arithmetic order are retained for resolved cases. A 216-case matrix spanning
+Mach number, electron temperature, density, edge field, floating wall and imposed
+wall-drop settings produced byte-identical complete serialized results relative
+to `9cd091e`: 257 profile rows per case, combined SHA-256
+`c4a653ce10b17bf234d1bec9596d7aed008f23ede8db6875783dec09cd78a37c`.
+No UI bound, default, persisted schema or physical equation changed.
+
+The targeted numerical run passed 126 tests, including the independent Poisson
+initial-value integration, dimensional relations and the new cancellation,
+overflow and underflow regressions. The generated artifact for this check is
+736,807 bytes, SHA-256
+`77a3a258c9eb3ffa14bc774222e06e866c3af4bf07dad617490b6ad49661df41`.

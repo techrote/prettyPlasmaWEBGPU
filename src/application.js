@@ -124,7 +124,11 @@ const initialSim=structuredClone(sim);
 const processClock=PlasmaClock.create();
 const processHistory=PlasmaHistory.create();
 
-const preview = fallbackCanvas.getContext('2d');
+// Request the readback-oriented 2D path for our diagrams. A minimal Canvas-path
+// reproduction exposed native growth in the tested software-GPU backend;
+// this standard hint avoids it there without changing the WebGPU renderer.
+// Backend choice and physical-device performance remain browser dependent.
+const preview = fallbackCanvas.getContext('2d',{willReadFrequently:true});
 const viewport = document.getElementById('viewport');
 let gpu = null;
 let gpuSession;
@@ -160,7 +164,7 @@ function getSchematicICPPaths(){
   return schematicICPPaths;
 }
 function drawChamber(target=fallbackCanvas,presentation=teachingPresentation,state=sim,readouts=true) {
-  const ctx=target===fallbackCanvas?preview:target.getContext('2d');
+  const ctx=target===fallbackCanvas?preview:target.getContext('2d',{willReadFrequently:true});
   const layer=(key,legacy=true)=>presentation?presentation.layers[key]===true:legacy;
   const flow=Object.values(state.flows).reduce((a,b)=>a+b,0);
   ctx.setTransform(target.width/720,0,0,target.height/480,0,0);

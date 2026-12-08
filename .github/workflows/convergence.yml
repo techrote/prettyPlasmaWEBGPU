@@ -47,13 +47,16 @@ jobs:
           node tools/workflow-browser-smoke.mjs
           node tools/teaching-capacity-browser-smoke.mjs
           node tools/teaching-import-browser-smoke.mjs
+          node tools/teaching-keyboard-browser-smoke.mjs
           node tools/configuration-browser-smoke.mjs
           node tools/accessibility-browser-smoke.mjs
           node tools/reference-browser-smoke.mjs
           node tools/reference-cache-browser-smoke.mjs
+          node tools/reference-phase-browser-smoke.mjs
           node tools/reference-exports-browser-smoke.mjs
           node tools/recovery-multitab-browser-smoke.mjs
           node tools/profile-browser-smoke.mjs
+          node tools/profile-controls-browser-smoke.mjs
       - name: Upload exact evaluator and separate evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -70,15 +73,18 @@ jobs:
             dist/extracted/plasma-workflow-browser.json
             dist/extracted/plasma-teaching-capacity-browser.json
             dist/extracted/plasma-teaching-import-browser.json
+            dist/extracted/plasma-teaching-keyboard-browser.json
             dist/extracted/plasma-configuration-browser.json
             dist/extracted/plasma-accessibility-browser.json
             dist/extracted/plasma-accessibility-*.png
             dist/extracted/plasma-workflow-recovery.png
             dist/extracted/plasma-probe-browser.json*
             dist/extracted/plasma-reference-cache-browser.json
+            dist/extracted/plasma-reference-phase-browser.json*
             dist/extracted/plasma-reference-exports.json*
             dist/extracted/plasma-recovery-multitab-browser.json
             dist/extracted/plasma-profile-ci-canvas.json
+            dist/extracted/plasma-profile-controls-browser.json
             dist/extracted/plasma-reference-fields.png
             dist/extracted/plasma-reference-sheath.png
             dist/extracted/plasma-reference-cpu.json

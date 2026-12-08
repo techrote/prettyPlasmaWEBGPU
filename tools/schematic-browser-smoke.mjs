@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {launchBrowser} from './browser-session.mjs';
+import {writeDiagnosticJSON} from './diagnostic-output.mjs';
 const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
 const browser=await launchBrowser({file,initScript:'window.requestAnimationFrame=()=>0;window.cancelAnimationFrame=()=>{};'});
 const evidence={scope:'Actual offline Chromium Canvas retained/direct path pixel comparison; not GPU memory or hardware performance evidence',
@@ -43,4 +44,8 @@ try{
   assert.deepEqual(browser.errors,[]);evidence.pass=true;
   console.log('PASS 18 real Canvas cases: exact pixels at 3 resolutions with laboratory and teaching layer masks');
 }catch(error){evidence.pass=false;evidence.error=error.stack;throw error;}
-finally{evidence.errors=browser.errors;fs.writeFileSync('plasma-schematic-browser.json',JSON.stringify(evidence,null,2)+'\n');await browser.close();}
+finally{
+  evidence.errors=browser.errors;
+  try{writeDiagnosticJSON('plasma-schematic-browser.json',evidence);}
+  finally{await browser.close();}
+}

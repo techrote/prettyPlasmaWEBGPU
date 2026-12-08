@@ -65,6 +65,53 @@ still grew. That optimization is retained for avoiding repeated CPU geometry
 work; it is explicitly not a native-memory correction. See
 [the path-cache evidence](SCHEMATIC-PATH-CACHE.md).
 
+## Independent reproduction and context candidate
+
+The investigation subsequently reproduced native growth without any chamber,
+process, profiler or XenoField code. The fixture contains two 540 × 360 canvases:
+24 fixed ordinary polylines with 65 points each in Canvas2D, and a WebGPU clear
+pass. A matched solid-fill control stays near its initial native memory level.
+The fixture is `tests/fixtures/canvas-path-memory.html`; its runner is
+`tools/canvas-path-memory.mjs`.
+
+A matched pair on fixture SHA-256
+`a74957c1418078e7aa4ed1ca1f75cdd1bd5c0d9ee1ab80b7aa4f292a53832fae`
+requested `willReadFrequently: false` and `true` when first creating the 2D
+context. Over 20 seconds the former grew to roughly 770 MiB GPU-process RSS;
+the latter stayed near 96 MiB. The latter's renderer process was about 109 MiB,
+so the hundreds of MiB did not simply move into that process. The
+[compact record](CANVAS-CONTEXT-2026-12.json) retains endpoint/sample values,
+actual context attributes, source/harness hashes and raw-report identities.
+
+The same option was then injected only into the main schematic's first context
+acquisition on immutable application HTML
+`e74a308ef72029bc1cfe9c27585f2b44a9f9e401e3c508837c76193b1bfd767a`.
+Over 60 seconds, native GPU-process RSS moved from about 100 MiB to 144 MiB at
+20 seconds and 147 MiB at 60 seconds. The application completed over 3,500
+animation callbacks with no reported JavaScript/WebGPU error. Its live tracked
+payload was 16,048 bytes; the closed ledger returned to zero. No readback was
+performed during the memory interval. This is promising bounded-duration
+evidence, not a replacement for the failed sustained gate.
+
+The candidate requests the same option for repeatedly redrawn schematic,
+teaching, reference, history and profiler canvases. Capture-only canvases are
+separate. The [HTML canvas settings specification](https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently)
+defines this as a hint favoring readback-oriented implementation choices; it
+does not guarantee a particular backend. It may trade drawing throughput for
+readback performance on other devices. The WebGPU scene, queue policy, particle
+count, process clock and physical calculations are unchanged by this option.
+Native image comparison, longer integrated runs and physical-device performance
+remain separate qualification steps. The original public PoC is unchanged.
+
+To repeat the matched independent case:
+
+```sh
+MEMORY_READ_FREQUENTLY=off CHROME_BIN=/path/to/chromium \
+  node tools/canvas-path-memory.mjs canvas-default.json
+MEMORY_READ_FREQUENTLY=on CHROME_BIN=/path/to/chromium \
+  node tools/canvas-path-memory.mjs canvas-readback-oriented.json
+```
+
 ## Reproduction and evidence limits
 
 ```sh
@@ -79,6 +126,15 @@ later generated HTML must be treated as a new candidate. Software-GPU testing
 does not establish physical GPU throughput, VRAM behavior, Firefox behavior or
 owner visual acceptance. The sustained gate remains open until a qualified
 candidate and environment complete it.
+
+The current continuous runner records its control/sample stage and captures a
+bounded startup-state snapshot if a browser witness fails. Before closing its
+own browser, it explicitly aborts the final renderer and checks both that
+device-free allocation ledger and every earlier closed ledger. Final teardown
+failure prevents a passing result. Diagnostic JSON is replaced atomically;
+the temporary input is removed even if writing the final report fails. These
+are test-harness safeguards, not changes to application timing or acceptance
+of an earlier failed run.
 
 The first memory diagnostic used the misleading name `availableBytes` for
 `os.freemem()`. Those values are excluded from the compact record. Updated

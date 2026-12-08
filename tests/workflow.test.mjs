@@ -105,17 +105,17 @@ test('session migration uses the embedded gallery version for saved steps and dr
 
 const recovery=app.split('// plasma-teaching-recovery:start')[1].split('// plasma-teaching-recovery:end')[0];
 function recoveryHarness(initial={}){
-  const h=sessionHarness(),ctx=h.ctx,elements=new Map(),store=new Map(Object.entries(initial)),writes=[],timers=new Map(),windowListeners=new Map();
+  const h=sessionHarness(),ctx=h.ctx,elements=new Map(),store=new Map(Object.entries(initial)),writes=[],timers=new Map(),windowListeners=new Map(),notifications=[];
   let nextTimer=0,failWrite=false,remembered=0;
   const el=id=>{if(!elements.has(id))elements.set(id,{id,checked:false,disabled:false,value:'',textContent:'',listeners:{},addEventListener(k,fn){this.listeners[k]=fn;},click(){this.onclick?.();}});return elements.get(id);};
-  Object.assign(ctx,{teachEl:el,teachingGallery:structuredClone(h.data.gallery),teachingDrafts:new Map(h.data.drafts.map(d=>[d.id,structuredClone(d)])),selected:h.data.selected,teachingImportGeneration:0,presentationMode:'teaching',teachingLiveThumbs:new Map(),teachingThumbCache:new Map(),
+  Object.assign(ctx,{teachEl:el,teachingGallery:structuredClone(h.data.gallery),teachingDrafts:new Map(h.data.drafts.map(d=>[d.id,structuredClone(d)])),selected:h.data.selected,teachingImportGeneration:0,presentationMode:'teaching',teachingPresenting:false,showNotification:(message,type)=>notifications.push({message,type}),teachingLiveThumbs:new Map(),teachingThumbCache:new Map(),
     localStorage:{getItem:k=>store.get(k)??null,setItem(k,v){if(failWrite)throw Error('Storage quota exceeded');store.set(k,v);writes.push([k,v]);},removeItem:k=>store.delete(k)},
     setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),
     teachingSnapshot:()=>({gallery:structuredClone(ctx.teachingGallery),drafts:[...ctx.teachingDrafts],id:ctx.selected}),
-    teachingRemember:()=>remembered++,teachingApply:i=>{ctx.selected=ctx.teachingGallery.steps[i].id;},
+    teachingRemember:()=>remembered++,teachingApply:i=>{ctx.selected=ctx.teachingGallery.steps[i].id;},teachingFocusAfterChange(){},
     document:{addEventListener(){}},window:{addEventListener(name,fn){windowListeners.set(name,fn);}},canvas3D:{addEventListener(){}}});
   vm.runInContext(recovery,ctx);vm.runInContext('initTeachingRecovery()',ctx);
-  return {...h,el,store,writes,timers,get remembered(){return remembered;},failWrites(){failWrite=true;},event:(name,event)=>windowListeners.get(name)?.(event),call:expr=>vm.runInContext(expr,ctx)};
+  return {...h,el,store,writes,timers,notifications,get remembered(){return remembered;},failWrites(){failWrite=true;},event:(name,event)=>windowListeners.get(name)?.(event),call:expr=>vm.runInContext(expr,ctx)};
 }
 const recoveryKey='prettyplasma.teaching-recovery/1',recoveryPref='prettyplasma.teaching-recovery-enabled/1';
 test('an enabled browser recovery never overwrites an existing session before explicit restore',()=>{
@@ -137,6 +137,10 @@ test('recovery coalesces input bursts and reports quota failures without discard
   assert.equal(h.call('teachingRecoveryWrite()'),false);assert.equal(h.store.get(recoveryKey),saved);
   assert.equal(h.ctx.teachingDrafts.get(h.ctx.selected).notes,'New notes after saved copy');
   assert.match(h.el('teachingRecoveryStatus').textContent,/Recovery not saved.*quota/);
+  assert.deepEqual(h.notifications,[],'editor recovery feedback uses its existing status');
+  h.ctx.teachingPresenting=true;assert.equal(h.call('teachingRecoveryWrite()'),false);
+  assert.deepEqual(h.notifications,[{message:h.el('teachingRecoveryStatus').textContent,type:'error'}]);
+  assert.equal(h.store.get(recoveryKey),saved);assert.equal(h.ctx.teachingDrafts.get(h.ctx.selected).title,'');
 });
 test('external recovery changes are detected before writing and malformed recovery is rejected without applying it',()=>{
   const h=recoveryHarness({[recoveryPref]:'1'});h.call('teachingRecoveryWrite()');

@@ -1,5 +1,5 @@
-// Native Node/CDP smoke (same no-dependency convention as correctness).
-// Default forces Canvas fallback. PROFILE_WEBGPU=1 is a separate SOFTWARE-adapter attempt.
+// Native Node/CDP software-WebGPU qualification. Actual canvas readback and
+// browser presentation are separate checks; physical hardware acceptance is separate.
 import assert from 'node:assert/strict';
 import {spawn,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {sampleProcessMemory} from './process-memory.mjs';
 const file=path.resolve(process.argv[2]??fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
 const html=fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
 const expected=createHash('sha256').update(JSON.stringify([...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]))).digest('hex');
@@ -325,7 +327,39 @@ try{
   // The browser API/device is real; SwiftShader remains software evidence.
   let lifecycle=null;
   if(process.env.REQUIRE_LIFECYCLE==='1'&&applicationCanvas?.nonblank&&!bindingTestInterrupted){
+    const lifecycleStart=performance.now();
+    lifecycle={pass:false,stage:'begin',events:[],closedReferencePolicy:'Legacy Session references retained for the initial failure-control reproduction'};
+    const stage=name=>{
+      lifecycle.stage=name;lifecycle.events.push({stage:name,elapsedMs:performance.now()-lifecycleStart});
+      console.log('LIFECYCLE_STAGE '+name);
+    };
+    const lifecycleState=()=>evaluate(`(()=>{
+      const c=gpu?.chamber,pending=gpu?.pendingChamber;
+      return {status:statusEl.textContent,epoch:PlasmaProfile.epoch(),sessionAborted:gpuSession?.signal.aborted??null,
+        dimension:sim.dimension,effectiveDimension:teachingDimension(),teaching:!!teachingPresentation,
+        owner:{present:!!gpu,started3D:gpu?.started3D??null,renderer:!!gpu?.renderer,chamberError:gpu?.chamberError??null,
+          pendingChamber:pending?{disposed:pending.disposed,ready:pending.ready,frames:pending.frames}:null,
+          chamber:c?{disposed:c.disposed,ready:c.ready,frames:c.frames,effectWarning:c.effectWarning??null,
+            effectsReady:c.kinetic?.ready??null,effectErrors:c.kinetic?{...c.kinetic.errors}:null}:null},
+        diagnostics:gpuDiagnostics.map(row=>({...row})),resources:PlasmaProfile.resources(),mode:PlasmaProfile.mode(),pending:PlasmaProfile.pending(),
+        beforeLedger:window.__lifecycleBefore?.session?.ledger.snapshot()??null,
+        lossLedger:window.__lifecycleLive?.session?.ledger.snapshot()??null,capture:window.__lifecycleCapture??null,
+        process:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};
+    })()`,10000);
+    const waitLifecycleReady=async name=>{
+      stage(name);
+      let last;
+      try{return await until(async()=>{
+        last=await evaluate(`({ready:!!gpu?.chamber?.kinetic&&gpuDiagnostics.some(row=>row.stage==='effects-first-submit'&&row.status==='pass'),
+          status:statusEl.textContent,aborted:gpuSession?.signal.aborted??null,last:gpuDiagnostics.at(-1)??null,
+          failed3D:gpuDiagnostics.some(row=>row.stage==='3d-initialisation'&&row.status==='error')})`);
+        if(last.ready)return last;
+        if(last.aborted||last.failed3D)throw Error('terminal startup state: '+last.status+'; last stage '+JSON.stringify(last.last));
+        return false;
+      },60000);}catch(error){lifecycle.lastReadiness=last;throw Error(name+': '+error.message);}
+    };
     try{
+      stage('dispose-effects-and-3d');
       const demotion=await evaluate(`(async()=>{
         const owner=gpu,c=owner.chamber,d=owner.renderer.device;
         if(typeof c?.dispose!=='function')throw Error('Explicit renderer teardown unavailable');
@@ -340,13 +374,16 @@ try{
         const twoD=PlasmaProfile.resources(),expectedBytes=owner.renderer.bytes;
         return {before,base,twoD,expectedBytes,retained3D:c.ownedResources.size,baseContextReleased:c.context===null,process,afterProcess:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};
       })()`);
+      lifecycle.demotion=demotion;
       assert.ok(demotion.base.totalBytes<demotion.before.totalBytes,'effect teardown actually releases GPU allocations');
       assert.equal(demotion.twoD.totalBytes,demotion.expectedBytes,'only the live 2D buffers remain');
       assert.equal(demotion.twoD.trackedLiveCount,2);assert.equal(demotion.retained3D,0);assert.equal(demotion.baseContextReleased,true);
       assert.deepEqual(demotion.afterProcess,demotion.process,'teardown does not step the process model');
       // Restart twice, including overlap before the older adapter request resolves.
+      stage('overlapping-restart-request');
       await evaluate('(async()=>{const a=startGPU(),b=startGPU();await Promise.all([a,b]);return true;})()');
-      await until(()=>evaluate("!!gpu?.chamber?.kinetic && gpuDiagnostics.some(x=>x.stage==='effects-first-submit'&&x.status==='pass')"),60000);
+      await waitLifecycleReady('overlapping-restart-ready');
+      stage('overlapping-restart-capture');
       const restarted=await evaluate(`(async()=>{
         const old=window.__lifecycleBefore.session.ledger.snapshot();
         const frame=await visible3D().draw(0,'capture',true);
@@ -356,22 +393,35 @@ try{
       assert.equal(restarted.old.totalBytes,0);assert.equal(restarted.old.trackedLiveCount,0);
       assert.deepEqual(restarted.process,demotion.process);
       const restartPixels=pngPixels(restarted.image).stats();assert.ok(restartPixels.colors>32&&restartPixels.nonblack>100);
+      lifecycle.restarted={old:restarted.old,epoch:restarted.epoch,status:restarted.status,pixels:restartPixels};
       fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.lifecycle-restart.png',Buffer.from(restarted.image,'base64'));
+      stage('destroy-device-with-pending-capture');
       await evaluate(`(()=>{const pending=visible3D().draw(0,'capture',true);window.__lifecycleCapture=null;pending.then(()=>window.__lifecycleCapture={status:'completed'},e=>window.__lifecycleCapture={status:'cancelled',message:e.message});gpu.renderer.device.destroy();return true;})()`);
+      stage('await-device-loss-fallback');
       const lost=await until(()=>evaluate("!gpu&&window.__lifecycleCapture&&statusEl.textContent.includes('Canvas mode')?{status:statusEl.textContent,profile:PlasmaProfile.resources(),old:window.__lifecycleLive.session.ledger.snapshot(),capture:window.__lifecycleCapture}:null"),15000);
+      lifecycle.lost=lost;
       assert.equal(lost.profile,null);assert.equal(lost.old.totalBytes,0);assert.equal(lost.old.trackedLiveCount,0);
+      stage('post-loss-restart-request');
       await evaluate('startGPU().then(()=>true)');
-      await until(()=>evaluate("!!gpu?.chamber?.kinetic && gpuDiagnostics.some(x=>x.stage==='effects-first-submit'&&x.status==='pass')"),60000);
+      lifecycle.afterRestartRequest=await lifecycleState();
+      await waitLifecycleReady('post-loss-restart-ready');
+      stage('post-loss-recovery-capture');
       const recovered=await evaluate(`(async()=>{const frame=await visible3D().draw(0,'capture',true);return {status:statusEl.textContent,epoch:PlasmaProfile.epoch(),image:gpuReadbackCanvas(frame).toDataURL('image/png').split(',')[1],process:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};})()`);
       const recoveryPixels=pngPixels(recovered.image).stats();assert.ok(recoveryPixels.colors>32&&recoveryPixels.nonblack>100);
       assert.deepEqual(recovered.process,demotion.process);
       fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.lifecycle-recovered.png',Buffer.from(recovered.image,'base64'));
-      lifecycle={pass:true,demotion,restarted:{old:restarted.old,epoch:restarted.epoch,status:restarted.status,pixels:restartPixels},lost,recovered:{epoch:recovered.epoch,status:recovered.status,pixels:recoveryPixels}};
+      lifecycle.recovered={epoch:recovered.epoch,status:recovered.status,pixels:recoveryPixels};
+      lifecycle.pass=true;stage('complete');
       console.log('PASS real WebGPU effect teardown, 3D-to-2D demotion, overlapping restart, device loss and recovered nonblank rendering');
-    }catch(e){lifecycle={pass:false,error:e.message};console.log('FAIL real WebGPU lifecycle '+e.stack);}
+    }catch(e){
+      lifecycle.pass=false;lifecycle.error=e.message;lifecycle.failedStage=lifecycle.stage;
+      try{lifecycle.failureState=await lifecycleState();}catch(snapshotError){lifecycle.snapshotError=snapshotError.message;}
+      lifecycle.hostMemory=sampleProcessMemory(child.pid,[os.tmpdir(),path.dirname(process.argv[3]??'plasma-software-diagnostics.json')]);
+      console.log('FAIL real WebGPU lifecycle '+e.stack+'\nLIFECYCLE_FAILURE '+JSON.stringify(lifecycle));
+    }
   }
-  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,bindingReuse,lifecycle,exceptions:errors,stderr};
-  fs.writeFileSync(process.argv[3]??'plasma-software-diagnostics.json',JSON.stringify(out,null,2)+'\n');
+  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),harnessSHA256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,bindingReuse,lifecycle,exceptions:errors,stderr};
+  writeDiagnosticJSON(process.argv[3]??'plasma-software-diagnostics.json',out);
   const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&routeWitness?.visible&&routeWitness.framesAfter>0&&applicationCanvas?.nonblank&&applicationPixels?.nonblank&&errors.length===0&&(process.env.REQUIRE_TEACHING_GPU!=='1'||teachingGPU?.pass)&&(process.env.REQUIRE_LIFECYCLE!=='1'||lifecycle?.pass)&&(process.env.REQUIRE_BINDINGS!=='1'||bindingReuse?.pass));
   console.log((presented?'SOFTWARE 3D PRESENTATION WITNESSED (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));
   if(process.env.REQUIRE_PRESENTATION==='1'&&!presented)process.exitCode=1;

@@ -60,7 +60,7 @@
       <div class="teaching-actions teaching-quick-actions"><button id="teachingSave" title="Save current step (Ctrl/Cmd+S)">Save step</button><button id="teachingRestore" title="Discard current working draft">Revert</button><button id="teachingSaveAll" title="Validate and save all session drafts">Save all</button></div>
       <nav id="teachingWorkspaceNav" aria-label="Teaching workspace navigation"><button type="button" data-teaching-jump="teachingLesson">Lesson</button><button type="button" data-teaching-jump="physicalRefPanel">Lab</button><button type="button" data-teaching-jump="teachingSceneLayers">Layers</button><button type="button" data-teaching-jump="teachingEditor">Edit</button></nav>
     </div>
-    <details id="teachingBrowser" open><summary>Browse lessons <span id="teachingBrowseCount"></span></summary>
+    <details id="teachingBrowser" open><summary>Browse lessons <span id="teachingBrowseCount" role="status" aria-live="polite" aria-atomic="true"></span></summary>
       <label for="teachingSearch">Find lessons</label><div class="teaching-search-row"><input type="search" id="teachingSearch" placeholder="Title, topic or notes" maxlength="120"><button type="button" id="teachingSearchClear" aria-label="Clear lesson search">Clear</button></div>
       <div class="teaching-search-options"><label><input type="checkbox" id="teachingDraftFilter"> Drafts only</label><label><input type="checkbox" id="teachingCompactGallery"> Compact list</label></div>
       <div id="teachingStepList" aria-label="Rendered lesson thumbnails"></div>
@@ -163,7 +163,7 @@
           <label><input type="checkbox" data-phys="gaussConvergence"> Compare three quadrature resolutions</label>
           <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout"></output></div>
           <button type="button" id="physicalRefGaussExport">Export six-face flux experiment CSV</button>
-          <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
+          <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. The face-bar axis is fixed to the 1 A reference peak for this box, so RF bars shrink through each zero crossing. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
         </section>
         <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output>
@@ -187,7 +187,7 @@
             <canvas id="physicalRefEmfSweep" width="480" height="170" aria-label="Independent induction integrals across disk parameter sweep"></canvas>
             <output id="physicalRefFaradaySweepReadout"></output>
             <button type="button" id="physicalRefFaradayExport">Export integral experiment CSV</button>
-            <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
+            <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. RF axes stay fixed to the 1 A, 1 MHz reference peak for these disks as phase changes. Off mode and DC induction show only a zero baseline. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
           </div>
           <p>Compare ∮E_ind·dl with −dΦ_B/dt. Their small numerical difference is a quadrature residual, not a measured plasma effect. The gradient of an electrostatic potential has zero circulation around this closed loop.</p>
         </details>
@@ -238,7 +238,7 @@
       </details>
     </details>
   </aside>
-  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle"></h3><p id="teachingPresentText"></p><small id="teachingPresentDraft"></small></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentRF">RF off</button><button id="teachingPresentLab" aria-pressed="true" title="Show or hide the reference lab">Lab</button><button id="teachingPresentSave" title="Save current lesson">Save</button><button id="teachingPresentExit">Exit</button></aside>
+  <aside id="teachingPresenter" aria-label="Lesson presentation"><button id="teachingPresentPrev" aria-label="Previous lesson">◀</button><div><h3 id="teachingPresentTitle" aria-live="polite" aria-atomic="true"></h3><p id="teachingPresentText"></p><small id="teachingPresentDraft"></small></div><button id="teachingPresentNext" aria-label="Next lesson">▶</button><button id="teachingPresentRF">RF off</button><button id="teachingPresentLab" aria-pressed="true" title="Show or hide the reference lab">Lab</button><button id="teachingPresentSave" title="Save current lesson">Save</button><button id="teachingPresentExit">Exit</button></aside>
   <div id="identity"><b>PLASMA CHAMBER</b><span>ICP-RIE</span><p>SILICON WAFER PROCESSING SIMULATION</p></div>
   <div id="status" role="status">Chamber ready · Canvas preview</div>
   <div id="notification" role="alert" class="hidden"></div>
@@ -613,11 +613,12 @@
       <div class="button-row">
         <button id="restartRenderer">RESTART RENDERER</button>
         <button id="diagnostics">DIAGNOSTICS</button>
-        <button id="benchmark">BENCHMARK 3×10s</button>
+        <button type="button" id="benchmark">BENCHMARK 3×10s</button>
+        <button type="button" id="cancelBenchmark" disabled>CANCEL BENCHMARK</button>
         <button id="exportProfile">EXPORT PROFILE JSON</button>
         <label>CASE <input type="text" id="profileCase" value="default" maxlength="80"></label>
       </div>
-      <pre id="metrics"></pre>
+      <pre id="metrics" role="status" aria-live="polite" aria-atomic="true"></pre>
     </div>
   </section>
 

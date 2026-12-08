@@ -9,8 +9,10 @@ function teachingSearchMatches(step,query){
   return String(query).trim().toLocaleLowerCase().split(/\s+/).filter(Boolean).every(s=>hay.includes(s));
 }
 function teachingMergeDrafts(gallery,drafts){
-  return validateTeachingGallery({...gallery,steps:gallery.steps.map(s=>{
-    const d=drafts.get(s.id);return d?{...d,id:s.id,title:d.title.trim()}:s;
+  return validateTeachingGallery({...gallery,steps:gallery.steps.map((s,index)=>{
+    const d=drafts.get(s.id);
+    if(d&&typeof d.title==='string'&&!d.title.trim())throw Error('Lesson '+(index+1)+' needs a title before saving');
+    return d?{...d,id:s.id,title:d.title.trim()}:s;
   })});
 }
 // A session backup is distinct from a publishable gallery: incomplete draft

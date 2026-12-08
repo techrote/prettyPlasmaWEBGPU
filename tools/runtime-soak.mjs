@@ -5,16 +5,17 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
-import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {launchBrowser} from './browser-session.mjs';
+import {sampleProcessMemory} from './process-memory.mjs';
+import {writeDiagnosticJSON} from './diagnostic-output.mjs';
 
 const original=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
 const output=path.resolve(process.argv[3]||'plasma-runtime-soak.json');
 const seconds=Number(process.env.SOAK_SECONDS||600),interval=Number(process.env.SOAK_INTERVAL||5);
 const mode=process.env.SOAK_BACKEND||'canvas';
-if(!Number.isFinite(seconds)||seconds<30||seconds>7200||!Number.isFinite(interval)||interval<1||interval>30)throw Error('Use 30–7200 soak seconds and 1–30 second samples');
+if(!Number.isFinite(seconds)||seconds<30||seconds>7200||!Number.isFinite(interval)||interval<1||interval>30||!['canvas','swiftshader'].includes(mode))throw Error('Use 30–7200 soak seconds, 1–30 second samples and canvas/swiftshader backend');
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-soak-'));
 const bytes=fs.readFileSync(original),file=path.join(temporary,'plasma-chamber-webgpu.html');fs.writeFileSync(file,bytes);
 const evidence={schema:'prettyplasma.runtime-soak/1',status:'starting',startedAt:new Date().toISOString(),requestedSeconds:seconds,
@@ -22,33 +23,21 @@ const evidence={schema:'prettyplasma.runtime-soak/1',status:'starting',startedAt
   node:process.version,host:{platform:os.platform(),architecture:os.arch(),release:os.release()},backend:mode,
   scope:'Continuous production animation loop, actual DOM control events and periodic lifecycle actions on an immutable offline HTML copy. Descriptor payload estimates and sampled heap are not driver VRAM or physical GPU performance.',
   samples:[],actions:[],closedSessions:[],errors:[]};
-evidence.harness=Object.fromEntries(['runtime-soak.mjs','browser-session.mjs'].map(name=>[name,createHash('sha256').update(fs.readFileSync(new URL(name,import.meta.url))).digest('hex')]));
+evidence.harness=Object.fromEntries(['runtime-soak.mjs','browser-session.mjs','process-memory.mjs','diagnostic-output.mjs'].map(name=>[name,createHash('sha256').update(fs.readFileSync(new URL(name,import.meta.url))).digest('hex')]));
 evidence.closedReferencePolicy='Only device-free allocation ledgers retained';
-const persist=()=>{fs.mkdirSync(path.dirname(output),{recursive:true});fs.writeFileSync(output,JSON.stringify(evidence,null,2)+'\n');};
+const persist=()=>writeDiagnosticJSON(output,evidence);
 let browser,start;
 function hostMemory(){
-  const result={freeBytes:os.freemem(),totalBytes:os.totalmem(),availableBytes:null,processes:null};
-  if(process.platform==='linux'&&browser?.processId)try{
-    const memory=fs.readFileSync('/proc/meminfo','utf8').match(/^MemAvailable:\s+(\d+)\s+kB$/m);
-    if(memory)result.availableBytes=Number(memory[1])*1024;
-    const rows=execFileSync('ps',['-eo','pid=,ppid=,rss=,comm='],{encoding:'utf8',timeout:2000}).trim().split('\n').map(line=>{
-      const [pid,parent,rss,...name]=line.trim().split(/\s+/);return {pid:Number(pid),parent:Number(parent),residentBytes:Number(rss)*1024,name:name.join(' ')};
-    });
-    const owned=new Set([browser.processId]);let changed=true;
-    while(changed){changed=false;for(const row of rows)if(owned.has(row.parent)&&!owned.has(row.pid)){owned.add(row.pid);changed=true;}}
-    result.processes=rows.filter(row=>owned.has(row.pid)).map(row=>{
-      let type='browser';try{const args=fs.readFileSync('/proc/'+row.pid+'/cmdline','utf8');type=args.match(/--type=([^\0 ]+)/)?.[1]||type;}catch{}
-      return {...row,type};
-    });
-  }catch(error){result.error=error.message;}
-  return result;
+  return sampleProcessMemory(browser?.processId,[os.tmpdir(),path.dirname(output)]);
 }
 try{
+  evidence.stage='browser launch';
   browser=await launchBrowser({file,mode,width:900,height:700,initScript:`document.addEventListener('DOMContentLoaded',()=>{
     const viewport=document.getElementById('viewport');viewport.style.width='640px';viewport.style.height='360px';
     sim.quality='low';sim.particleCount=1000;sim.fxEnabled=false;syncVisualUI();resizeView();
   },{once:true});`});
   evidence.browser=browser.version;
+  evidence.stage='document and renderer startup';
   await browser.call('Performance.enable');
   await browser.until(()=>browser.evaluate("document.readyState==='complete'&&typeof processClock!=='undefined'"));
   const gpuReady="!!gpu?.chamber?.kinetic&&gpuDiagnostics.some(row=>row.stage==='effects-first-submit'&&row.status==='pass')";
@@ -60,11 +49,12 @@ try{
     document.getElementById('startProcess').click();
     return true;
   })()`);
-  evidence.status='running';start=performance.now();let index=0,lastAction=-1;
+  evidence.status='running';evidence.stage='continuous sampling';start=performance.now();let index=0,lastAction=-1;
   while(performance.now()-start<seconds*1000){
     const elapsed=(performance.now()-start)/1000,action=Math.floor(elapsed/15);
     if(action!==lastAction){
       lastAction=action;
+      evidence.stage='control action '+action;
       const event=await browser.evaluate(`(async()=>{
         const n=${action},phase=n%8,change=(id,value)=>{const e=document.getElementById(id);if(e.type==='checkbox')e.checked=value;else e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}));};
         document.getElementById(phase===0||phase===4?'view2d':'view3d').click();
@@ -90,6 +80,7 @@ try{
       if(event.lifecycle&&mode==='swiftshader')await browser.until(()=>browser.evaluate(gpuReady),45000);
       console.log('ACTION '+JSON.stringify({seconds:Math.round(elapsed),...event,lifecycle:event.lifecycle?.kind??null}));
     }
+    evidence.stage='sample '+index;
     const sample=await browser.evaluate(`(()=>{
       const state={};for(const name of ['ne','ni','Te','etchDepth','maskRemain','processTime','targetDepth','maskThickness','rfOn','running'])state[name]=sim[name];
       const c=gpu?.chamber,mode=PlasmaProfile.mode();
@@ -122,10 +113,34 @@ try{
     await delay(Math.min(interval*1000,Math.max(0,seconds*1000-(performance.now()-start))));
   }
   evidence.status='pass';
-}catch(error){evidence.status='failed';evidence.failure=error.stack;process.exitCode=1;console.error(error.stack);}
+}catch(error){
+  evidence.status='failed';evidence.failure=error.stack;process.exitCode=1;console.error(error.stack);
+  if(browser)try{
+    const snapshot=await browser.call('Runtime.evaluate',{expression:`({status:typeof statusEl==='undefined'?null:statusEl.textContent,
+      diagnostics:typeof gpuDiagnostics==='undefined'?null:gpuDiagnostics,
+      aborted:typeof gpuSession==='undefined'?null:gpuSession?.signal.aborted,
+      owner:typeof gpu==='undefined'||!gpu?null:{started3D:!!gpu.started3D,pendingChamber:!!gpu.pendingChamber,chamber:!!gpu.chamber,chamberError:gpu.chamberError??null,effectWarning:gpu.chamber?.effectWarning??null}})`,returnByValue:true},5000);
+    evidence.failureState=snapshot.exceptionDetails?{evaluationError:snapshot.exceptionDetails.text}:snapshot.result.value;
+  }catch(snapshotError){evidence.failureState={unavailable:snapshotError.message};}
+}
 finally{
   evidence.elapsedSeconds=start?(performance.now()-start)/1000:0;evidence.finishedAt=new Date().toISOString();
-  if(browser){evidence.errors=[...browser.errors];evidence.browserDiagnostics=browser.diagnostics();await browser.close();}
-  persist();fs.rmSync(temporary,{recursive:true,force:true});
+  if(browser){
+    try{
+      // Keep only the allocation ledger across teardown; retaining its Session
+      // would itself retain GPUDevice/native implementation caches.
+      await browser.evaluate("window.__soakFinalLedger=typeof PlasmaProfile==='undefined'?null:PlasmaProfile.session()?.ledger;typeof gpuSession==='undefined'||gpuSession?.abort();true");
+      await browser.until(()=>browser.evaluate("!window.__soakFinalLedger||window.__soakFinalLedger.snapshot().trackedLiveCount===0"),5000);
+      evidence.finalTeardown=await browser.evaluate("({current:window.__soakFinalLedger?.snapshot()??null,closed:(window.__soakClosed??[]).map(ledger=>ledger.snapshot())})");
+      if(evidence.finalTeardown.current)assert.equal(evidence.finalTeardown.current.trackedLiveCount,0,'final renderer has no live tracked allocation');
+      for(const ledger of evidence.finalTeardown.closed)assert.equal(ledger.trackedLiveCount,0,'prior renderer has no live tracked allocation after final teardown');
+    }catch(error){
+      evidence.finalTeardownError=error.stack;
+      if(evidence.status==='pass'){evidence.status='failed';evidence.failure='Final teardown: '+error.message;process.exitCode=1;}
+    }finally{
+      evidence.errors=[...browser.errors];evidence.browserDiagnostics=browser.diagnostics();evidence.finalHostMemory=hostMemory();await browser.close();
+    }
+  }
+  try{persist();}finally{fs.rmSync(temporary,{recursive:true,force:true});}
   console.log(evidence.status.toUpperCase()+' '+evidence.samples.length+' samples over '+evidence.elapsedSeconds.toFixed(1)+' seconds; '+output);
 }

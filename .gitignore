@@ -1,0 +1,7 @@
+/dist/
+__pycache__/
+/*-software.json*
+/plasma-*.png
+/plasma-*.json
+/plasma-profile-ci-canvas.json
+/plasma-reference-cpu.json

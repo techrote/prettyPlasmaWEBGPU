@@ -47,6 +47,58 @@ function createPlasmaReference(winding,frame){
     }
     return {B:[bx,by,bz],A:[ax,ay,az]};
   }
+  // Exact line integrals along each straight chord of the SAME polygonal path.
+  // Optional numerical witness: the faster midpoint map remains authoritative
+  // for existing displays. This does not remove the curved-winding error.
+  // For endpoint distances r1,r2 and chord length L, integrate dl/r using
+  // log1p(2L/(r1+r2-L))/L; the corresponding Biot-Savart coefficient is
+  // 2(r1+r2)/(r1*r2*((r1+r2)^2-L^2)). Finite-chord exclusion is unchanged.
+  function geometryExact(p,segments,exclude){
+    if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    const near=exclude*exclude;
+    for(const {m,d,len2} of segments){
+      const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
+      const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
+      if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
+      const L=Math.sqrt(len2),projection=(rx*dx+ry*dy+rz*dz)/len2,z=projection*L;
+      const rho2=(rx-projection*dx)**2+(ry-projection*dy)**2+(rz-projection*dz)**2;
+      const z1=z+L/2,z2=z-L/2,r1=Math.hypot(Math.sqrt(rho2),z1),r2=Math.hypot(Math.sqrt(rho2),z2),sum=r1+r2;
+      // Rationalize r1+r2-L near the wire; direct subtraction loses useful
+      // digits when a long chord is viewed at a small transverse distance.
+      const delta=rho2/(r1+Math.abs(z1))+rho2/(r2+Math.abs(z2))+Math.max(0,Math.abs(z1)+Math.abs(z2)-L);
+      if(!Number.isFinite(sum)||!(delta>0))throw Error('Exact filament numerical range exhausted');
+      const w=Math.log1p(2*L/delta)/L,v=2*sum/(r1*r2*delta*(sum+L));
+      bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
+      ax+=dx*w;ay+=dy*w;az+=dz*w;
+    }
+    const out={B:[bx,by,bz],A:[ax,ay,az]};
+    if(!out.B.every(Number.isFinite)||!out.A.every(Number.isFinite))throw Error('Exact filament numerical range exhausted');
+    return out;
+  }
+  // Three fixed, bounded winding refinements; retained only after the first
+  // explicit probe study. No per-frame exact-filament work or parameter fitting.
+  const convergenceCoils=new Map();
+  function probeConvergence(point,{exclude=winding.tube+1.5}={}){
+    if(!finitePoint(point)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid convergence probe');
+    const rows=[];
+    for(const perTurn of [96,192,384]){
+      if(!convergenceCoils.has(perTurn))convergenceCoils.set(perTurn,coil(perTurn));
+      const s=convergenceCoils.get(perTurn);
+      if(perTurn===96)rows.push({method:'midpoint',perTurn,segments:s.length,g:geometry(point,s,exclude)});
+      rows.push({method:'exact-chord',perTurn,segments:s.length,g:geometryExact(point,s,exclude)});
+    }
+    const gap=(a,b)=>{
+      if(!a||!b)return null;
+      const out={};
+      for(const k of ['B','A']){
+        const absolute=norm(sub(a[k],b[k])),reference=norm(b[k]);
+        out[k]={absolute,relative:reference>0?absolute/reference:null};
+      }
+      return out;
+    };
+    return {point:point.slice(),exclude,rows,chordGap:gap(rows[0].g,rows[1].g),refinementGaps:[gap(rows[1].g,rows[2].g),gap(rows[2].g,rows[3].g)]};
+  }
   function drive(phase,polarity=1,mode='rf'){
     if(!Number.isFinite(phase)||![-1,1].includes(polarity)||!['rf','dc','off'].includes(mode))throw Error('Invalid reference drive');
     const I=polarity*C.current,omega=tau*C.frequency;
@@ -423,6 +475,6 @@ function createPlasmaReference(winding,frame){
     const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
     return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,geometryExact,probeConvergence,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

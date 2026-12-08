@@ -80,8 +80,8 @@ const PlasmaProfile = (() => {
     release(row){if(this.closed)return;this.destroyed++;this.bytes[row.type]-=row.bytes;this.groups[row.group]-=row.bytes;this.unknown-=+row.unknown;if(row.retired)this.retired-=row.bytes;}
     snapshot(){return {bufferBytes:this.bytes.buffer,textureBytes:this.bytes.texture,totalBytes:this.bytes.buffer+this.bytes.texture,byCategory:{...this.groups},peakTrackedBytes:this.peak,retiredAwaitingDestroyBytes:this.retired,peakRetiredBytes:this.peakRetired,created:this.created,explicitlyDestroyed:this.destroyed,trackedLiveCount:this.created-this.destroyed,unaccountedFormatCount:this.unknown,driverVRAMBytes:null};}
   }
-  function allocate(d,type,desc) {
-    const r=type==='buffer'?d.createBuffer(desc):d.createTexture(desc);devices.get(d)?.ledger.add(r,type,desc);return r;
+  function allocate(d,type,desc,owner) {
+    const r=type==='buffer'?d.createBuffer(desc):d.createTexture(desc);devices.get(d)?.ledger.add(r,type,desc);owner?.own?.(r);return r;
   }
   function retire(r){const row=resources.get(r);if(row)row.ledger.retire(row);}
   function destroy(r){if(!r)return;r.destroy();const row=resources.get(r);if(row){row.ledger.release(row);resources.delete(r);}}

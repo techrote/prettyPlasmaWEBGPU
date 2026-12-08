@@ -18,7 +18,7 @@ function profileConfig(){
 }
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
-  return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
+  return {processClock:processClock.snapshot(),browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
     backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,gpuDiagnostics:structuredClone(gpuDiagnostics),deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
     requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
@@ -50,11 +50,11 @@ function updateProfileUI(){
   document.getElementById('profileStatus').textContent=(gpu?(c?'WebGPU 3D':'WebGPU 2D'):'Canvas fallback')+' · '+(!m.available?'GPU timestamps unavailable':!timings?'GPU timestamps disabled':w?.gpuSummedPassMs.count?'Sampled GPU pass durations':'Waiting for timestamp samples')+' · Display FPS unavailable';
   const k=w?.counts??{},p=c?.plan,interval=w?.cpuMs.interval;
   const lines=[
-    'Callback / physics calls / frame submit / queue complete per s: '+[rates.callbacks,rates.simulationSteps,rates.frameSubmitted,rates.frameCompleted].map(v=>profileFmt(v,1)).join(' / '),
+    'Callback / process steps / frame submit / queue complete per s: '+[rates.callbacks,rates.simulationSteps,rates.frameSubmitted,rates.frameCompleted].map(v=>profileFmt(v,1)).join(' / '),
     'All submits / queue complete / failures: '+[k.submitted,k.completed,k.failed].map(v=>v??'N/A').join(' / '),
     'Skipped / backpressure / pending / peak: '+[k.skipped,k.backpressure,PlasmaProfile.pending(),w?.peakPending].map(v=>v??'N/A').join(' / '),
     'Frame interval p50/p95/p99 ms: '+[interval?.p50,interval?.p95,interval?.p99].map(v=>profileFmt(v)).join(' / '),
-    'CPU physics / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
+    'CPU process batch / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
     'Particle updates / instances drawn / wafer dispatches / clears: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches,k.waferClears].map(v=>v??'N/A').join(' / '),
     'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
     'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),

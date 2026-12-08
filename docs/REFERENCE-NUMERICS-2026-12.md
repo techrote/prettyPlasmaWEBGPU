@@ -34,3 +34,131 @@ implementations. The existing suite also requires byte-exact canonical/embedded
 model parity, numerical conservation, convergence, old gallery migration, and
 the original physical limits. Browser and hardware evidence belongs to the
 integrated candidate; this targeted numerical result is not GPU qualification.
+
+## Optional probe convergence instrument
+
+The field laboratory now includes **Numerical fidelity at the selected probe**.
+It computes only when **Compute probe study** is activated. Its four rows compare
+the existing midpoint field, exact straight-chord integration on the same path,
+and exact-chord integration after two refinements of the helical centreline
+(96, 192 and 384 chords per turn). All paths retain the explicitly synthetic
+return. The comparison never changes the live field method or process state.
+
+The result distinguishes two numerical effects:
+
+- **Chord integration difference:** midpoint versus analytic line integration
+  on the identical 384-chord winding and its same return.
+- **Curved-path refinement:** analytic line integration on 384, 768 and 1,536
+  winding chords, each with the corresponding refined synthetic return.
+
+No reference is called the true curved-wire solution. Vector-difference
+magnitudes are displayed in tesla and V/m; relative gaps divide by the finer
+result's vector magnitude and are explicitly undefined when that is zero.
+Small gaps do not certify accuracy, and near-cancelling fields can have sensitive
+relative gaps. A conductor-near sample remains excluded independently at every
+resolution; excluded values are absent in the CSV, never invented zeros.
+
+### Analytic straight-chord reference
+
+For chord vector `d`, length `L`, midpoint displacement `r`, and endpoint distances
+`r1` and `r2`, the geometry contributions are
+
+```text
+A_geometry = d / L * log((r1 + r2 + L) / (r1 + r2 - L))
+B_geometry = (d × r) * 2(r1 + r2) /
+             [r1 r2 (r1 + r2 - L) (r1 + r2 + L)].
+```
+
+The implementation uses `log1p` and a rationalized expression for `r1+r2-L`
+to avoid cancellation near a long segment. These are analytic integrals of the
+same vector-potential and Biot–Savart integrands already documented for the
+model. They remain vacuum prescribed-current filament references, with the same
+exclusion distance and physical scaling. No conductor cross-section, plasma
+loading, electrostatic field or reactor calibration has been added.
+
+Primary background: [Oregon State University, magnetic field of a straight
+wire](https://books.physics.oregonstate.edu/GSF/wire.html) and [University of Texas,
+Biot–Savart–Laplace law, finite straight-segment
+derivation](https://web2.ph.utexas.edu/~vadim/Classes/2017f/BSL.pdf).
+The implemented logarithmic expression follows by directly integrating
+`dl / |r-r'|` along a finite segment; it is independently checked with composite
+Simpson quadrature in the regression suite.
+
+### Performance and state boundaries
+
+The midpoint field remains the normal display path. A native Node experiment on
+the unchanged 2,223-point atlas and 409-segment reference path measured a simple
+analytic prototype at roughly 2.7 times the midpoint computation cost, so it was
+not substituted globally. That experiment is a CPU comparison of the prototype,
+not a frame-rate claim or measurement of the later stabilized instrument.
+
+The instrument retains at most three fixed segment arrays and one selected-point
+result. Phase, polarity, drive and length mapping do not recompute geometry.
+Changing the point marks the cached report stale and disables its export until
+the new point is computed; returning to the previous point can reuse the result.
+Displayed magnitudes use 1 A peak and 1 MHz independent of animation. Length
+mapping changes magnetic field units consistently while the inductive electric
+amplitude retains its existing scale law. Results, execution timing and the open
+details panel are session data; gallery schema 11 remains unchanged.
+
+The numerical witnesses cover finite-wire analytic limits, off-axis vector
+quadrature, subdivision invariance, reversed current, finite-difference curl of
+the vector potential, the rationalized near-wire limit, curve refinement,
+conductor exclusion, units and unchanged midpoint output. An extracted actual-UI
+test additionally verifies explicit compute, phase/scale caching, unchanged
+lesson settings, stale-result protection and CSV units.
+
+Run the actual browser witness with:
+
+```sh
+REQUIRE_BROWSER=1 node tools/reference-browser-smoke.mjs
+```
+
+It exercises the buttons and range controls, captures an ordinary Canvas
+fallback screenshot, checks excluded CSV cells and narrow-panel table overflow,
+and writes `plasma-probe-browser.json` plus a PNG. This is separate from GPU
+qualification and owner hardware acceptance.
+
+At the complete scientific-lane checkpoint, `node --test tests/*.test.mjs`
+passed **179/179** tests, including the original 2,048-mask reference-renderer
+witness and all inherited suites. The initial browser attempt correctly failed
+before launch with `No browser executable`. A Chromium binary was subsequently
+made available from the `@sparticuz/chromium` package, and the exact scientific
+checkpoint `31e819784f3b0f1eaa0bcad9f38db220fed9a289` was tested successfully:
+
+- Linux x86-64 HeadlessChrome 158.0.8127.0, explicitly forced Canvas fallback.
+- HTML SHA-256 `fb516bf64ea3f3c4d7a4f5018d15fe0bc543b07c487291733dd28289f9c4da80`.
+- Actual buttons, phase/scale controls, cache reuse and stale-report guard passed.
+- Four valid and four excluded exported rows retained the intended units/status.
+- The four-row table fit a 352 px teaching panel without horizontal overflow.
+- No JavaScript exceptions were observed; the screenshot was visually inspected.
+- First explicit study took 4.9 ms of browser CPU time in that run. This single
+  observation is neither a performance distribution nor a GPU timing.
+
+The integrated candidate must retain separate exact-source browser and CI
+evidence after other lane changes; this source result is not relabelled as
+qualification of an untested later application.
+
+## Imported numeric roundoff and exact grid coordinates
+
+An adversarial import pass found an inconsistency between the existing tolerant
+gallery validator and the strict numerical kernels. Values such as
+`rate=-1e-10`, `collision=-1e-10`, `slabTheta=-1e-10` and `energySeed=-1e-10`
+passed the documented control bounds because they were within the floating-point
+tolerance, then threw when their model executed. Likewise,
+`probeU=30.0000000001` passed validation but did not match the exact 15-unit sample
+grid, causing the probe to be falsely reported as conductor-excluded.
+
+Accepted reference numbers now return the canonical value on their already
+declared control grid. Values genuinely outside the range or off the grid remain
+rejected. The input object is never changed, gallery schema 11 is preserved, and
+all unperturbed built-in values still round-trip exactly. Session recovery uses
+the same physical-reference validator and receives the same correction.
+
+Regression coverage exercises every numerical control at both tolerated bounds,
+rejects actual out-of-range and off-grid values atomically, imports all 22 lessons
+with small arithmetic noise, and renders the four previously failing models.
+The actual Chromium Canvas witness additionally imports that gallery through the
+real file input, navigates those lesson routes, confirms canonical zero values
+and a valid selected probe, and observes no JavaScript exceptions. This is import
+and reference-rendering evidence, separate from physical GPU acceptance.

@@ -8,7 +8,7 @@ const app=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=
 const imports=app.slice(app.indexOf('// Export/Import'),app.indexOf('// PNG capture:'));
 function importHarness(){
   const buttons=new Map(),readers=[],messages=[];
-  let file,clears=0;
+  let file,clears=0,resets=0;
   const sim={icpPower:500,running:false};
   class Reader {
     static LOADING=1;
@@ -24,14 +24,14 @@ function importHarness(){
     showNotification:(...m)=>messages.push(m),validateProject:data=>{
       if(!Number.isFinite(data?.sim?.icpPower))throw Error('Invalid setting');
       return {...data.sim,running:false};
-    },gpu:{chamber:{clearImpacts(){clears++;}}},syncUIFromSim(){},syncVisualUI(){},refreshEffects(){},setDimension(){}});
+    },gpu:{chamber:{clearImpacts(){clears++;}}},settleProcessInputs(){},resetProcessTiming(){resets++;},syncUIFromSim(){},syncVisualUI(){},refreshEffects(){},setDimension(){}});
   vm.runInContext(imports,ctx);
-  return {sim,readers,messages,get clears(){return clears;},select(f={size:2}){file=f;buttons.get('importProject')();return readers.at(-1);}};
+  return {sim,readers,messages,get clears(){return clears;},get resets(){return resets;},select(f={size:2}){file=f;buttons.get('importProject')();return readers.at(-1);}};
 }
 test('latest project selection wins even when an aborted read completion was already queued',()=>{
   const h=importHarness(),old=h.select(),latest=h.select();
   latest.load({sim:{icpPower:2000}});old.load({sim:{icpPower:1000}});
-  assert.equal(h.sim.icpPower,2000);assert.equal(h.clears,1);assert.equal(old.aborted,true);
+  assert.equal(h.sim.icpPower,2000);assert.equal(h.clears,1);assert.equal(h.resets,1);assert.equal(old.aborted,true);
   old.fail();assert.equal(h.messages.at(-1)[0],'PROJECT IMPORTED');
 });
 test('failed, oversized and cancelled project reads leave the active configuration intact',()=>{
@@ -64,4 +64,87 @@ test('lesson search finds active and stashed draft text and labels results with 
   elements.teachingSearch.value='Custom teacher';vm.runInContext('teachingFilterThumbs()',ctx);
   assert.equal(elements.teachingBrowseCount.textContent,'1/22');assert.equal(thumbs[0].hidden,false);
   elements.teachingSearch.value='missing';vm.runInContext('teachingFilterThumbs()',ctx);assert.equal(elements.teachingBrowseCount.textContent,'0/22');
+});
+
+function sessionHarness(){
+  const ctx=vm.createContext({structuredClone,TextEncoder});vm.runInContext(scene,ctx);
+  const run=expression=>JSON.parse(vm.runInContext('JSON.stringify('+expression+')',ctx));
+  const data=run("(()=>{const gallery=seedTeachingGallery(),draft=structuredClone(gallery.steps[0]);draft.title='';draft.notes='Unfinished teacher notes';draft.physical.gauss=true;return {schema:TEACHING_SESSION_SCHEMA,gallery,drafts:[draft],selected:gallery.steps[0].id};})()");
+  return {ctx,run,data,validate:value=>{ctx.data=value;return run('validateTeachingSession(data)');}};
+}
+test('session backups preserve unfinished drafts, selected lesson and saved gallery as detached data',()=>{
+  const h=sessionHarness(),before=structuredClone(h.data),copy=h.validate(h.data);
+  assert.deepEqual(copy,before);copy.drafts[0].physical.gauss=false;
+  assert.deepEqual(h.data,before);
+  h.ctx.data=h.data;
+  assert.deepEqual(h.run('teachingParseSession(teachingSessionText(data))'),before);
+  assert.ok(!Object.hasOwn(copy,'sim')&&!Object.hasOwn(copy,'history')&&!Object.hasOwn(copy,'thumbnail'));
+});
+test('session parser rejects foreign selection, duplicate/malformed drafts and invalid rendering settings atomically',()=>{
+  const h=sessionHarness(),before=structuredClone(h.data);
+  const changes=[
+    x=>x.schema='prettyplasma.teaching-session/999',x=>x.selected='foreign',x=>x.sim={},
+    x=>x.drafts.push(structuredClone(x.drafts[0])),x=>x.drafts[0].id='foreign',
+    x=>x.drafts[0].physical.phase=999,x=>x.drafts[0].orbit[2]=0,x=>x.drafts[0].layers.coil='yes',
+    x=>x.drafts[0].title='x'.repeat(97),x=>x.drafts[0].unexpected=true,x=>x.drafts={},
+    x=>x.gallery.steps[0].title='',x=>x.drafts[0].annotations.push({layer:'coil',text:'duplicate'})
+  ];
+  for(const change of changes){const data=structuredClone(before);change(data);assert.throws(()=>h.validate(data));}
+  assert.deepEqual(h.data,before);
+  h.ctx.text=' '.repeat(1048577);assert.throws(()=>h.run('teachingParseSession(text)'),/1 MiB/);
+  h.ctx.text='漢'.repeat(400000);assert.throws(()=>h.run('teachingParseSession(text)'),/1 MiB/);
+});
+test('session migration uses the embedded gallery version for saved steps and draft settings',()=>{
+  const h=sessionHarness(),legacy=structuredClone(h.data);legacy.gallery.schema='prettyplasma.gallery/10';
+  const omitted=h.run('PHYSICAL_V11_FIELDS');
+  for(const step of [...legacy.gallery.steps,...legacy.drafts])for(const key of omitted)delete step.physical[key];
+  const next=h.validate(legacy);
+  assert.equal(next.gallery.schema,'prettyplasma.gallery/11');assert.equal(next.drafts[0].title,'');assert.equal(next.drafts[0].physical.gauss,false);
+});
+
+const recovery=app.split('// plasma-teaching-recovery:start')[1].split('// plasma-teaching-recovery:end')[0];
+function recoveryHarness(initial={}){
+  const h=sessionHarness(),ctx=h.ctx,elements=new Map(),store=new Map(Object.entries(initial)),writes=[],timers=new Map();
+  let nextTimer=0,failWrite=false,remembered=0;
+  const el=id=>{if(!elements.has(id))elements.set(id,{id,checked:false,disabled:false,value:'',textContent:'',listeners:{},addEventListener(k,fn){this.listeners[k]=fn;},click(){this.onclick?.();}});return elements.get(id);};
+  Object.assign(ctx,{teachEl:el,teachingGallery:structuredClone(h.data.gallery),teachingDrafts:new Map(h.data.drafts.map(d=>[d.id,structuredClone(d)])),selected:h.data.selected,teachingImportGeneration:0,presentationMode:'teaching',teachingLiveThumbs:new Map(),teachingThumbCache:new Map(),
+    localStorage:{getItem:k=>store.get(k)??null,setItem(k,v){if(failWrite)throw Error('Storage quota exceeded');store.set(k,v);writes.push([k,v]);},removeItem:k=>store.delete(k)},
+    setTimeout(fn){const id=++nextTimer;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),
+    teachingSnapshot:()=>({gallery:structuredClone(ctx.teachingGallery),drafts:[...ctx.teachingDrafts],id:ctx.selected}),
+    teachingRemember:()=>remembered++,teachingApply:i=>{ctx.selected=ctx.teachingGallery.steps[i].id;},
+    document:{addEventListener(){}},window:{addEventListener(){}},canvas3D:{addEventListener(){}}});
+  vm.runInContext(recovery,ctx);vm.runInContext('initTeachingRecovery()',ctx);
+  return {...h,el,store,writes,timers,get remembered(){return remembered;},failWrites(){failWrite=true;},call:expr=>vm.runInContext(expr,ctx)};
+}
+const recoveryKey='prettyplasma.teaching-recovery/1',recoveryPref='prettyplasma.teaching-recovery-enabled/1';
+test('an enabled browser recovery never overwrites an existing session before explicit restore',()=>{
+  const base=sessionHarness().data;base.gallery.title='Preserved prior workspace';
+  const raw=JSON.stringify(base),h=recoveryHarness({[recoveryKey]:raw,[recoveryPref]:'1'});
+  assert.equal(h.el('teachingRecoveryEnabled').checked,true);assert.equal(h.call('teachingRecoveryWrite()'),false);
+  assert.equal(h.writes.length,0);assert.equal(h.store.get(recoveryKey),raw);
+  h.el('teachingRecoveryRestore').click();assert.equal(h.ctx.teachingGallery.title,'Preserved prior workspace');
+  assert.equal(h.ctx.teachingDrafts.get(base.selected).title,'');assert.equal(h.remembered,1);
+  assert.equal(h.call('teachingRecoveryWrite()'),true);assert.equal(h.writes.length,0);
+});
+test('recovery coalesces input bursts and reports quota failures without discarding drafts',()=>{
+  const h=recoveryHarness({[recoveryPref]:'1'});
+  for(let i=0;i<100;i++)h.call('teachingQueueRecovery()');
+  assert.equal(h.timers.size,1);for(const fn of h.timers.values())fn();h.timers.clear();
+  assert.equal(h.writes.length,1);const saved=h.store.get(recoveryKey);
+  assert.equal(h.call('teachingRecoveryWrite()'),true);assert.equal(h.writes.length,1);
+  h.ctx.teachingDrafts.get(h.ctx.selected).notes='New notes after saved copy';h.failWrites();
+  assert.equal(h.call('teachingRecoveryWrite()'),false);assert.equal(h.store.get(recoveryKey),saved);
+  assert.equal(h.ctx.teachingDrafts.get(h.ctx.selected).notes,'New notes after saved copy');
+  assert.match(h.el('teachingRecoveryStatus').textContent,/Recovery not saved.*quota/);
+});
+test('external recovery changes are detected before writing and malformed recovery is rejected without applying it',()=>{
+  const h=recoveryHarness({[recoveryPref]:'1'});h.call('teachingRecoveryWrite()');
+  h.store.set(recoveryKey,'{broken');const before=JSON.stringify(h.ctx.teachingGallery);
+  assert.equal(h.call('teachingRecoveryWrite()'),false);assert.equal(h.store.get(recoveryKey),'{broken');
+  assert.match(h.el('teachingRecoveryStatus').textContent,/Another tab/);
+  h.el('teachingRecoveryRestore').click();assert.equal(JSON.stringify(h.ctx.teachingGallery),before);assert.equal(h.remembered,0);
+  assert.match(h.el('teachingRecoveryStatus').textContent,/Recovery rejected/);
+  h.el('teachingRecoveryDelete').click();assert.equal(h.store.has(recoveryKey),false);assert.equal(h.store.has(recoveryPref),false);
+  assert.equal(h.el('teachingRecoveryEnabled').checked,false);assert.equal(h.call('teachingRecoveryWrite()'),false);
+  assert.equal(JSON.stringify(h.ctx.teachingGallery),before);
 });

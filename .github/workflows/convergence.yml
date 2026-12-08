@@ -22,17 +22,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p dist/evaluator dist/extracted
-          cp plasma-chamber-webgpu.html dist/evaluator/
-          cp docs/PHYSICAL-EVALUATOR.md docs/PROFILING-EVALUATION.md docs/FOUNDATIONS-CONVERGENCE-001-HANDOVER.md docs/TEACHING-GEOMETRY-001.md docs/TEACHING-GALLERY-001.md docs/TEACHING-INSTRUMENT-002.md docs/PLASMA-PHYSICAL-MODEL-RENAISSANCE-001.md docs/plasma-reference-v8-results.json docs/plasma-reference-mock-ui-results.json docs/plasma-reference-continuation-v8.json docs/plasma-reference-spatial-v8.json docs/plasma-reference-energy-v8.json dist/evaluator/
-          node tools/profile-identity.mjs > dist/evaluator/identity.json
-          (cd dist/evaluator && sha256sum plasma-chamber-webgpu.html *.md identity.json plasma-reference-v8-results.json plasma-reference-mock-ui-results.json plasma-reference-continuation-v8.json plasma-reference-spatial-v8.json plasma-reference-energy-v8.json > SHA256SUMS && zip -q ../prettyPlasmaWEBGPU-v0.2-evaluator.zip *)
-          (cd dist && sha256sum prettyPlasmaWEBGPU-v0.2-evaluator.zip > package.SHA256)
-          unzip -q dist/prettyPlasmaWEBGPU-v0.2-evaluator.zip -d dist/extracted
-          (cd dist/extracted && sha256sum -c SHA256SUMS)
+          python tools/package-evaluator.py --output dist
+          python tools/package-evaluator.py --output dist/repeat
+          cmp dist/prettyPlasmaWEBGPU-evaluator.zip dist/repeat/prettyPlasmaWEBGPU-evaluator.zip
+          mkdir -p dist/extracted
+          unzip -q dist/prettyPlasmaWEBGPU-evaluator.zip -d dist/extracted
+          python dist/extracted/verify-evaluator.py
           cmp plasma-chamber-webgpu.html dist/extracted/plasma-chamber-webgpu.html
           mkdir dist/extracted/tools
-          cp tools/browser-smoke.mjs tools/profile-browser-smoke.mjs tools/convergence-browser-smoke.mjs dist/extracted/tools/
+          cp tools/*.mjs dist/extracted/tools/
       - name: Extracted HTML browser qualification and real Canvas benchmark
         working-directory: dist/extracted
         env:
@@ -40,15 +38,23 @@ jobs:
         run: |
           node tools/browser-smoke.mjs
           node tools/convergence-browser-smoke.mjs
+          node tools/process-browser-smoke.mjs
+          node tools/workflow-browser-smoke.mjs
+          node tools/reference-browser-smoke.mjs
           node tools/profile-browser-smoke.mjs
       - name: Upload exact evaluator and separate evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: prettyPlasmaWEBGPU-v0.2-integrated-evaluator
+          name: prettyPlasmaWEBGPU-integrated-evaluator
           path: |
-            dist/prettyPlasmaWEBGPU-v0.2-evaluator.zip
+            dist/prettyPlasmaWEBGPU-evaluator.zip
             dist/package.SHA256
+            dist/identity.json
+            dist/extracted/plasma-process-browser.json
+            dist/extracted/plasma-workflow-browser.json
+            dist/extracted/plasma-workflow-recovery.png
+            dist/extracted/plasma-probe-browser.json*
             dist/extracted/plasma-profile-ci-canvas.json
             dist/extracted/plasma-reference-fields.png
             dist/extracted/plasma-reference-sheath.png
@@ -84,7 +90,7 @@ jobs:
         run: |
           git show 4f9b2a4e11aaf943f9c570f457cce4d3e22efe14:plasma-chamber-webgpu.html > frozen-poc.html
           PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs frozen-poc.html baseline-software.json
-          REQUIRE_PRESENTATION=1 REQUIRE_TEACHING_GPU=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
+          REQUIRE_PRESENTATION=1 REQUIRE_TEACHING_GPU=1 REQUIRE_LIFECYCLE=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json
       - name: Upload observed diagnostics (not physical acceptance)
         if: always()
         uses: actions/upload-artifact@v4
@@ -95,3 +101,56 @@ jobs:
             candidate-software.json
             *-software.json.*.png
           if-no-files-found: error
+
+  windows-portability:
+    name: Windows offline process and package portability
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Canonical source and deterministic suites
+        shell: pwsh
+        run: |
+          node tools/sync-embedded.mjs --check
+          $testFiles = (Get-ChildItem tests -Filter '*.test.mjs').FullName
+          node --test $testFiles
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Reproducible package and extracted browser witnesses
+        shell: pwsh
+        env:
+          REQUIRE_BROWSER: '1'
+        run: |
+          python tools/package-evaluator.py --output dist
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tools/package-evaluator.py --output dist/repeat
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash dist/prettyPlasmaWEBGPU-evaluator.zip).Hash -ne (Get-FileHash dist/repeat/prettyPlasmaWEBGPU-evaluator.zip).Hash) { throw 'Non-reproducible evaluator' }
+          Expand-Archive dist/prettyPlasmaWEBGPU-evaluator.zip -DestinationPath dist/extracted
+          python dist/extracted/verify-evaluator.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          New-Item -ItemType Directory dist/extracted/tools | Out-Null
+          Copy-Item tools/*.mjs dist/extracted/tools/
+          Set-Location dist/extracted
+          node tools/browser-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node tools/process-browser-smoke.mjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prettyPlasmaWEBGPU-windows-evaluator
+          path: |
+            dist/prettyPlasmaWEBGPU-evaluator.zip
+            dist/package.SHA256
+            dist/identity.json
+            dist/extracted/plasma-process-browser.json
+          if-no-files-found: error
+          retention-days: 14

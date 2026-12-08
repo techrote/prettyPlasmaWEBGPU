@@ -9,9 +9,15 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {launchBrowser} from './browser-session.mjs';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 
 const input=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
-const output=path.resolve(process.argv[3]||'plasma-canvas-backend.json');
+const protectedFiles=[input,new URL(import.meta.url),...['browser-session.mjs','diagnostic-output.mjs','diagnostic-paths.mjs'].map(name=>new URL(name,import.meta.url))];
+const output=assertDiagnosticOutput(process.argv[3]||'plasma-canvas-backend.json',protectedFiles);
+const imageLabels=['schematic-720x480-0','schematic-320x240-0',...['physicalRefB','physicalRefE','physicalRefPhasePlot','physicalRefScalar'].map(id=>id+'-45'),'field-45-1'];
+const imagePaths=new Map(imageLabels.flatMap(label=>['off','on'].map(preference=>{
+  const key=label+'.'+preference;return [key,assertDiagnosticOutput(output+'.'+key+'.png',protectedFiles)];
+})));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const inputBytes=fs.readFileSync(input),temp=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-canvas-pixels-')),file=path.join(temp,'plasma-chamber-webgpu.html');fs.writeFileSync(file,inputBytes);
 const report={schema:'prettyplasma.canvas-backend-pixels/1',startedAt:new Date().toISOString(),status:'starting',
@@ -25,7 +31,8 @@ const persist=()=>writeDiagnosticJSON(output,report);
 function saveImages(row,label){
   if(!row.images)return row;
   row.png={};for(const [preference,data] of Object.entries(row.images)){
-    const file=output+'.'+label+'.'+preference+'.png',bytes=Buffer.from(data.split(',')[1],'base64');
+    const key=label+'.'+preference;assert.ok(imagePaths.has(key),'Unregistered Canvas screenshot: '+key);
+    const file=assertDiagnosticOutput(imagePaths.get(key),protectedFiles),bytes=Buffer.from(data.split(',')[1],'base64');
     fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);row.png[preference]={file,sha256:hash(bytes)};
   }
   delete row.images;return row;

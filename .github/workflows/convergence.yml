@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '22'
       - name: Combined deterministic suites
-        run: node --test tests/*.test.mjs
+        run: node --test --test-concurrency=2 tests/*.test.mjs
       - name: Assemble and independently verify evaluator
         shell: bash
         run: |
@@ -52,6 +52,8 @@ jobs:
           node tools/accessibility-browser-smoke.mjs
           node tools/reference-browser-smoke.mjs
           node tools/reference-accessibility-browser-smoke.mjs
+          node tools/reference-recovery-browser-smoke.mjs
+          node tools/file-lifecycle-browser-smoke.mjs
           node tools/reference-cache-browser-smoke.mjs
           node tools/reference-phase-browser-smoke.mjs
           node tools/reference-exports-browser-smoke.mjs
@@ -81,6 +83,8 @@ jobs:
             dist/extracted/plasma-workflow-recovery.png
             dist/extracted/plasma-probe-browser.json*
             dist/extracted/plasma-reference-accessibility-browser.json
+            dist/extracted/plasma-reference-recovery-browser.json
+            dist/extracted/plasma-file-lifecycle-browser.json
             dist/extracted/plasma-reference-cache-browser.json
             dist/extracted/plasma-reference-phase-browser.json*
             dist/extracted/plasma-reference-exports.json*
@@ -157,7 +161,7 @@ jobs:
         run: |
           node tools/sync-embedded.mjs --check
           $testFiles = (Get-ChildItem tests -Filter '*.test.mjs').FullName
-          node --test $testFiles
+          node --test --test-concurrency=2 $testFiles
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Reproducible package and extracted browser witnesses
         shell: pwsh

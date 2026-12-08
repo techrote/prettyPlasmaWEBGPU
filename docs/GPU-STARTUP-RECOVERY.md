@@ -41,6 +41,18 @@ The same candidate also passed the full native presentation, teaching, binding-p
 
 An exploratory browser fixture initially attached its completion observer after the original function had already been queued. Its failure is retained separately and is not attributed to the application. The corrected fixture schedules exactly one normal loop/startup call and observes that call directly.
 
+## Diagnostic process ownership
+
+The diagnostic runner also has to release the browser processes that it starts. A separate Linux witness deliberately withholds the CDP endpoint and starts a mock executable and child that both ignore `SIGTERM`. The previous runner returned its expected connection-timeout error after 15.72 seconds but left both owned processes alive; the outer witness then cleaned them up. This is a reproduced harness ownership defect, independent of application resource ledgers.
+
+The corrected runner first requests normal browser closure when CDP is available. On POSIX it owns a separate process group, signals that group, allows a bounded one-second grace interval, and force-stops any remaining group members. The same failure witness completed after 16.51 seconds with neither owned process alive. The diagnostic still returned exit code 1 for its intended connection failure; cleanup did not turn that failure into a pass. The compact JSON preserves both observations and tool hashes. The witness itself always performs outer cleanup before writing its result, including when its assertions fail.
+
+```sh
+node tools/browser-process-cleanup-smoke.mjs browser-process-cleanup.json
+```
+
+This witness executes mock Node processes and observes Linux process liveness. It does not execute a browser, a graphics API or an application frame. Normal native qualification remains a separate check.
+
 ## Reproduce
 
 ```sh

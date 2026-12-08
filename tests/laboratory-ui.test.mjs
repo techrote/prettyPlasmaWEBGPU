@@ -33,6 +33,9 @@ test('focused panel controls reveal within their own scroll bounds without movin
   reveal();assertVisible();const once=[body.scrollLeft,body.scrollTop];reveal();assert.deepEqual([body.scrollLeft,body.scrollTop],once,'visible focus must not drift');
   layout={left:30,top:40,width:20,height:20};reveal();assertVisible();
   body.clientHeight=45;reveal();const r=focused.getBoundingClientRect();assert.ok(r.top>=23&&r.bottom<=64,'shrinking only the body must reveal focus');
+  body.clientHeight=100;body.scrollTop=400;layout={left:30,top:410,width:20,height:20};
+  vm.runInContext('revealScrollFocus(win.querySelector(),40)',ctx);
+  const inset=focused.getBoundingClientRect();assert.ok(inset.top>=63&&inset.bottom<=119,'sticky-header space is excluded from the visible body');
   layout={left:body.scrollLeft-20,top:body.scrollTop-20,width:300,height:200};const oversized=[body.scrollLeft,body.scrollTop];reveal();assert.deepEqual([body.scrollLeft,body.scrollTop],oversized,'an oversized target spanning the visible area must remain stable');
   layout={left:500,top:600,width:20,height:20};
   for(const state of ['outside','hidden','collapsed']){

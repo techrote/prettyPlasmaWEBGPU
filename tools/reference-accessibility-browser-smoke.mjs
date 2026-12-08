@@ -6,6 +6,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {findChromium,launchBrowser} from './browser-session.mjs';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {teachingScrollFixture} from './teaching-scroll-fixture.mjs';
 
 if(!findChromium()){
   if(process.env.REQUIRE_BROWSER==='1')throw Error('No Chromium executable');
@@ -27,9 +28,10 @@ async function focus(selector){
   await run('(()=>{const e=document.querySelector('+JSON.stringify(selector)+');e.scrollIntoView({block:"center",behavior:"instant"});e.focus({preventScroll:true});if(document.activeElement!==e)throw Error("Control did not receive focus");})()');
 }
 async function press(name){
-  const [key,code,vk,text]=({Enter:['Enter','Enter',13,'\r'],Space:[' ','Space',32,' '],ArrowRight:['ArrowRight','ArrowRight',39],ArrowLeft:['ArrowLeft','ArrowLeft',37],ArrowUp:['ArrowUp','ArrowUp',38]})[name];
-  await browser.call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk,...(text?{text}:{})});
-  await browser.call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk});
+  const modifiers=name==='Shift+Tab'?8:0;
+  const [key,code,vk,text]=({Enter:['Enter','Enter',13,'\r'],Space:[' ','Space',32,' '],Tab:['Tab','Tab',9],ArrowRight:['ArrowRight','ArrowRight',39],ArrowLeft:['ArrowLeft','ArrowLeft',37],ArrowUp:['ArrowUp','ArrowUp',38]})[modifiers?'Tab':name];
+  await browser.call('Input.dispatchKeyEvent',{type:'keyDown',key,code,windowsVirtualKeyCode:vk,modifiers,...(text?{text}:{})});
+  await browser.call('Input.dispatchKeyEvent',{type:'keyUp',key,code,windowsVirtualKeyCode:vk,modifiers});
 }
 try{
   await browser.until(()=>run("document.readyState==='complete'&&typeof physicalReferenceRender==='function'"));
@@ -146,6 +148,28 @@ try{
   assert.equal(await run('document.activeElement.dataset.phys'),'phase');
   await run('(()=>{teachingPresentation.physical.probeV=0;physicalReferenceRender();})()');
   assert.equal(await run('document.getElementById("physicalRefSelectionStatus").textContent'),'','Changed geometry clears the previous selection status');
+
+  // Browser preference changes can arrive while the page is idle. They must
+  // update actual button availability without an unrelated reference edit.
+  await focus('#physicalRefPlay');await press('Space');
+  assert.equal(await run('referenceTimer!==null'),true);
+  await browser.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+  await browser.until(()=>run('referenceTimer===null&&document.getElementById("physicalRefPlay").disabled'));
+  evidence.reducedMotion={stoppedPhase:await run('teachingPresentation.physical.phase'),disabled:(await semantics('#physicalRefPlay')).properties.disabled};
+  assert.equal(evidence.reducedMotion.disabled,true);
+  await run('new Promise(resolve=>setTimeout(resolve,180))');
+  assert.equal(await run('teachingPresentation.physical.phase'),evidence.reducedMotion.stoppedPhase,'reduced motion stops automatic phase changes');
+  await focus('[data-reference-phase="270"]');await press('Enter');
+  await focus('[data-phys=phase]');await press('ArrowRight');
+  evidence.reducedMotion.manualPhase=await run('teachingPresentation.physical.phase');assert.equal(evidence.reducedMotion.manualPhase,271);
+  await browser.call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'no-preference'}]});
+  await browser.until(()=>run('!document.getElementById("physicalRefPlay").disabled'));
+  evidence.reducedMotion.noAutomaticResume=await run('referenceTimer===null');assert.ok(evidence.reducedMotion.noAutomaticResume);
+  await focus('#physicalRefPlay');await press('Enter');assert.equal(await run('referenceTimer!==null'),true);await press('Enter');
+  evidence.reducedMotion.nativeRestartAndPause=await run('referenceTimer===null&&document.getElementById("physicalRefPlay").getAttribute("aria-pressed")==="false"');
+  assert.ok(evidence.reducedMotion.nativeRestartAndPause);
+  evidence.scroll={};await teachingScrollFixture({run,press,until:browser.until,
+    resize:(width,height)=>browser.call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false})},evidence.scroll);
   evidence.labUnchanged=await run('JSON.stringify(sim)===__referenceAXLab');assert.ok(evidence.labUnchanged);
   evidence.errors=browser.errors;assert.deepEqual(evidence.errors,[]);evidence.status='passed';persist();
   console.log('PASS '+evidence.controls.length+' named reference controls, '+evidence.ranges.length+' native ranges, checkboxes/phase/sample keys, quiet live telemetry and retained deliberate feedback');

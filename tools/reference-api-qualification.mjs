@@ -7,11 +7,15 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url)),baseline=process.argv[2];
 if(!baseline)throw Error('Usage: node tools/reference-api-qualification.mjs BASELINE_GIT_REF [REPORT.json]');
-const report=path.resolve(process.argv[3]||'plasma-reference-api-qualification.json');
+const file=path.join(root,'plasma-chamber-webgpu.html');
+const report=assertDiagnosticOutput(process.argv[3]||'plasma-reference-api-qualification.json',[
+  file,new URL(import.meta.url),new URL('./diagnostic-paths.mjs',import.meta.url)
+]);
 const git=args=>execFileSync('git',args,{cwd:root,encoding:'utf8'});
-const oldHTML=git(['show',baseline+':plasma-chamber-webgpu.html']),newHTML=fs.readFileSync(path.join(root,'plasma-chamber-webgpu.html'),'utf8');
+const oldHTML=git(['show',baseline+':plasma-chamber-webgpu.html']),newHTML=fs.readFileSync(file,'utf8');
 const make=html=>{
   const scene=html.split('<!-- chamber-scene:begin -->')[1].split('<!-- chamber-scene:end -->')[0].match(/<script>([\s\S]*?)<\/script>/)[1];
   const ui=html.slice(html.indexOf('// plasma-reference-ui:start'),html.indexOf('// plasma-reference-ui:end'));

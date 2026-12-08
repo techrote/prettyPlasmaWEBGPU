@@ -10,7 +10,22 @@ import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
 import {sampleProcessMemory} from './process-memory.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 const file=path.resolve(process.argv[2]??fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
+const protectedFiles=[file,new URL(import.meta.url),...['process-memory.mjs','diagnostic-output.mjs','diagnostic-paths.mjs'].map(name=>new URL(name,import.meta.url))];
+const output=assertDiagnosticOutput(process.argv[3]??'plasma-software-diagnostics.json',protectedFiles);
+const imageSuffixes=['.probe.png','.canvas.png','.scene.png','.survey-track.png','.teaching-thumbnail.png','.lifecycle-restart.png','.lifecycle-recovered.png',
+  ...['on','off','reverse','electric','instrument','wide','reversedDisk'].map(name=>'.teaching-'+name+'.png'),
+  ...['B','E','fixed','heat'].map(name=>'.scalar-'+name+'.png'),
+  ...['tilt','reverse','excluded'].map(name=>'.faraday-'+name+'.png'),
+  ...['on','reverse','zero','invalid'].map(name=>'.gauss-'+name+'.png'),
+  ...['uncached','control','cached'].map(name=>'.binding-'+name+'.png')];
+const imagePaths=new Map(imageSuffixes.map(suffix=>[suffix,assertDiagnosticOutput(output+suffix,protectedFiles)]));
+function saveImage(suffix,bytes){
+  assert.ok(imagePaths.has(suffix),'Unregistered diagnostic screenshot: '+suffix);
+  const target=assertDiagnosticOutput(imagePaths.get(suffix),protectedFiles);
+  fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,bytes);
+}
 const html=fs.readFileSync(file,'utf8').replace(/\r\n?/g,'\n');
 const expected=createHash('sha256').update(JSON.stringify([...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]))).digest('hex');
 const software=true;
@@ -55,11 +70,12 @@ const softwareFlags={
 if(software&&!softwareFlags)throw Error('Unknown software adapter profile '+softwareBackend);
 if(software)flags.push(...softwareFlags);
 else flags.push('--disable-gpu');
-const child=spawn(chrome,[...flags,'about:blank'],{stdio:['ignore','ignore','pipe']});
+// An owned process group lets failure cleanup also reach a hung GPU child.
+const child=spawn(chrome,[...flags,'about:blank'],{stdio:['ignore','ignore','pipe'],detached:process.platform!=='win32'});
 let stderr='';child.stderr.on('data',chunk=>{stderr=(stderr+chunk.toString()).slice(-30000);});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,ms=15000){const end=Date.now()+ms;while(Date.now()<end){const v=await fn();if(v)return v;await sleep(100);}throw Error('Timed out waiting for browser witness');}
-let ws,id=0;const requests=new Map(),errors=[];
+let ws,id=0,sendCommand;const requests=new Map(),errors=[];
 try{
   const active=await until(()=>{try{return fs.readFileSync(path.join(dir,'DevToolsActivePort'),'utf8');}catch{return null;}});
   const port=active.split('\n')[0],targets=await (await fetch('http://127.0.0.1:'+port+'/json/list')).json();
@@ -73,6 +89,7 @@ try{
   function call(method,params={},timeoutMs){
     return new Promise((resolve,reject)=>{const n=++id;const timer=setTimeout(()=>{requests.delete(n);reject(Error('CDP timeout '+method));},timeoutMs??(method==='Page.captureScreenshot'||method==='Runtime.evaluate'?60000:15000));requests.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));});
   }
+  sendCommand=call;
   async function evaluate(expression,timeoutMs){
     const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true},timeoutMs);
     if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);
@@ -114,7 +131,7 @@ try{
     try{const shot=await call('Page.captureScreenshot',{format:'png',clip:{x:0,y:0,width:64,height:64,scale:1},captureBeyondViewport:false});
       const image=pngPixels(shot.data),pixels=[[8,8],[32,32],[56,56]].map(([x,y])=>image.pixel(x,y));
       probe.compositor={pixels,pass:pixels.every(p=>p[0]>245&&p[1]<10&&p[2]<10)};
-      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.probe.png',Buffer.from(shot.data,'base64'));
+      saveImage('.probe.png',Buffer.from(shot.data,'base64'));
     }catch(e){probe.compositor={pass:false,error:e.message};}
   }
   console.log('INDEPENDENT_API_PROBE '+JSON.stringify(probe));
@@ -157,13 +174,13 @@ try{
         // render encoder; no expired canvas image or DOM toolbar pixels.
         try{
           const snapshot=await evaluate("(async()=>{if(typeof gpuReadbackCanvas!=='function')return null;const c=visible3D(),frame=await c.draw(0,'capture',true);return gpuReadbackCanvas(frame).toDataURL('image/png').split(',')[1];})()");
-          if(snapshot){const stats=pngPixels(snapshot).stats();applicationCanvas={...stats,method:'current GPU texture copyTextureToBuffer',nonblank:stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.canvas.png',Buffer.from(snapshot,'base64'));}
+          if(snapshot){const stats=pngPixels(snapshot).stats();applicationCanvas={...stats,method:'current GPU texture copyTextureToBuffer',nonblank:stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};saveImage('.canvas.png',Buffer.from(snapshot,'base64'));}
         }catch(e){applicationCanvas={error:e.message};}
         // Capture only the central scene region, excluding toolbar and legend.
         try{
           const shot=await call('Page.captureScreenshot',{format:'png',clip:routeWitness.rect,captureBeyondViewport:false});
           const stats=pngPixels(shot.data).stats();applicationPixels={...stats,frames:routeWitness.framesAfter,nonblank:stats.max-stats.min>8&&stats.colors>32&&stats.nonblack>Math.max(100,stats.w*stats.h*.005)};
-          fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.scene.png',Buffer.from(shot.data,'base64'));
+          saveImage('.scene.png',Buffer.from(shot.data,'base64'));
         }catch(e){applicationPixels={error:e.message};}
       }
     }catch(e){routeWitness={error:e.message};}
@@ -216,7 +233,7 @@ try{
       assert.notEqual(instrument.image,wide.image,'actual stroke-width raster changed');
       for(const [name,row] of Object.entries({on,off,reverse,electric,instrument,wide,reversedDisk})){
         assert.ok(good(row.image),name+' nonblank');
-        fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.teaching-'+name+'.png',Buffer.from(row.image,'base64'));
+        saveImage('.teaching-'+name+'.png',Buffer.from(row.image,'base64'));
       }
       assert.notEqual(on.image,off.image,'actual raster changed by computed geometry');assert.notEqual(on.image,reverse.image,'actual raster changed by signed current');
       // Separately exercise scalar tiles on a real rendered section, while
@@ -240,7 +257,7 @@ try{
       assert.equal(scalar.zero.active,false);assert.notEqual(scalar.b.image,scalar.e.image);assert.notEqual(scalar.e.image,scalar.fixed.image);
       for(const [name,row] of Object.entries({B:scalar.b,E:scalar.e,fixed:scalar.fixed,heat:scalar.heat})){
         assert.ok(good(row.image),name+' scalar raster');
-        fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.scalar-'+name+'.png',Buffer.from(row.image,'base64'));
+        saveImage('.scalar-'+name+'.png',Buffer.from(row.image,'base64'));
       }
       const survey=await evaluate(`(async()=>{
         const p=teachingPresentation.physical,c=visible3D();
@@ -251,7 +268,7 @@ try{
         teachingApply(teachingIndex,false);return {on,off};
       })()`);
       assert.ok(survey.on.stats.transect>0&&survey.off.stats.transect===0&&good(survey.on.image));assert.notEqual(survey.on.image,survey.off.image);
-      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.survey-track.png',Buffer.from(survey.on.image,'base64'));
+      saveImage('.survey-track.png',Buffer.from(survey.on.image,'base64'));
       const oriented=await evaluate(`(async()=>{
         const p=teachingPresentation.physical,c=visible3D();
         p.B=false;p.E=false;p.trace=false;p.worldSection=false;p.worldProbe=false;p.profileGuide=false;p.scalarKind='none';
@@ -264,7 +281,7 @@ try{
       assert.ok(oriented.tilt.disk.valid&&oriented.tilt.stats.diskStatus==='valid'&&oriented.tilt.stats.circulation>0);
       assert.equal(oriented.reverse.stats.emfSign,-oriented.tilt.stats.emfSign);
       assert.equal(oriented.excluded.disk.valid,false);assert.equal(oriented.excluded.stats.diskStatus,'excluded');assert.equal(oriented.excluded.stats.circulation,0);assert.ok(oriented.excluded.stats.disk>0);
-      for(const [name,row] of Object.entries(oriented)){assert.ok(good(row.image));fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.faraday-'+name+'.png',Buffer.from(row.image,'base64'));}
+      for(const [name,row] of Object.entries(oriented)){assert.ok(good(row.image));saveImage('.faraday-'+name+'.png',Buffer.from(row.image,'base64'));}
       assert.notEqual(oriented.tilt.image,oriented.reverse.image);
       const gauss=await evaluate(`(async()=>{
         const p=teachingPresentation.physical,c=visible3D();
@@ -278,13 +295,13 @@ try{
       assert.equal(gauss.reverse.stats.gaussFlux,gauss.on.stats.gaussFlux);assert.notEqual(gauss.reverse.image,gauss.on.image);
       assert.equal(gauss.zero.stats.gaussFlux,0);assert.equal(gauss.zero.stats.gaussBox,24);
       assert.equal(gauss.invalid.valid,false);assert.equal(gauss.invalid.stats.boxStatus,'excluded');assert.equal(gauss.invalid.stats.gaussFlux,0);assert.equal(gauss.invalid.stats.gaussBox,24);
-      for(const [name,row] of Object.entries(gauss)){assert.ok(good(row.image));fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.gauss-'+name+'.png',Buffer.from(row.image,'base64'));}
+      for(const [name,row] of Object.entries(gauss)){assert.ok(good(row.image));saveImage('.gauss-'+name+'.png',Buffer.from(row.image,'base64'));}
       // Same saved lesson; issue the real live-thumbnail action and one frame.
       await until(()=>evaluate("!PlasmaProfile.busy()"),30000);
       await evaluate("document.getElementById('teachingLiveThumb').click();renderLoop(performance.now());true");
       const thumb=await until(()=>evaluate("teachingLiveThumbs.get(teachingGallery.steps[teachingIndex].id)??null"),30000);
       assert.equal(thumb.kind,'3D capture');assert.ok(good(thumb.src.split(',')[1]));
-      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.teaching-thumbnail.png',Buffer.from(thumb.src.split(',')[1],'base64'));
+      saveImage('.teaching-thumbnail.png',Buffer.from(thumb.src.split(',')[1],'base64'));
       const restore=await evaluate("(()=>{setDimension('2d');const two=profileEnvironment().backend;setDimension('3d');const three=profileEnvironment().backend;teachingSetMode('laboratory');return {two,three,orbit:sim.orbit.slice(),dimension:sim.dimension,rfOn:sim.rfOn,icpPower:sim.icpPower};})()");
       assert.equal(restore.two,'WebGPU 2D overlay');assert.equal(restore.three,'WebGPU 3D');
       for(const key of ['orbit','dimension','rfOn','icpPower'])assert.deepEqual(restore[key],check.before[key]);
@@ -327,7 +344,7 @@ try{
       for(const name of ['uncached','control','cached']){
         const sample=samples[name],decoded=pngPixels(sample.image);
         sample.pixels=decoded.stats();sample.pixelSHA256=createHash('sha256').update(decoded.bytes).digest('hex');
-        fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.binding-'+name+'.png',Buffer.from(sample.image,'base64'));
+        saveImage('.binding-'+name+'.png',Buffer.from(sample.image,'base64'));
         delete sample.image;
       }
       bindingReuse={pass:false,pixelIdentical:samples.cached.pixelSHA256===samples.uncached.pixelSHA256,controlIdentical:samples.control.pixelSHA256===samples.uncached.pixelSHA256,
@@ -413,7 +430,7 @@ try{
       assert.deepEqual(restarted.process,demotion.process);
       const restartPixels=pngPixels(restarted.image).stats();assert.ok(restartPixels.colors>32&&restartPixels.nonblack>100);
       lifecycle.restarted={old:restarted.old,epoch:restarted.epoch,status:restarted.status,pixels:restartPixels};
-      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.lifecycle-restart.png',Buffer.from(restarted.image,'base64'));
+      saveImage('.lifecycle-restart.png',Buffer.from(restarted.image,'base64'));
       stage('destroy-device-with-pending-capture');
       await evaluate(`(()=>{const pending=visible3D().draw(0,'capture',true);window.__lifecycleCapture=null;pending.then(()=>window.__lifecycleCapture={status:'completed'},e=>window.__lifecycleCapture={status:'cancelled',message:e.message});gpu.renderer.device.destroy();return true;})()`);
       stage('await-device-loss-fallback');
@@ -428,23 +445,30 @@ try{
       const recovered=await evaluate(`(async()=>{const frame=await visible3D().draw(0,'capture',true);return {status:statusEl.textContent,epoch:PlasmaProfile.epoch(),image:gpuReadbackCanvas(frame).toDataURL('image/png').split(',')[1],process:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};})()`);
       const recoveryPixels=pngPixels(recovered.image).stats();assert.ok(recoveryPixels.colors>32&&recoveryPixels.nonblack>100);
       assert.deepEqual(recovered.process,demotion.process);
-      fs.writeFileSync((process.argv[3]??'plasma-software-diagnostics.json')+'.lifecycle-recovered.png',Buffer.from(recovered.image,'base64'));
+      saveImage('.lifecycle-recovered.png',Buffer.from(recovered.image,'base64'));
       lifecycle.recovered={epoch:recovered.epoch,status:recovered.status,pixels:recoveryPixels};
       lifecycle.pass=true;stage('complete');
       console.log('PASS real WebGPU effect teardown, 3D-to-2D demotion, overlapping restart, device loss and recovered nonblank rendering');
     }catch(e){
       lifecycle.pass=false;lifecycle.error=e.message;lifecycle.failedStage=lifecycle.stage;
       try{lifecycle.failureState=await lifecycleState();}catch(snapshotError){lifecycle.snapshotError=snapshotError.message;}
-      lifecycle.hostMemory=sampleProcessMemory(child.pid,[os.tmpdir(),path.dirname(process.argv[3]??'plasma-software-diagnostics.json')]);
+      lifecycle.hostMemory=sampleProcessMemory(child.pid,[os.tmpdir(),path.dirname(output)]);
       console.log('FAIL real WebGPU lifecycle '+e.stack+'\nLIFECYCLE_FAILURE '+JSON.stringify(lifecycle));
     }
   }
   const adapterAcquisition=await evaluate('window.__adapterAcquisition??null').catch(error=>({unavailable:error.message}));
   const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),harnessSHA256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,bindingReuse,lifecycle,adapterAcquisition,exceptions:errors,stderr};
-  writeDiagnosticJSON(process.argv[3]??'plasma-software-diagnostics.json',out);
+  writeDiagnosticJSON(output,out);
   const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&routeWitness?.visible&&routeWitness.framesAfter>0&&applicationCanvas?.nonblank&&applicationPixels?.nonblank&&errors.length===0&&(process.env.REQUIRE_TEACHING_GPU!=='1'||teachingGPU?.pass)&&(process.env.REQUIRE_LIFECYCLE!=='1'||lifecycle?.pass)&&(process.env.REQUIRE_BINDINGS!=='1'||bindingReuse?.pass));
   console.log((presented?'SOFTWARE 3D PRESENTATION WITNESSED (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));
   if(process.env.REQUIRE_PRESENTATION==='1'&&!presented)process.exitCode=1;
 }finally{
-  ws?.close();child.kill('SIGTERM');await sleep(300);try{fs.rmSync(dir,{recursive:true,force:true});}catch{}
+  if(ws?.readyState===WebSocket.OPEN&&sendCommand)try{await sendCommand('Browser.close',{},1000);}catch{}
+  for(const request of requests.values()){clearTimeout(request.timer);request.reject(Error('Diagnostic browser closed'));}
+  requests.clear();ws?.close();
+  const stop=signal=>{try{if(process.platform!=='win32')process.kill(-child.pid,signal);else child.kill(signal);}catch{}};
+  stop('SIGTERM');
+  if(child.exitCode===null&&child.signalCode===null)await Promise.race([new Promise(resolve=>child.once('exit',resolve)),sleep(1000)]);
+  stop('SIGKILL');await sleep(50);
+  try{fs.rmSync(dir,{recursive:true,force:true});}catch{}
 }

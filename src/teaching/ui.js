@@ -131,6 +131,17 @@ function teachingScrollTo(target,focus=false){
   root.scrollTop=Math.max(0,top);
   if(focus){const node=target.querySelector('summary,h4,h3')||target;if(node.tabIndex<0&&!node.hasAttribute('tabindex'))node.tabIndex=-1;node.focus({preventScroll:true});}
 }
+function teachingRevealFocus(root){
+  const focused=document.activeElement;if(!root.contains(focused))return;
+  const header=teachEl(root.id==='teachingPanel'?'teachingWorkspaceBar':'referenceNavigator');
+  if(header.contains(focused))return;
+  // Native Tab can leave a partially visible thumbnail inside its own list.
+  // Reveal that inner viewport before measuring the enclosing Teaching panel.
+  const list=focused.closest('#teachingStepList');if(list)revealScrollFocus(list);
+  const before=!!(header.compareDocumentPosition(focused)&Node.DOCUMENT_POSITION_FOLLOWING);
+  const inset=before&&getComputedStyle(header).position==='sticky'?Math.max(0,header.getBoundingClientRect().bottom-root.getBoundingClientRect().top-root.clientTop):0;
+  revealScrollFocus(root,inset);
+}
 const REFERENCE_UX_GROUPS=Object.freeze([...new Set(Object.values(TEACHING_INSTRUMENTS).flatMap(x=>x.groups))]);
 function teachingReferenceUX(){
   const p=teachingPresentation?.physical;if(!p)return;
@@ -523,7 +534,7 @@ function initTeachingRecovery(){
     try{
       const text=teachingSessionText(teachingSessionSnapshot()),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
       a.href=url;a.download='plasma-teaching-session-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      teachingRecoveryMessage('Session backup exported with saved gallery and working drafts.');
+      teachingRecoveryMessage('Session backup download requested · saved gallery and working drafts included.');
     }catch(e){teachingRecoveryMessage('Session export rejected: '+e.message,true);}
   };
   teachEl('teachingSessionImport').onclick=()=>teachEl('teachingSessionFile').click();
@@ -549,7 +560,26 @@ function initTeachingRecovery(){
 }
 // plasma-teaching-recovery:end
 
+function teachingMotionPreferenceChanged(event){
+  if(event.matches){
+    referenceStop();
+    if(teachingCameraTransition&&teachingPresentation){
+      teachingPresentation.orbit=teachingCameraTransition.to.slice();teachingCancelCamera();
+    }
+  }
+  // A media preference can change while the page is idle. Refresh availability
+  // without waiting for an unrelated model edit or restarting either animation.
+  if(teachingPresentation)referenceSyncInputs(teachingPresentation.physical);
+}
 function initTeachingUI(){
+  window.matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',teachingMotionPreferenceChanged);
+  // Sticky navigation can cover a natively focused input or canvas. Keep that
+  // focus in the unobscured part of its own panel, including after header growth.
+  const scrollRoots=['teachingPanel','teachingFieldInset'].map(teachEl),reveal=()=>scrollRoots.forEach(teachingRevealFocus);
+  const scrollObserver=new ResizeObserver(reveal);
+  for(const root of scrollRoots){root.addEventListener('focusin',()=>teachingRevealFocus(root));scrollObserver.observe(root);}
+  for(const id of ['teachingWorkspaceBar','referenceNavigator'])scrollObserver.observe(teachEl(id));
+  window.addEventListener('resize',reveal);
   for(const [key,labelText] of TEACHING_LAYERS){
     const row=document.createElement('div');row.className='teaching-layer';
     const label=document.createElement('label'),input=document.createElement('input');input.type='checkbox';input.dataset.layer=key;
@@ -622,7 +652,7 @@ function initTeachingUI(){
     try{
       const text=teachingGalleryText(teachingGallery),url=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');
       a.href=url;a.download='plasma-teaching-gallery.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-      const count=teachingDraftIds().size;teachEl('teachingStatus').textContent=count?'Exported saved gallery · '+count+' session draft(s) not included':'Saved gallery exported';
+      const count=teachingDraftIds().size;teachEl('teachingStatus').textContent='Saved gallery download requested'+(count?' · '+count+' session draft(s) not included':'');
     }catch(error){teachEl('teachingStatus').textContent='Gallery export rejected: '+error.message;}
   };
   teachEl('teachingImport').onclick=()=>teachEl('teachingFile').click();

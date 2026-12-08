@@ -145,7 +145,15 @@ function createPlasmaReference(winding,frame){
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     if(!finiteVector(g.B)||!finiteVector(g.A))throw Error('Invalid filament geometry');
     const d=drive(phase,polarity,mode),factor=C.mu/(4*Math.PI);
-    const out={B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+    let magneticGain=factor*d.I/scale,peakMagneticGain=factor*C.current/scale;
+    if((!Number.isFinite(magneticGain)||!Number.isFinite(peakMagneticGain))&&g.B.every(x=>x===0)){
+      // A known zero vector stays zero even if an unused length coefficient
+      // overflows. Use its sign to preserve the signed-zero limiting result;
+      // nonzero or unresolved geometry still follows the explicit range guard.
+      if(!Number.isFinite(magneticGain))magneticGain=Math.sign(magneticGain);
+      if(!Number.isFinite(peakMagneticGain))peakMagneticGain=Math.sign(peakMagneticGain);
+    }
+    const out={B:mul(g.B,magneticGain),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,peakMagneticGain),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
     for(const [values,source,active] of [[out.B,g.B,d.I!==0],[out.E,g.A,d.dI!==0],[out.peakB,g.B,true],[out.peakE,g.A,mode==='rf']]){
       if(!values.every((value,i)=>Number.isFinite(value)&&(!active||source[i]===0||value!==0)))throw new RangeError('Dimensional field numerical range exhausted');
     }
@@ -370,8 +378,13 @@ function createPlasmaReference(winding,frame){
     if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
     let {g,p}=state;
     if(dt===0)return {g,p};
-    const twiceTau=2*tauG,feed=Math.exp(-(Number.isFinite(twiceTau)?dt/twiceTau:dt/tauG/2)),survive=Math.exp(-loss*dt/2);
-    g=g*feed+(1-feed);p*=survive;
+    const twiceTau=2*tauG,feedExponent=-(Number.isFinite(twiceTau)?dt/twiceTau:dt/tauG/2),feed=Math.exp(feedExponent),survive=Math.exp(-loss*dt/2);
+    let replenished=1-feed;
+    // The half-step source can be representable even when exp(-h) rounds to
+    // one. Use expm1 throughout its cancellation neighborhood; retain the
+    // existing arithmetic for ordinary lesson steps and their exact outputs.
+    if(replenished<Math.sqrt(Number.EPSILON))replenished=-Math.expm1(feedExponent);
+    g=g*feed+replenished;p*=survive;
     const total=g+p;
     if(!Number.isFinite(total))throw new RangeError('Population total numerical range exhausted');
     if(p>0&&g>0&&k>0){
@@ -379,7 +392,7 @@ function createPlasmaReference(winding,frame){
       // Exact conservative ionization flow, avoid subtractive neutral loss.
       g=total*(rem/den);p=total*(p/den);
     }
-    g=g*feed+(1-feed);p*=survive;
+    g=g*feed+replenished;p*=survive;
     if(!Number.isFinite(g)||!Number.isFinite(p))throw new RangeError('Population numerical range exhausted');
     return {g,p};
   }

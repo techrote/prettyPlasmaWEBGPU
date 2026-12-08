@@ -8,10 +8,13 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {launchBrowser} from './browser-session.mjs';
 import {assertInlineSource} from './build-standalone.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const files=['src/profiling.js','src/vendor/xenofield.js','src/render/capture.js','tests/fixtures/optical-host.js'];
 const sources=files.map(name=>{const text=fs.readFileSync(path.join(root,name),'utf8');assertInlineSource(text,name);return {name,text,sha256:createHash('sha256').update(text).digest('hex')};});
-const output=path.resolve(process.argv[2]??'plasma-optical-host-browser.json');
+const protectedFiles=[...files.map(name=>path.join(root,name)),new URL(import.meta.url),...['browser-session.mjs','build-standalone.mjs','diagnostic-paths.mjs'].map(name=>new URL(name,import.meta.url))];
+const output=assertDiagnosticOutput(process.argv[2]??'plasma-optical-host-browser.json',protectedFiles);
+const imagePaths=new Map(['normal','plain','masked','degraded'].map(name=>[name,assertDiagnosticOutput(output+'.'+name+'.png',protectedFiles)]));
 const temp=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-optical-host-'));
 const html='<!doctype html><meta charset="utf-8"><title>Independent optical host fixture</title><canvas id="output"></canvas>'+sources.map(s=>'<script>\n'+s.text+'</script>').join('');
 const file=path.join(temp,'fixture.html');fs.writeFileSync(file,html);
@@ -65,7 +68,8 @@ try{
       adapter:info,timestamps,format,measured,metrics,normal,resized,beforeResize,afterResize,plain,masked,maskMetrics,closed,degraded,finalLedger,captureAtDisposal:await captureAtDisposal,validation};
   })()`);
   for(const [name,frame] of [['normal',result.normal],['plain',result.plain],['masked',result.masked],['degraded',result.degraded.frame]]){
-    fs.writeFileSync(output+'.'+name+'.png',Buffer.from(frame.image,'base64'));delete frame.image;
+    fs.mkdirSync(path.dirname(output),{recursive:true});
+    fs.writeFileSync(assertDiagnosticOutput(imagePaths.get(name),protectedFiles),Buffer.from(frame.image,'base64'));delete frame.image;
   }
   const report={schema:'prettyplasma.independent-optical-host/1',browser:browser.version,fixtureSHA256:createHash('sha256').update(html).digest('hex'),sources:sources.map(({name,sha256})=>({name,sha256})),...result,exceptions:browser.errors};
   fs.writeFileSync(output,JSON.stringify(report,null,2)+'\n');

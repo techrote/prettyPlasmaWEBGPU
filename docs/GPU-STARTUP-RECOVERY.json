@@ -1696,5 +1696,47 @@
       }
     },
     "exceptions": []
+  },
+  "diagnosticProcessCleanup": {
+    "scope": "Linux mock executable and its owned child ignore SIGTERM; original diagnostic startup failure is preserved. No native browser/GPU workload.",
+    "before": {
+      "rawJSONSHA256": "76de1a261da6c01344756a2600d46aa2b20f1393da5c7fffb55604847481403d",
+      "scope": "Mock executable ignores SIGTERM and owns an equally uncooperative child; no native browser/GPU work",
+      "tool": "/workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs",
+      "elapsedMs": 15722.914745999999,
+      "parentExitCode": 1,
+      "parentSignal": null,
+      "owned": {
+        "parent": 28,
+        "child": 36
+      },
+      "parentAlive": true,
+      "childAlive": true,
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs:61\nasync function until(fn,ms=15000){const end=Date.now()+ms;while(Date.now()<end){const v=await fn();if(v)return v;await sleep(100);}throw Error('Timed out waiting for browser witness');}\n                                                                                                                                         ^\n\nError: Timed out waiting for browser witness\n    at until (file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs:61:138)\n    at async file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs:64:16\n\nNode.js v24.22.3\n",
+      "diagnosticSHA256": "0f03db22bb393eb4cc23576592a91e22acaa558235f1e44b91d97b3979ab3056"
+    },
+    "after": {
+      "rawJSONSHA256": "f1823a5c8e82c08ef95ed6905b8febf4baf2cfac444ff23cff2bef4f04429005",
+      "schema": "prettyplasma.browser-process-cleanup/1",
+      "startedAt": "2026-12-08T04:08:30.689Z",
+      "pass": true,
+      "scope": "Actual diagnostic startup-failure path with a mock executable and child that ignore SIGTERM. Linux process liveness is observed before outer safety cleanup. No native browser, WebGPU, application frame or physical hardware qualification.",
+      "diagnosticSHA256": "632e2231f2512d30c909a7cd5781fd21e96c9a52b43cb50fdf515e5018d02ac8",
+      "harnessSHA256": "d82b7103eca74819c3547b8445af0866c6507a95c7546ae086f3f7bc4a7435ca",
+      "inputSHA256": "4017b475f9076c1018401e470fc8f0f74d2bd0af0f46ed2fb153922283a0a6fc",
+      "elapsedMs": 16505.300517,
+      "diagnosticExitCode": 1,
+      "diagnosticSignal": null,
+      "owned": {
+        "parent": 44,
+        "child": 52
+      },
+      "parentAlive": false,
+      "childAlive": false,
+      "stdout": "",
+      "stderr": "file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs:62\nasync function until(fn,ms=15000){const end=Date.now()+ms;while(Date.now()<end){const v=await fn();if(v)return v;await sleep(100);}throw Error('Timed out waiting for browser witness');}\n                                                                                                                                         ^\n\nError: Timed out waiting for browser witness\n    at until (file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs:62:138)\n    at async file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/gpu-diagnose.mjs:65:16\n\nNode.js v24.22.3\n",
+      "finishedAt": "2026-12-08T04:08:47.301Z"
+    }
   }
 }

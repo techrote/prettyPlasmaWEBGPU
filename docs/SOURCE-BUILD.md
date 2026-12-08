@@ -6,7 +6,7 @@ distribution. Edit canonical files, then run:
 ```
 node tools/build-standalone.mjs --write
 node tools/build-standalone.mjs --check
-node --test tests/*.test.mjs
+node --test --test-concurrency=2 tests/*.test.mjs
 python tools/package-evaluator.py
 ```
 
@@ -60,6 +60,36 @@ The evaluator includes the canonical sources, their inventory and both builder
 entry points. Its verifier cross-checks each source record against the package
 manifest. The extracted archive rebuilds the identical application without Git,
 npm or network access; CI checks this on Linux and Windows.
+
+Native investigation bundles ending in `.json.gz` are included byte for byte,
+alongside their readable summaries and hashes. They preserve the original
+failed inputs and full diagnostic records without duplicating large repeated
+ledgers in plain text. PNG and gzip files are explicitly binary in Git.
+
+Packaging prepares the complete verified archive and its metadata in a private
+directory on the destination filesystem before publishing. A partial archive
+copy or metadata preparation failure leaves an existing distribution intact.
+Each final file replacement is atomic, so the ZIP is never exposed as a partly
+copied file. The three final filenames are not one filesystem transaction; the
+manifest inside the ZIP is the authoritative identity if publication is
+interrupted between final replacements. Tests inject partial writes and check
+that earlier bytes survive and staging files are removed.
+
+The previous package function was independently exercised with an injected
+`ENOSPC` during its final archive copy, using a disposable output directory. It
+returned an error after replacing the previous complete ZIP with partial bytes,
+while its old checksum and identity files remained. That baseline tool has
+SHA-256 `8d89776eed2570e93db66259ce01ac203c13056660d42ed8c8ab295548c10efb`.
+The corrected publication helper passes partial-copy and partial-metadata
+regressions, preserves earlier output on those preparation failures, and
+replaces output symlinks without writing through them. These are controlled
+filesystem failure tests, not a claim of multi-file or power-loss durability.
+
+Keep full deterministic suites and optional allocation-failure sweeps separate
+from sustained native-browser runs. The recommended two-file test concurrency
+limits local worker pressure; it does not change the application or prove the
+cause of any earlier native crash. Record concurrent work when comparing
+runtime results.
 
 Source extraction does not itself validate WebGPU behavior or physical models.
 Run the browser and numerical suites for changes to those paths. Preserve

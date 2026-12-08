@@ -8,8 +8,10 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {launchBrowser} from './browser-session.mjs';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 const input=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
-const output=path.resolve(process.argv[3]||'plasma-startup-browser.json'),bytes=fs.readFileSync(input);
+const protectedFiles=[input,new URL(import.meta.url),...['browser-session.mjs','diagnostic-output.mjs','diagnostic-paths.mjs'].map(name=>new URL(name,import.meta.url))];
+const output=assertDiagnosticOutput(process.argv[3]||'plasma-startup-browser.json',protectedFiles),bytes=fs.readFileSync(input);
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-startup-')),file=path.join(temporary,'plasma-chamber-webgpu.html');fs.writeFileSync(file,bytes);
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const report={schema:'prettyplasma.gpu-startup-browser/1',startedAt:new Date().toISOString(),htmlSHA256:hash(bytes),

@@ -41,5 +41,5 @@ document.getElementById('exportProcessHistory').addEventListener('click',()=>{
   if(!processHistory.info().count)return;
   const url=URL.createObjectURL(new Blob([processHistory.csv()],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');
   link.href=url;link.download='plasma-process-history-'+Date.now()+'.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-  showNotification('ILLUSTRATIVE PROCESS HISTORY EXPORTED');
+  showNotification('ILLUSTRATIVE PROCESS HISTORY CSV DOWNLOAD REQUESTED');
 });

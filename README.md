@@ -47,10 +47,14 @@ dependency-free assembler. Edit the mapped sources, rebuild, and test:
 ```sh
 node tools/build-standalone.mjs --write
 node tools/build-standalone.mjs --check
-node --test tests/*.test.mjs
+node --test --test-concurrency=2 tests/*.test.mjs
 REQUIRE_BROWSER=1 node tools/browser-smoke.mjs
 python tools/package-evaluator.py
 ```
+
+Commit the validated sources and generated HTML before creating the evaluator
+ZIP. The package builder rejects an uncommitted tree unless `--allow-dirty` is
+explicitly requested for a labelled development snapshot.
 
 Node 22 or later runs the source/tests; Python 3.10 or later builds the verified
 evaluator ZIP. The application itself requires only a browser. Set `CHROME_BIN`

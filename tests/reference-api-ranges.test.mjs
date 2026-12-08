@@ -77,6 +77,20 @@ test('dimensional field mapping rejects nonfinite or unresolved components witho
   assert.equal(P.norm(P.fields(g,.001,0).E),0);
 });
 
+test('a known magnetic symmetry zero survives an overflowing unused length coefficient with its signed-zero limit',()=>{
+  for(const B of [[0,0,0],[-0,0,-0]])for(const mode of ['rf','dc','off'])for(const polarity of [-1,1])for(const phase of [0,Math.PI/2,Math.PI,3*Math.PI/2]){
+    const g={B,A:[0,1,0]};
+    assert.deepEqual(P.fields(g,Number.MIN_VALUE,phase,polarity,mode),P.fields(g,.001,phase,polarity,mode));
+  }
+  for(const method of ['geometry','geometryExact']){
+    const wire=[P.segment([-1,0,0],[1,0,0])],g=P[method]([3,0,0],wire,.1);
+    assert.deepEqual(P.fields(g,Number.MIN_VALUE,.3,-1),P.fields(g,.001,.3,-1),'the actual axial symmetry zero remains a usable field');
+    const tiny=[P.segment([-1e-150,0,0],[1e-150,0,0])];
+    assert.throws(()=>P.fields(P[method]([1e-149,Number.MIN_VALUE,0],tiny,1e-155),Number.MIN_VALUE,0),/filament numerical range exhausted/,'unresolved transverse geometry is not converted into zero');
+  }
+  assert.throws(()=>P.fields({B:[Number.MIN_VALUE,0,0],A:[0,1,0]},Number.MIN_VALUE,0),/Dimensional field numerical range exhausted/);
+});
+
 test('probe-derived energy retains explicit unavailable statuses instead of exporting nonfinite raw power',()=>{
   const g={B:[0,0,0],A:[1e200,0,0]};
   assert.deepEqual(P.probeEnergyInput(g,.001,1e6,'rf'),{status:'outside',heating:null,rawEVPerS:null});

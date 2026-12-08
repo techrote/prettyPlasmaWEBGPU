@@ -33,7 +33,7 @@ Sheath density columns explicitly use `per_m3`; the separate laboratory process 
 
 Each export checks the current numerical cache key before writing a file. Coefficient changes cannot relabel an old trajectory. Physical width or density-scale conversions use the current controls where the normalized solution is reusable. Energy export independently checks current probe geometry, exclusion status and heating before accepting its cached curve. A disabled instrument cannot export a retained hidden result.
 
-The button's confirmation reports the number of exported reference samples. It remains visible during phase playback and unrelated presentation changes. Changing the relevant exported parameters or disabling the instrument clears that confirmation. CSV generation is performed only for an explicit export; ordinary animation does not construct or retain CSV strings.
+The button's confirmation reports the number of reference samples prepared and that a CSV download was requested. It does not claim that the browser saved the file. The confirmation remains visible during phase playback and unrelated presentation changes. Changing the relevant exported parameters or disabling the instrument clears that confirmation. CSV generation is performed only for an explicit export; ordinary animation does not construct or retain CSV strings.
 
 ## Qualification checkpoint — 8 December 2026
 

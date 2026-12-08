@@ -1,0 +1,20 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync(new URL('../src/teaching/ui.js',import.meta.url),'utf8');
+test('Teaching focus excludes only the sticky header that precedes it in its own panel',()=>{
+  const calls=[];let inside=true,inHeader=false,position='sticky',following=true,nested=null;
+  const focus={closest:()=>nested};
+  const header={contains:()=>inHeader,compareDocumentPosition:()=>following?4:2,getBoundingClientRect:()=>({bottom:240})};
+  const root={id:'teachingFieldInset',clientTop:1,contains:()=>inside,getBoundingClientRect:()=>({top:80})};
+  const ctx=vm.createContext({document:{activeElement:focus},Node:{DOCUMENT_POSITION_FOLLOWING:4},teachEl:()=>header,getComputedStyle:()=>({position}),revealScrollFocus:(...args)=>calls.push(args),root});
+  vm.runInContext(source.slice(source.indexOf('function teachingRevealFocus('),source.indexOf('const REFERENCE_UX_GROUPS=')),ctx);
+  const reveal=()=>vm.runInContext('teachingRevealFocus(root)',ctx);
+  reveal();assert.deepEqual(calls.pop(),[root,159]);
+  position='relative';reveal();assert.deepEqual(calls.pop(),[root,0],'short/narrow layout has no sticky exclusion');
+  position='sticky';following=false;reveal();assert.deepEqual(calls.pop(),[root,0],'earlier winding-study controls are not behind the later reference header');
+  following=true;inHeader=true;reveal();assert.equal(calls.length,0,'navigator controls retain native scrolling');
+  inHeader=false;nested={id:'teachingStepList'};reveal();assert.deepEqual(calls.splice(0),[[nested],[root,159]],'nested thumbnails are revealed before the enclosing sticky viewport');
+  inHeader=false;inside=false;reveal();assert.equal(calls.length,0,'other panels are unaffected');
+});

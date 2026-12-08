@@ -1,0 +1,4285 @@
+{
+  "schema": "prettyplasma.allocation-fault-audit/2",
+  "status": "complete",
+  "pass": true,
+  "scope": "Actual standalone source with strict descriptor/command mocks. No browser, native allocation, WGSL execution, presentation or VRAM measurement.",
+  "input": {
+    "path": "/workspace/scratch/57e637db2a33/renderer-evidence/allocation-input-c9dc3cfa.html",
+    "bytes": 752027,
+    "sha256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+    "policy": "Read once before all cases; the same immutable string is passed to every fresh host"
+  },
+  "harness": {
+    "path": "/workspace/scratch/57e637db2a33/plasma-renderer/tools/renderer-allocation-audit.mjs",
+    "bytes": 10095,
+    "sha256": "57b9bdc2d4dbef10cb3ee431057d917e99984d7812d32639ec3bb594e7ddec4d"
+  },
+  "helpers": [
+    {
+      "path": "/workspace/scratch/57e637db2a33/plasma-renderer/tests/helpers/gpu-host.mjs",
+      "bytes": 2983,
+      "sha256": "cc9ba243365beea0e9d41848f9a0ad7d6672811082a282a3b2eb7cfe1ec64428"
+    },
+    {
+      "path": "/workspace/scratch/57e637db2a33/plasma-renderer/tests/helpers/gpu-device.mjs",
+      "bytes": 3988,
+      "sha256": "58ec68c4fbf269824c56c2dc4404d5a711112d10f52012fa6f9ef76d8ef9a5fa"
+    },
+    {
+      "path": "/workspace/scratch/57e637db2a33/plasma-renderer/tools/diagnostic-output.mjs",
+      "bytes": 724,
+      "sha256": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b"
+    },
+    {
+      "path": "/workspace/scratch/57e637db2a33/plasma-renderer/tools/diagnostic-paths.mjs",
+      "bytes": 1470,
+      "sha256": "3c7966f84daf8add0fead31e1d0140f72b74a08e32c0b55372371dbda3b6102d"
+    }
+  ],
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "architecture": "x64"
+  },
+  "startedAt": "2026-12-08T04:57:54.980Z",
+  "selectedStages": [
+    "base",
+    "effects",
+    "frame",
+    "resize",
+    "quality",
+    "capture",
+    "reference"
+  ],
+  "stages": [
+    {
+      "stage": "base",
+      "status": "complete",
+      "allocationSites": 9,
+      "sites": [
+        {
+          "label": "chamber camera and process",
+          "type": "buffer"
+        },
+        {
+          "label": "ion hits per wafer cell",
+          "type": "buffer"
+        },
+        {
+          "label": "wafer excitation and integrated dose",
+          "type": "buffer"
+        },
+        {
+          "label": "reactor solid geometry",
+          "type": "buffer"
+        },
+        {
+          "label": "shared discharge LUT",
+          "type": "texture"
+        },
+        {
+          "label": "neutral scene mask",
+          "type": "texture"
+        },
+        {
+          "label": "XenoField detail atlas",
+          "type": "texture"
+        },
+        {
+          "label": "SkySynth radiance",
+          "type": "texture"
+        },
+        {
+          "label": null,
+          "type": "buffer"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "chamber camera and process",
+          "injected": true,
+          "error": "Injected allocation failure: chamber camera and process",
+          "cleanup": {
+            "created": 0,
+            "explicitlyDestroyed": 0,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 1,
+          "label": "ion hits per wafer cell",
+          "injected": true,
+          "error": "Injected allocation failure: ion hits per wafer cell",
+          "cleanup": {
+            "created": 1,
+            "explicitlyDestroyed": 1,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 2,
+          "label": "wafer excitation and integrated dose",
+          "injected": true,
+          "error": "Injected allocation failure: wafer excitation and integrated dose",
+          "cleanup": {
+            "created": 2,
+            "explicitlyDestroyed": 2,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 3,
+          "label": "reactor solid geometry",
+          "injected": true,
+          "error": "Injected allocation failure: reactor solid geometry",
+          "cleanup": {
+            "created": 3,
+            "explicitlyDestroyed": 3,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 4,
+          "label": "shared discharge LUT",
+          "injected": true,
+          "error": "Injected allocation failure: shared discharge LUT",
+          "cleanup": {
+            "created": 4,
+            "explicitlyDestroyed": 4,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 5,
+          "label": "neutral scene mask",
+          "injected": true,
+          "error": "Injected allocation failure: neutral scene mask",
+          "cleanup": {
+            "created": 5,
+            "explicitlyDestroyed": 5,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 6,
+          "label": "XenoField detail atlas",
+          "injected": true,
+          "error": "Injected allocation failure: XenoField detail atlas",
+          "cleanup": {
+            "created": 6,
+            "explicitlyDestroyed": 6,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 7,
+          "label": "SkySynth radiance",
+          "injected": true,
+          "error": "Injected allocation failure: SkySynth radiance",
+          "cleanup": {
+            "created": 7,
+            "explicitlyDestroyed": 7,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 8,
+          "label": null,
+          "injected": true,
+          "error": "Injected allocation failure: undefined",
+          "cleanup": {
+            "created": 8,
+            "explicitlyDestroyed": 8,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "chamber camera and process",
+            "type": "buffer"
+          },
+          {
+            "label": "ion hits per wafer cell",
+            "type": "buffer"
+          },
+          {
+            "label": "wafer excitation and integrated dose",
+            "type": "buffer"
+          },
+          {
+            "label": "reactor solid geometry",
+            "type": "buffer"
+          },
+          {
+            "label": "shared discharge LUT",
+            "type": "texture"
+          },
+          {
+            "label": "neutral scene mask",
+            "type": "texture"
+          },
+          {
+            "label": "XenoField detail atlas",
+            "type": "texture"
+          },
+          {
+            "label": "SkySynth radiance",
+            "type": "texture"
+          },
+          {
+            "label": null,
+            "type": "buffer"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 9,
+          "explicitlyDestroyed": 9,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "reactor solid geometry",
+            "writes": 1,
+            "maxBytes": 2348640,
+            "capacity": 2348640
+          }
+        ]
+      }
+    },
+    {
+      "stage": "effects",
+      "status": "complete",
+      "allocationSites": 69,
+      "sites": [
+        {
+          "label": "ocean state 0",
+          "type": "buffer"
+        },
+        {
+          "label": "spectrum 0",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT A",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT B",
+          "type": "buffer"
+        },
+        {
+          "label": "evolution parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "finalize parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "reverse parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "reverse parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "ocean state 1",
+          "type": "buffer"
+        },
+        {
+          "label": "spectrum 1",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT A",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT B",
+          "type": "buffer"
+        },
+        {
+          "label": "evolution parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "finalize parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "reverse parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "reverse parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "ocean state 2",
+          "type": "buffer"
+        },
+        {
+          "label": "spectrum 2",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT A",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT B",
+          "type": "buffer"
+        },
+        {
+          "label": "evolution parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "finalize parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "reverse parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "reverse parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "FFT stage parameters",
+          "type": "buffer"
+        },
+        {
+          "label": "kinetic controls",
+          "type": "buffer"
+        },
+        {
+          "label": "neutral kinetic black",
+          "type": "texture"
+        },
+        {
+          "label": "neutral kinetic white",
+          "type": "texture"
+        },
+        {
+          "label": "neutral far depth",
+          "type": "texture"
+        },
+        {
+          "label": "64² toroidal void-ranked blue noise",
+          "type": "texture"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "ocean state 0",
+          "injected": true,
+          "error": "Injected allocation failure: ocean state 0",
+          "cleanup": {
+            "created": 9,
+            "explicitlyDestroyed": 9,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 1,
+          "label": "spectrum 0",
+          "injected": true,
+          "error": "Injected allocation failure: spectrum 0",
+          "cleanup": {
+            "created": 10,
+            "explicitlyDestroyed": 10,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 2,
+          "label": "FFT A",
+          "injected": true,
+          "error": "Injected allocation failure: FFT A",
+          "cleanup": {
+            "created": 11,
+            "explicitlyDestroyed": 11,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 3,
+          "label": "FFT B",
+          "injected": true,
+          "error": "Injected allocation failure: FFT B",
+          "cleanup": {
+            "created": 12,
+            "explicitlyDestroyed": 12,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 4,
+          "label": "evolution parameters",
+          "injected": true,
+          "error": "Injected allocation failure: evolution parameters",
+          "cleanup": {
+            "created": 13,
+            "explicitlyDestroyed": 13,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 5,
+          "label": "finalize parameters",
+          "injected": true,
+          "error": "Injected allocation failure: finalize parameters",
+          "cleanup": {
+            "created": 14,
+            "explicitlyDestroyed": 14,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 6,
+          "label": "reverse parameters",
+          "injected": true,
+          "error": "Injected allocation failure: reverse parameters",
+          "cleanup": {
+            "created": 15,
+            "explicitlyDestroyed": 15,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 7,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 16,
+            "explicitlyDestroyed": 16,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 8,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 17,
+            "explicitlyDestroyed": 17,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 9,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 18,
+            "explicitlyDestroyed": 18,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 10,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 19,
+            "explicitlyDestroyed": 19,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 11,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 20,
+            "explicitlyDestroyed": 20,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 12,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 21,
+            "explicitlyDestroyed": 21,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 13,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 22,
+            "explicitlyDestroyed": 22,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 14,
+          "label": "reverse parameters",
+          "injected": true,
+          "error": "Injected allocation failure: reverse parameters",
+          "cleanup": {
+            "created": 23,
+            "explicitlyDestroyed": 23,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 15,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 24,
+            "explicitlyDestroyed": 24,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 16,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 25,
+            "explicitlyDestroyed": 25,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 17,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 26,
+            "explicitlyDestroyed": 26,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 18,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 27,
+            "explicitlyDestroyed": 27,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 19,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 28,
+            "explicitlyDestroyed": 28,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 20,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 29,
+            "explicitlyDestroyed": 29,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 21,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 30,
+            "explicitlyDestroyed": 30,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 22,
+          "label": "ocean state 1",
+          "injected": true,
+          "error": "Injected allocation failure: ocean state 1",
+          "cleanup": {
+            "created": 31,
+            "explicitlyDestroyed": 31,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 23,
+          "label": "spectrum 1",
+          "injected": true,
+          "error": "Injected allocation failure: spectrum 1",
+          "cleanup": {
+            "created": 32,
+            "explicitlyDestroyed": 32,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 24,
+          "label": "FFT A",
+          "injected": true,
+          "error": "Injected allocation failure: FFT A",
+          "cleanup": {
+            "created": 33,
+            "explicitlyDestroyed": 33,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 25,
+          "label": "FFT B",
+          "injected": true,
+          "error": "Injected allocation failure: FFT B",
+          "cleanup": {
+            "created": 34,
+            "explicitlyDestroyed": 34,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 26,
+          "label": "evolution parameters",
+          "injected": true,
+          "error": "Injected allocation failure: evolution parameters",
+          "cleanup": {
+            "created": 35,
+            "explicitlyDestroyed": 35,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 27,
+          "label": "finalize parameters",
+          "injected": true,
+          "error": "Injected allocation failure: finalize parameters",
+          "cleanup": {
+            "created": 36,
+            "explicitlyDestroyed": 36,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 28,
+          "label": "reverse parameters",
+          "injected": true,
+          "error": "Injected allocation failure: reverse parameters",
+          "cleanup": {
+            "created": 37,
+            "explicitlyDestroyed": 37,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 29,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 38,
+            "explicitlyDestroyed": 38,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 30,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 39,
+            "explicitlyDestroyed": 39,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 31,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 40,
+            "explicitlyDestroyed": 40,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 32,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 41,
+            "explicitlyDestroyed": 41,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 33,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 42,
+            "explicitlyDestroyed": 42,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 34,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 43,
+            "explicitlyDestroyed": 43,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 35,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 44,
+            "explicitlyDestroyed": 44,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 36,
+          "label": "reverse parameters",
+          "injected": true,
+          "error": "Injected allocation failure: reverse parameters",
+          "cleanup": {
+            "created": 45,
+            "explicitlyDestroyed": 45,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 37,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 46,
+            "explicitlyDestroyed": 46,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 38,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 47,
+            "explicitlyDestroyed": 47,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 39,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 48,
+            "explicitlyDestroyed": 48,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 40,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 49,
+            "explicitlyDestroyed": 49,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 41,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 50,
+            "explicitlyDestroyed": 50,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 42,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 51,
+            "explicitlyDestroyed": 51,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 43,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 52,
+            "explicitlyDestroyed": 52,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 44,
+          "label": "ocean state 2",
+          "injected": true,
+          "error": "Injected allocation failure: ocean state 2",
+          "cleanup": {
+            "created": 53,
+            "explicitlyDestroyed": 53,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 45,
+          "label": "spectrum 2",
+          "injected": true,
+          "error": "Injected allocation failure: spectrum 2",
+          "cleanup": {
+            "created": 54,
+            "explicitlyDestroyed": 54,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 46,
+          "label": "FFT A",
+          "injected": true,
+          "error": "Injected allocation failure: FFT A",
+          "cleanup": {
+            "created": 55,
+            "explicitlyDestroyed": 55,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 47,
+          "label": "FFT B",
+          "injected": true,
+          "error": "Injected allocation failure: FFT B",
+          "cleanup": {
+            "created": 56,
+            "explicitlyDestroyed": 56,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 48,
+          "label": "evolution parameters",
+          "injected": true,
+          "error": "Injected allocation failure: evolution parameters",
+          "cleanup": {
+            "created": 57,
+            "explicitlyDestroyed": 57,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 49,
+          "label": "finalize parameters",
+          "injected": true,
+          "error": "Injected allocation failure: finalize parameters",
+          "cleanup": {
+            "created": 58,
+            "explicitlyDestroyed": 58,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 50,
+          "label": "reverse parameters",
+          "injected": true,
+          "error": "Injected allocation failure: reverse parameters",
+          "cleanup": {
+            "created": 59,
+            "explicitlyDestroyed": 59,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 51,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 60,
+            "explicitlyDestroyed": 60,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 52,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 61,
+            "explicitlyDestroyed": 61,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 53,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 62,
+            "explicitlyDestroyed": 62,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 54,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 63,
+            "explicitlyDestroyed": 63,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 55,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 64,
+            "explicitlyDestroyed": 64,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 56,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 65,
+            "explicitlyDestroyed": 65,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 57,
+          "label": "reverse parameters",
+          "injected": true,
+          "error": "Injected allocation failure: reverse parameters",
+          "cleanup": {
+            "created": 66,
+            "explicitlyDestroyed": 66,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 58,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 67,
+            "explicitlyDestroyed": 67,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 59,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 68,
+            "explicitlyDestroyed": 68,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 60,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 69,
+            "explicitlyDestroyed": 69,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 61,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 70,
+            "explicitlyDestroyed": 70,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 62,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 71,
+            "explicitlyDestroyed": 71,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 63,
+          "label": "FFT stage parameters",
+          "injected": true,
+          "error": "Injected allocation failure: FFT stage parameters",
+          "cleanup": {
+            "created": 72,
+            "explicitlyDestroyed": 72,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 64,
+          "label": "kinetic controls",
+          "injected": true,
+          "error": "Injected allocation failure: kinetic controls",
+          "cleanup": {
+            "created": 73,
+            "explicitlyDestroyed": 73,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 65,
+          "label": "neutral kinetic black",
+          "injected": true,
+          "error": "Injected allocation failure: neutral kinetic black",
+          "cleanup": {
+            "created": 74,
+            "explicitlyDestroyed": 74,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 66,
+          "label": "neutral kinetic white",
+          "injected": true,
+          "error": "Injected allocation failure: neutral kinetic white",
+          "cleanup": {
+            "created": 75,
+            "explicitlyDestroyed": 75,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 67,
+          "label": "neutral far depth",
+          "injected": true,
+          "error": "Injected allocation failure: neutral far depth",
+          "cleanup": {
+            "created": 76,
+            "explicitlyDestroyed": 76,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 68,
+          "label": "64² toroidal void-ranked blue noise",
+          "injected": true,
+          "error": "Injected allocation failure: 64² toroidal void-ranked blue noise",
+          "cleanup": {
+            "created": 77,
+            "explicitlyDestroyed": 77,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "ocean state 0",
+            "type": "buffer"
+          },
+          {
+            "label": "spectrum 0",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT A",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT B",
+            "type": "buffer"
+          },
+          {
+            "label": "evolution parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "finalize parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "reverse parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "reverse parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "ocean state 1",
+            "type": "buffer"
+          },
+          {
+            "label": "spectrum 1",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT A",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT B",
+            "type": "buffer"
+          },
+          {
+            "label": "evolution parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "finalize parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "reverse parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "reverse parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "ocean state 2",
+            "type": "buffer"
+          },
+          {
+            "label": "spectrum 2",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT A",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT B",
+            "type": "buffer"
+          },
+          {
+            "label": "evolution parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "finalize parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "reverse parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "reverse parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "FFT stage parameters",
+            "type": "buffer"
+          },
+          {
+            "label": "kinetic controls",
+            "type": "buffer"
+          },
+          {
+            "label": "neutral kinetic black",
+            "type": "texture"
+          },
+          {
+            "label": "neutral kinetic white",
+            "type": "texture"
+          },
+          {
+            "label": "neutral far depth",
+            "type": "texture"
+          },
+          {
+            "label": "64² toroidal void-ranked blue noise",
+            "type": "texture"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 78,
+          "explicitlyDestroyed": 78,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "spectrum 0",
+            "writes": 1,
+            "maxBytes": 262144,
+            "capacity": 262144
+          },
+          {
+            "label": "evolution parameters",
+            "writes": 3,
+            "maxBytes": 16,
+            "capacity": 16
+          },
+          {
+            "label": "finalize parameters",
+            "writes": 3,
+            "maxBytes": 32,
+            "capacity": 32
+          },
+          {
+            "label": "reverse parameters",
+            "writes": 6,
+            "maxBytes": 16,
+            "capacity": 16
+          },
+          {
+            "label": "FFT stage parameters",
+            "writes": 40,
+            "maxBytes": 16,
+            "capacity": 16
+          },
+          {
+            "label": "spectrum 1",
+            "writes": 1,
+            "maxBytes": 262144,
+            "capacity": 262144
+          },
+          {
+            "label": "spectrum 2",
+            "writes": 1,
+            "maxBytes": 65536,
+            "capacity": 65536
+          }
+        ]
+      }
+    },
+    {
+      "stage": "frame",
+      "status": "complete",
+      "allocationSites": 40,
+      "sites": [
+        {
+          "label": "chamber HDR",
+          "type": "texture"
+        },
+        {
+          "label": "visible materials and emissions",
+          "type": "texture"
+        },
+        {
+          "label": "chamber occlusion",
+          "type": "texture"
+        },
+        {
+          "label": "3D particle transport state",
+          "type": "buffer"
+        },
+        {
+          "label": "SceneAux linear ray depth",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux world normal + energy",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux single-sample z",
+          "type": "texture"
+        },
+        {
+          "label": "linear min-depth pyramid",
+          "type": "texture"
+        },
+        {
+          "label": "XenoVolume generation 0 32³ rgba8unorm",
+          "type": "texture"
+        },
+        {
+          "label": "XenoVolume generation 1 32³ rgba8unorm",
+          "type": "texture"
+        },
+        {
+          "label": "XenoVolume lighting scratch 32³ rgba8unorm",
+          "type": "texture"
+        },
+        {
+          "label": "sparse volume radiance / opacity",
+          "type": "texture"
+        },
+        {
+          "label": "volume density / light / structure / emission",
+          "type": "texture"
+        },
+        {
+          "label": "volume opacity-weighted ray distance",
+          "type": "texture"
+        },
+        {
+          "label": "Procedural cloud density generation 0 24³",
+          "type": "texture"
+        },
+        {
+          "label": "Procedural cloud density generation 1 24³",
+          "type": "texture"
+        },
+        {
+          "label": "procedural cloud radiance / alpha",
+          "type": "texture"
+        },
+        {
+          "label": "shared current depth / prior volume mask",
+          "type": "texture"
+        },
+        {
+          "label": "compositor scratch A",
+          "type": "texture"
+        },
+        {
+          "label": "compositor scratch B",
+          "type": "texture"
+        },
+        {
+          "label": "high-quality presentation resolve",
+          "type": "texture"
+        },
+        {
+          "label": "volume history A",
+          "type": "texture"
+        },
+        {
+          "label": "volume history B",
+          "type": "texture"
+        },
+        {
+          "label": "volume previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "volume independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "scene history A",
+          "type": "texture"
+        },
+        {
+          "label": "scene history B",
+          "type": "texture"
+        },
+        {
+          "label": "scene previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "scene independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "feedback history A",
+          "type": "texture"
+        },
+        {
+          "label": "feedback history B",
+          "type": "texture"
+        },
+        {
+          "label": "feedback previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "feedback independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "feedback previous full depth",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom mask",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom horizontal",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom vertical",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom mask",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom horizontal",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom vertical",
+          "type": "texture"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "chamber HDR",
+          "injected": true,
+          "error": "Injected allocation failure: chamber HDR",
+          "cleanup": {
+            "created": 78,
+            "explicitlyDestroyed": 78,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 1,
+          "label": "visible materials and emissions",
+          "injected": true,
+          "error": "Injected allocation failure: visible materials and emissions",
+          "cleanup": {
+            "created": 79,
+            "explicitlyDestroyed": 79,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 2,
+          "label": "chamber occlusion",
+          "injected": true,
+          "error": "Injected allocation failure: chamber occlusion",
+          "cleanup": {
+            "created": 80,
+            "explicitlyDestroyed": 80,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 3,
+          "label": "3D particle transport state",
+          "injected": true,
+          "error": "Injected allocation failure: 3D particle transport state",
+          "cleanup": {
+            "created": 81,
+            "explicitlyDestroyed": 81,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 4,
+          "label": "SceneAux linear ray depth",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux linear ray depth",
+          "cleanup": {
+            "created": 82,
+            "explicitlyDestroyed": 82,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 5,
+          "label": "SceneAux world normal + energy",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux world normal + energy",
+          "cleanup": {
+            "created": 83,
+            "explicitlyDestroyed": 83,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 6,
+          "label": "SceneAux single-sample z",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux single-sample z",
+          "cleanup": {
+            "created": 84,
+            "explicitlyDestroyed": 84,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 7,
+          "label": "linear min-depth pyramid",
+          "injected": true,
+          "error": "Injected allocation failure: linear min-depth pyramid",
+          "cleanup": {
+            "created": 85,
+            "explicitlyDestroyed": 85,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 8,
+          "label": "XenoVolume generation 0 32³ rgba8unorm",
+          "injected": true,
+          "error": "Injected allocation failure: XenoVolume generation 0 32³ rgba8unorm",
+          "cleanup": {
+            "created": 86,
+            "explicitlyDestroyed": 86,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 9,
+          "label": "XenoVolume generation 1 32³ rgba8unorm",
+          "injected": true,
+          "error": "Injected allocation failure: XenoVolume generation 1 32³ rgba8unorm",
+          "cleanup": {
+            "created": 87,
+            "explicitlyDestroyed": 87,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 10,
+          "label": "XenoVolume lighting scratch 32³ rgba8unorm",
+          "injected": true,
+          "error": "Injected allocation failure: XenoVolume lighting scratch 32³ rgba8unorm",
+          "cleanup": {
+            "created": 88,
+            "explicitlyDestroyed": 88,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 11,
+          "label": "sparse volume radiance / opacity",
+          "injected": true,
+          "error": "Injected allocation failure: sparse volume radiance / opacity",
+          "cleanup": {
+            "created": 89,
+            "explicitlyDestroyed": 89,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 12,
+          "label": "volume density / light / structure / emission",
+          "injected": true,
+          "error": "Injected allocation failure: volume density / light / structure / emission",
+          "cleanup": {
+            "created": 90,
+            "explicitlyDestroyed": 90,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 13,
+          "label": "volume opacity-weighted ray distance",
+          "injected": true,
+          "error": "Injected allocation failure: volume opacity-weighted ray distance",
+          "cleanup": {
+            "created": 91,
+            "explicitlyDestroyed": 91,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 14,
+          "label": "Procedural cloud density generation 0 24³",
+          "injected": true,
+          "error": "Injected allocation failure: Procedural cloud density generation 0 24³",
+          "cleanup": {
+            "created": 92,
+            "explicitlyDestroyed": 92,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 15,
+          "label": "Procedural cloud density generation 1 24³",
+          "injected": true,
+          "error": "Injected allocation failure: Procedural cloud density generation 1 24³",
+          "cleanup": {
+            "created": 93,
+            "explicitlyDestroyed": 93,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 16,
+          "label": "procedural cloud radiance / alpha",
+          "injected": true,
+          "error": "Injected allocation failure: procedural cloud radiance / alpha",
+          "cleanup": {
+            "created": 94,
+            "explicitlyDestroyed": 94,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 17,
+          "label": "shared current depth / prior volume mask",
+          "injected": true,
+          "error": "Injected allocation failure: shared current depth / prior volume mask",
+          "cleanup": {
+            "created": 95,
+            "explicitlyDestroyed": 95,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 18,
+          "label": "compositor scratch A",
+          "injected": true,
+          "error": "Injected allocation failure: compositor scratch A",
+          "cleanup": {
+            "created": 96,
+            "explicitlyDestroyed": 96,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 19,
+          "label": "compositor scratch B",
+          "injected": true,
+          "error": "Injected allocation failure: compositor scratch B",
+          "cleanup": {
+            "created": 97,
+            "explicitlyDestroyed": 97,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 20,
+          "label": "high-quality presentation resolve",
+          "injected": true,
+          "error": "Injected allocation failure: high-quality presentation resolve",
+          "cleanup": {
+            "created": 98,
+            "explicitlyDestroyed": 98,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 21,
+          "label": "volume history A",
+          "injected": true,
+          "error": "Injected allocation failure: volume history A",
+          "cleanup": {
+            "created": 99,
+            "explicitlyDestroyed": 99,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 22,
+          "label": "volume history B",
+          "injected": true,
+          "error": "Injected allocation failure: volume history B",
+          "cleanup": {
+            "created": 100,
+            "explicitlyDestroyed": 100,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 23,
+          "label": "volume previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: volume previous depth",
+          "cleanup": {
+            "created": 101,
+            "explicitlyDestroyed": 101,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 24,
+          "label": "volume independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: volume independent history controls",
+          "cleanup": {
+            "created": 102,
+            "explicitlyDestroyed": 102,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 25,
+          "label": "scene history A",
+          "injected": true,
+          "error": "Injected allocation failure: scene history A",
+          "cleanup": {
+            "created": 103,
+            "explicitlyDestroyed": 103,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 26,
+          "label": "scene history B",
+          "injected": true,
+          "error": "Injected allocation failure: scene history B",
+          "cleanup": {
+            "created": 104,
+            "explicitlyDestroyed": 104,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 27,
+          "label": "scene previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: scene previous depth",
+          "cleanup": {
+            "created": 105,
+            "explicitlyDestroyed": 105,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 28,
+          "label": "scene independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: scene independent history controls",
+          "cleanup": {
+            "created": 106,
+            "explicitlyDestroyed": 106,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 29,
+          "label": "feedback history A",
+          "injected": true,
+          "error": "Injected allocation failure: feedback history A",
+          "cleanup": {
+            "created": 107,
+            "explicitlyDestroyed": 107,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 30,
+          "label": "feedback history B",
+          "injected": true,
+          "error": "Injected allocation failure: feedback history B",
+          "cleanup": {
+            "created": 108,
+            "explicitlyDestroyed": 108,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 31,
+          "label": "feedback previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: feedback previous depth",
+          "cleanup": {
+            "created": 109,
+            "explicitlyDestroyed": 109,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 32,
+          "label": "feedback independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: feedback independent history controls",
+          "cleanup": {
+            "created": 110,
+            "explicitlyDestroyed": 110,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 33,
+          "label": "feedback previous full depth",
+          "injected": true,
+          "error": "Injected allocation failure: feedback previous full depth",
+          "cleanup": {
+            "created": 111,
+            "explicitlyDestroyed": 111,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 34,
+          "label": "positive bloom mask",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom mask",
+          "cleanup": {
+            "created": 112,
+            "explicitlyDestroyed": 112,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 35,
+          "label": "positive bloom horizontal",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom horizontal",
+          "cleanup": {
+            "created": 113,
+            "explicitlyDestroyed": 113,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 36,
+          "label": "positive bloom vertical",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom vertical",
+          "cleanup": {
+            "created": 114,
+            "explicitlyDestroyed": 114,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 37,
+          "label": "dark bloom mask",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom mask",
+          "cleanup": {
+            "created": 115,
+            "explicitlyDestroyed": 115,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 38,
+          "label": "dark bloom horizontal",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom horizontal",
+          "cleanup": {
+            "created": 116,
+            "explicitlyDestroyed": 116,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 39,
+          "label": "dark bloom vertical",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom vertical",
+          "cleanup": {
+            "created": 117,
+            "explicitlyDestroyed": 117,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "chamber HDR",
+            "type": "texture"
+          },
+          {
+            "label": "visible materials and emissions",
+            "type": "texture"
+          },
+          {
+            "label": "chamber occlusion",
+            "type": "texture"
+          },
+          {
+            "label": "3D particle transport state",
+            "type": "buffer"
+          },
+          {
+            "label": "SceneAux linear ray depth",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux world normal + energy",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux single-sample z",
+            "type": "texture"
+          },
+          {
+            "label": "linear min-depth pyramid",
+            "type": "texture"
+          },
+          {
+            "label": "XenoVolume generation 0 32³ rgba8unorm",
+            "type": "texture"
+          },
+          {
+            "label": "XenoVolume generation 1 32³ rgba8unorm",
+            "type": "texture"
+          },
+          {
+            "label": "XenoVolume lighting scratch 32³ rgba8unorm",
+            "type": "texture"
+          },
+          {
+            "label": "sparse volume radiance / opacity",
+            "type": "texture"
+          },
+          {
+            "label": "volume density / light / structure / emission",
+            "type": "texture"
+          },
+          {
+            "label": "volume opacity-weighted ray distance",
+            "type": "texture"
+          },
+          {
+            "label": "Procedural cloud density generation 0 24³",
+            "type": "texture"
+          },
+          {
+            "label": "Procedural cloud density generation 1 24³",
+            "type": "texture"
+          },
+          {
+            "label": "procedural cloud radiance / alpha",
+            "type": "texture"
+          },
+          {
+            "label": "shared current depth / prior volume mask",
+            "type": "texture"
+          },
+          {
+            "label": "compositor scratch A",
+            "type": "texture"
+          },
+          {
+            "label": "compositor scratch B",
+            "type": "texture"
+          },
+          {
+            "label": "high-quality presentation resolve",
+            "type": "texture"
+          },
+          {
+            "label": "volume history A",
+            "type": "texture"
+          },
+          {
+            "label": "volume history B",
+            "type": "texture"
+          },
+          {
+            "label": "volume previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "volume independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "scene history A",
+            "type": "texture"
+          },
+          {
+            "label": "scene history B",
+            "type": "texture"
+          },
+          {
+            "label": "scene previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "scene independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "feedback history A",
+            "type": "texture"
+          },
+          {
+            "label": "feedback history B",
+            "type": "texture"
+          },
+          {
+            "label": "feedback previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "feedback independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "feedback previous full depth",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom mask",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom horizontal",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom vertical",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom mask",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom horizontal",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom vertical",
+            "type": "texture"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 118,
+          "explicitlyDestroyed": 118,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "chamber camera and process",
+            "writes": 1,
+            "maxBytes": 704,
+            "capacity": 704
+          },
+          {
+            "writes": 1,
+            "maxBytes": 48,
+            "capacity": 48
+          },
+          {
+            "label": "kinetic controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "volume independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "scene independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "feedback independent history controls",
+            "writes": 2,
+            "maxBytes": 1280,
+            "capacity": 1280
+          }
+        ]
+      }
+    },
+    {
+      "stage": "resize",
+      "status": "complete",
+      "allocationSites": 34,
+      "sites": [
+        {
+          "label": "chamber HDR",
+          "type": "texture"
+        },
+        {
+          "label": "visible materials and emissions",
+          "type": "texture"
+        },
+        {
+          "label": "chamber occlusion",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux linear ray depth",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux world normal + energy",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux single-sample z",
+          "type": "texture"
+        },
+        {
+          "label": "linear min-depth pyramid",
+          "type": "texture"
+        },
+        {
+          "label": "sparse volume radiance / opacity",
+          "type": "texture"
+        },
+        {
+          "label": "volume density / light / structure / emission",
+          "type": "texture"
+        },
+        {
+          "label": "volume opacity-weighted ray distance",
+          "type": "texture"
+        },
+        {
+          "label": "procedural cloud radiance / alpha",
+          "type": "texture"
+        },
+        {
+          "label": "shared current depth / prior volume mask",
+          "type": "texture"
+        },
+        {
+          "label": "compositor scratch A",
+          "type": "texture"
+        },
+        {
+          "label": "compositor scratch B",
+          "type": "texture"
+        },
+        {
+          "label": "high-quality presentation resolve",
+          "type": "texture"
+        },
+        {
+          "label": "volume history A",
+          "type": "texture"
+        },
+        {
+          "label": "volume history B",
+          "type": "texture"
+        },
+        {
+          "label": "volume previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "volume independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "scene history A",
+          "type": "texture"
+        },
+        {
+          "label": "scene history B",
+          "type": "texture"
+        },
+        {
+          "label": "scene previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "scene independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "feedback history A",
+          "type": "texture"
+        },
+        {
+          "label": "feedback history B",
+          "type": "texture"
+        },
+        {
+          "label": "feedback previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "feedback independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "feedback previous full depth",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom mask",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom horizontal",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom vertical",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom mask",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom horizontal",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom vertical",
+          "type": "texture"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "chamber HDR",
+          "injected": true,
+          "error": "Injected allocation failure: chamber HDR",
+          "cleanup": {
+            "created": 118,
+            "explicitlyDestroyed": 118,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 1,
+          "label": "visible materials and emissions",
+          "injected": true,
+          "error": "Injected allocation failure: visible materials and emissions",
+          "cleanup": {
+            "created": 119,
+            "explicitlyDestroyed": 119,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 2,
+          "label": "chamber occlusion",
+          "injected": true,
+          "error": "Injected allocation failure: chamber occlusion",
+          "cleanup": {
+            "created": 120,
+            "explicitlyDestroyed": 120,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 3,
+          "label": "SceneAux linear ray depth",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux linear ray depth",
+          "cleanup": {
+            "created": 121,
+            "explicitlyDestroyed": 121,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 4,
+          "label": "SceneAux world normal + energy",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux world normal + energy",
+          "cleanup": {
+            "created": 122,
+            "explicitlyDestroyed": 122,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 5,
+          "label": "SceneAux single-sample z",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux single-sample z",
+          "cleanup": {
+            "created": 123,
+            "explicitlyDestroyed": 123,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 6,
+          "label": "linear min-depth pyramid",
+          "injected": true,
+          "error": "Injected allocation failure: linear min-depth pyramid",
+          "cleanup": {
+            "created": 124,
+            "explicitlyDestroyed": 124,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 7,
+          "label": "sparse volume radiance / opacity",
+          "injected": true,
+          "error": "Injected allocation failure: sparse volume radiance / opacity",
+          "cleanup": {
+            "created": 125,
+            "explicitlyDestroyed": 125,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 8,
+          "label": "volume density / light / structure / emission",
+          "injected": true,
+          "error": "Injected allocation failure: volume density / light / structure / emission",
+          "cleanup": {
+            "created": 126,
+            "explicitlyDestroyed": 126,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 9,
+          "label": "volume opacity-weighted ray distance",
+          "injected": true,
+          "error": "Injected allocation failure: volume opacity-weighted ray distance",
+          "cleanup": {
+            "created": 127,
+            "explicitlyDestroyed": 127,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 10,
+          "label": "procedural cloud radiance / alpha",
+          "injected": true,
+          "error": "Injected allocation failure: procedural cloud radiance / alpha",
+          "cleanup": {
+            "created": 128,
+            "explicitlyDestroyed": 128,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 11,
+          "label": "shared current depth / prior volume mask",
+          "injected": true,
+          "error": "Injected allocation failure: shared current depth / prior volume mask",
+          "cleanup": {
+            "created": 129,
+            "explicitlyDestroyed": 129,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 12,
+          "label": "compositor scratch A",
+          "injected": true,
+          "error": "Injected allocation failure: compositor scratch A",
+          "cleanup": {
+            "created": 130,
+            "explicitlyDestroyed": 130,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 13,
+          "label": "compositor scratch B",
+          "injected": true,
+          "error": "Injected allocation failure: compositor scratch B",
+          "cleanup": {
+            "created": 131,
+            "explicitlyDestroyed": 131,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 14,
+          "label": "high-quality presentation resolve",
+          "injected": true,
+          "error": "Injected allocation failure: high-quality presentation resolve",
+          "cleanup": {
+            "created": 132,
+            "explicitlyDestroyed": 132,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 15,
+          "label": "volume history A",
+          "injected": true,
+          "error": "Injected allocation failure: volume history A",
+          "cleanup": {
+            "created": 133,
+            "explicitlyDestroyed": 133,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 16,
+          "label": "volume history B",
+          "injected": true,
+          "error": "Injected allocation failure: volume history B",
+          "cleanup": {
+            "created": 134,
+            "explicitlyDestroyed": 134,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 17,
+          "label": "volume previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: volume previous depth",
+          "cleanup": {
+            "created": 135,
+            "explicitlyDestroyed": 135,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 18,
+          "label": "volume independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: volume independent history controls",
+          "cleanup": {
+            "created": 136,
+            "explicitlyDestroyed": 136,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 19,
+          "label": "scene history A",
+          "injected": true,
+          "error": "Injected allocation failure: scene history A",
+          "cleanup": {
+            "created": 137,
+            "explicitlyDestroyed": 137,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 20,
+          "label": "scene history B",
+          "injected": true,
+          "error": "Injected allocation failure: scene history B",
+          "cleanup": {
+            "created": 138,
+            "explicitlyDestroyed": 138,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 21,
+          "label": "scene previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: scene previous depth",
+          "cleanup": {
+            "created": 139,
+            "explicitlyDestroyed": 139,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 22,
+          "label": "scene independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: scene independent history controls",
+          "cleanup": {
+            "created": 140,
+            "explicitlyDestroyed": 140,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 23,
+          "label": "feedback history A",
+          "injected": true,
+          "error": "Injected allocation failure: feedback history A",
+          "cleanup": {
+            "created": 141,
+            "explicitlyDestroyed": 141,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 24,
+          "label": "feedback history B",
+          "injected": true,
+          "error": "Injected allocation failure: feedback history B",
+          "cleanup": {
+            "created": 142,
+            "explicitlyDestroyed": 142,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 25,
+          "label": "feedback previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: feedback previous depth",
+          "cleanup": {
+            "created": 143,
+            "explicitlyDestroyed": 143,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 26,
+          "label": "feedback independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: feedback independent history controls",
+          "cleanup": {
+            "created": 144,
+            "explicitlyDestroyed": 144,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 27,
+          "label": "feedback previous full depth",
+          "injected": true,
+          "error": "Injected allocation failure: feedback previous full depth",
+          "cleanup": {
+            "created": 145,
+            "explicitlyDestroyed": 145,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 28,
+          "label": "positive bloom mask",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom mask",
+          "cleanup": {
+            "created": 146,
+            "explicitlyDestroyed": 146,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 29,
+          "label": "positive bloom horizontal",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom horizontal",
+          "cleanup": {
+            "created": 147,
+            "explicitlyDestroyed": 147,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 30,
+          "label": "positive bloom vertical",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom vertical",
+          "cleanup": {
+            "created": 148,
+            "explicitlyDestroyed": 148,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 31,
+          "label": "dark bloom mask",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom mask",
+          "cleanup": {
+            "created": 149,
+            "explicitlyDestroyed": 149,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 32,
+          "label": "dark bloom horizontal",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom horizontal",
+          "cleanup": {
+            "created": 150,
+            "explicitlyDestroyed": 150,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 33,
+          "label": "dark bloom vertical",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom vertical",
+          "cleanup": {
+            "created": 151,
+            "explicitlyDestroyed": 151,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "chamber HDR",
+            "type": "texture"
+          },
+          {
+            "label": "visible materials and emissions",
+            "type": "texture"
+          },
+          {
+            "label": "chamber occlusion",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux linear ray depth",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux world normal + energy",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux single-sample z",
+            "type": "texture"
+          },
+          {
+            "label": "linear min-depth pyramid",
+            "type": "texture"
+          },
+          {
+            "label": "sparse volume radiance / opacity",
+            "type": "texture"
+          },
+          {
+            "label": "volume density / light / structure / emission",
+            "type": "texture"
+          },
+          {
+            "label": "volume opacity-weighted ray distance",
+            "type": "texture"
+          },
+          {
+            "label": "procedural cloud radiance / alpha",
+            "type": "texture"
+          },
+          {
+            "label": "shared current depth / prior volume mask",
+            "type": "texture"
+          },
+          {
+            "label": "compositor scratch A",
+            "type": "texture"
+          },
+          {
+            "label": "compositor scratch B",
+            "type": "texture"
+          },
+          {
+            "label": "high-quality presentation resolve",
+            "type": "texture"
+          },
+          {
+            "label": "volume history A",
+            "type": "texture"
+          },
+          {
+            "label": "volume history B",
+            "type": "texture"
+          },
+          {
+            "label": "volume previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "volume independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "scene history A",
+            "type": "texture"
+          },
+          {
+            "label": "scene history B",
+            "type": "texture"
+          },
+          {
+            "label": "scene previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "scene independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "feedback history A",
+            "type": "texture"
+          },
+          {
+            "label": "feedback history B",
+            "type": "texture"
+          },
+          {
+            "label": "feedback previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "feedback independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "feedback previous full depth",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom mask",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom horizontal",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom vertical",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom mask",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom horizontal",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom vertical",
+            "type": "texture"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 152,
+          "explicitlyDestroyed": 152,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "chamber camera and process",
+            "writes": 1,
+            "maxBytes": 704,
+            "capacity": 704
+          },
+          {
+            "label": "kinetic controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "volume independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "scene independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "feedback independent history controls",
+            "writes": 2,
+            "maxBytes": 1280,
+            "capacity": 1280
+          }
+        ]
+      }
+    },
+    {
+      "stage": "quality",
+      "status": "complete",
+      "allocationSites": 33,
+      "sites": [
+        {
+          "label": "chamber HDR",
+          "type": "texture"
+        },
+        {
+          "label": "visible materials and emissions",
+          "type": "texture"
+        },
+        {
+          "label": "chamber occlusion",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux linear ray depth",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux world normal + energy",
+          "type": "texture"
+        },
+        {
+          "label": "SceneAux single-sample z",
+          "type": "texture"
+        },
+        {
+          "label": "linear min-depth pyramid",
+          "type": "texture"
+        },
+        {
+          "label": "sparse volume radiance / opacity",
+          "type": "texture"
+        },
+        {
+          "label": "volume density / light / structure / emission",
+          "type": "texture"
+        },
+        {
+          "label": "volume opacity-weighted ray distance",
+          "type": "texture"
+        },
+        {
+          "label": "procedural cloud radiance / alpha",
+          "type": "texture"
+        },
+        {
+          "label": "shared current depth / prior volume mask",
+          "type": "texture"
+        },
+        {
+          "label": "compositor scratch A",
+          "type": "texture"
+        },
+        {
+          "label": "compositor scratch B",
+          "type": "texture"
+        },
+        {
+          "label": "volume history A",
+          "type": "texture"
+        },
+        {
+          "label": "volume history B",
+          "type": "texture"
+        },
+        {
+          "label": "volume previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "volume independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "scene history A",
+          "type": "texture"
+        },
+        {
+          "label": "scene history B",
+          "type": "texture"
+        },
+        {
+          "label": "scene previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "scene independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "feedback history A",
+          "type": "texture"
+        },
+        {
+          "label": "feedback history B",
+          "type": "texture"
+        },
+        {
+          "label": "feedback previous depth",
+          "type": "texture"
+        },
+        {
+          "label": "feedback independent history controls",
+          "type": "buffer"
+        },
+        {
+          "label": "feedback previous full depth",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom mask",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom horizontal",
+          "type": "texture"
+        },
+        {
+          "label": "positive bloom vertical",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom mask",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom horizontal",
+          "type": "texture"
+        },
+        {
+          "label": "dark bloom vertical",
+          "type": "texture"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "chamber HDR",
+          "injected": true,
+          "error": "Injected allocation failure: chamber HDR",
+          "cleanup": {
+            "created": 118,
+            "explicitlyDestroyed": 118,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 1,
+          "label": "visible materials and emissions",
+          "injected": true,
+          "error": "Injected allocation failure: visible materials and emissions",
+          "cleanup": {
+            "created": 119,
+            "explicitlyDestroyed": 119,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 2,
+          "label": "chamber occlusion",
+          "injected": true,
+          "error": "Injected allocation failure: chamber occlusion",
+          "cleanup": {
+            "created": 120,
+            "explicitlyDestroyed": 120,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 3,
+          "label": "SceneAux linear ray depth",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux linear ray depth",
+          "cleanup": {
+            "created": 121,
+            "explicitlyDestroyed": 121,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 4,
+          "label": "SceneAux world normal + energy",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux world normal + energy",
+          "cleanup": {
+            "created": 122,
+            "explicitlyDestroyed": 122,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 5,
+          "label": "SceneAux single-sample z",
+          "injected": true,
+          "error": "Injected allocation failure: SceneAux single-sample z",
+          "cleanup": {
+            "created": 123,
+            "explicitlyDestroyed": 123,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 6,
+          "label": "linear min-depth pyramid",
+          "injected": true,
+          "error": "Injected allocation failure: linear min-depth pyramid",
+          "cleanup": {
+            "created": 124,
+            "explicitlyDestroyed": 124,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 7,
+          "label": "sparse volume radiance / opacity",
+          "injected": true,
+          "error": "Injected allocation failure: sparse volume radiance / opacity",
+          "cleanup": {
+            "created": 125,
+            "explicitlyDestroyed": 125,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 8,
+          "label": "volume density / light / structure / emission",
+          "injected": true,
+          "error": "Injected allocation failure: volume density / light / structure / emission",
+          "cleanup": {
+            "created": 126,
+            "explicitlyDestroyed": 126,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 9,
+          "label": "volume opacity-weighted ray distance",
+          "injected": true,
+          "error": "Injected allocation failure: volume opacity-weighted ray distance",
+          "cleanup": {
+            "created": 127,
+            "explicitlyDestroyed": 127,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 10,
+          "label": "procedural cloud radiance / alpha",
+          "injected": true,
+          "error": "Injected allocation failure: procedural cloud radiance / alpha",
+          "cleanup": {
+            "created": 128,
+            "explicitlyDestroyed": 128,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 11,
+          "label": "shared current depth / prior volume mask",
+          "injected": true,
+          "error": "Injected allocation failure: shared current depth / prior volume mask",
+          "cleanup": {
+            "created": 129,
+            "explicitlyDestroyed": 129,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 12,
+          "label": "compositor scratch A",
+          "injected": true,
+          "error": "Injected allocation failure: compositor scratch A",
+          "cleanup": {
+            "created": 130,
+            "explicitlyDestroyed": 130,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 13,
+          "label": "compositor scratch B",
+          "injected": true,
+          "error": "Injected allocation failure: compositor scratch B",
+          "cleanup": {
+            "created": 131,
+            "explicitlyDestroyed": 131,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 14,
+          "label": "volume history A",
+          "injected": true,
+          "error": "Injected allocation failure: volume history A",
+          "cleanup": {
+            "created": 132,
+            "explicitlyDestroyed": 132,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 15,
+          "label": "volume history B",
+          "injected": true,
+          "error": "Injected allocation failure: volume history B",
+          "cleanup": {
+            "created": 133,
+            "explicitlyDestroyed": 133,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 16,
+          "label": "volume previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: volume previous depth",
+          "cleanup": {
+            "created": 134,
+            "explicitlyDestroyed": 134,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 17,
+          "label": "volume independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: volume independent history controls",
+          "cleanup": {
+            "created": 135,
+            "explicitlyDestroyed": 135,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 18,
+          "label": "scene history A",
+          "injected": true,
+          "error": "Injected allocation failure: scene history A",
+          "cleanup": {
+            "created": 136,
+            "explicitlyDestroyed": 136,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 19,
+          "label": "scene history B",
+          "injected": true,
+          "error": "Injected allocation failure: scene history B",
+          "cleanup": {
+            "created": 137,
+            "explicitlyDestroyed": 137,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 20,
+          "label": "scene previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: scene previous depth",
+          "cleanup": {
+            "created": 138,
+            "explicitlyDestroyed": 138,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 21,
+          "label": "scene independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: scene independent history controls",
+          "cleanup": {
+            "created": 139,
+            "explicitlyDestroyed": 139,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 22,
+          "label": "feedback history A",
+          "injected": true,
+          "error": "Injected allocation failure: feedback history A",
+          "cleanup": {
+            "created": 140,
+            "explicitlyDestroyed": 140,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 23,
+          "label": "feedback history B",
+          "injected": true,
+          "error": "Injected allocation failure: feedback history B",
+          "cleanup": {
+            "created": 141,
+            "explicitlyDestroyed": 141,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 24,
+          "label": "feedback previous depth",
+          "injected": true,
+          "error": "Injected allocation failure: feedback previous depth",
+          "cleanup": {
+            "created": 142,
+            "explicitlyDestroyed": 142,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 25,
+          "label": "feedback independent history controls",
+          "injected": true,
+          "error": "Injected allocation failure: feedback independent history controls",
+          "cleanup": {
+            "created": 143,
+            "explicitlyDestroyed": 143,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 26,
+          "label": "feedback previous full depth",
+          "injected": true,
+          "error": "Injected allocation failure: feedback previous full depth",
+          "cleanup": {
+            "created": 144,
+            "explicitlyDestroyed": 144,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 27,
+          "label": "positive bloom mask",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom mask",
+          "cleanup": {
+            "created": 145,
+            "explicitlyDestroyed": 145,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 28,
+          "label": "positive bloom horizontal",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom horizontal",
+          "cleanup": {
+            "created": 146,
+            "explicitlyDestroyed": 146,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 29,
+          "label": "positive bloom vertical",
+          "injected": true,
+          "error": "Injected allocation failure: positive bloom vertical",
+          "cleanup": {
+            "created": 147,
+            "explicitlyDestroyed": 147,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 30,
+          "label": "dark bloom mask",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom mask",
+          "cleanup": {
+            "created": 148,
+            "explicitlyDestroyed": 148,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 31,
+          "label": "dark bloom horizontal",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom horizontal",
+          "cleanup": {
+            "created": 149,
+            "explicitlyDestroyed": 149,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 32,
+          "label": "dark bloom vertical",
+          "injected": true,
+          "error": "Injected allocation failure: dark bloom vertical",
+          "cleanup": {
+            "created": 150,
+            "explicitlyDestroyed": 150,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "chamber HDR",
+            "type": "texture"
+          },
+          {
+            "label": "visible materials and emissions",
+            "type": "texture"
+          },
+          {
+            "label": "chamber occlusion",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux linear ray depth",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux world normal + energy",
+            "type": "texture"
+          },
+          {
+            "label": "SceneAux single-sample z",
+            "type": "texture"
+          },
+          {
+            "label": "linear min-depth pyramid",
+            "type": "texture"
+          },
+          {
+            "label": "sparse volume radiance / opacity",
+            "type": "texture"
+          },
+          {
+            "label": "volume density / light / structure / emission",
+            "type": "texture"
+          },
+          {
+            "label": "volume opacity-weighted ray distance",
+            "type": "texture"
+          },
+          {
+            "label": "procedural cloud radiance / alpha",
+            "type": "texture"
+          },
+          {
+            "label": "shared current depth / prior volume mask",
+            "type": "texture"
+          },
+          {
+            "label": "compositor scratch A",
+            "type": "texture"
+          },
+          {
+            "label": "compositor scratch B",
+            "type": "texture"
+          },
+          {
+            "label": "volume history A",
+            "type": "texture"
+          },
+          {
+            "label": "volume history B",
+            "type": "texture"
+          },
+          {
+            "label": "volume previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "volume independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "scene history A",
+            "type": "texture"
+          },
+          {
+            "label": "scene history B",
+            "type": "texture"
+          },
+          {
+            "label": "scene previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "scene independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "feedback history A",
+            "type": "texture"
+          },
+          {
+            "label": "feedback history B",
+            "type": "texture"
+          },
+          {
+            "label": "feedback previous depth",
+            "type": "texture"
+          },
+          {
+            "label": "feedback independent history controls",
+            "type": "buffer"
+          },
+          {
+            "label": "feedback previous full depth",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom mask",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom horizontal",
+            "type": "texture"
+          },
+          {
+            "label": "positive bloom vertical",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom mask",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom horizontal",
+            "type": "texture"
+          },
+          {
+            "label": "dark bloom vertical",
+            "type": "texture"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 151,
+          "explicitlyDestroyed": 151,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "chamber camera and process",
+            "writes": 1,
+            "maxBytes": 704,
+            "capacity": 704
+          },
+          {
+            "label": "kinetic controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "volume independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "scene independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "feedback independent history controls",
+            "writes": 2,
+            "maxBytes": 1280,
+            "capacity": 1280
+          }
+        ]
+      }
+    },
+    {
+      "stage": "capture",
+      "status": "complete",
+      "allocationSites": 1,
+      "sites": [
+        {
+          "label": "explicit GPU canvas capture",
+          "type": "buffer"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "explicit GPU canvas capture",
+          "injected": true,
+          "error": "Injected allocation failure: explicit GPU canvas capture",
+          "cleanup": {
+            "created": 118,
+            "explicitlyDestroyed": 118,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "explicit GPU canvas capture",
+            "type": "buffer"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 119,
+          "explicitlyDestroyed": 119,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "chamber camera and process",
+            "writes": 1,
+            "maxBytes": 704,
+            "capacity": 704
+          },
+          {
+            "label": "kinetic controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "volume independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "scene independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "feedback independent history controls",
+            "writes": 1,
+            "maxBytes": 1280,
+            "capacity": 1280
+          }
+        ]
+      }
+    },
+    {
+      "stage": "reference",
+      "status": "complete",
+      "allocationSites": 3,
+      "sites": [
+        {
+          "label": "bounded calculated teaching field vertices",
+          "type": "buffer"
+        },
+        {
+          "label": "bounded scalar section sample tiles",
+          "type": "buffer"
+        },
+        {
+          "label": "scalar section colour scale",
+          "type": "buffer"
+        }
+      ],
+      "cases": [
+        {
+          "index": 0,
+          "label": "bounded calculated teaching field vertices",
+          "injected": true,
+          "error": "Injected allocation failure: bounded calculated teaching field vertices",
+          "cleanup": {
+            "created": 118,
+            "explicitlyDestroyed": 118,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 1,
+          "label": "bounded scalar section sample tiles",
+          "injected": true,
+          "error": "Injected allocation failure: bounded scalar section sample tiles",
+          "cleanup": {
+            "created": 119,
+            "explicitlyDestroyed": 119,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        },
+        {
+          "index": 2,
+          "label": "scalar section colour scale",
+          "injected": true,
+          "error": "Injected allocation failure: scalar section colour scale",
+          "cleanup": {
+            "created": 120,
+            "explicitlyDestroyed": 120,
+            "trackedLiveCount": 0,
+            "totalBytes": 0
+          }
+        }
+      ],
+      "baseline": {
+        "allocations": [
+          {
+            "label": "bounded calculated teaching field vertices",
+            "type": "buffer"
+          },
+          {
+            "label": "bounded scalar section sample tiles",
+            "type": "buffer"
+          },
+          {
+            "label": "scalar section colour scale",
+            "type": "buffer"
+          }
+        ],
+        "error": null,
+        "injected": false,
+        "cleanup": {
+          "created": 121,
+          "explicitlyDestroyed": 121,
+          "trackedLiveCount": 0,
+          "totalBytes": 0
+        },
+        "uploadSummary": [
+          {
+            "label": "chamber camera and process",
+            "writes": 10,
+            "maxBytes": 704,
+            "capacity": 704
+          },
+          {
+            "label": "bounded calculated teaching field vertices",
+            "writes": 7,
+            "maxBytes": 23464,
+            "capacity": 258048
+          },
+          {
+            "label": "bounded scalar section sample tiles",
+            "writes": 2,
+            "maxBytes": 29640,
+            "capacity": 29640
+          },
+          {
+            "label": "scalar section colour scale",
+            "writes": 7,
+            "maxBytes": 16,
+            "capacity": 16
+          },
+          {
+            "label": "kinetic controls",
+            "writes": 10,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "volume independent history controls",
+            "writes": 10,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "scene independent history controls",
+            "writes": 10,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "label": "feedback independent history controls",
+            "writes": 10,
+            "maxBytes": 1280,
+            "capacity": 1280
+          },
+          {
+            "writes": 2,
+            "maxBytes": 48,
+            "capacity": 48
+          }
+        ],
+        "reference": {
+          "initial": {
+            "world": {
+              "B": 378,
+              "E": 378,
+              "trace": 0,
+              "section": 68,
+              "probe": 14,
+              "disk": 0,
+              "normal": 0,
+              "circulation": 0,
+              "transect": 0,
+              "gaussBox": 0,
+              "gaussFlux": 0,
+              "marker": "valid",
+              "emfSign": 0,
+              "diskStatus": "hidden",
+              "boxStatus": "hidden",
+              "uploads": 1
+            },
+            "scalar": {
+              "tiles": 245,
+              "excluded": 2,
+              "vertices": 1470,
+              "uploads": 1,
+              "styleUploads": 1,
+              "active": true
+            }
+          },
+          "transitionCount": 9,
+          "final": {
+            "world": {
+              "B": 378,
+              "E": 378,
+              "trace": 0,
+              "section": 68,
+              "probe": 14,
+              "disk": 0,
+              "normal": 0,
+              "circulation": 0,
+              "transect": 0,
+              "gaussBox": 0,
+              "gaussFlux": 0,
+              "marker": "valid",
+              "emfSign": 0,
+              "diskStatus": "hidden",
+              "boxStatus": "hidden",
+              "uploads": 7
+            },
+            "scalar": {
+              "tiles": 247,
+              "excluded": 0,
+              "vertices": 1482,
+              "uploads": 2,
+              "styleUploads": 7,
+              "active": true
+            }
+          }
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "finishedAt": "2026-12-08T04:59:06.383Z",
+  "injectedCases": 189
+}

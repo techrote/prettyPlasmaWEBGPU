@@ -10,9 +10,11 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {launchBrowser} from './browser-session.mjs';
 import {sampleProcessMemory} from './process-memory.mjs';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 
 const original=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
-const output=path.resolve(process.argv[3]||'plasma-runtime-soak.json');
+const harnessFiles=['runtime-soak.mjs','browser-session.mjs','process-memory.mjs','diagnostic-output.mjs','diagnostic-paths.mjs'];
+const output=assertDiagnosticOutput(process.argv[3]||'plasma-runtime-soak.json',[original,...harnessFiles.map(name=>new URL(name,import.meta.url))]);
 const seconds=Number(process.env.SOAK_SECONDS||600),interval=Number(process.env.SOAK_INTERVAL||5);
 const mode=process.env.SOAK_BACKEND||'canvas';
 const referencePlayback=process.env.SOAK_REFERENCE||'0';
@@ -25,7 +27,7 @@ const evidence={schema:'prettyplasma.runtime-soak/1',status:'starting',startedAt
   controls:{referencePlayback:referencePlayback==='1',actionIntervalSeconds:15,cyclePhases:referencePlayback==='1'?12:8},
   scope:'Continuous production animation loop, actual DOM control events and periodic lifecycle actions on an immutable offline HTML copy. Descriptor payload estimates and sampled heap are not driver VRAM or physical GPU performance.',
   samples:[],actions:[],closedSessions:[],errors:[]};
-evidence.harness=Object.fromEntries(['runtime-soak.mjs','browser-session.mjs','process-memory.mjs','diagnostic-output.mjs'].map(name=>[name,createHash('sha256').update(fs.readFileSync(new URL(name,import.meta.url))).digest('hex')]));
+evidence.harness=Object.fromEntries(harnessFiles.map(name=>[name,createHash('sha256').update(fs.readFileSync(new URL(name,import.meta.url))).digest('hex')]));
 evidence.closedReferencePolicy='Only device-free allocation ledgers retained';
 const persist=()=>writeDiagnosticJSON(output,evidence);
 let browser,start;
@@ -152,6 +154,10 @@ try{
 }
 finally{
   evidence.elapsedSeconds=start?(performance.now()-start)/1000:0;evidence.finishedAt=new Date().toISOString();
+  const finalFailure=(label,error)=>{
+    evidence.status='failed';process.exitCode=1;
+    if(!evidence.failure)evidence.failure=label+': '+error.message;
+  };
   if(browser){
     try{
       // Keep only the allocation ledger across teardown; retaining its Session
@@ -163,9 +169,23 @@ finally{
       for(const ledger of evidence.finalTeardown.closed)assert.equal(ledger.trackedLiveCount,0,'prior renderer has no live tracked allocation after final teardown');
     }catch(error){
       evidence.finalTeardownError=error.stack;
-      if(evidence.status==='pass'){evidence.status='failed';evidence.failure='Final teardown: '+error.message;process.exitCode=1;}
+      finalFailure('Final teardown',error);
     }finally{
-      evidence.errors=[...browser.errors];evidence.browserDiagnostics=browser.diagnostics();evidence.finalHostMemory=hostMemory();await browser.close();
+      try{
+        evidence.browserDiagnostics=browser.diagnostics();evidence.finalHostMemory=hostMemory();
+      }catch(error){
+        evidence.finalDiagnosticsError=error.stack;finalFailure('Final diagnostics',error);
+      }
+      try{
+        await browser.close();
+      }catch(error){
+        evidence.browserCloseError=error.stack;finalFailure('Browser close',error);
+      }finally{
+        // Runtime exceptions can arrive after the last sample, during renderer
+        // teardown, or while browser.close() is still in flight.
+        evidence.errors=[...browser.errors];
+        if(evidence.errors.length)finalFailure('Browser runtime',new Error(evidence.errors.length+' reported exception(s); see errors'));
+      }
     }
   }
   try{persist();}finally{fs.rmSync(temporary,{recursive:true,force:true});}

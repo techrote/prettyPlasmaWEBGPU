@@ -298,3 +298,168 @@ qualification.
 
 Qualified artifact: 742,035 bytes, SHA-256
 `143400202b634d12cbd989b070d1990825500a225b6cb0e00f09153b69a8319a`.
+
+
+## Known magnetic zeros at an unrepresentable length coefficient
+
+A follow-up isolates an exact zero from an unused scaling coefficient. For an
+axial filament sample with `g.B=[0,0,0]`, a positive length mapping as small as
+`Number.MIN_VALUE` overflows the coefficient `μ₀I/(4πs)`, although the magnetic
+field remains exactly zero and the electric field remains independent of `s`.
+The dimensional mapping now substitutes only the sign of that coefficient when
+the entire supplied magnetic vector is exactly zero. This computes the signed
+zero limit before multiplication; it does not replace an arbitrary NaN result.
+Any nonzero magnetic component still uses the existing numerical-range guard.
+
+The regression covers both signed-zero vectors, RF/DC/off, both polarities and
+four phases (48 exact full-output comparisons), plus actual midpoint and exact
+chord axial samples. A microscopic transverse geometry whose intermediate cross
+product underflows still fails explicitly before dimensional conversion. The
+ordinary finite path is unchanged, with all 23,005 complete comparison results
+identical to `b71bee5` and the same combined hash
+`0d2199fde00099f285850a46d021d0a02dac91195317963e24b3d0a4db58a738`.
+
+The targeted numerical suite passed 138/138; the complete deterministic suite
+passed 323/323. Source parity and diff checks passed.
+
+This follow-up artifact is 749,345 bytes, SHA-256
+`e7ed88a6cbb86f803e0f91b0ed29e54954e1c9c39265d1c9e8ec9ba1de363adc`.
+The prior native browser checkpoint remains separately identified above.
+
+## Reference diagnostic output preflight
+
+The optional API comparison and the probe, cache, phase and CSV-export browser
+witnesses validate their report destinations before Git lookup, numerical work
+or browser discovery. Each protects its actual HTML input, running tool and
+local helper modules. Screenshot destinations are checked at the same time;
+the export witness also enumerates and checks all twelve retained CSV paths
+and its artifact-directory destination before launching a browser.
+
+The shared path guard rejects direct equality, aliases through a symlinked
+parent, file symlinks and hard links to those inputs. Distinct new output
+directories remain valid. This preflight prevents accidental overwriting of
+loaded diagnostic inputs; it is not an operating-system lock against another
+process changing paths during a run.
+
+Nine lightweight entrypoint regressions passed using only disposable copies,
+including all sixteen derived screenshot/CSV destinations. Browser/Git
+discovery is deliberately unavailable in these fixtures, proving rejection
+occurs before either can execute. A valid nested destination reaches that
+discovery boundary without creating files. No application or numerical source
+was changed, and the earlier numerical and native-browser evidence retains its
+original harness identities.
+
+```bash
+node --test tests/reference-diagnostic-preflight.test.mjs
+```
+
+## Population feed cancellation at short normalized intervals
+
+A further public-API check reproduced a lost neutral feed increment. Starting
+from `g=0, p=0`, the exact feed-only solution is
+`g(dt)=1-exp(-dt/tauG)`. With `dt=1e-9` and `tauG=1e9`, that result is `1e-18`,
+which binary64 can represent. The former pair of half-step expressions
+`1-exp(-dt/(2*tauG))` each rounded to zero. Neighboring small nonzero increments
+were also affected: at `dt/tauG=3e-16`, the complete step returned
+`2.220446049250313e-16`, about 26% below the analytic value.
+
+The feed subflow now obtains its increment from `-expm1(-dt/(2*tauG))` when
+the ordinary subtraction is smaller than `sqrt(Number.EPSILON)`. This handles
+the surrounding cancellation regime, including the exact rounded-zero case.
+Above that numerical threshold, the existing operations and their order remain
+unchanged. The multiplication by the feed survival factor, paired-particle
+loss and conservative ionization subflow are unchanged. The threshold selects
+floating-point arithmetic; it does not define a new physical regime.
+
+The independent oracle expands the complete-interval feed response as
+`x*(1-x*(1/2-x*(1/6-x/24)))`, where `x=dt/tauG`, rather than repeating the
+kernel's exponential half steps. Its omitted absolute term is below `6.5e-39`
+for the tested `x<=6e-8`. Thirteen cancellation-scale cases from `1e-300` to
+`2.5e-8` had a maximum complete-step relative error of
+`2.220446049250313e-16`; the former maximum was 1 (complete loss). Dividing
+each of those intervals into 1, 2, 4, 16 and 64 calls gave 65 comparisons, with
+maximum relative error `7.993605777301127e-15`. Additional tests cover the
+transition to ordinary arithmetic, existing neutrals, independent particle
+wall loss, exact zero seed and unchanged zero-duration state.
+
+```bash
+node --test tests/reference-population-cancellation.test.mjs tests/reference-api-ranges.test.mjs tests/reference-numerics.test.mjs tests/plasma-reference.test.mjs
+node tools/reference-api-qualification.mjs 1713a36 /tmp/plasma-population-cancellation-parity.json
+```
+
+The targeted suite passed 140 tests. All 23,005 ordinary-domain comparison
+results remain exactly equal to baseline `1713a36`, including signed zeros;
+the combined result hash remains
+`0d2199fde00099f285850a46d021d0a02dac91195317963e24b3d0a4db58a738`.
+The generated artifact is 751,757 bytes, SHA-256
+`6f86db9edcf503efdaaf5cd17a239f4fd78355eb1154d0ff87f1be3ebe5e13c0`.
+These arithmetic checks do not extend the model's physical validity or qualify
+subnormal half-step resolution. Earlier native browser evidence remains tied
+to its original HTML; this source correction requires its own integrated gate.
+
+## Remaining pure-API limits outside qualified controls
+
+A read-only audit after the feed correction identified two additional numerical
+regimes that are not reached by the application's controls or validated saved
+lessons. They remain limitations of direct pure-kernel calls, rather than
+resolved cases or evidence of additional supported range. The model source is
+unchanged by this note.
+
+**Extreme population ratios.** The conservative ionization subflow uses
+`rem=g*exp(-k*(g+p)*dt)` and ratios to distribute the total population. A very
+large finite neutral density can make an intermediate ratio or exponential
+underflow even when its eventual population is representable:
+
+| Direct `populationStep` call | Observed result | Independent finite-scale expectation |
+| --- | --- | --- |
+| `{g:1e308,p:1e-300}`, `dt=.1`, `{k:1e-308,loss:1,tauG:2}` | `p=0` | Approximately `9.9753e-301`; the intermediate `p/(p+rem)` underflows. |
+| `{g:1e308,p:1}`, `dt=7.5e-306`, `{k:1,loss:1,tauG:2}` | `g=1.875e-306` | Approximately `1.9017e290`; `exp(-750)` underflows before multiplication by the large neutral density. |
+
+For an independent check, apply the feed/wall half steps first, then write the
+ionization ratio as `r=log(g)-log(p)-k*(g+p)*dt`. Evaluate
+`logDen=max(0,r)+log1p(exp(-abs(r)))`; the exact ionization subflow has
+`p_next=exp(log(g+p)-logDen)` and
+`g_next=exp(log(g+p)+r-logDen)`. Finish the remaining feed/wall half steps.
+This log-domain calculation is an audit oracle only; it has not been substituted
+for the production solver or qualified as a general alternate solver. The
+rounded values above establish that the erased populations can be finite,
+without claiming the last printed digits are exact.
+
+The UI population trajectory starts with `g=1` and a charged seed in `[0,.2]`,
+uses `k` in `[0,4]`, paired loss in `[.25,2]`, fixed `tauG=2`, and default
+`dt=.025` over normalized duration 20. Validated imports enforce those same
+control domains. None permits the extreme starting density or coefficients in
+the table. The existing conservation, positivity, refinement and ordinary-case
+parity evidence concerns those qualified ranges and the specifically listed
+additional API witnesses; it does not guarantee all finite density ratios.
+
+**Durations below the trajectory loop tolerances.** The public curve functions
+accept some positive durations smaller than their existing loop termination
+tolerances. For example, `populationCurve({k:1,loss:1,tauG:2},
+{duration:1e-13,dt:1e-15})` and `energyCurve({}, {duration:1e-11})` each return
+only the initial `t=0` row. They do not return a row at the requested positive
+endpoint. This is separate from the valid exact-zero-duration case.
+
+The UI computes full duration-20 trajectories; its selected population and
+energy times use .1-wide control steps. Neither those controls nor imports
+request the tiny durations above. Direct callers should not interpret a
+returned initial-only curve as a resolved positive interval. Extending this
+range would require an explicit minimum-duration rejection or a separately
+verified endpoint rule, rather than treating these results as complete.
+
+Minimal reproduction uses the actual canonical model and does no browser work:
+
+```js
+import fs from 'node:fs';
+const source=fs.readFileSync('models/plasma-reference.js','utf8');
+const P=new Function(source+'\nreturn createPlasmaReference({tube:1},()=>{});')();
+console.log(P.populationStep({g:1e308,p:1e-300},.1,{k:1e-308,loss:1,tauG:2}));
+console.log(P.populationStep({g:1e308,p:1},7.5e-306,{k:1,loss:1,tauG:2}));
+console.log(P.populationCurve({k:1,loss:1,tauG:2},{duration:1e-13,dt:1e-15}).map(row=>row.t));
+console.log(P.energyCurve({}, {duration:1e-11}).rows.map(row=>row.t));
+```
+
+These observations apply to canonical model SHA-256
+`c17797aff6ffa5c4884e79c26c7c86c9d7667f3efbf4bed68751403b56c69f9a`,
+included in integrated source `110006f5ebab4e781e93bdcb0a7eaf7741756607`.
+They are not a rerun of any historical numerical, browser or hardware gate.

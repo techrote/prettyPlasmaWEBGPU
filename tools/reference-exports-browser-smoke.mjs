@@ -8,13 +8,19 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {findChromium,launchBrowser} from './browser-session.mjs';
 import {parseReferenceCSV} from './reference-export-fixture.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 
+const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
+const protectedFiles=[file,new URL(import.meta.url),...['browser-session.mjs','reference-export-fixture.mjs','diagnostic-paths.mjs'].map(name=>new URL('./'+name,import.meta.url))];
+const report=assertDiagnosticOutput(process.argv[2]||'plasma-reference-exports.json',protectedFiles);
+const screenshot=assertDiagnosticOutput(report+'.png',protectedFiles),artifacts=assertDiagnosticOutput(report+'.files',protectedFiles);
+const labels=['population-current','population-zero-seed','slab-current','slab-scale-change','sheath-current','sheath-floating',
+  'energy-manual','energy-zero-seed','energy-probe','energy-probe-phase-scale','energy-probe-off','energy-probe-restored'];
+const csvFiles=new Map(labels.map(label=>[label,assertDiagnosticOutput(path.join(artifacts,label+'.csv'),protectedFiles)]));
 if(!findChromium()){
   if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executable');
   console.log('SKIP reference export browser witness: no Chromium');process.exit(0);
 }
-const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
-const report=path.resolve(process.argv[2]||'plasma-reference-exports.json'),artifacts=report+'.files';
 fs.mkdirSync(path.dirname(report),{recursive:true});fs.mkdirSync(artifacts,{recursive:true});
 const downloads=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-reference-downloads-'));
 const browser=await launchBrowser({file,mode:'canvas',width:1440,height:1000});
@@ -40,6 +46,7 @@ try{
   })()`);
   const set=values=>run('setReferenceWitnessInputs('+JSON.stringify(values)+');true');
   async function download(kind,label){
+    const saved=csvFiles.get(label);assert.ok(saved,'CSV destination must be enumerated before browser launch');
     const filename='plasma-reference-'+kind+'.csv',target=path.join(downloads,filename);
     fs.rmSync(target,{force:true});
     // Deliberate native key activations, separated in time, exercise real
@@ -71,10 +78,10 @@ try{
     try{await until(()=>fs.existsSync(target)&&fs.statSync(target).size>0&&!fs.existsSync(target+'.crdownload'));}
     catch(error){throw Error(label+': '+error.message+'; actual download files: '+fs.readdirSync(downloads).join(', '));}
     const csv=fs.readFileSync(target,'utf8'),parsed=parseReferenceCSV(csv);
-    assert.match(observed.status,new RegExp('^'+parsed.rows.length+' reference samples exported\\.$'));
+    assert.match(observed.status,new RegExp('^'+parsed.rows.length+' reference samples prepared · CSV download requested\\.$'));
     assert.equal(observed.layout.overflow,false,'export controls fit the teaching panel');
     assert.ok(observed.layout.width<=observed.layout.panelWidth+1);
-    const saved=path.join(artifacts,label+'.csv');fs.writeFileSync(saved,csv);
+    fs.writeFileSync(saved,csv);
     observations.push({label,kind,rows:parsed.rows.length,columns:parsed.headers.length,bytes:Buffer.byteLength(csv),sha256:hash(csv),file:saved,layout:observed.layout,stateUnchanged:true,cacheReused:true});
     return {...parsed,...observed};
   }
@@ -88,7 +95,7 @@ try{
   await set({B:true});await run("window.referenceExportStartPhase=teachingPresentation.physical.phase;document.getElementById('physicalRefPlay').click();true");
   await until(()=>run('Math.abs(teachingPresentation.physical.phase-window.referenceExportStartPhase)>10'));
   const playback=await run("({phase:teachingPresentation.physical.phase,playing:referenceTimer!==null,status:document.getElementById('physicalRefPopulationExportStatus').textContent})");
-  assert.equal(playback.playing,true);assert.equal(playback.status,'801 reference samples exported.','phase playback retains a readable export confirmation');
+  assert.equal(playback.playing,true);assert.equal(playback.status,'801 reference samples prepared · CSV download requested.','phase playback retains a readable download-request confirmation');
   await run("document.getElementById('physicalRefPlay').click();true");await set({B:false,rate:1.2,popSeed:0});
   assert.equal(await run("document.getElementById('physicalRefPopulationExportStatus').textContent"),'','changed exported data clears its confirmation');
   const zeroPop=await download('population','population-zero-seed');
@@ -149,7 +156,7 @@ try{
     const panel=document.getElementById('physicalRefEnergyView'),r=button.getBoundingClientRect(),bounds=panel.getBoundingClientRect();return {buttonWidth:r.width,panelWidth:panel.clientWidth,panelOverflowPixels:Math.max(0,panel.scrollWidth-panel.clientWidth),overflow:r.left<bounds.left-1||r.right>bounds.right+1};
   })()`);
   assert.equal(narrow.overflow,false);assert.ok(narrow.buttonWidth<=narrow.panelWidth+1);
-  const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(report+'.png',Buffer.from(shot.data,'base64'));
+  const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(screenshot,Buffer.from(shot.data,'base64'));
   assert.deepEqual(browser.errors,[]);
   fs.writeFileSync(report,JSON.stringify({sourceSha256:hash(fs.readFileSync(file)),browser:browser.version,mode:'forced Canvas fallback',observations,playback,excludedGuard:stale,narrow,errors:browser.errors},null,2)+'\n');
   console.log('PASS '+observations.length+' actual reference CSV downloads, current units/parameters, empty temperature, probe exclusion, cache reuse and unchanged process; report '+report);

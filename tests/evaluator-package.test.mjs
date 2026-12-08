@@ -33,6 +33,15 @@ test('offline evaluator is reproducible, rebuildable and rejects inconsistent in
     run(process.execPath,['tools/build-standalone.mjs','--output',rebuilt],extracted);
     assert.deepEqual(fs.readFileSync(rebuilt),fs.readFileSync(path.join(root,'plasma-chamber-webgpu.html')));
 
+    await t.test('the evaluator preserves the complete frozen native failure evidence',()=>{
+      const name='docs/native-runtime-failed-2026-12-08.json.gz';
+      const record=JSON.parse(fs.readFileSync(path.join(extracted,'docs/NATIVE-RUNTIME-2026-12-08.json')));
+      const bytes=fs.readFileSync(path.join(extracted,name));
+      assert.deepEqual(bytes,fs.readFileSync(path.join(root,name)));
+      assert.equal(bytes.length,record.archive.gzipBytes);
+      assert.equal(hash(bytes),record.archive.gzipSHA256);
+      assert.equal(record.status,'failed','packaging must not reinterpret the recorded outcome');
+    });
     await t.test('changed application bytes fail verification',()=>{
       fs.appendFileSync(path.join(extracted,'plasma-chamber-webgpu.html'),'\n');rejected(/Content mismatch/);extract();
     });

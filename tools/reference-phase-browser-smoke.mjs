@@ -7,12 +7,15 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {findChromium,launchBrowser} from './browser-session.mjs';
 import {parseReferenceCSV} from './reference-export-fixture.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
+const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
+const protectedFiles=[file,new URL(import.meta.url),...['browser-session.mjs','reference-export-fixture.mjs','diagnostic-paths.mjs'].map(name=>new URL('./'+name,import.meta.url))];
+const report=assertDiagnosticOutput(process.argv[2]||'plasma-reference-phase.json',protectedFiles);
+const screenshots=Object.fromEntries(['gauss','faraday'].map(kind=>[kind,assertDiagnosticOutput(report+'.'+kind+'.png',protectedFiles)]));
 if(!findChromium()){
   if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executable');
   console.log('SKIP reference phase browser witness: no Chromium');process.exit(0);
 }
-const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
-const report=path.resolve(process.argv[2]||'plasma-reference-phase.json');
 fs.mkdirSync(path.dirname(report),{recursive:true});
 const browser=await launchBrowser({file,mode:'canvas',width:1440,height:1000}),run=browser.evaluate;
 const evidence={scope:'Actual Canvas controls, stable RF plot bounds, mode/exclusion states, intrinsic resize and pixels; no GPU qualification',
@@ -104,7 +107,7 @@ try{
   for(const kind of ['gauss','faraday']){
     await run(`(()=>{document.getElementById('referenceJumpSelect').value=${JSON.stringify(kind)};document.getElementById('referenceJumpOpen').click();const element=document.getElementById(${JSON.stringify(kind==='gauss'?'physicalRefGaussResults':'physicalRefFaradaySweepView')});element.scrollIntoView({block:'center',behavior:'instant'});})()`);
     const screenshot=await browser.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});
-    fs.writeFileSync(report+'.'+kind+'.png',Buffer.from(screenshot.data,'base64'));
+    fs.writeFileSync(screenshots[kind],Buffer.from(screenshot.data,'base64'));
   }
   evidence.processUnchanged=await run('__phaseAudit.process()===__phaseAudit.processBefore');assert.ok(evidence.processUnchanged);
   assert.deepEqual(browser.errors,[]);evidence.pass=true;

@@ -6,12 +6,16 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 
 const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
-const report=path.resolve(process.argv[2]||'plasma-probe-browser.json');
+const protectedFiles=[file,new URL(import.meta.url),new URL('./diagnostic-paths.mjs',import.meta.url)];
+const report=assertDiagnosticOutput(process.argv[2]||'plasma-probe-browser.json',protectedFiles);
+const screenshot=assertDiagnosticOutput(report+'.png',protectedFiles);
 const chrome=[process.env.CHROME_BIN,process.env.CHROMIUM_BIN,'google-chrome','google-chrome-stable','chromium','chromium-browser'].filter(Boolean)
   .find(bin=>spawnSync(bin,['--version'],{encoding:'utf8',timeout:5000}).status===0);
 if(!chrome){if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executable');console.log('SKIP probe browser witness: no Chromium');process.exit(0);}
+fs.mkdirSync(path.dirname(report),{recursive:true});
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-probe-'));
 const child=spawn(chrome,['--headless=new','--no-sandbox','--disable-dev-shm-usage','--remote-debugging-port=0','--user-data-dir='+dir,
   '--window-size=1440,1000','--no-first-run','--no-default-browser-check','--disable-background-networking','--disable-gpu','about:blank'],{stdio:'ignore'});
@@ -83,7 +87,7 @@ try{
   await run("(()=>{const el=document.querySelector('[data-phys=probeU]');el.value='0';el.dispatchEvent(new Event('change'));document.getElementById('physicalRefConvergenceRun').click();document.getElementById('physicalRefConvergence').scrollIntoView({block:'center'});return true;})()");
   const layout=await run("(()=>{const e=document.getElementById('physicalRefConvergence'),r=e.getBoundingClientRect();return {width:r.width,height:r.height,overflow:e.scrollWidth>e.clientWidth+1,tableRows:document.querySelectorAll('#physicalRefConvergenceRows tr').length};})()");
   assert.equal(layout.overflow,false,'probe table fits its teaching panel');assert.equal(layout.tableRows,4);
-  const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(report+'.png',Buffer.from(shot.data,'base64'));
+  const shot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(screenshot,Buffer.from(shot.data,'base64'));
   assert.deepEqual(errors,[]);
   const result={sourceSha256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:await run('navigator.userAgent'),mode:'forced Canvas fallback',first,exportRows:rows.length-1,excludedRows:exclusion.rows.length,imported,layout,errors};
   fs.writeFileSync(report,JSON.stringify(result,null,2)+'\n');

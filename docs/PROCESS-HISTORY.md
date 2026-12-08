@@ -30,6 +30,10 @@ An endpoint marker is timestamped at the end of the kernel observation. Its
 `process_elapsed_s` retains the independently located sub-tick stop time; these
 two time columns need not be equal at an endpoint.
 
+Hash-linked looks that change RF also record the settled `rf-on` or `rf-off`
+boundary. A look/view change with the same RF state adds no RF marker. Startup
+links leave the recorder off until it is explicitly enabled.
+
 Clearing history preserves the process and recording choice. Pausing history
 preserves its rows and lets the process continue. If recording resumes, its time
 axis includes the intervening admitted process time, with explicit stop/start
@@ -74,3 +78,12 @@ clock snapshots. Chart descriptions, empty-history cleanup and a 320-pixel
 layout are also covered. Evidence is written to
 `plasma-process-history-browser.json` and a chart PNG. This is a deterministic
 Canvas workflow witness, not a performance or physical-GPU benchmark.
+
+An optional [six-hour arithmetic audit](PROCESS-LONG-NUMERICS-2026-12.md) checks
+integer-count time, event intervals, bounded history/CSV output and analytical
+endpoint times with the actual kernel. It is a fast-forward numerical check,
+separate from a continuous native browser stability run:
+
+```bash
+node tools/process-history-long-check.mjs /tmp/plasma-process-long-check.json
+```

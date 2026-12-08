@@ -9,9 +9,11 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {launchBrowser} from './browser-session.mjs';
 import {sampleProcessMemory} from './process-memory.mjs';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 
 const input=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
-const output=path.resolve(process.argv[3]||'plasma-reference-phase-memory.json');
+const protectedFiles=[input,new URL(import.meta.url),...['browser-session.mjs','process-memory.mjs','diagnostic-output.mjs','diagnostic-paths.mjs'].map(name=>new URL(name,import.meta.url))];
+const output=assertDiagnosticOutput(process.argv[3]||'plasma-reference-phase-memory.json',protectedFiles);
 const preference=process.env.MEMORY_REFERENCE_READ_FREQUENTLY||'default',seconds=Number(process.env.MEMORY_SECONDS||60);
 if(!['default','on','off'].includes(preference)||!Number.isFinite(seconds)||seconds<5||seconds>120)throw Error('Use default/on/off preference and bounded 5–120 seconds');
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex'),bytes=fs.readFileSync(input);

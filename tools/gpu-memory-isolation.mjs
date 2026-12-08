@@ -9,9 +9,11 @@ import {fileURLToPath} from 'node:url';
 import {launchBrowser} from './browser-session.mjs';
 import {sampleProcessMemory} from './process-memory.mjs';
 import {writeDiagnosticJSON} from './diagnostic-output.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 
 const input=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url)));
-const output=path.resolve(process.argv[3]||'plasma-gpu-memory-isolation.json');
+const protectedFiles=[input,new URL(import.meta.url),...['browser-session.mjs','process-memory.mjs','diagnostic-output.mjs','diagnostic-paths.mjs'].map(name=>new URL(name,import.meta.url))];
+const output=assertDiagnosticOutput(process.argv[3]||'plasma-gpu-memory-isolation.json',protectedFiles);
 const seconds=Number(process.env.MEMORY_SECONDS||20),interval=Number(process.env.MEMORY_INTERVAL||2);
 const cases=(process.env.MEMORY_CASES||'full,no-webgpu,no-canvas').split(',');
 const path2D=process.env.MEMORY_PATH2D||'on';

@@ -5,8 +5,11 @@ import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {findChromium,launchBrowser} from './browser-session.mjs';
+import {assertDiagnosticOutput} from './diagnostic-paths.mjs';
 const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url));
-const report=path.resolve(process.argv[2]||'plasma-reference-cache-browser.json');
+const report=assertDiagnosticOutput(process.argv[2]||'plasma-reference-cache-browser.json',[
+  file,new URL(import.meta.url),new URL('./browser-session.mjs',import.meta.url),new URL('./diagnostic-paths.mjs',import.meta.url)
+]);
 if(!findChromium()){
   if(process.env.REQUIRE_BROWSER==='1')throw Error('No browser executable');
   console.log('SKIP reference cache browser witness: no Chromium');process.exit(0);

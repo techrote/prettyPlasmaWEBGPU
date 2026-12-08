@@ -140,7 +140,29 @@ try{
   })()`);
   assert.deepEqual(evidence.clear.recording,{count:1,event:'clear',on:true});assert.equal(evidence.clear.paused.count,0);assert.equal(evidence.clear.paused.on,false);assert.equal(evidence.clear.paused.exportDisabled,true);
   assert.match(evidence.clear.paused.label,/Empty illustrative process history/);assert.ok(evidence.clear.stateUnchanged&&evidence.clear.clockUnchanged);
+
+  // Native asynchronous hashchange events use the same settled RF boundary as
+  // the toolbar. Optical changes with unchanged RF must not invent markers.
+  await run("window.__historyHashEvents=0;window.addEventListener('hashchange',()=>window.__historyHashEvents++);true");
+  async function hashLink(time,rf,index,view='2d'){
+    const before=await run('window.__historyHashEvents');
+    await run(`window.__testNow=${time};location.hash=new URLSearchParams({look:lookSlug(lookNames[${index}]),rf:${JSON.stringify(rf?'on':'off')},view:${JSON.stringify(view)}}).toString();true`);
+    await browser.until(()=>run('window.__historyHashEvents>'+before));
+    return run('({rfOn:sim.rfOn,look:sim.fxPreset,dimension:sim.dimension,rows:processHistory.rows(),info:processHistory.info(),clock:processClock.snapshot()})');
+  }
+  const off=await hashLink(17275,false,0);assert.equal(off.rfOn,false);assert.equal(off.info.recording,false);assert.equal(off.rows.length,0);
+  await run("document.getElementById('recordProcessHistory').click();true");
+  const on=await hashLink(17305,true,0),backOff=await hashLink(17417,false,0),optical=await hashLink(17452,false,1,'3d');
+  assert.equal(on.rfOn,true);assert.equal(backOff.rfOn,false);assert.equal(optical.rfOn,false);assert.equal(optical.dimension,'3d');assert.notEqual(optical.look,backOff.look);
+  assert.deepEqual(optical.rows.map(row=>row.event),['recording-start','rf-on','rf-off']);assert.deepEqual(optical.rows.map(row=>row.rfOn),[false,true,false]);
+  near(optical.rows[1].elapsedSeconds-off.info.elapsedSeconds,.030,'native hash ignition boundary');
+  near(optical.rows[2].elapsedSeconds-off.info.elapsedSeconds,.142,'native hash extinction boundary');
+  near(optical.clock.simulatedSeconds-off.clock.simulatedSeconds,.177,'hash links admit only elapsed control time');
+  assert.equal(optical.clock.steps-off.clock.steps,23,'20 fixed intervals and three real fractional boundaries, with no marker-owned tick');
+  assert.equal(optical.rows[1].ne,0);assert.ok(optical.rows[2].ne>0,'off marker keeps latest completed pre-change output');
+  assert.deepEqual(optical.rows,backOff.rows,'an optical-only link must not add a history row');
+  evidence.hashRF={initial:off,on,off:backOff,optical};
   evidence.errors=browser.errors;assert.deepEqual(evidence.errors,[]);
   fs.writeFileSync('plasma-process-history-browser.json',JSON.stringify(evidence,null,2)+'\n');
-  console.log('PASS actual process-history recording/control/import/endpoint markers, nonmutating pause/export/clear, genuine CSV download, hidden/overload clocks, chart summary and narrow layout');
+  console.log('PASS actual process-history recording/control/import/endpoint/hash RF markers, nonmutating pause/export/clear, genuine CSV download, hidden/overload clocks, chart summary and narrow layout');
 }finally{await browser.close();fs.rmSync(download,{recursive:true,force:true});}

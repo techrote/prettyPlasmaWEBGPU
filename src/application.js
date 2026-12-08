@@ -784,7 +784,10 @@ function positionWindow(win,left=win.offsetLeft,top=win.offsetTop){
   revealWindowFocus(win);
 }
 function revealWindowFocus(win){
-  const body=win.querySelector('.window-body'),focused=document.activeElement;
+  revealScrollFocus(win.querySelector('.window-body'));
+}
+function revealScrollFocus(body,topInset=0){
+  const focused=document.activeElement;
   if(!body?.contains(focused)||!focused.getClientRects().length||!body.clientWidth||!body.clientHeight)return;
   const view=body.getBoundingClientRect(),target=focused.getBoundingClientRect();
   // Native focus may scroll before the wrapped toolbar changes the body's
@@ -797,7 +800,7 @@ function revealWindowFocus(win){
     return 0;
   };
   const left=view.left+body.clientLeft,top=view.top+body.clientTop;
-  const dx=delta(target.left,target.right,left+2,left+body.clientWidth-2),dy=delta(target.top,target.bottom,top+2,top+body.clientHeight-2);
+  const dx=delta(target.left,target.right,left+2,left+body.clientWidth-2),dy=delta(target.top,target.bottom,top+topInset+2,top+body.clientHeight-2);
   if(dx)body.scrollLeft=Math.max(0,Math.min(body.scrollWidth-body.clientWidth,body.scrollLeft+(dx>0?Math.ceil(dx):Math.floor(dx))));
   if(dy)body.scrollTop=Math.max(0,Math.min(body.scrollHeight-body.clientHeight,body.scrollTop+(dy>0?Math.ceil(dy):Math.floor(dy))));
 }
@@ -1397,8 +1400,10 @@ function readLinkedLook() {
   if(preset.lut) sim.lut=preset.lut;
   if(preset.lutSat) sim.lutSat=preset.lutSat;
   if(preset.lutHue) sim.lutHue=preset.lutHue;
+  const wasRFOn=sim.rfOn;
   sim.rfOn=params.get('rf')==='on';
   sim.dimension=params.get('view')==='2d'?'2d':'3d';
+  if(sim.rfOn!==wasRFOn)processHistory.mark(sim.rfOn?'rf-on':'rf-off',sim);
   return true;
 }
 fxSelect.onchange=()=>{
@@ -1653,7 +1658,7 @@ document.getElementById('exportProject').addEventListener('click', () => {
   a.download = `plasma-chamber-${Date.now()}.json`;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  showNotification('PROJECT EXPORTED');
+  showNotification('PROJECT DOWNLOAD REQUESTED');
 });
 
 let projectImportGeneration=0,projectImportReader=null;
@@ -1711,7 +1716,7 @@ document.getElementById('capture').addEventListener('click', async () => {
       const ctx=capture.getContext('2d');ctx.drawImage(fallbackCanvas,0,0);
       if(owner){const overlay=gpuReadbackCanvas(await owner.renderer.draw(owner.context,0,'capture',true));if(gpu!==owner||visible3D())throw Error('Renderer changed during capture');ctx.drawImage(overlay,0,0);}
     }
-    link.href=capture.toDataURL('image/png');link.click();showNotification('PNG CAPTURED');
+    link.href=capture.toDataURL('image/png');link.click();showNotification('PNG DOWNLOAD REQUESTED');
   }catch(e){showNotification('PNG CAPTURE FAILED: '+e.message,'error');}
   finally{pngCapturePending=false;}
 });

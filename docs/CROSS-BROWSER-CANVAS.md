@@ -51,10 +51,21 @@ desktop viewport with internally scrollable panels and a stationary toolbar.
 If file-origin storage is unavailable, the tool records that browser outcome;
 portable session export/import still runs.
 
+The shared Teaching scroll fixture traverses every available editor and lecture
+control in both Tab directions, checking the actual visible viewport, nested
+thumbnail clipping, sticky navigation and retained focus across three sizes.
+Firefox's additional native stop on the named overflow panel is recorded
+separately from the controls. A temporary button after the application provides
+an explicit native traversal endpoint and is removed afterward: this headless
+Firefox driver retains the last control at the end of even a two-button page,
+so browser-chrome focus navigation is not qualified.
+
 It writes `plasma-firefox-browser.json` with the browser version, executable,
 exact standalone SHA-256, workflow observations and page errors, plus
 `plasma-firefox-browser.png`. The JSON records the actual source tested, so a
 later source change requires another run before claiming the same coverage.
+Failure reports retain completed observations and the assertion through the
+shared atomic diagnostic writer.
 
 This qualification concerns the observed Firefox and Chromium Canvas paths.
 It does not establish physical-GPU behavior, WebGPU support in Firefox, other

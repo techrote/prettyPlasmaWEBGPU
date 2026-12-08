@@ -3,6 +3,7 @@ import argparse
 import hashlib
 import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -10,6 +11,28 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def publish_archive(candidate, output, source):
+    """Stage complete output bytes before replacing any existing distribution.
+
+    Each replacement is atomic on the destination filesystem. The three final
+    names are not a filesystem transaction; the archive's own manifest remains
+    authoritative if a later metadata replacement is interrupted.
+    """
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    name = 'prettyPlasmaWEBGPU-evaluator.zip'
+    with tempfile.TemporaryDirectory(prefix='.plasma-publish-', dir=output) as temporary:
+        staged = Path(temporary)
+        archive = staged / name
+        shutil.copyfile(candidate, archive)
+        digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+        (staged / 'package.SHA256').write_text(digest + '  ' + name + '\n', encoding='utf-8', newline='\n')
+        (staged / 'identity.json').write_text(json.dumps(source, indent=2) + '\n', encoding='utf-8', newline='\n')
+        for filename in (name, 'package.SHA256', 'identity.json'):
+            os.replace(staged / filename, output / filename)
+    return output / name, digest
 
 
 def package(output, allow_dirty=False):
@@ -33,7 +56,7 @@ def package(output, allow_dirty=False):
         files['tools/' + name] = (ROOT / 'tools' / name).read_bytes()
     files['source-bundle.json'] = (json.dumps(source_bundle, indent=2, sort_keys=True) + '\n').encode('utf-8')
     for file in sorted((ROOT / 'docs').iterdir()):
-        if file.suffix in ('.md', '.json', '.png'):
+        if file.suffix in ('.md', '.json', '.png') or file.name.endswith('.json.gz'):
             files['docs/' + file.name] = file.read_bytes()
     manifest = {'schema': 'prettyplasma.evaluator/1', 'source': source, 'sourceBundle': 'source-bundle.json',
                 'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}
@@ -64,10 +87,7 @@ def package(output, allow_dirty=False):
         verifier.verify(extracted)
         if (extracted / 'plasma-chamber-webgpu.html').read_bytes() != files['plasma-chamber-webgpu.html']:
             raise ValueError('Extracted application differs')
-        shutil.copyfile(candidate, archive)
-    digest = hashlib.sha256(archive.read_bytes()).hexdigest()
-    (output / 'package.SHA256').write_text(digest + '  ' + archive.name + '\n', encoding='utf-8', newline='\n')
-    (output / 'identity.json').write_text(json.dumps(source, indent=2) + '\n', encoding='utf-8', newline='\n')
+        archive, digest = publish_archive(candidate, output, source)
     print('PASS packaged and independently verified', len(manifest['files']), 'files')
     print(digest, archive.name)
     return archive

@@ -117,7 +117,7 @@ function referenceTrajectoryDownload(kind){
     const url=URL.createObjectURL(new Blob([result.csv],{type:'text/csv;charset=utf-8'}));
     try{const link=document.createElement('a');link.href=url;link.download=result.filename;link.click();}
     finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
-    status.textContent=result.rows+' reference samples exported.';
+    status.textContent=result.rows+' reference samples prepared · CSV download requested.';
   }catch(error){status.textContent='Reference export unavailable: '+error.message;}
 }
 function referenceBasis(p){
@@ -788,6 +788,7 @@ function initPhysicalReferenceUI(){
       else p.probeV=Math.max(-90,Math.min(90,p.probeV+delta*15));
       physicalReferenceRender();
       referenceAnnounceSelection(id,p);
+      teachingQueueRecovery();
     });
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)referenceStop();});

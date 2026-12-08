@@ -12,8 +12,9 @@ The three coordinated lanes cover renderer ownership/performance, scientific
 instruments, and teaching/workflow reliability. Integration also covers the
 process clock/history, reproducible distribution and exact-source CI evidence.
 This file describes the current contracts and remaining work. The PR body and
-each evaluator's `identity.json` identify the exact published candidate; a
-previous checkpoint's passing results do not qualify later bytes.
+each evaluator ZIP's `manifest.json` identify the exact published candidate;
+the companion `identity.json` is published beside the ZIP. A previous
+checkpoint's passing results do not qualify later bytes.
 
 ## Implemented contracts
 
@@ -38,48 +39,75 @@ checkpoint/replay of all spatial and optical histories.
 
 ## Recorded integration checkpoint
 
-Checkpoint `2e26ab31c003f5d57e5cfc95eea31d029877ab00` has tree
-`95b775465b8558acc21f5a96afaa91e70545e332`. Its standalone HTML is 737,830
+Checkpoint `a6975786fd6532ba4fe1de89b58411e1dd26da48` has tree
+`cfa53131b33c76bef24fbf3b9e8a6c7c40284465`. Its standalone HTML is 748,768
 bytes with SHA-256
-`367f5c4ed0a273e85490bf71a2d1a498b760a374f034acaf80aa176421618d15`.
-Its locally verified 63-file evaluator ZIP has SHA-256
-`ce2c9c89dac835945e688accfbf56f470cd9eb164d8861513f1288334390de42`.
+`2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773`.
+Its verified 74-file evaluator ZIP has SHA-256
+`0d12c99a7d113ce66733138d4b0385255473b7db83e2e0c7d8ba49d4154dd2b2`.
 
-That clean checkpoint passed all **299 deterministic tests** and canonical
-source parity locally, including newly reproduced numerical, workflow and
-lifecycle failures. The original main baseline passed 168 tests. Native Canvas
-witnesses also passed for genuine two-tab storage events, 27 delayed import and
-recovery cases, and benchmark Tab/Shift+Tab, held-Space cancellation, completed
-window retention and a real JSON download. Each browser report records the
-actual input hash and version; intermediate-source results remain labelled as
-such.
+That checkpoint passed **322 deterministic tests** and canonical source parity.
+The original main baseline passed 168 tests. [Correctness](https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47984900619),
+[profiling](https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47984900651)
+and all three [convergence jobs](https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47984900639)
+passed on those exact bytes: Linux evaluator, Windows evaluator and native
+software WebGPU. The Linux and Windows artifacts were independently downloaded;
+their inner ZIPs matched the local package byte for byte, and each extracted
+source set rebuilt the exact standalone HTML offline. The
+[compact checkpoint record](INTEGRATION-CHECKPOINT-2026-12.json) retains source,
+archive, CI artifact and native diagnostic identities.
 
-The preceding `873bd5a` CI passed Windows portability but failed Linux at a
-test's script-only popup assumption and software WebGPU at post-loss readiness.
-The first defect has a real native-activation correction under ordinary popup
-policy. The second now records its exact lifecycle stage and terminal startup
-state instead of losing that evidence behind a generic timeout. Neither test
-deadline nor application startup deadline was raised merely to hide a failure.
-[The exact checkpoint run](https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47980344355)
-passed both Linux and Windows/evaluator jobs. Its software lifecycle diagnostic
-identified the production five-second watchdog expiring while post-loss adapter
-acquisition was pending. Both old allocation ledgers were empty and no native
-process exit was recorded. The late adapter result and a bounded recovery policy
-are under investigation; this is still a failed exact-head software gate.
+The preceding `b4c7489` CI exposed a usable post-loss adapter arriving after
+7,122.5 ms, after the old five-second watchdog had aborted its session. The
+current bounded policy keeps Canvas and process controls usable, reports a slow
+start after five seconds and waits at most 15 seconds for base GPU startup.
+The successful checkpoint's native CI observed a post-loss adapter after
+7,190.5 ms with its original session still active. Injected six-second and
+never-settling adapter cases independently verify slow startup and bounded
+fallback while main callbacks and process time continue. See
+[GPU startup and recovery](GPU-STARTUP-RECOVERY.md).
 
-An earlier exact checkpoint, `411f724`, passed Linux/Windows portability and
-software-WebGPU CI. Independently downloaded Linux and Windows inner evaluator
-ZIPs were byte-identical and their extracted sources rebuilt the recorded
-HTML. That is a reproducibility witness for those bytes, not a blanket claim
-for every future package.
+The same preceding CI also exposed a narrow panel's toolbar wrapping after
+native focus, reducing the scroll body and leaving the focused Start control
+below its viewport. The application now reveals focused descendants after
+panel-size changes. The original profiler hit assertion was retained and passes
+in the new Linux job. Earlier failed lifecycle and narrow-layout results remain
+failures for their recorded inputs.
+
+Native Canvas witnesses cover genuine two-tab storage events, delayed import
+and recovery order, maximum-content lesson/session files, actual CSV downloads,
+benchmark Tab/Shift+Tab and held-Space cancellation. Each browser report records
+its actual input hash and version; intermediate-source observations remain
+labelled as such. Accessibility-tree and native-key checks do not imply a
+spoken screen-reader qualification.
+
+Earlier `411f724` and `2e26ab3` Linux/Windows inner evaluator ZIPs also matched
+their respective local packages and rebuilt their recorded HTML. Those are
+reproducibility witnesses for those bytes, not blanket qualification for a
+future package. In particular, the `2e26ab3` and `b4c7489` software lifecycle
+failures were not converted into passes by later success.
 
 ## Sustained rendering remains a separate gate
 
-Two immutable-input Chromium/SwiftShader long runs failed after native GPU
-process termination. A second run retaining only device-free ledgers reproduced
-the failure; a zero application descriptor ledger does not measure native
+The sustained gate remains open despite the short CI pass. Two early
+immutable-input Chromium/SwiftShader trials failed after native GPU-process
+termination. A second run retaining only device-free ledgers reproduced the
+failure; a zero application descriptor ledger does not measure native
 browser/driver memory. Exact failed inputs, actions, memory samples and evidence
 limits remain in [the runtime investigation](RUNTIME-INVESTIGATION.md).
+
+A requested 45-minute mixed 2D/3D/restart/reference-playback trial on the exact
+`a697578` HTML also failed: the last successful sample was at 800.6 seconds,
+followed by a page crash and GPU-process exit code 9. Four earlier closed
+allocation ledgers were empty; the final active owner could not be inspected
+because both sampling and teardown timed out. The last GPU-process RSS sample
+was 227.2 MiB, below an earlier 773.4 MiB peak. The crash overlapped a separate
+parallel deterministic suite (04:19:41.913–04:20:12.135 UTC). That overlap and
+host-memory observations motivate a controlled quiet-window comparison; they
+do not establish the cause of termination or exonerate the candidate. The
+[full native record](NATIVE-RUNTIME-2026-12-08.md) includes a compressed,
+self-contained copy of the exact input, helpers, complete samples and crash
+log, with hashes for every payload.
 
 A minimal pair of Canvas2D/WebGPU canvases reproduces rapid native memory growth
 without application, profiler or vendor code. A readback-oriented context
@@ -111,7 +139,7 @@ presentation rate.
 | #9 Release | Exact-source CI, deterministic evaluator and broader actual-browser tests | Sustained native stability, owner visual acceptance and physical Windows/TITAN RTX evaluation |
 
 Run `node tools/build-standalone.mjs --check` and
-`node --test tests/*.test.mjs` for the deterministic gate. The extracted-browser
+`node --test --test-concurrency=2 tests/*.test.mjs` for the deterministic gate. The extracted-browser
 matrix is recorded in `.github/workflows/convergence.yml`; the optional Firefox
 tool requires an existing compatible driver and executable. Use
 `python tools/package-evaluator.py` only from a clean committed candidate for an

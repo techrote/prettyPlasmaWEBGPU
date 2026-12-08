@@ -10,7 +10,7 @@ A hybrid semi-physical plasma chamber and computational visual instrument built 
 
 **Integrated experimental workbench and teaching instrument.** The correctness, profiling, teaching-gallery and physical-reference programmes were merged in [the cumulative source integration](https://github.com/techrote/prettyPlasmaWEBGPU/pull/16). Continued work adds deterministic process timing, bounded GPU lifetimes, reliable session recovery and reproducible builds. Physical GPU acceptance and replacement of the public PoC remain separate decisions.
 
-[Sustained software-rendering qualification remains open](docs/RUNTIME-INVESTIGATION.md): long Chromium/SwiftShader trials exposed native GPU-process memory growth and termination. Short correctness and recovery checks are separate evidence; investigation and exact input identities are retained.
+A [one-hour native Chromium/SwiftShader trial passed](docs/NATIVE-RUNTIME-2026-12-08.md) on the current application: 240 scheduled actions, 685 samples, all 21 renderer ledgers empty after teardown and no reported runtime exceptions. This qualifies the recorded 640 × 360 low/medium-quality workload. Earlier native failures remain preserved; broader sustained workloads, physical GPU performance and owner visual acceptance remain open.
 
 The [continuation handover](docs/CONTINUATION-002-HANDOVER.md) maps implemented
 contracts, exact checkpoint evidence and the remaining programme boundaries.

@@ -504,7 +504,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         <section id="physicalRefEnergyView" class="physical-view">
           <h4>Energy-aware global balance · experimental</h4>
           <label><input type="checkbox" data-phys="energyUseProbe"> Use calculated RF probe absorption (one-way reference)</label>
-          <output id="physicalRefEnergyInput"></output>
+          <output id="physicalRefEnergyInput" aria-live="off"></output>
           <button id="physicalRefEnergyToField" type="button">Inspect calculated field / probe</button>
           <details><summary>Energy model parameters</summary><div id="physicalRefEnergyRanges"></div></details>
           <div id="physicalRefEnergyTimeRange"></div>
@@ -514,7 +514,7 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
             <div><h4>Electron energy rates</h4><canvas id="physicalRefEnergyRates" width="320" height="145" aria-label="Electron heating, ionization, cooling and wall energy rates"></canvas></div>
             <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="145" aria-label="Ionization pair production and pair loss rates"></canvas></div>
           </div>
-          <output id="physicalRefEnergyReadout"></output>
+          <output id="physicalRefEnergyReadout" aria-live="off"></output>
           <button type="button" id="physicalRefEnergyExport" disabled>Export energy trajectory CSV</button><p id="physicalRefEnergyExportStatus" role="status"></p>
           <p>CSV includes the full cached trajectory, input coefficients and energy ledger. Manual time remains normalized; probe time uses the stated illustrative scale. Undefined temperature is an empty cell.</p>
           <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
@@ -548,19 +548,19 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         <div id="physicalRefEView" class="physical-view"><h4 id="physicalRefELabel">Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
         <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Unmagnetized harmonic response with a prescribed collision frequency; cycle average per electron. No electron temperature, ionization or field loading is solved.</p></div>
         </div>
-        <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
+        <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout" aria-live="off"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
         <section id="physicalRefSurveyView" class="physical-view hidden">
           <h4 id="physicalRefSurveyTitle">Field transect and section atlas</h4>
           <label>Transect direction <select data-phys="profileAxis"><option value="normal">Normal to section</option><option value="u">Along section u</option><option value="v">Along section v</option></select></label>
           <label><input type="checkbox" data-phys="profileGuide"> Show sample track in 3D</label>
           <label><input type="checkbox" data-phys="profileAtlas"> Compare nine parallel sections</label>
           <canvas id="physicalRefProfile" width="480" height="188" aria-label="Dimensional field transect with selected probe and excluded samples"></canvas>
-          <output id="physicalRefProfileReadout"></output>
+          <output id="physicalRefProfileReadout" aria-live="off"></output>
           <div id="physicalRefAtlasView" class="hidden">
             <h4>Parallel sections · shared physical scale</h4>
             <canvas id="physicalRefAtlas" width="570" height="426" aria-label="Nine discrete numerical section maps with common colour legend; click a map to select that offset"></canvas>
             <canvas id="physicalRefAtlasStats" width="480" height="160" aria-label="Mean and maximum of valid point samples per section"></canvas>
-            <output id="physicalRefAtlasReadout"></output>
+            <output id="physicalRefAtlasReadout" aria-live="off"></output>
             <button type="button" id="physicalRefAtlasFit">Fit fixed scale to atlas peak</button>
             <p id="physicalRefAtlasFitStatus" role="status"></p>
             <p>Click a section to move the existing sampling plane. All nine maps use the same scale and contrast; muted red indicates excluded centres. The mean is the arithmetic mean of valid point samples, not a spatial integral or chamber-average measurement.</p>
@@ -578,20 +578,21 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
             <div class="teaching-actions"><button type="button" id="physicalRefGaussShow">Show in 3D</button><button type="button" id="physicalRefGaussReset">Reset box</button></div>
           </details>
           <div id="physicalRefGaussResults"><canvas id="physicalRefGaussFaces" width="480" height="196" aria-label="Signed outward magnetic flux and vector potential circulation on six box faces"></canvas>
-          <output id="physicalRefGaussReadout"></output></div>
+          <output id="physicalRefGaussReadout" aria-live="off"></output></div>
           <label><input type="checkbox" data-phys="gaussConvergence"> Compare three quadrature resolutions</label>
-          <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout"></output></div>
+          <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout" aria-live="off"></output></div>
           <button type="button" id="physicalRefGaussExport">Export six-face flux experiment CSV</button>
           <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. The face-bar axis is fixed to the 1 A reference peak for this box, so RF bars shrink through each zero crossing. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
         </section>
         <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output>
+        <p id="physicalRefSelectionStatus" class="panel-note" role="status" aria-live="polite" aria-atomic="true"></p>
         <details id="physicalRefConvergence"><summary>Numerical fidelity at the selected probe</summary>
           <p>Compare the displayed midpoint samples with exact straight-chord integrals, then refine the curved winding. This explicit study leaves the rendered field unchanged.</p>
           <div class="teaching-actions"><button type="button" id="physicalRefConvergenceRun">Compute probe study</button><button type="button" id="physicalRefConvergenceExport" disabled>Export probe CSV</button></div>
           <p id="physicalRefConvergenceStatus" role="status">No study computed.</p>
           <table id="physicalRefConvergenceTable" class="hidden"><thead><tr><th scope="col">Path / integration</th><th scope="col">Total chords</th><th scope="col">Peak |B| (T)</th><th scope="col">Peak |E_ind| (V/m)</th></tr></thead><tbody id="physicalRefConvergenceRows"></tbody></table>
-          <output id="physicalRefConvergenceReadout"></output>
+          <output id="physicalRefConvergenceReadout" aria-live="off"></output>
           <p>Reference amplitudes use 1 A peak and 1 MHz, independently of phase playback. Vector gaps compare numerical approximations, not measured errors. Refinement does not certify the true curved-wire result; relative gaps become sensitive near a cancelling field. The synthetic return and conductor exclusion remain part of every path.</p>
         </details></div>
         <details id="physicalRefFaraday"><summary>Faraday integral witness · flux and circulation</summary>
@@ -599,12 +600,12 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
           <div id="physicalRefFaradayRanges"></div>
           <label>Quadrature resolution <select data-phys="faradayResolution"><option value="standard">64 × 16 surface / 64 contour</option><option value="refined">128 × 32 surface / 128 contour</option></select></label>
           <div class="teaching-actions"><button type="button" id="physicalRefFaradayReset">Reset disk</button><button type="button" id="physicalRefFaradayShow">Show disk in 3D</button></div>
-          <output id="physicalRefFaradayReadout"></output>
+          <output id="physicalRefFaradayReadout" aria-live="off"></output>
           <label>Parameter sweep <select data-phys="faradaySweep"><option value="none">Off</option><option value="radius">Radius (11 disks)</option><option value="height">Height (9 disks)</option><option value="tilt">Tilt (7 disks)</option></select></label>
           <div id="physicalRefFaradaySweepView" class="hidden">
             <canvas id="physicalRefFluxSweep" width="480" height="170" aria-label="Signed magnetic flux across disk parameter sweep"></canvas>
             <canvas id="physicalRefEmfSweep" width="480" height="170" aria-label="Independent induction integrals across disk parameter sweep"></canvas>
-            <output id="physicalRefFaradaySweepReadout"></output>
+            <output id="physicalRefFaradaySweepReadout" aria-live="off"></output>
             <button type="button" id="physicalRefFaradayExport">Export integral experiment CSV</button>
             <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. RF axes stay fixed to the 1 A, 1 MHz reference peak for these disks as phase changes. Off mode and DC induction show only a zero baseline. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
           </div>
@@ -612,18 +613,18 @@ body.teaching-present #referenceNavigator { position:sticky; top:0; }
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
         <div id="physicalRefTransport">
-        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><button type="button" id="physicalRefPopulationExport" disabled>Export normalized population CSV</button><p id="physicalRefPopulationExportStatus" role="status"></p><p>CSV contains the full cached trajectory and coefficients, with arbitrary reference density and normalized time. Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout" aria-live="off"></output><button type="button" id="physicalRefPopulationExport" disabled>Export normalized population CSV</button><p id="physicalRefPopulationExportStatus" role="status"></p><p>CSV contains the full cached trajectory and coefficients, with arbitrary reference density and normalized time. Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
           <div id="physicalRefSlabRanges"></div>
           <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
-          <output id="physicalRefSlabReadout"></output>
+          <output id="physicalRefSlabReadout" aria-live="off"></output>
           <button type="button" id="physicalRefSlabExport" disabled>Export diffusion profile CSV</button><p id="physicalRefSlabExportStatus" role="status"></p>
           <p>CSV contains the current numerical and analytical cell averages, physical coordinates and inventory ledger. Density remains normalized to an arbitrary reference.</p>
           <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
         </section>
         </div>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><button type="button" id="physicalRefSheathExport" disabled>Export sheath profile CSV</button><p id="physicalRefSheathExportStatus" role="status"></p><p>CSV contains the cached profile in both normalized and SI units with its independent edge parameters. Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The reported width depends on the chosen edge field and wall drop. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
-        <output id="physicalRefCost"></output>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout" aria-live="off"></output><button type="button" id="physicalRefSheathExport" disabled>Export sheath profile CSV</button><p id="physicalRefSheathExportStatus" role="status"></p><p>CSV contains the cached profile in both normalized and SI units with its independent edge parameters. Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The reported width depends on the chosen edge field and wall drop. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <output id="physicalRefCost" aria-live="off"></output>
         <details id="referenceEquations"><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Slab: ∂n/∂θ=∂²n/∂X², X=x/L, θ=Dₐt/L², n(0)=n(1)=0. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ/M²)⁻¹/²−exp(−ψ), ξ=x/λ_D. Energy-aware balance: S=k(Tₑ)gp; U=1.5pTₑ; U′=Hp−EᵢS−(ℓ+γ)U. The optional probe input is one-way; no electromagnetic or chamber feedback is solved.</p></details>
       </div>
     </details>
@@ -4569,11 +4570,18 @@ function createPlasmaReference(winding,frame){
   const tau=2*Math.PI, norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k);
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
   const finitePoint=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+  const finiteVector=v=>v!=null&&v.length===3&&typeof v.every==='function'&&v.every(Number.isFinite);
+  // Exact zero predicate for the rare unresolved-coefficient path. Testing an
+  // already-underflowed cross product would misclassify tiny transverse fields.
+  const axisAlignedZeroCross=(d,r)=>[0,1,2].some(i=>d[i]!==0&&[0,1,2].every(j=>j===i||d[j]===0&&r[j]===0));
   function segment(a,b){
     if(!finitePoint(a)||!finitePoint(b))throw Error('Invalid segment endpoints');
     const d=sub(b,a), len2=dot(d,d);
     if(!(len2>0)||!Number.isFinite(len2))throw Error('Invalid segment length');
-    return {a:a.slice(),b:b.slice(),m:mul(add(a,b),.5),d,len2};
+    // Keep ordinary arithmetic identical; finite equal-sign endpoints can
+    // overflow their sum although their midpoint is representable.
+    const m=a.map((x,i)=>{const value=(x+b[i])*.5;return Number.isFinite(value)?value:x*.5+b[i]*.5;});
+    return {a:a.slice(),b:b.slice(),m,d,len2};
   }
   function polyline(points,maxLength){
     const out=[];
@@ -4599,17 +4607,40 @@ function createPlasmaReference(winding,frame){
   // fields() applies metres per scene unit before reporting B in tesla.
   function geometry(p,segments,exclude){
     if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
-    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0,zeroWeight=0;
     const near=exclude*exclude;
+    if(!Number.isFinite(near)||near===0)throw new RangeError('Filament exclusion numerical range exhausted');
     for(const {m,d,len2} of segments){
       const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
       const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
       if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
       const r2=rx*rx+ry*ry+rz*rz, w=1/Math.sqrt(r2),v=w/r2;
+      // Record coefficient underflow; perform range rejection after the sum.
+      // A zero 1/r^3 can otherwise erase a representable field contribution.
+      zeroWeight|=v===0;
       bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
       ax+=dx*w;ay+=dy*w;az+=dz*w;
     }
-    return {B:[bx,by,bz],A:[ax,ay,az]};
+    const out={B:[bx,by,bz],A:[ax,ay,az]};
+    if(zeroWeight||!out.B.every(Number.isFinite)||!out.A.every(Number.isFinite)){
+      // Rare range check: an axis-aligned chord viewed on its axis has zero B
+      // even when its inverse-cube coefficient is unrepresentable. Repeat the
+      // same sums only if each failed coefficient multiplies a provably zero,
+      // axis-aligned cross product. Ambiguous transverse values still fail.
+      let B=[0,0,0],A=[0,0,0];
+      for(const s of segments){
+        const r=sub(p,s.m),r2=dot(r,r),w=1/Math.sqrt(r2),c=cross(s.d,r);let v=w/r2;
+        if(!(w>0)||!Number.isFinite(w))throw new RangeError('Midpoint filament numerical range exhausted');
+        if(!(v>0)||!Number.isFinite(v)){
+          if(!axisAlignedZeroCross(s.d,r))throw new RangeError('Midpoint filament numerical range exhausted');
+          v=0;
+        }
+        B=add(B,mul(c,v));A=add(A,mul(s.d,w));
+      }
+      if(!B.every(Number.isFinite)||!A.every(Number.isFinite))throw new RangeError('Midpoint filament numerical range exhausted');
+      return {B,A};
+    }
+    return out;
   }
   // Exact line integrals along each straight chord of the SAME polygonal path.
   // Optional numerical witness: the faster midpoint map remains authoritative
@@ -4621,6 +4652,7 @@ function createPlasmaReference(winding,frame){
     if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
     let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
     const near=exclude*exclude;
+    if(!Number.isFinite(near)||near===0)throw new RangeError('Filament exclusion numerical range exhausted');
     for(const {m,d,len2} of segments){
       const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
       const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
@@ -4632,7 +4664,11 @@ function createPlasmaReference(winding,frame){
       // digits when a long chord is viewed at a small transverse distance.
       const delta=rho2/(r1+Math.abs(z1))+rho2/(r2+Math.abs(z2))+Math.max(0,Math.abs(z1)+Math.abs(z2)-L);
       if(!Number.isFinite(sum)||!(delta>0))throw Error('Exact filament numerical range exhausted');
-      const w=Math.log1p(2*L/delta)/L,v=2*sum/(r1*r2*delta*(sum+L));
+      const w=Math.log1p(2*L/delta)/L;let v=2*sum/(r1*r2*delta*(sum+L));
+      if(!(v>0)||!Number.isFinite(v)){
+        if(!(w>0)||!Number.isFinite(w)||!axisAlignedZeroCross([dx,dy,dz],[rx,ry,rz]))throw new RangeError('Exact filament numerical range exhausted');
+        v=0;
+      }
       bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
       ax+=dx*w;ay+=dy*w;az+=dz*w;
     }
@@ -4671,15 +4707,24 @@ function createPlasmaReference(winding,frame){
   function fields(g,scale,phase,polarity=1,mode='rf'){
     if(!g)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    if(!finiteVector(g.B)||!finiteVector(g.A))throw Error('Invalid filament geometry');
     const d=drive(phase,polarity,mode),factor=C.mu/(4*Math.PI);
-    return {B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+    const out={B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+    for(const [values,source,active] of [[out.B,g.B,d.I!==0],[out.E,g.A,d.dI!==0],[out.peakB,g.B,true],[out.peakE,g.A,mode==='rf']]){
+      if(!values.every((value,i)=>Number.isFinite(value)&&(!active||source[i]===0||value!==0)))throw new RangeError('Dimensional field numerical range exhausted');
+    }
+    return out;
   }
   // Unmagnetized, constant-collision-frequency Drude reference, per electron.
   // Cycle-average only, not an instantaneous force or reactor power estimate.
   function heating(peakE,nu=C.nu){
     if(!Number.isFinite(nu)||nu<0||!peakE.every(Number.isFinite))throw Error('Invalid heating reference');
+    if(nu===0||peakE.every(x=>x===0))return 0;
     const omega=tau*C.frequency;
-    return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
+    const amplitude=dot(peakE,peakE),collisions=nu*nu+omega*omega,numerator=C.e*C.e*nu*amplitude;
+    const out=numerator/(2*C.me*collisions);
+    if(!(amplitude>0)||!Number.isFinite(amplitude)||!Number.isFinite(collisions)||!(numerator>0)||!Number.isFinite(numerator)||!(out>0)||!Number.isFinite(out))throw new RangeError('Heating numerical range exhausted');
+    return out;
   }
   // Section components normalized to the spatial geometry peak, before applying drive.
   // Reusable across phase, polarity, dimensional scale, opacity and camera changes.
@@ -4837,21 +4882,31 @@ function createPlasmaReference(winding,frame){
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale*d.I;
     // Canonical physical zero, not a signed IEEE -0 from a negative face.
     const physical=x=>f===0?0:f*x;
-    return {faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
+    const out={faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
       net:physical(box.net),netContour:physical(box.netContour),unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
+    if(!out.faces.every(x=>x.area>0&&[x.flux,x.contour,x.area,x.meanNormalB].every(Number.isFinite))||![out.net,out.netContour,out.unsigned,out.absoluteSamples,out.closure,out.faceGap].every(Number.isFinite))throw new RangeError('Magnetic box dimensional range exhausted');
+    return out;
   }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
     if(!disk||disk.valid===false)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
-    return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+    const out={flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+    if(![out.flux,out.minusFluxRate,out.emf].every(Number.isFinite)||(out.flux===0&&d.I!==0&&disk.surface!==0)||(out.minusFluxRate===0&&d.dI!==0&&disk.surface!==0)||(out.emf===0&&d.dI!==0&&disk.contour!==0))throw new RangeError('Induction dimensional range exhausted');
+    return out;
   }
   function loop(radius,y,n){
     if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(y)||!Number.isInteger(n)||n<3||n>16384)throw Error('Invalid reference loop');
     const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
     return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
   }
-  function loopAxis(radius,y,I=1){return C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));}
+  function loopAxis(radius,y,I=1){
+    if(![radius,y,I].every(Number.isFinite)||radius<=0)throw Error('Invalid axial loop reference');
+    if(I===0)return 0;
+    const out=C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));
+    if(!Number.isFinite(out)||out===0)throw new RangeError('Axial loop numerical range exhausted');
+    return out;
+  }
   // Actual 3-D integral curve of normalized B, independent of RF amplitude.
   // RK4 with bounded arc length, stopping on excluded geometry or domain exit.
   function trace(seed,segments,{step=1,maxSteps=350,extent=165,exclude=winding.tube+1.5,sign=1}={}){
@@ -4878,21 +4933,27 @@ function createPlasmaReference(winding,frame){
   function populationStep(state,dt,{k,loss,tauG}){
     if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
     let {g,p}=state;
-    const feed=Math.exp(-dt/(2*tauG)), survive=Math.exp(-loss*dt/2);
+    if(dt===0)return {g,p};
+    const twiceTau=2*tauG,feed=Math.exp(-(Number.isFinite(twiceTau)?dt/twiceTau:dt/tauG/2)),survive=Math.exp(-loss*dt/2);
     g=g*feed+(1-feed);p*=survive;
     const total=g+p;
+    if(!Number.isFinite(total))throw new RangeError('Population total numerical range exhausted');
     if(p>0&&g>0&&k>0){
       const rem=g*Math.exp(-k*total*dt), den=p+rem;
       // Exact conservative ionization flow, avoid subtractive neutral loss.
       g=total*(rem/den);p=total*(p/den);
     }
     g=g*feed+(1-feed);p*=survive;
+    if(!Number.isFinite(g)||!Number.isFinite(p))throw new RangeError('Population numerical range exhausted');
     return {g,p};
   }
   function equilibrium({k,loss,tauG}){
     populationParams({k,loss,tauG});
     if(k<=loss)return {g:1,p:0};
-    const g=loss/k;return {g,p:(1-g)/(tauG*loss)};
+    const g=loss/k;let p=(1-g)/(tauG*loss);
+    if(!(p>0)||!Number.isFinite(p))p=(1-g)/tauG/loss;
+    if(!(g>0&&g<1&&p>0)||!Number.isFinite(p))throw new RangeError('Population equilibrium numerical range exhausted');
+    return {g,p};
   }
   function populationCurve(params,{duration=20,dt=.025,seed=.04}={}){
     populationParams(params);
@@ -4910,9 +4971,22 @@ function createPlasmaReference(winding,frame){
     return x>700?0:kappa*Math.sqrt(Te/IONIZATION_EV)*(1+x)*Math.exp(-x);
   }
   function probeEnergyInput(g,scale,collision,mode){
-    const f=fields(g,scale,0,1,mode);
-    if(!f)return {status:'excluded',heating:null,rawEVPerS:null};
-    const rawEVPerS=heating(f.peakE,collision)/C.e,H=rawEVPerS*PROBE_TIME_S,ok=Number.isFinite(H)&&H<=ENERGY_HEATING_MAX;
+    if(!g)return {status:'excluded',heating:null,rawEVPerS:null};
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    if(!finiteVector(g.B)||!finiteVector(g.A))throw Error('Invalid filament geometry');
+    drive(0,1,mode);
+    let rawEVPerS;
+    try{
+      // This one-way input uses A and the RF derivative amplitude only.
+      // An unrelated dimensional B range cannot change scale-invariant heat.
+      const peakE=mul(g.A,mode==='rf'?C.mu/(4*Math.PI)*C.current*tau*C.frequency:0);
+      rawEVPerS=heating(peakE,collision)/C.e;
+    }catch(error){
+      if(!(error instanceof RangeError))throw error;
+      return {status:'outside',heating:null,rawEVPerS:null};
+    }
+    if(!Number.isFinite(rawEVPerS))return {status:'outside',heating:null,rawEVPerS:null};
+    const H=rawEVPerS*PROBE_TIME_S,ok=Number.isFinite(H)&&H<=ENERGY_HEATING_MAX;
     return {status:ok?'ok':'outside',heating:ok?H:null,rawEVPerS};
   }
   function energyParams({H=30,kappa=6,loss=.6,cooling=1.5}={}){
@@ -5018,7 +5092,13 @@ function createPlasmaReference(winding,frame){
     return out;
   }
   // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
-  function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
+  function slabLoss(D,L){
+    if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');
+    let out=D*(Math.PI/L)**2;
+    if(!(out>0)||!Number.isFinite(out)){const root=Math.PI*Math.sqrt(D)/L;out=root*root;}
+    if(!(out>0)||!Number.isFinite(out))throw new RangeError('Slab loss numerical range exhausted');
+    return out;
+  }
   // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
   // psi=(Vedge-V)/Te, xi=x/lambda_D, M=entry ion speed / Bohm speed.
   // Integrate first integral of Poisson with an explicitly nonzero edge field.
@@ -6724,13 +6804,30 @@ async function prepare3D(owner, signal) {
   showRenderer();
 }
 
+// Canvas remains usable throughout acquisition. A slow-adapter notice at five
+// seconds is distinct from the bounded total 2D startup deadline.
+const GPU_STARTUP_NOTICE_MS=5000;
+const GPU_STARTUP_BUDGET_MS=15000;
 async function startGPU() {
   gpuSession?.abort();
   const session = new AbortController();
   gpuSession = session;
+  let finishAbort;
+  const aborted=new Promise(resolve=>{finishAbort=resolve;session.signal.addEventListener('abort',finishAbort,{once:true});});
+  try{
+    // Native adapter/device/pipeline promises cannot be cancelled. Release the
+    // caller on timeout or replacement; the attempt retains its own guards and
+    // destroys any device/renderer that arrives after that cancellation.
+    await Promise.race([initializeGPU(session),aborted]);
+  }finally{session.signal.removeEventListener('abort',finishAbort);}
+}
+async function initializeGPU(session) {
   gpuDiagnostics=[];
+  const startedAt=performance.now();
+  let startupStage='browser-adapter',startupFinished=false;
   const report=(stage,status,message=null)=>{
     if(session!==gpuSession||session.signal.aborted)return;
+    if(!startupFinished&&status==='begin')startupStage=stage;
     gpuDiagnostics.push({stage,status,message:message==null?null:String(message).slice(0,2048),ms:performance.now()});
     if(gpuDiagnostics.length>128)gpuDiagnostics.shift();
   };
@@ -6741,9 +6838,18 @@ async function startGPU() {
     session.abort();
     statusEl.textContent = `Canvas mode · ${reason} · Simulation ready`;
   }
-  const deadline = setTimeout(() => useCanvas('WebGPU startup timed out'), 5000);
+  const notice=setTimeout(()=>{
+    if(session.signal.aborted||startupFinished)return;
+    report('startup-wait','waiting',JSON.stringify({stage:startupStage,elapsedMs:performance.now()-startedAt,budgetMs:GPU_STARTUP_BUDGET_MS}));
+    statusEl.textContent='Canvas ready · WebGPU is still starting; simulation remains available';
+  },GPU_STARTUP_NOTICE_MS);
+  const deadline=setTimeout(()=>{
+    if(session.signal.aborted||startupFinished)return;
+    report('startup-deadline','error',JSON.stringify({stage:startupStage,elapsedMs:performance.now()-startedAt,budgetMs:GPU_STARTUP_BUDGET_MS}));
+    useCanvas('WebGPU startup timed out');
+  },GPU_STARTUP_BUDGET_MS);
   session.signal.addEventListener('abort', () => {
-    clearTimeout(deadline);
+    clearTimeout(notice);clearTimeout(deadline);
     owner?.pendingChamber?.dispose();
     owner?.chamber?.dispose();
     renderer?.dispose();
@@ -6762,7 +6868,13 @@ async function startGPU() {
     const timestampRequested=adapter.features.has('timestamp-query');
     report('device-acquisition','begin','timestamp requested='+timestampRequested);
     try {device=await adapter.requestDevice({requiredFeatures:timestampRequested?['timestamp-query']:[]});}
-    catch(error){report('device-acquisition','retry',error.message);if(!timestampRequested||session.signal.aborted)throw error;adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;device=await adapter.requestDevice();}
+    catch(error){
+      report('device-acquisition','retry',error.message);if(!timestampRequested||session.signal.aborted)throw error;
+      report('browser-adapter-retry','begin','retry without timestamp-query');
+      adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;
+      report('browser-adapter-retry','pass');report('device-acquisition','begin','timestamp requested=false');
+      device=await adapter.requestDevice();
+    }
 
     if (session.signal.aborted) { device.destroy(); return; }
     report('device-acquisition','pass');report('profiling','begin');
@@ -6790,7 +6902,7 @@ async function startGPU() {
     const [error] = await Promise.all([device.popErrorScope().then(e=>{report('2d-validation',e?'error':'pass',e?.message);return e;}), device.queue.onSubmittedWorkDone().then(()=>report('2d-queue-completion','pass'),e=>{report('2d-queue-completion','error',e.message);throw e;})]);
     if (session.signal.aborted) return;
     if (error) throw new Error(error.message);
-    clearTimeout(deadline);
+    startupFinished=true;clearTimeout(notice);clearTimeout(deadline);
     report('2d-first-submit','pass');
     owner = { renderer, context, useCanvas, report };gpu=owner;
     showRenderer();
@@ -6968,6 +7080,25 @@ function boundedWindowPosition(left,top,width,viewportWidth,viewportHeight,barHe
 function positionWindow(win,left=win.offsetLeft,top=win.offsetTop){
   const [x,y]=boundedWindowPosition(left,top,win.offsetWidth,innerWidth,innerHeight,document.getElementById('mainbar').offsetHeight,win.offsetHeight);
   win.style.left=x+'px';win.style.top=y+'px';
+  revealWindowFocus(win);
+}
+function revealWindowFocus(win){
+  const body=win.querySelector('.window-body'),focused=document.activeElement;
+  if(!body?.contains(focused)||!focused.getClientRects().length||!body.clientWidth||!body.clientHeight)return;
+  const view=body.getBoundingClientRect(),target=focused.getBoundingClientRect();
+  // Native focus may scroll before the wrapped toolbar changes the body's
+  // height. Reveal only inside this container; scrollIntoView can move the
+  // hidden document and lose the toolbar. Leave oversized visible targets put.
+  const delta=(start,end,min,max)=>{
+    if(start<min&&end>max)return 0;
+    if(start<min)return end-start>max-min?end-max:start-min;
+    if(end>max)return end-start>max-min?start-min:end-max;
+    return 0;
+  };
+  const left=view.left+body.clientLeft,top=view.top+body.clientTop;
+  const dx=delta(target.left,target.right,left+2,left+body.clientWidth-2),dy=delta(target.top,target.bottom,top+2,top+body.clientHeight-2);
+  if(dx)body.scrollLeft=Math.max(0,Math.min(body.scrollWidth-body.clientWidth,body.scrollLeft+(dx>0?Math.ceil(dx):Math.floor(dx))));
+  if(dy)body.scrollTop=Math.max(0,Math.min(body.scrollHeight-body.clientHeight,body.scrollTop+(dy>0?Math.ceil(dy):Math.floor(dy))));
 }
 function raiseWindow(win){
   // Keep the focused panel above its peers without eventually outranking the
@@ -7018,9 +7149,11 @@ windows.forEach(id=>setupWindowDrag(document.getElementById(id)));
 // onscreen; focusing an offscreen child would otherwise scroll the root page
 // and hide the toolbar even though the document uses overflow:hidden.
 const laboratoryPanelSizeObserver=new ResizeObserver(entries=>{
-  for(const {target:win} of entries)if(win.offsetParent!==null)positionWindow(win);
+  for(const win of new Set(entries.map(({target})=>target.closest('.window'))))if(win&&win.offsetParent!==null)positionWindow(win);
 });
-windows.forEach(id=>laboratoryPanelSizeObserver.observe(document.getElementById(id)));
+windows.forEach(id=>{
+  const win=document.getElementById(id);laboratoryPanelSizeObserver.observe(win);laboratoryPanelSizeObserver.observe(win.querySelector('.window-body'));
+});
 
 // Dock state describes the requested laboratory panel visibility in every path.
 const dock=document.getElementById('dock');
@@ -8970,6 +9103,7 @@ function initTeachingUI(){
 // Presentation-only CPU Canvas instrumentation; never writes sim, GPU state or process config.
 const PHYSICAL_RANGE_LABELS={gaussX:'Box centre x (scene units)',gaussY:'Box centre y (scene units)',gaussZ:'Box centre z (scene units)',gaussH:'Horizontal half width (scene units)',gaussV:'Vertical half height (scene units)',faradayRadius:'Disk radius (scene units)',faradayY:'Disk centre y (scene units)',faradayTilt:'Normal tilt from +y (deg)',faradayAzimuth:'Normal azimuth (deg)',scalarOpacity:'3D sample opacity',scalarBExp:'log₁₀ full scale (T)',scalarEExp:'log₁₀ full scale (V/m)',scalarHeatExp:'log₁₀ full scale (eV/s per electron)',worldWidth:'3D line width (render px)',energyH:'Manual heating (eV/τ per electron)',energyK:'Idealized rate scale κ',energyLoss:'Paired loss ℓ (per τ)',energyCooling:'Thermal cooling γ (per τ)',energySeed:'Initial charged seed',energyTe0:'Initial electron temperature (eV)',energyTime:'Energy-model time τ',popSeed:'Initial charged seed',slabTheta:'Diffusion time θ',slabWidth:'Illustrative slab width (mm)',slabD:'Illustrative Dₐ (m²/s)',sheathTe:'Electron temperature (eV)',sheathLogN:'log₁₀ edge density (m⁻³)',sheathM:'Entry Mach number',sheathEdge:'Edge field (normalized)',phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
 const referenceInputs=new Map(),referenceValues=new Map();
+let referenceSelection=null;
 let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceSlab=null,referenceEnergy=null,referenceEnergyDrawKey=null,referenceEnergyBuilds=0,referenceTimer=null;
 let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
 const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
@@ -9246,6 +9380,27 @@ function referenceSyncInputs(p){
   for(const [k,e] of referenceValues){const v=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));if(e.textContent!==v)e.textContent=v;}
   teachEl('physicalRefPlay').disabled=p.mode!=='rf'||!(p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E'||p.gauss)||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+function referenceSelectionKey(p){
+  // Selection geometry is independent of automatic RF phase playback.
+  return JSON.stringify([p.plane,p.angle,p.offset,p.probeU,p.probeV,p.profileAxis,p.profileKind,p.faradayRadius,p.faradayY,p.faradayTilt,p.faradayAzimuth,p.faradayResolution,p.faradaySweep]);
+}
+function referenceAnnounceSelection(id,p){
+  let message;
+  if(id==='physicalRefAtlas')message='Selected atlas section offset '+p.offset+' scene units.';
+  else if(id==='physicalRefProfile'){
+    const sample=referenceSurvey?.data.rows.find(row=>row.t===surveyCursor(p));
+    message='Selected '+(p.profileAxis==='normal'?'normal offset':p.profileAxis+' coordinate')+' '+surveyCursor(p)+' scene units. '+
+      (sample?sample.B===null?'Conductor-excluded sample.':'Valid reference sample.':'Between plotted samples.');
+  }else if(id==='physicalRefFluxSweep'||id==='physicalRefEmfSweep'){
+    const [name,key,unit]=p.faradaySweep==='radius'?['radius','faradayRadius','scene units']:p.faradaySweep==='height'?['centre y','faradayY','scene units']:['normal tilt','faradayTilt','degrees'];
+    message='Selected disk '+name+' '+p[key]+' '+unit+'. '+(referenceDisk?referenceDisk.valid?'Valid integration disk.':'Integration disk excluded.':'Integration disk unavailable.');
+  }else{
+    const sample=referenceGrid?.samples.find(row=>row.u===p.probeU&&row.v===p.probeV);
+    message='Selected probe u '+p.probeU+', v '+p.probeV+' scene units. '+(sample?sample.g?'Valid reference sample.':'Conductor-excluded sample.':'Reference sample unavailable.');
+  }
+  const status=teachEl('physicalRefSelectionStatus');if(status.textContent!==message)status.textContent=message;
+  referenceSelection={owner:p,key:referenceSelectionKey(p)};
+}
 function referenceFaradayDisk(p){
   const key=faradayStudyKey(p);
   if(referenceDiskKey!==key){referenceSegments??=R.coil(96);referenceDisk=R.orientedFaradayIntegrals(referenceSegments,faradayOptions(p));referenceDiskKey=key;referenceFaradayBuilds++;}
@@ -9492,6 +9647,9 @@ function referenceGaussRender(p){
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
+  if(referenceSelection&&(!p?.enabled||referenceSelection.owner!==p||referenceSelection.key!==referenceSelectionKey(p))){
+    teachEl('physicalRefSelectionStatus').textContent='';referenceSelection=null;
+  }
   for(const [kind,name] of Object.entries(REFERENCE_EXPORT_NAMES)){
     teachEl('physicalRef'+name+'Export').disabled=true;
     const key=referenceTrajectoryStatusKey(kind,p);
@@ -9504,7 +9662,8 @@ function physicalReferenceRender(){
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E',scalar=p.scalarKind!=='none',survey=p.profileKind!=='none';
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase||p.gauss);
-  teachEl('physicalRefWorldStatus').textContent=p.worldFields?'3D geometry requested · requires WebGPU 3D; selected section, probe and oriented Faraday disk are independent.':'3D field layer: off';
+  const worldStatus=teachEl('physicalRefWorldStatus'),worldMessage=p.worldFields?'3D geometry requested · requires WebGPU 3D; selected section, probe and oriented Faraday disk are independent.':'3D field layer: off';
+  if(worldStatus.textContent!==worldMessage)worldStatus.textContent=worldMessage;
   const spatial=p.worldFields&&(p.worldSection||p.worldProbe||p.worldFaraday);
   refShow('physicalRefScalarView',scalar);refShow('physicalRefScalarControls',scalar||survey&&p.profileAtlas);
   if(!scalar&&survey&&p.profileAtlas){for(const [id,k] of [['physicalRefScalarB','B'],['physicalRefScalarE','E'],['physicalRefScalarHeat','heat']])refShow(id,p.scalarScale==='fixed'&&p.profileKind===k);}
@@ -9729,6 +9888,7 @@ function initPhysicalReferenceUI(){
       }else if(e.key==='ArrowLeft'||e.key==='ArrowRight')p.probeU=Math.max(-135,Math.min(135,p.probeU+delta*15));
       else p.probeV=Math.max(-90,Math.min(90,p.probeV+delta*15));
       physicalReferenceRender();
+      referenceAnnounceSelection(id,p);
     });
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)referenceStop();});

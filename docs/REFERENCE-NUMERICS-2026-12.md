@@ -226,3 +226,75 @@ initial-value integration, dimensional relations and the new cancellation,
 overflow and underflow regressions. The generated artifact for this check is
 736,807 bytes, SHA-256
 `77a3a258c9eb3ffa14bc774222e06e866c3af4bf07dad617490b6ad49661df41`.
+
+## Public reference APIs beyond the UI domain
+
+Finite JavaScript inputs do not guarantee that intermediate products, inverse
+powers or dimensional outputs are representable. A separate audit found cases
+that silently returned a zero, NaN or infinity outside the displayed controls.
+The corrections preserve ordinary arithmetic and use explicit numerical-range
+failures where the existing formula cannot resolve a result.
+
+| API / reproduced input | Correction and numerical contract |
+| --- | --- |
+| Segment endpoints `[1e308,0,0]`, `[1e308,1,0]` | The midpoint used to overflow. Only overflowing coordinate sums use `a/2+b/2`; ordinary midpoint values are unchanged. Translated local fields and axial symmetry zeros match the unshifted fixture. |
+| Midpoint field at distance `1e110` or `1e200`; exact chord at `1e100` | Exclusion squares must be positive and finite; inverse-distance coefficients must remain representable. A vanished coefficient cannot silently erase a representable field contribution. Nonfinite sums are rejected. |
+| Dimensional field or integral at an extreme length mapping | Published components, face areas and integral values must be finite. Underflow of nonzero field/induction products is reported as numerical range exhaustion. Exact off/DC and zero geometry factors retain their zero values in resolved outputs. |
+| Heating of a finite `1e200` field at zero collision frequency | The collisionless result is exactly zero before squaring the field. A truly zero field likewise has zero absorption at every finite collision frequency. |
+| Heating with collision `1e308` or field `1e-150` | Nonzero unresolved prefactors, squares and final powers are rejected. These cases have independently calculable positive small results; the old zero was not a valid collisionless state. |
+| Probe-derived heating outside numerical representation | Retains the existing `outside` status, with empty heating/raw-power values, instead of publishing NaN or infinity or running the energy model. Ordinary finite over-domain power still retains its raw value. The one-way input depends on the vector potential and RF derivative amplitude; an unrelated dimensional B range cannot change its length-scale independence. Invalid parameter types/signs still raise input errors. |
+| Axial-loop helper with degenerate geometry or overflowing radius powers | Validates radius, position and current. Zero current is exactly zero; unresolved nonzero fields raise a numerical-range error. |
+| Population total above the representable sum | Fails explicitly. A zero-time update remains the exact finite input state without evaluating unnecessary products. |
+| Neutral relaxation `dt=tauG=1e308`, or equilibrium `k=2e110, loss=1e110, tauG=1e200` | Compact reordered arithmetic avoids overflowing `2*tauG` and the equilibrium denominator. The independent results are `1−exp(−1)` neutral fill and `5e-311` charged equilibrium. No changed integration method. |
+| Slab loss `D=1e300, L=1e200` | If the original square cannot represent the rate, the equivalent `(π*sqrt(D)/L)²` is tried. It recovers `π²*1e-100`; an unrepresentable final rate still fails explicitly. |
+
+These are implementation range conditions, not plasma validity boundaries or a
+claim that every finite input has a resolved solution. The existing UI bounds,
+model constants, physical assumptions and schemas are unchanged. The guards do
+not constitute a general rounding-error estimate for accepted API inputs.
+The finite-wire witness independently expects `B=2e-200` and `A=2e-100` at its
+large-distance test point, so a spurious zero cannot satisfy the regression.
+Conductor exclusion remains a distinct null result.
+
+The rare coefficient-range path preserves a provable axis-aligned magnetic
+zero if its vector potential remains resolved. It does not infer exact zero
+from an already-underflowed cross product. A regression uses a transverse
+coordinate of `Number.MIN_VALUE` with a microscopic finite chord: its scaled
+analytic magnetic field is approximately `1e-26`, so returning zero would be
+wrong even though the direct cross product underflows. That case reports the
+unresolved numerical range. Other ambiguous near-axis cases likewise fail
+explicitly instead of selecting an arbitrary precision or substitute model.
+
+`tests/reference-api-ranges.test.mjs` adds eleven focused numerical witnesses.
+The developer comparison tool runs complete results against an explicit Git
+baseline, including signed zeros, and records only the count and hash:
+
+```
+node --test tests/reference-api-ranges.test.mjs
+node tools/reference-api-qualification.mjs a99c5e4 /tmp/plasma-reference-api-qualification.json
+```
+
+At the final checkpoint, all 23,005 ordinary UI/model comparisons matched
+`a99c5e4` exactly. The combined result hash is
+`0d2199fde00099f285850a46d021d0a02dac91195317963e24b3d0a4db58a738`.
+The matrix includes 36 real section caches, both polarities, cardinal phases,
+RF/DC/off, physical length mappings, collisions, population curves/equilibria,
+box/disk outputs and slab loss rates. No generated matrix is committed.
+
+Hot-path qualification uses the application's actual 247-point
+`referenceSamples` cache-miss function. After 80 warm-up builds per version,
+180 interleaved builds on Node 24.22.3 / Linux x64 had median times of 1.450 ms
+before and 1.522 ms after, a 0.071 ms / 4.9% difference on this shared host.
+An initial per-segment throwing check was replaced with one accumulated
+zero-coefficient flag; output validation occurs after the sum. No per-segment
+allocation was added. These are CPU cache-build timings, not display FPS or
+hardware GPU measurements.
+
+The complete deterministic suite passed 309/309. Chromium 158.0.8127.0 in
+forced Canvas mode also passed twelve native reference CSV downloads, including
+current parameters/units, excluded probe handling, cache reuse and unchanged
+process state. This is offline browser evidence, not WebGPU or hardware
+qualification.
+
+Qualified artifact: 742,035 bytes, SHA-256
+`143400202b634d12cbd989b070d1990825500a225b6cb0e00f09153b69a8319a`.

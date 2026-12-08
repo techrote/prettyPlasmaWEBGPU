@@ -92,12 +92,23 @@ try{
   await browser.call('Emulation.setDeviceMetricsOverride',{width:1280,height:900,deviceScaleFactor:1,mobile:false});
   await run('new Promise(requestAnimationFrame)');await run('new Promise(requestAnimationFrame)');
   evidence.historyDesktopResize=await run(narrowState);assert.equal(evidence.historyDesktopResize.rootScroll,0);assert.equal(evidence.historyDesktopResize.toolbarTop,0);assert.ok(evidence.historyDesktopResize.panelBottom<=896);
+  assert.equal(evidence.historyDesktopResize.focus,'clearProcessHistory');assert.equal(evidence.historyDesktopResize.hit,'clearProcessHistory','the retained focused control must stay inside its resized body');
   await browser.call('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:false});
   await run('new Promise(requestAnimationFrame)');await run('new Promise(requestAnimationFrame)');
   evidence.historyNarrowResize=await run(narrowState);assert.equal(evidence.historyNarrowResize.rootScroll,0);assert.equal(evidence.historyNarrowResize.toolbarTop,0);assert.ok(evidence.historyNarrowResize.panelBottom<=636);
+  assert.equal(evidence.historyNarrowResize.focus,'clearProcessHistory');assert.equal(evidence.historyNarrowResize.hit,'clearProcessHistory','wrapping the toolbar must reveal retained body focus');
   await key('Tab','Tab',9,8);await key('Tab','Tab',9,8);assert.equal(await run('document.activeElement.id'),'recordProcessHistory');
   assert.equal((await run(narrowState)).hit,'recordProcessHistory');
   await key(' ','Space',32); // Leave the optional observer paused.
+
+  evidence.panelFocusBoundaries=await run(`(()=>{
+    const panel=document.getElementById('processPanel'),body=panel.querySelector('.window-body'),title=panel.querySelector('.titlebar');
+    body.scrollTop=70;title.focus({preventScroll:true});const beforeTitle=body.scrollTop;positionWindow(panel);
+    const titleUnchanged=body.scrollTop===beforeTitle&&document.activeElement===title;
+    document.getElementById('layoutReset').focus({preventScroll:true});const beforeOutside=body.scrollTop;positionWindow(panel);
+    return {titleUnchanged,outsideUnchanged:body.scrollTop===beforeOutside&&document.activeElement.id==='layoutReset',rootScroll:scrollY};
+  })()`);
+  assert.ok(evidence.panelFocusBoundaries.titleUnchanged&&evidence.panelFocusBoundaries.outsideUnchanged);assert.equal(evidence.panelFocusBoundaries.rootScroll,0);
 
   await run("teachingSetMode('teaching');document.querySelector('[data-teaching-jump=teachingEditor]').focus();true");
   await key('Enter','Enter',13);

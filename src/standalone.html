@@ -85,7 +85,7 @@
         <section id="physicalRefEnergyView" class="physical-view">
           <h4>Energy-aware global balance · experimental</h4>
           <label><input type="checkbox" data-phys="energyUseProbe"> Use calculated RF probe absorption (one-way reference)</label>
-          <output id="physicalRefEnergyInput"></output>
+          <output id="physicalRefEnergyInput" aria-live="off"></output>
           <button id="physicalRefEnergyToField" type="button">Inspect calculated field / probe</button>
           <details><summary>Energy model parameters</summary><div id="physicalRefEnergyRanges"></div></details>
           <div id="physicalRefEnergyTimeRange"></div>
@@ -95,7 +95,7 @@
             <div><h4>Electron energy rates</h4><canvas id="physicalRefEnergyRates" width="320" height="145" aria-label="Electron heating, ionization, cooling and wall energy rates"></canvas></div>
             <div><h4>Pair production and loss</h4><canvas id="physicalRefEnergyPairs" width="320" height="145" aria-label="Ionization pair production and pair loss rates"></canvas></div>
           </div>
-          <output id="physicalRefEnergyReadout"></output>
+          <output id="physicalRefEnergyReadout" aria-live="off"></output>
           <button type="button" id="physicalRefEnergyExport" disabled>Export energy trajectory CSV</button><p id="physicalRefEnergyExportStatus" role="status"></p>
           <p>CSV includes the full cached trajectory, input coefficients and energy ledger. Manual time remains normalized; probe time uses the stated illustrative scale. Undefined temperature is an empty cell.</p>
           <p>Green neutral; cyan pairs/temperature. Energy rates: cyan absorption, amber threshold ionization, violet cooling, grey wall kinetic loss. Pair rates: amber production, grey loss. Rates per normalized time; U and ledger per reference density in eV. Threshold 15.7596 eV (NIST Ar I); idealized step cross section, not measured argon kinetics. In probe mode 1 τ = 100 μs is illustrative; other coefficients remain uncalibrated. No EEDF, chemistry, ion energy or EM feedback solved. Zero seed gives no temperature or discharge.</p>
@@ -129,19 +129,19 @@
         <div id="physicalRefEView" class="physical-view"><h4 id="physicalRefELabel">Inductive electric field E · amber</h4><canvas id="physicalRefE" width="320" height="220" aria-label="Computed inductive electric sectional vectors"></canvas></div>
         <div id="physicalRefHeatView" class="physical-view"><h4 id="physicalRefHeatLabel">Cycle-average Drude heating · magenta</h4><canvas id="physicalRefHeat" width="320" height="220" aria-label="Calculated per-electron collisional absorption reference"></canvas><p>Unmagnetized harmonic response with a prescribed collision frequency; cycle average per electron. No electron temperature, ionization or field loading is solved.</p></div>
         </div>
-        <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
+        <section id="physicalRefScalarView" class="physical-view"><h4 id="physicalRefScalarTitle">Quantitative magnitude samples</h4><canvas id="physicalRefScalar" width="320" height="252" aria-label="Quantitative field magnitude sampled section and physical scale"></canvas><output id="physicalRefScalarReadout" aria-live="off"></output><p>Each tile represents its centre sample, not interpolated volume data. Excluded centres have no 3D tile. The numerical readout and 2D colour scale are authoritative; chamber blending, tone mapping and optics can change 3D colours. Enable calculated field geometry to see the native 3D plane.</p></section>
         <section id="physicalRefSurveyView" class="physical-view hidden">
           <h4 id="physicalRefSurveyTitle">Field transect and section atlas</h4>
           <label>Transect direction <select data-phys="profileAxis"><option value="normal">Normal to section</option><option value="u">Along section u</option><option value="v">Along section v</option></select></label>
           <label><input type="checkbox" data-phys="profileGuide"> Show sample track in 3D</label>
           <label><input type="checkbox" data-phys="profileAtlas"> Compare nine parallel sections</label>
           <canvas id="physicalRefProfile" width="480" height="188" aria-label="Dimensional field transect with selected probe and excluded samples"></canvas>
-          <output id="physicalRefProfileReadout"></output>
+          <output id="physicalRefProfileReadout" aria-live="off"></output>
           <div id="physicalRefAtlasView" class="hidden">
             <h4>Parallel sections · shared physical scale</h4>
             <canvas id="physicalRefAtlas" width="570" height="426" aria-label="Nine discrete numerical section maps with common colour legend; click a map to select that offset"></canvas>
             <canvas id="physicalRefAtlasStats" width="480" height="160" aria-label="Mean and maximum of valid point samples per section"></canvas>
-            <output id="physicalRefAtlasReadout"></output>
+            <output id="physicalRefAtlasReadout" aria-live="off"></output>
             <button type="button" id="physicalRefAtlasFit">Fit fixed scale to atlas peak</button>
             <p id="physicalRefAtlasFitStatus" role="status"></p>
             <p>Click a section to move the existing sampling plane. All nine maps use the same scale and contrast; muted red indicates excluded centres. The mean is the arithmetic mean of valid point samples, not a spatial integral or chamber-average measurement.</p>
@@ -159,20 +159,21 @@
             <div class="teaching-actions"><button type="button" id="physicalRefGaussShow">Show in 3D</button><button type="button" id="physicalRefGaussReset">Reset box</button></div>
           </details>
           <div id="physicalRefGaussResults"><canvas id="physicalRefGaussFaces" width="480" height="196" aria-label="Signed outward magnetic flux and vector potential circulation on six box faces"></canvas>
-          <output id="physicalRefGaussReadout"></output></div>
+          <output id="physicalRefGaussReadout" aria-live="off"></output></div>
           <label><input type="checkbox" data-phys="gaussConvergence"> Compare three quadrature resolutions</label>
-          <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout"></output></div>
+          <div id="physicalRefGaussConvergence" class="hidden"><canvas id="physicalRefGaussErrors" width="480" height="175" aria-label="Closure and face consistency residuals against quadrature resolution"></canvas><output id="physicalRefGaussConvergenceReadout" aria-live="off"></output></div>
           <button type="button" id="physicalRefGaussExport">Export six-face flux experiment CSV</button>
           <p>Cyan: outward B flux; amber: independently integrated A circulation in Wb. The face-bar axis is fixed to the 1 A reference peak for this box, so RF bars shrink through each zero crossing. 3D green arrows indicate positive outward flux, magenta arrows inward flux, scaled to the largest face magnitude. Invalid boundaries retain a red outline but have no arrows or numerical flux. The relative residuals describe quadrature geometry even at zero drive, not measured magnetic charge.</p>
         </section>
         <div id="physicalRefTelemetry"><div id="physicalRefPhaseView" class="physical-view"><h4>Normalized signed RF amplitude versus phase</h4><canvas id="physicalRefPhasePlot" width="320" height="138" aria-label="Signed magnetic and inductive electric amplitude by phase"></canvas><p>Cyan B · amber E; same normalized peak scale, not equal physical units.</p></div>
         <output id="physicalRefProbe" aria-live="off"></output>
+        <p id="physicalRefSelectionStatus" class="panel-note" role="status" aria-live="polite" aria-atomic="true"></p>
         <details id="physicalRefConvergence"><summary>Numerical fidelity at the selected probe</summary>
           <p>Compare the displayed midpoint samples with exact straight-chord integrals, then refine the curved winding. This explicit study leaves the rendered field unchanged.</p>
           <div class="teaching-actions"><button type="button" id="physicalRefConvergenceRun">Compute probe study</button><button type="button" id="physicalRefConvergenceExport" disabled>Export probe CSV</button></div>
           <p id="physicalRefConvergenceStatus" role="status">No study computed.</p>
           <table id="physicalRefConvergenceTable" class="hidden"><thead><tr><th scope="col">Path / integration</th><th scope="col">Total chords</th><th scope="col">Peak |B| (T)</th><th scope="col">Peak |E_ind| (V/m)</th></tr></thead><tbody id="physicalRefConvergenceRows"></tbody></table>
-          <output id="physicalRefConvergenceReadout"></output>
+          <output id="physicalRefConvergenceReadout" aria-live="off"></output>
           <p>Reference amplitudes use 1 A peak and 1 MHz, independently of phase playback. Vector gaps compare numerical approximations, not measured errors. Refinement does not certify the true curved-wire result; relative gaps become sensitive near a cancelling field. The synthetic return and conductor exclusion remain part of every path.</p>
         </details></div>
         <details id="physicalRefFaraday"><summary>Faraday integral witness · flux and circulation</summary>
@@ -180,12 +181,12 @@
           <div id="physicalRefFaradayRanges"></div>
           <label>Quadrature resolution <select data-phys="faradayResolution"><option value="standard">64 × 16 surface / 64 contour</option><option value="refined">128 × 32 surface / 128 contour</option></select></label>
           <div class="teaching-actions"><button type="button" id="physicalRefFaradayReset">Reset disk</button><button type="button" id="physicalRefFaradayShow">Show disk in 3D</button></div>
-          <output id="physicalRefFaradayReadout"></output>
+          <output id="physicalRefFaradayReadout" aria-live="off"></output>
           <label>Parameter sweep <select data-phys="faradaySweep"><option value="none">Off</option><option value="radius">Radius (11 disks)</option><option value="height">Height (9 disks)</option><option value="tilt">Tilt (7 disks)</option></select></label>
           <div id="physicalRefFaradaySweepView" class="hidden">
             <canvas id="physicalRefFluxSweep" width="480" height="170" aria-label="Signed magnetic flux across disk parameter sweep"></canvas>
             <canvas id="physicalRefEmfSweep" width="480" height="170" aria-label="Independent induction integrals across disk parameter sweep"></canvas>
-            <output id="physicalRefFaradaySweepReadout"></output>
+            <output id="physicalRefFaradaySweepReadout" aria-live="off"></output>
             <button type="button" id="physicalRefFaradayExport">Export integral experiment CSV</button>
             <p>Blue: magnetic flux (Wb); cyan: −dΦ/dt; dashed amber: induced circulation (V). The sweep uses standard quadrature and the current drive. RF axes stay fixed to the 1 A, 1 MHz reference peak for these disks as phase changes. Off mode and DC induction show only a zero baseline. Gaps are invalid disks, not zero flux. Click a graph to select its disk parameter.</p>
           </div>
@@ -193,18 +194,18 @@
         </details>
         <p id="physicalRefFieldNotes">Each map uses its own reference peak scale. Arrow length represents the projected component; dot/cross shows dominant out-of-plane sign (positive = out of the view). Individual sliders below each reference flag set opacity. B paths are projected 3D integral curves, not confined to the cut; arrowheads follow the signed current. Orange marks show discretized winding centreline crossings; dashed violet marks identify synthetic return segments. Click a map to move the probe. The optional 3D field layer uses calculated B paths (cyan-white), sparse B vectors (cyan) and induced E vectors (amber) on the selected section. Arrow lengths use square-root relative magnitude for readability; not particle paths. Solid geometry occludes the lines; glass and optical effects may alter their appearance.</p>
         <div id="physicalRefTransport">
-        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout"></output><button type="button" id="physicalRefPopulationExport" disabled>Export normalized population CSV</button><p id="physicalRefPopulationExportStatus" role="status"></p><p>CSV contains the full cached trajectory and coefficients, with arbitrary reference density and normalized time. Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
+        <section id="physicalRefPopulationView" class="physical-view"><h4>Normalized 0D particle balance</h4><div id="physicalRefPopulationRanges"></div><canvas id="physicalRefPopulation" width="320" height="170" aria-label="Computed neutral and charged population and ionization source over normalized time"></canvas><output id="physicalRefPopulationReadout" aria-live="off"></output><button type="button" id="physicalRefPopulationExport" disabled>Export normalized population CSV</button><p id="physicalRefPopulationExportStatus" role="status"></p><p>CSV contains the full cached trajectory and coefficients, with arbitrary reference density and normalized time. Neutral reservoir=1; gas relaxation=2; initial charged seed adjustable. Zero seed remains zero in this deterministic model. Paired ambipolar loss and effective ionization are independent teaching coefficients, not chemistry or heating-derived rates. No local density map.</p></section>
         <section id="physicalRefSlabView" class="physical-view"><h4>1D ambipolar diffusion · independent numerical reference</h4>
           <div id="physicalRefSlabRanges"></div>
           <canvas id="physicalRefSlab" width="320" height="190" aria-label="Finite volume slab diffusion, analytical density and initial density"></canvas>
-          <output id="physicalRefSlabReadout"></output>
+          <output id="physicalRefSlabReadout" aria-live="off"></output>
           <button type="button" id="physicalRefSlabExport" disabled>Export diffusion profile CSV</button><p id="physicalRefSlabExportStatus" role="status"></p>
           <p>CSV contains the current numerical and analytical cell averages, physical coordinates and inventory ledger. Density remains normalized to an arbitrary reference.</p>
           <p>Solid cyan: numerical cell averages; dashed amber: analytical cell averages; grey: initial profile. Both faces absorb particles (zero density). Constant prescribed D, no sources, no self-consistent field, not chamber transport. The displayed physical time is a scale conversion of θ=D t/L².</p>
         </section>
         </div>
-        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout"></output><button type="button" id="physicalRefSheathExport" disabled>Export sheath profile CSV</button><p id="physicalRefSheathExportStatus" role="status"></p><p>CSV contains the cached profile in both normalized and SI units with its independent edge parameters. Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The reported width depends on the chosen edge field and wall drop. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
-        <output id="physicalRefCost"></output>
+        <section id="physicalRefSheathView" class="physical-view"><h4>Independent planar sheath reference</h4><div id="physicalRefSheathRanges"></div><label><input type="checkbox" data-phys="sheathPhysicalX"> Distance in millimetres rather than Debye lengths</label><div id="physicalRefSheathPlots"><div id="physicalRefPotentialView"><h4>Potential relative to sheath edge (V)</h4><canvas id="physicalRefPotential" width="320" height="145" aria-label="Calculated sheath potential"></canvas></div><div id="physicalRefDensityView"><h4>Normalized ion, electron and net charge density</h4><canvas id="physicalRefDensity" width="320" height="145" aria-label="Calculated ion and electron sheath density"></canvas></div><div id="physicalRefImpactView"><h4>Ion kinetic energy (eV)</h4><canvas id="physicalRefImpact" width="320" height="145" aria-label="Calculated cold ion kinetic energy approaching wall"></canvas></div></div><output id="physicalRefSheathReadout" aria-live="off"></output><button type="button" id="physicalRefSheathExport" disabled>Export sheath profile CSV</button><p id="physicalRefSheathExportStatus" role="status"></p><p>CSV contains the cached profile in both normalized and SI units with its independent edge parameters. Cold singly charged argon-mass ions, isothermal Boltzmann electrons. Adjustable illustrative Te, edge density, entry Mach number ≥1 and positive normalized edge field. The reported width depends on the chosen edge field and wall drop. The independent sheath has no inferred link to the bulk diffusion or global population. No RF bias, collisions, emission, or reaction yield.</p></section>
+        <output id="physicalRefCost" aria-live="off"></output>
         <details id="referenceEquations"><summary>Equations and limitations</summary><p>B=μ₀ I/(4π) ∮ dl×r/r³; A=μ₀ I/(4π) ∮ dl/r; E_ind=−∂A/∂t. Quasistatic vacuum filament reference with explicit synthetic return. Drude heating is e²ν|E_peak|²/[2mₑ(ν²+ω²)].</p><p>dg/dτ=(1−g)/2−kgp; dp/dτ=kgp−ℓp; n_e=n_i=p. Slab: ∂n/∂θ=∂²n/∂X², X=x/L, θ=Dₐt/L², n(0)=n(1)=0. Sheath: ψ=(V_edge−V)/Tₑ; ψ″=(1+2ψ/M²)⁻¹/²−exp(−ψ), ξ=x/λ_D. Energy-aware balance: S=k(Tₑ)gp; U=1.5pTₑ; U′=Hp−EᵢS−(ℓ+γ)U. The optional probe input is one-way; no electromagnetic or chamber feedback is solved.</p></details>
       </div>
     </details>

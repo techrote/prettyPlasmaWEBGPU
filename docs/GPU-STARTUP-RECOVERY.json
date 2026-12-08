@@ -1,0 +1,1700 @@
+{
+  "schema": "prettyplasma.gpu-startup-recovery/1",
+  "policy": {
+    "noticeMs": 5000,
+    "total2DStartupBudgetMs": 15000,
+    "callerSettlesOnAbort": true,
+    "nativePromisesCancelled": false,
+    "harnessReadinessTimeoutChanged": false
+  },
+  "ciControls": [
+    {
+      "commit": "2e26ab31c003f5d57e5cfc95eea31d029877ab00",
+      "run": null,
+      "job": null,
+      "sourceSHA256": "367f5c4ed0a273e85490bf71a2d1a498b760a374f034acaf80aa176421618d15",
+      "harnessSHA256": "cd2584bd15b374b7bd90340bb6eb13008dde2a809af519454df5977a72d0b1ec",
+      "browser": "Google Chrome 158.0.8127.88",
+      "softwareBackend": "swiftshader",
+      "rawJSONSHA256": "5eba1b360970164ec3378177cd22c5aa630395314f3beb68a83ab7b612bbef4d",
+      "closedReferencePolicy": "Legacy Session references retained for the initial failure-control reproduction",
+      "failedStage": "post-loss-restart-ready",
+      "error": "post-loss-restart-ready: terminal startup state: Canvas mode · WebGPU startup timed out · Simulation ready; last stage {\"stage\":\"fallback\",\"status\":\"error\",\"message\":\"WebGPU startup timed out\",\"ms\":239995.1}",
+      "events": [
+        {
+          "stage": "dispose-effects-and-3d",
+          "elapsedMs": 0.10751899998285808
+        },
+        {
+          "stage": "overlapping-restart-request",
+          "elapsedMs": 145.4562079999887
+        },
+        {
+          "stage": "overlapping-restart-ready",
+          "elapsedMs": 280.6247909999802
+        },
+        {
+          "stage": "overlapping-restart-capture",
+          "elapsedMs": 15329.459797999996
+        },
+        {
+          "stage": "destroy-device-with-pending-capture",
+          "elapsedMs": 21213.322315999976
+        },
+        {
+          "stage": "await-device-loss-fallback",
+          "elapsedMs": 21216.39496199999
+        },
+        {
+          "stage": "post-loss-restart-request",
+          "elapsedMs": 21321.657726999983
+        },
+        {
+          "stage": "post-loss-restart-ready",
+          "elapsedMs": 27128.13263799998
+        }
+      ],
+      "diagnostics": [
+        {
+          "stage": "browser-adapter",
+          "status": "begin",
+          "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36; secure=true",
+          "ms": 234995.00000000003
+        },
+        {
+          "stage": "fallback",
+          "status": "error",
+          "message": "WebGPU startup timed out",
+          "ms": 239995.1
+        }
+      ],
+      "adapterAcquisition": null,
+      "closedBefore": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0,
+          "other buffers": 0,
+          "wafer": 0,
+          "other textures": 0,
+          "compositor": 0,
+          "scene targets": 0,
+          "spectral FFT": 0,
+          "SceneAux/depth pyramid": 0,
+          "history/feedback": 0,
+          "volume": 0,
+          "cloud": 0
+        },
+        "peakTrackedBytes": 47390900,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 31830788,
+        "created": 504,
+        "explicitlyDestroyed": 504,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "closedAtLoss": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0,
+          "other buffers": 0,
+          "wafer": 0,
+          "other textures": 0,
+          "compositor": 0,
+          "scene targets": 0,
+          "spectral FFT": 0,
+          "SceneAux/depth pyramid": 0,
+          "history/feedback": 0
+        },
+        "peakTrackedBytes": 39003572,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 11616768,
+        "created": 109,
+        "explicitlyDestroyed": 109,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      }
+    },
+    {
+      "commit": "b4c748968243f687cbe6f2f4acda51dc77d67a5e",
+      "run": 47981909956,
+      "job": 147192984298,
+      "sourceSHA256": "b28329a147c31e5eb9f64ce6c83bbf085fd1fa3609e2418464ac2e9acf0531a9",
+      "harnessSHA256": "d01da735086318529e07e085d9fb5bcfa8faa7f372bb70a09baaecfad42b9458",
+      "browser": "Google Chrome 158.0.8127.88",
+      "softwareBackend": "swiftshader",
+      "rawJSONSHA256": "8deeba44e9d62537855a7bb70e63ee697ea08b5b1d0f7cc49ddb0036b44c0606",
+      "closedReferencePolicy": "Legacy Session references retained for the initial failure-control reproduction",
+      "failedStage": "post-loss-restart-ready",
+      "error": "post-loss-restart-ready: terminal startup state: Canvas mode · WebGPU startup timed out · Simulation ready; last stage {\"stage\":\"fallback\",\"status\":\"error\",\"message\":\"WebGPU startup timed out\",\"ms\":262175.8}",
+      "events": [
+        {
+          "stage": "dispose-effects-and-3d",
+          "elapsedMs": 0.05680600000778213
+        },
+        {
+          "stage": "overlapping-restart-request",
+          "elapsedMs": 153.5642200000002
+        },
+        {
+          "stage": "overlapping-restart-ready",
+          "elapsedMs": 281.2840020000003
+        },
+        {
+          "stage": "overlapping-restart-capture",
+          "elapsedMs": 16607.087893000018
+        },
+        {
+          "stage": "destroy-device-with-pending-capture",
+          "elapsedMs": 23807.004336000013
+        },
+        {
+          "stage": "await-device-loss-fallback",
+          "elapsedMs": 23809.611384999997
+        },
+        {
+          "stage": "post-loss-restart-request",
+          "elapsedMs": 23922.429948000005
+        },
+        {
+          "stage": "post-loss-restart-ready",
+          "elapsedMs": 31048.41318199999
+        }
+      ],
+      "diagnostics": [
+        {
+          "stage": "browser-adapter",
+          "status": "begin",
+          "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36; secure=true",
+          "ms": 257175.7
+        },
+        {
+          "stage": "fallback",
+          "status": "error",
+          "message": "WebGPU startup timed out",
+          "ms": 262175.8
+        }
+      ],
+      "adapterAcquisition": [
+        {
+          "sequence": 1,
+          "startedMs": 286.90000000000873,
+          "status": "fulfilled",
+          "completedMs": 599.4000000000087,
+          "durationMs": 312.5,
+          "available": true,
+          "originalSessionAborted": false
+        },
+        {
+          "sequence": 2,
+          "startedMs": 233406.89999999997,
+          "status": "fulfilled",
+          "completedMs": 233489.3,
+          "durationMs": 82.40000000002328,
+          "available": true,
+          "originalSessionAborted": true
+        },
+        {
+          "sequence": 3,
+          "startedMs": 233407,
+          "status": "fulfilled",
+          "completedMs": 233489.3,
+          "durationMs": 82.29999999998836,
+          "available": true,
+          "originalSessionAborted": false
+        },
+        {
+          "sequence": 4,
+          "startedMs": 257175.7,
+          "status": "fulfilled",
+          "completedMs": 264298.2,
+          "durationMs": 7122.5,
+          "available": true,
+          "originalSessionAborted": true
+        }
+      ],
+      "closedBefore": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0,
+          "other buffers": 0,
+          "wafer": 0,
+          "other textures": 0,
+          "compositor": 0,
+          "scene targets": 0,
+          "spectral FFT": 0,
+          "SceneAux/depth pyramid": 0,
+          "history/feedback": 0,
+          "volume": 0,
+          "cloud": 0
+        },
+        "peakTrackedBytes": 47390900,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 31830788,
+        "created": 504,
+        "explicitlyDestroyed": 504,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "closedAtLoss": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0,
+          "other buffers": 0,
+          "wafer": 0,
+          "other textures": 0,
+          "compositor": 0,
+          "scene targets": 0,
+          "spectral FFT": 0,
+          "SceneAux/depth pyramid": 0,
+          "history/feedback": 0
+        },
+        "peakTrackedBytes": 39003572,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 11616768,
+        "created": 109,
+        "explicitlyDestroyed": 109,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      }
+    }
+  ],
+  "nativeInjectedWitness": {
+    "rawJSONSHA256": "c5909aa81f58caedb42c5a30ffc914c9b68c9c1a1a9a2c0408cdd483f444f75c",
+    "schema": "prettyplasma.gpu-startup-browser/1",
+    "startedAt": "2026-12-08T03:52:46.965Z",
+    "htmlSHA256": "4017b475f9076c1018401e470fc8f0f74d2bd0af0f46ed2fb153922283a0a6fc",
+    "harnessSHA256": "e0bb3e3de7c9622a5725dece00b2ce68f37811d9faa205916129f5ab7976e9f0",
+    "driverSHA256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+    "scope": "Native Chromium/SwiftShader with a six-second injected adapter invocation delay or deliberately never-settling adapter promise. Actual main callbacks, Canvas preview and process controls continue. This is not an adapter speed or physical GPU performance claim.",
+    "cases": [
+      {
+        "name": "delayed",
+        "pass": true,
+        "stage": "terminal startup outcome",
+        "browser": {
+          "protocolVersion": "1.3",
+          "product": "HeadlessChrome/158.0.8127.0",
+          "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+          "jsVersion": "15.8.62"
+        },
+        "initial": {
+          "frame": 3,
+          "time": 0,
+          "status": "Canvas ready · Starting WebGPU in the background"
+        },
+        "waiting": {
+          "frame": 298,
+          "time": 5.000000000000038,
+          "status": "Canvas ready · WebGPU is still starting; simulation remains available",
+          "fallbackVisible": true,
+          "gpuReady": false,
+          "sessionAborted": false,
+          "fixture": {
+            "requestStarted": 108.69999999925494,
+            "settled": false,
+            "completedMs": null
+          },
+          "diagnostics": [
+            {
+              "stage": "browser-adapter",
+              "status": "begin",
+              "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36; secure=true",
+              "ms": 108.59999999962747
+            },
+            {
+              "stage": "startup-wait",
+              "status": "waiting",
+              "message": "{\"stage\":\"browser-adapter\",\"elapsedMs\":5000.4000000003725,\"budgetMs\":15000}",
+              "ms": 5108.9000000003725
+            }
+          ]
+        },
+        "terminal": {
+          "frame": 366,
+          "time": 6.150000000000095,
+          "status": "WebGPU active · 2D cross-section",
+          "fallbackVisible": true,
+          "gpuReady": true,
+          "sessionAborted": false,
+          "fixture": {
+            "requestStarted": 108.69999999925494,
+            "settled": true,
+            "completedMs": 6152.300000000745
+          },
+          "diagnostics": [
+            {
+              "stage": "browser-adapter",
+              "status": "begin",
+              "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36; secure=true",
+              "ms": 108.59999999962747
+            },
+            {
+              "stage": "startup-wait",
+              "status": "waiting",
+              "message": "{\"stage\":\"browser-adapter\",\"elapsedMs\":5000.4000000003725,\"budgetMs\":15000}",
+              "ms": 5108.9000000003725
+            },
+            {
+              "stage": "browser-adapter",
+              "status": "pass",
+              "message": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"chromium-experimental-sampling-resource-table\",\"core-features-and-limits\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"timestamp-query\",\"clip-distances\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+              "ms": 6114.5
+            },
+            {
+              "stage": "device-acquisition",
+              "status": "begin",
+              "message": "timestamp requested=true",
+              "ms": 6114.5
+            },
+            {
+              "stage": "device-acquisition",
+              "status": "pass",
+              "message": null,
+              "ms": 6118.9000000003725
+            },
+            {
+              "stage": "profiling",
+              "status": "begin",
+              "message": null,
+              "ms": 6118.9000000003725
+            },
+            {
+              "stage": "profiling",
+              "status": "pass",
+              "message": "{\"detail\":true,\"timestampEnabled\":false,\"version\":0,\"available\":true,\"ringSlots\":0,\"readbacksPending\":0,\"maxRingSlots\":3,\"pairsPerSlot\":128,\"sampleEveryFrames\":8}",
+              "ms": 6119.0999999996275
+            },
+            {
+              "stage": "2d-particle-pipelines",
+              "status": "begin",
+              "message": "rgba8unorm",
+              "ms": 6119.0999999996275
+            },
+            {
+              "stage": "2d-particle-pipelines",
+              "status": "pass",
+              "message": null,
+              "ms": 6161.799999998882
+            },
+            {
+              "stage": "2d-canvas-context",
+              "status": "begin",
+              "message": null,
+              "ms": 6161.799999998882
+            },
+            {
+              "stage": "2d-canvas-context",
+              "status": "pass",
+              "message": "540x360 rgba8unorm",
+              "ms": 6161.9000000003725
+            },
+            {
+              "stage": "2d-first-submit",
+              "status": "begin",
+              "message": null,
+              "ms": 6161.9000000003725
+            },
+            {
+              "stage": "2d-first-submit",
+              "status": "encoded",
+              "message": null,
+              "ms": 6162.9000000003725
+            },
+            {
+              "stage": "2d-validation",
+              "status": "pass",
+              "message": null,
+              "ms": 6168.9000000003725
+            },
+            {
+              "stage": "2d-queue-completion",
+              "status": "pass",
+              "message": null,
+              "ms": 6260.299999998882
+            },
+            {
+              "stage": "2d-first-submit",
+              "status": "pass",
+              "message": null,
+              "ms": 6260.299999998882
+            }
+          ],
+          "resources": {
+            "bufferBytes": 16048,
+            "textureBytes": 0,
+            "totalBytes": 16048,
+            "byCategory": {
+              "particles": 16048
+            },
+            "peakTrackedBytes": 16048,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 0,
+            "created": 2,
+            "explicitlyDestroyed": 0,
+            "trackedLiveCount": 2,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          }
+        },
+        "closed": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0
+          },
+          "peakTrackedBytes": 16048,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 0,
+          "created": 2,
+          "explicitlyDestroyed": 2,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "exceptions": [],
+        "diagnostics": {
+          "stderr": "[1208/035246.991346:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)\n\nDevTools listening on ws://127.0.0.1:44239/devtools/browser/21a569f4-949d-4072-8364-b2ec50b6a8da\n[1208/035247.013681:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.\n",
+          "events": [],
+          "exitCode": null,
+          "signalCode": null
+        }
+      },
+      {
+        "name": "never",
+        "pass": true,
+        "stage": "terminal startup outcome",
+        "browser": {
+          "protocolVersion": "1.3",
+          "product": "HeadlessChrome/158.0.8127.0",
+          "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+          "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+          "jsVersion": "15.8.62"
+        },
+        "initial": {
+          "frame": 3,
+          "time": 0,
+          "status": "Canvas ready · Starting WebGPU in the background"
+        },
+        "waiting": {
+          "frame": 301,
+          "time": 4.966666666666703,
+          "status": "Canvas ready · WebGPU is still starting; simulation remains available",
+          "fallbackVisible": true,
+          "gpuReady": false,
+          "sessionAborted": false,
+          "fixture": {
+            "requestStarted": 218.2000000011176,
+            "settled": false,
+            "completedMs": null
+          },
+          "diagnostics": [
+            {
+              "stage": "browser-adapter",
+              "status": "begin",
+              "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36; secure=true",
+              "ms": 218.10000000149012
+            },
+            {
+              "stage": "startup-wait",
+              "status": "waiting",
+              "message": "{\"stage\":\"browser-adapter\",\"elapsedMs\":5000.4000000003725,\"budgetMs\":15000}",
+              "ms": 5218.4000000003725
+            }
+          ]
+        },
+        "terminal": {
+          "frame": 896,
+          "time": 14.983333333333123,
+          "status": "Canvas mode · WebGPU startup timed out · Simulation ready",
+          "fallbackVisible": true,
+          "gpuReady": false,
+          "sessionAborted": true,
+          "fixture": {
+            "requestStarted": 218.2000000011176,
+            "settled": true,
+            "completedMs": 15001.599999999627
+          },
+          "diagnostics": [
+            {
+              "stage": "browser-adapter",
+              "status": "begin",
+              "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36; secure=true",
+              "ms": 218.10000000149012
+            },
+            {
+              "stage": "startup-wait",
+              "status": "waiting",
+              "message": "{\"stage\":\"browser-adapter\",\"elapsedMs\":5000.4000000003725,\"budgetMs\":15000}",
+              "ms": 5218.4000000003725
+            },
+            {
+              "stage": "startup-deadline",
+              "status": "error",
+              "message": "{\"stage\":\"browser-adapter\",\"elapsedMs\":15001,\"budgetMs\":15000}",
+              "ms": 15219
+            },
+            {
+              "stage": "fallback",
+              "status": "error",
+              "message": "WebGPU startup timed out",
+              "ms": 15219.10000000149
+            }
+          ],
+          "resources": null
+        },
+        "closed": null,
+        "exceptions": [],
+        "diagnostics": {
+          "stderr": "[1208/035253.477417:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)\n\nDevTools listening on ws://127.0.0.1:40403/devtools/browser/db29cbef-8790-462f-9680-c71786200440\n[1208/035253.505666:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.\n",
+          "events": [],
+          "exitCode": null,
+          "signalCode": null
+        }
+      }
+    ],
+    "finishedAt": "2026-12-08T03:53:08.863Z"
+  },
+  "mockQualification": {
+    "command": "node --test tests/renderer-session.test.mjs tests/renderer-lifecycle.test.mjs tests/capture-lifecycle.test.mjs tests/profiling.test.mjs tests/profiling-host.test.mjs",
+    "passed": 44,
+    "failed": 0,
+    "sessionTests": 13,
+    "independentSessionReview": true,
+    "scope": "Strict actual-host descriptor/command mock; no shader execution"
+  },
+  "originalFailures": {
+    "beforePolicyLogSHA256": "076d989e1c4fb498ad6448324dd34923fc6b6198d72358f4ad10af3a753ecf5d",
+    "failedControlledTests": [
+      "six-second adapter acquisition was aborted at5s",
+      "never-settling adapter left startGPU caller pending beyond deadline"
+    ],
+    "exploratoryBrowserFixture": {
+      "rawJSONSHA256": "efda739adfe7e015e3b53e287a5e7edaa71b99cb5d4ecdca3cbd7b53b28220fb",
+      "reason": "Observer replaced startGPU after an original function reference had already been queued; corrected fixture schedules exactly one actual production loop/startup call. Not classified as an application failure."
+    }
+  },
+  "nativeFullQualification": {
+    "rawJSONSHA256": "147177f8c1113b496b99281924635c5a6757ae75ba2097152380691f228a1240",
+    "sourceSHA256": "4017b475f9076c1018401e470fc8f0f74d2bd0af0f46ed2fb153922283a0a6fc",
+    "harnessSHA256": "d01da735086318529e07e085d9fb5bcfa8faa7f372bb70a09baaecfad42b9458",
+    "browser": "Chromium 158.0.8127.0",
+    "softwareBackend": "swiftshader",
+    "required": {
+      "presentation": true,
+      "teaching": true,
+      "bindings": true,
+      "lifecycle": true
+    },
+    "probePassed": true,
+    "canvasNonblank": true,
+    "compositorNonblank": true,
+    "teachingPassed": true,
+    "bindingsPassed": true,
+    "adapterAcquisition": [
+      {
+        "sequence": 1,
+        "startedMs": 143,
+        "status": "fulfilled",
+        "completedMs": 155.5,
+        "durationMs": 12.5,
+        "available": true,
+        "originalSessionAborted": false
+      },
+      {
+        "sequence": 2,
+        "startedMs": 142937.80000000075,
+        "status": "fulfilled",
+        "completedMs": 142982.09999999963,
+        "durationMs": 44.29999999888241,
+        "available": true,
+        "originalSessionAborted": true
+      },
+      {
+        "sequence": 3,
+        "startedMs": 142937.80000000075,
+        "status": "fulfilled",
+        "completedMs": 142982.20000000112,
+        "durationMs": 44.40000000037253,
+        "available": true,
+        "originalSessionAborted": false
+      },
+      {
+        "sequence": 4,
+        "startedMs": 162314.80000000075,
+        "status": "fulfilled",
+        "completedMs": 165972.5,
+        "durationMs": 3657.699999999255,
+        "available": true,
+        "originalSessionAborted": false
+      }
+    ],
+    "lifecycle": {
+      "pass": true,
+      "stage": "complete",
+      "events": [
+        {
+          "stage": "dispose-effects-and-3d",
+          "elapsedMs": 0.04398600000422448
+        },
+        {
+          "stage": "overlapping-restart-request",
+          "elapsedMs": 169.82689300001948
+        },
+        {
+          "stage": "overlapping-restart-ready",
+          "elapsedMs": 289.820298000006
+        },
+        {
+          "stage": "overlapping-restart-capture",
+          "elapsedMs": 15927.810850000009
+        },
+        {
+          "stage": "destroy-device-with-pending-capture",
+          "elapsedMs": 19529.328103000007
+        },
+        {
+          "stage": "await-device-loss-fallback",
+          "elapsedMs": 19543.19981500003
+        },
+        {
+          "stage": "post-loss-restart-request",
+          "elapsedMs": 19547.660003000026
+        },
+        {
+          "stage": "post-loss-restart-ready",
+          "elapsedMs": 23305.187657000002
+        },
+        {
+          "stage": "post-loss-recovery-capture",
+          "elapsedMs": 38356.176893000025
+        },
+        {
+          "stage": "complete",
+          "elapsedMs": 41917.14778000003
+        }
+      ],
+      "closedReferencePolicy": "Legacy Session references retained for the initial failure-control reproduction",
+      "demotion": {
+        "before": {
+          "bufferBytes": 5675976,
+          "textureBytes": 10545240,
+          "totalBytes": 16221216,
+          "byCategory": {
+            "particles": 38448,
+            "other buffers": 2638376,
+            "wafer": 49152,
+            "other textures": 85692,
+            "compositor": 4282236,
+            "scene targets": 6177312,
+            "spectral FFT": 2950000,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0,
+            "volume": 0,
+            "cloud": 0
+          },
+          "peakTrackedBytes": 60561768,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 42115872,
+          "created": 501,
+          "explicitlyDestroyed": 413,
+          "trackedLiveCount": 88,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "base": {
+          "bufferBytes": 2724696,
+          "textureBytes": 6533676,
+          "totalBytes": 9258372,
+          "byCategory": {
+            "particles": 38448,
+            "other buffers": 2637096,
+            "wafer": 49152,
+            "other textures": 81576,
+            "compositor": 4,
+            "scene targets": 6452096,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0,
+            "volume": 0,
+            "cloud": 0
+          },
+          "peakTrackedBytes": 60561768,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 42115872,
+          "created": 504,
+          "explicitlyDestroyed": 486,
+          "trackedLiveCount": 18,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "twoD": {
+          "bufferBytes": 12848,
+          "textureBytes": 0,
+          "totalBytes": 12848,
+          "byCategory": {
+            "particles": 12848,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0,
+            "volume": 0,
+            "cloud": 0
+          },
+          "peakTrackedBytes": 60561768,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 42115872,
+          "created": 504,
+          "explicitlyDestroyed": 502,
+          "trackedLiveCount": 2,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "expectedBytes": 12848,
+        "retained3D": 0,
+        "baseContextReleased": true,
+        "process": {
+          "time": 0,
+          "etch": 0,
+          "mask": 1.5,
+          "rf": false
+        },
+        "afterProcess": {
+          "time": 0,
+          "etch": 0,
+          "mask": 1.5,
+          "rf": false
+        }
+      },
+      "restarted": {
+        "old": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0,
+            "volume": 0,
+            "cloud": 0
+          },
+          "peakTrackedBytes": 60561768,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 42115872,
+          "created": 504,
+          "explicitlyDestroyed": 504,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "epoch": 3,
+        "status": "WebGPU active · 3D · XenoField 4.4b",
+        "pixels": {
+          "w": 892,
+          "h": 627,
+          "min": 0,
+          "max": 244,
+          "nonblack": 558137,
+          "colors": 4096
+        }
+      },
+      "lost": {
+        "status": "Canvas mode · GPU device lost (destroyed): Device was destroyed. · Simulation ready",
+        "profile": null,
+        "old": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 15365376,
+          "created": 109,
+          "explicitlyDestroyed": 109,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "capture": {
+          "status": "cancelled",
+          "message": "Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved."
+        }
+      },
+      "afterRestartRequest": {
+        "status": "WebGPU active · 2D cross-section · Preparing 3D",
+        "epoch": 5,
+        "sessionAborted": false,
+        "dimension": "3d",
+        "effectiveDimension": "3d",
+        "teaching": false,
+        "owner": {
+          "present": true,
+          "started3D": true,
+          "renderer": true,
+          "chamberError": null,
+          "pendingChamber": {
+            "disposed": false,
+            "frames": 0
+          },
+          "chamber": null
+        },
+        "diagnostics": [
+          {
+            "stage": "browser-adapter",
+            "status": "begin",
+            "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36; secure=true",
+            "ms": 162314.80000000075
+          },
+          {
+            "stage": "browser-adapter",
+            "status": "pass",
+            "message": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"chromium-experimental-sampling-resource-table\",\"core-features-and-limits\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"clip-distances\",\"timestamp-query\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+            "ms": 165972.70000000112
+          },
+          {
+            "stage": "device-acquisition",
+            "status": "begin",
+            "message": "timestamp requested=true",
+            "ms": 165972.70000000112
+          },
+          {
+            "stage": "device-acquisition",
+            "status": "pass",
+            "message": null,
+            "ms": 165975.20000000112
+          },
+          {
+            "stage": "profiling",
+            "status": "begin",
+            "message": null,
+            "ms": 165975.20000000112
+          },
+          {
+            "stage": "profiling",
+            "status": "pass",
+            "message": "{\"detail\":false,\"timestampEnabled\":false,\"version\":1,\"available\":true,\"ringSlots\":0,\"readbacksPending\":0,\"maxRingSlots\":3,\"pairsPerSlot\":128,\"sampleEveryFrames\":8}",
+            "ms": 165975.30000000075
+          },
+          {
+            "stage": "2d-particle-pipelines",
+            "status": "begin",
+            "message": "rgba8unorm",
+            "ms": 165975.30000000075
+          },
+          {
+            "stage": "2d-particle-pipelines",
+            "status": "pass",
+            "message": null,
+            "ms": 166032.59999999963
+          },
+          {
+            "stage": "2d-canvas-context",
+            "status": "begin",
+            "message": null,
+            "ms": 166032.59999999963
+          },
+          {
+            "stage": "2d-canvas-context",
+            "status": "pass",
+            "message": "892x595 rgba8unorm",
+            "ms": 166032.70000000112
+          },
+          {
+            "stage": "2d-first-submit",
+            "status": "begin",
+            "message": null,
+            "ms": 166032.70000000112
+          },
+          {
+            "stage": "2d-first-submit",
+            "status": "encoded",
+            "message": null,
+            "ms": 166033.09999999963
+          },
+          {
+            "stage": "2d-validation",
+            "status": "pass",
+            "message": null,
+            "ms": 166035.09999999963
+          },
+          {
+            "stage": "2d-queue-completion",
+            "status": "pass",
+            "message": null,
+            "ms": 166064.70000000112
+          },
+          {
+            "stage": "2d-first-submit",
+            "status": "pass",
+            "message": null,
+            "ms": 166064.70000000112
+          },
+          {
+            "stage": "base-reactor",
+            "status": "begin",
+            "message": null,
+            "ms": 166064.80000000075
+          },
+          {
+            "stage": "reactor-scene",
+            "status": "begin",
+            "message": null,
+            "ms": 166065.30000000075
+          },
+          {
+            "stage": "SceneAux",
+            "status": "begin",
+            "message": null,
+            "ms": 166065.30000000075
+          },
+          {
+            "stage": "particle-compute",
+            "status": "begin",
+            "message": null,
+            "ms": 166065.30000000075
+          },
+          {
+            "stage": "wafer-compute",
+            "status": "begin",
+            "message": null,
+            "ms": 166065.40000000037
+          },
+          {
+            "stage": "display",
+            "status": "begin",
+            "message": null,
+            "ms": 166065.40000000037
+          },
+          {
+            "stage": "skysynth",
+            "status": "begin",
+            "message": null,
+            "ms": 166065.40000000037
+          }
+        ],
+        "adapterAcquisition": [
+          {
+            "sequence": 1,
+            "startedMs": 143,
+            "status": "fulfilled",
+            "completedMs": 155.5,
+            "durationMs": 12.5,
+            "available": true,
+            "originalSessionAborted": false
+          },
+          {
+            "sequence": 2,
+            "startedMs": 142937.80000000075,
+            "status": "fulfilled",
+            "completedMs": 142982.09999999963,
+            "durationMs": 44.29999999888241,
+            "available": true,
+            "originalSessionAborted": true
+          },
+          {
+            "sequence": 3,
+            "startedMs": 142937.80000000075,
+            "status": "fulfilled",
+            "completedMs": 142982.20000000112,
+            "durationMs": 44.40000000037253,
+            "available": true,
+            "originalSessionAborted": false
+          },
+          {
+            "sequence": 4,
+            "startedMs": 162314.80000000075,
+            "status": "fulfilled",
+            "completedMs": 165972.5,
+            "durationMs": 3657.699999999255,
+            "available": true,
+            "originalSessionAborted": false
+          }
+        ],
+        "resources": {
+          "bufferBytes": 13552,
+          "textureBytes": 0,
+          "totalBytes": 13552,
+          "byCategory": {
+            "particles": 12848,
+            "other buffers": 704
+          },
+          "peakTrackedBytes": 13552,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 0,
+          "created": 3,
+          "explicitlyDestroyed": 0,
+          "trackedLiveCount": 3,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "mode": {
+          "detail": false,
+          "timestampEnabled": false,
+          "version": 1,
+          "available": true,
+          "ringSlots": 0,
+          "readbacksPending": 0,
+          "maxRingSlots": 3,
+          "pairsPerSlot": 128,
+          "sampleEveryFrames": 8
+        },
+        "pending": 0,
+        "beforeLedger": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0,
+            "volume": 0,
+            "cloud": 0
+          },
+          "peakTrackedBytes": 60561768,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 42115872,
+          "created": 504,
+          "explicitlyDestroyed": 504,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "lossLedger": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 15365376,
+          "created": 109,
+          "explicitlyDestroyed": 109,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "capture": {
+          "status": "cancelled",
+          "message": "Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved."
+        },
+        "process": {
+          "time": 0,
+          "etch": 0,
+          "mask": 1.5,
+          "rf": false
+        }
+      },
+      "recovered": {
+        "epoch": 5,
+        "status": "WebGPU active · 3D · XenoField 4.4b",
+        "pixels": {
+          "w": 892,
+          "h": 627,
+          "min": 0,
+          "max": 244,
+          "nonblack": 558137,
+          "colors": 4096
+        }
+      }
+    },
+    "exceptions": []
+  },
+  "nativeLedgerOnlyQualification": {
+    "rawJSONSHA256": "9c3302b7b8d7cd64f3f1a9394223328dd259a5403850edb2072bae6f72707f1d",
+    "sourceSHA256": "4017b475f9076c1018401e470fc8f0f74d2bd0af0f46ed2fb153922283a0a6fc",
+    "harnessSHA256": "0f03db22bb393eb4cc23576592a91e22acaa558235f1e44b91d97b3979ab3056",
+    "browser": "Chromium 158.0.8127.0",
+    "softwareBackend": "swiftshader",
+    "required": {
+      "presentation": true,
+      "lifecycle": true,
+      "teaching": false,
+      "bindings": false
+    },
+    "probePassed": true,
+    "canvasNonblank": true,
+    "compositorNonblank": true,
+    "adapterAcquisition": [
+      {
+        "sequence": 1,
+        "startedMs": 235.40000000037253,
+        "status": "fulfilled",
+        "completedMs": 254.2000000011176,
+        "durationMs": 18.800000000745058,
+        "available": true,
+        "originalSessionAborted": false
+      },
+      {
+        "sequence": 2,
+        "startedMs": 29964.400000000373,
+        "status": "fulfilled",
+        "completedMs": 30000.800000000745,
+        "durationMs": 36.40000000037253,
+        "available": true,
+        "originalSessionAborted": true
+      },
+      {
+        "sequence": 3,
+        "startedMs": 29964.5,
+        "status": "fulfilled",
+        "completedMs": 30000.800000000745,
+        "durationMs": 36.30000000074506,
+        "available": true,
+        "originalSessionAborted": false
+      },
+      {
+        "sequence": 4,
+        "startedMs": 48925.90000000037,
+        "status": "fulfilled",
+        "completedMs": 52507.09999999963,
+        "durationMs": 3581.199999999255,
+        "available": true,
+        "originalSessionAborted": false
+      }
+    ],
+    "lifecycle": {
+      "pass": true,
+      "stage": "complete",
+      "events": [
+        {
+          "stage": "dispose-effects-and-3d",
+          "elapsedMs": 0.5789399999994203
+        },
+        {
+          "stage": "overlapping-restart-request",
+          "elapsedMs": 136.57545400000163
+        },
+        {
+          "stage": "overlapping-restart-ready",
+          "elapsedMs": 232.42526799999905
+        },
+        {
+          "stage": "overlapping-restart-capture",
+          "elapsedMs": 15673.481956
+        },
+        {
+          "stage": "destroy-device-with-pending-capture",
+          "elapsedMs": 18981.294040000004
+        },
+        {
+          "stage": "await-device-loss-fallback",
+          "elapsedMs": 18990.447865
+        },
+        {
+          "stage": "post-loss-restart-request",
+          "elapsedMs": 19099.075575
+        },
+        {
+          "stage": "post-loss-restart-ready",
+          "elapsedMs": 22808.206654999998
+        },
+        {
+          "stage": "post-loss-recovery-capture",
+          "elapsedMs": 37283.301938000004
+        },
+        {
+          "stage": "complete",
+          "elapsedMs": 40892.323596
+        }
+      ],
+      "closedReferencePolicy": "Only device-free allocation ledgers retained",
+      "demotion": {
+        "before": {
+          "bufferBytes": 5390832,
+          "textureBytes": 42199008,
+          "totalBytes": 47589840,
+          "byCategory": {
+            "particles": 38448,
+            "other buffers": 2350672,
+            "wafer": 49152,
+            "other textures": 85692,
+            "compositor": 15365380,
+            "scene targets": 6452096,
+            "spectral FFT": 2950000,
+            "SceneAux/depth pyramid": 8601416,
+            "history/feedback": 11696984
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 0,
+          "created": 108,
+          "explicitlyDestroyed": 1,
+          "trackedLiveCount": 107,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "base": {
+          "bufferBytes": 2436992,
+          "textureBytes": 6533676,
+          "totalBytes": 8970668,
+          "byCategory": {
+            "particles": 38448,
+            "other buffers": 2349392,
+            "wafer": 49152,
+            "other textures": 81576,
+            "compositor": 4,
+            "scene targets": 6452096,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 35669172,
+          "created": 108,
+          "explicitlyDestroyed": 93,
+          "trackedLiveCount": 15,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "twoD": {
+          "bufferBytes": 12848,
+          "textureBytes": 0,
+          "totalBytes": 12848,
+          "byCategory": {
+            "particles": 12848,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 35669172,
+          "created": 108,
+          "explicitlyDestroyed": 106,
+          "trackedLiveCount": 2,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "expectedBytes": 12848,
+        "retained3D": 0,
+        "baseContextReleased": true,
+        "process": {
+          "time": 0,
+          "etch": 0,
+          "mask": 1.5,
+          "rf": false
+        },
+        "afterProcess": {
+          "time": 0,
+          "etch": 0,
+          "mask": 1.5,
+          "rf": false
+        }
+      },
+      "restarted": {
+        "old": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 35669172,
+          "created": 108,
+          "explicitlyDestroyed": 108,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "epoch": 3,
+        "status": "WebGPU active · 3D · XenoField 4.4b",
+        "pixels": {
+          "w": 892,
+          "h": 627,
+          "min": 0,
+          "max": 244,
+          "nonblack": 558197,
+          "colors": 4096
+        }
+      },
+      "lost": {
+        "status": "Canvas mode · GPU device lost (destroyed): Device was destroyed. · Simulation ready",
+        "profile": null,
+        "old": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 15365376,
+          "created": 109,
+          "explicitlyDestroyed": 109,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "capture": {
+          "status": "cancelled",
+          "message": "Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved."
+        }
+      },
+      "afterRestartRequest": {
+        "status": "WebGPU active · 2D cross-section · Preparing 3D",
+        "epoch": 5,
+        "sessionAborted": false,
+        "dimension": "3d",
+        "effectiveDimension": "3d",
+        "teaching": false,
+        "owner": {
+          "present": true,
+          "started3D": true,
+          "renderer": true,
+          "chamberError": null,
+          "pendingChamber": {
+            "disposed": false,
+            "frames": 0
+          },
+          "chamber": null
+        },
+        "diagnostics": [
+          {
+            "stage": "browser-adapter",
+            "status": "begin",
+            "message": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36; secure=true",
+            "ms": 48925.90000000037
+          },
+          {
+            "stage": "browser-adapter",
+            "status": "pass",
+            "message": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"core-features-and-limits\",\"chromium-experimental-sampling-resource-table\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"clip-distances\",\"timestamp-query\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+            "ms": 52507.300000000745
+          },
+          {
+            "stage": "device-acquisition",
+            "status": "begin",
+            "message": "timestamp requested=true",
+            "ms": 52507.300000000745
+          },
+          {
+            "stage": "device-acquisition",
+            "status": "pass",
+            "message": null,
+            "ms": 52513.800000000745
+          },
+          {
+            "stage": "profiling",
+            "status": "begin",
+            "message": null,
+            "ms": 52513.800000000745
+          },
+          {
+            "stage": "profiling",
+            "status": "pass",
+            "message": "{\"detail\":false,\"timestampEnabled\":false,\"version\":1,\"available\":true,\"ringSlots\":0,\"readbacksPending\":0,\"maxRingSlots\":3,\"pairsPerSlot\":128,\"sampleEveryFrames\":8}",
+            "ms": 52513.90000000037
+          },
+          {
+            "stage": "2d-particle-pipelines",
+            "status": "begin",
+            "message": "rgba8unorm",
+            "ms": 52513.90000000037
+          },
+          {
+            "stage": "2d-particle-pipelines",
+            "status": "pass",
+            "message": null,
+            "ms": 52537.59999999963
+          },
+          {
+            "stage": "2d-canvas-context",
+            "status": "begin",
+            "message": null,
+            "ms": 52537.59999999963
+          },
+          {
+            "stage": "2d-canvas-context",
+            "status": "pass",
+            "message": "892x595 rgba8unorm",
+            "ms": 52537.59999999963
+          },
+          {
+            "stage": "2d-first-submit",
+            "status": "begin",
+            "message": null,
+            "ms": 52537.59999999963
+          },
+          {
+            "stage": "2d-first-submit",
+            "status": "encoded",
+            "message": null,
+            "ms": 52538
+          },
+          {
+            "stage": "2d-validation",
+            "status": "pass",
+            "message": null,
+            "ms": 52538.800000000745
+          },
+          {
+            "stage": "2d-queue-completion",
+            "status": "pass",
+            "message": null,
+            "ms": 52619.09999999963
+          },
+          {
+            "stage": "2d-first-submit",
+            "status": "pass",
+            "message": null,
+            "ms": 52619.09999999963
+          },
+          {
+            "stage": "base-reactor",
+            "status": "begin",
+            "message": null,
+            "ms": 52619.5
+          },
+          {
+            "stage": "reactor-scene",
+            "status": "begin",
+            "message": null,
+            "ms": 52620.300000000745
+          },
+          {
+            "stage": "SceneAux",
+            "status": "begin",
+            "message": null,
+            "ms": 52620.300000000745
+          },
+          {
+            "stage": "particle-compute",
+            "status": "begin",
+            "message": null,
+            "ms": 52620.300000000745
+          },
+          {
+            "stage": "wafer-compute",
+            "status": "begin",
+            "message": null,
+            "ms": 52620.300000000745
+          },
+          {
+            "stage": "display",
+            "status": "begin",
+            "message": null,
+            "ms": 52620.300000000745
+          },
+          {
+            "stage": "skysynth",
+            "status": "begin",
+            "message": null,
+            "ms": 52620.300000000745
+          }
+        ],
+        "adapterAcquisition": [
+          {
+            "sequence": 1,
+            "startedMs": 235.40000000037253,
+            "status": "fulfilled",
+            "completedMs": 254.2000000011176,
+            "durationMs": 18.800000000745058,
+            "available": true,
+            "originalSessionAborted": false
+          },
+          {
+            "sequence": 2,
+            "startedMs": 29964.400000000373,
+            "status": "fulfilled",
+            "completedMs": 30000.800000000745,
+            "durationMs": 36.40000000037253,
+            "available": true,
+            "originalSessionAborted": true
+          },
+          {
+            "sequence": 3,
+            "startedMs": 29964.5,
+            "status": "fulfilled",
+            "completedMs": 30000.800000000745,
+            "durationMs": 36.30000000074506,
+            "available": true,
+            "originalSessionAborted": false
+          },
+          {
+            "sequence": 4,
+            "startedMs": 48925.90000000037,
+            "status": "fulfilled",
+            "completedMs": 52507.09999999963,
+            "durationMs": 3581.199999999255,
+            "available": true,
+            "originalSessionAborted": false
+          }
+        ],
+        "resources": {
+          "bufferBytes": 13552,
+          "textureBytes": 0,
+          "totalBytes": 13552,
+          "byCategory": {
+            "particles": 12848,
+            "other buffers": 704
+          },
+          "peakTrackedBytes": 13552,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 0,
+          "created": 3,
+          "explicitlyDestroyed": 0,
+          "trackedLiveCount": 3,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "mode": {
+          "detail": false,
+          "timestampEnabled": false,
+          "version": 1,
+          "available": true,
+          "ringSlots": 0,
+          "readbacksPending": 0,
+          "maxRingSlots": 3,
+          "pairsPerSlot": 128,
+          "sampleEveryFrames": 8
+        },
+        "pending": 0,
+        "beforeLedger": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 35669172,
+          "created": 108,
+          "explicitlyDestroyed": 108,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "lossLedger": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 49837008,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 15365376,
+          "created": 109,
+          "explicitlyDestroyed": 109,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "capture": {
+          "status": "cancelled",
+          "message": "Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved."
+        },
+        "process": {
+          "time": 0,
+          "etch": 0,
+          "mask": 1.5,
+          "rf": false
+        }
+      },
+      "recovered": {
+        "epoch": 5,
+        "status": "WebGPU active · 3D · XenoField 4.4b",
+        "pixels": {
+          "w": 892,
+          "h": 627,
+          "min": 0,
+          "max": 244,
+          "nonblack": 558197,
+          "colors": 4096
+        }
+      }
+    },
+    "exceptions": []
+  }
+}

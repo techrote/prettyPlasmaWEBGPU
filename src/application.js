@@ -505,13 +505,30 @@ async function prepare3D(owner, signal) {
   showRenderer();
 }
 
+// Canvas remains usable throughout acquisition. A slow-adapter notice at five
+// seconds is distinct from the bounded total 2D startup deadline.
+const GPU_STARTUP_NOTICE_MS=5000;
+const GPU_STARTUP_BUDGET_MS=15000;
 async function startGPU() {
   gpuSession?.abort();
   const session = new AbortController();
   gpuSession = session;
+  let finishAbort;
+  const aborted=new Promise(resolve=>{finishAbort=resolve;session.signal.addEventListener('abort',finishAbort,{once:true});});
+  try{
+    // Native adapter/device/pipeline promises cannot be cancelled. Release the
+    // caller on timeout or replacement; the attempt retains its own guards and
+    // destroys any device/renderer that arrives after that cancellation.
+    await Promise.race([initializeGPU(session),aborted]);
+  }finally{session.signal.removeEventListener('abort',finishAbort);}
+}
+async function initializeGPU(session) {
   gpuDiagnostics=[];
+  const startedAt=performance.now();
+  let startupStage='browser-adapter',startupFinished=false;
   const report=(stage,status,message=null)=>{
     if(session!==gpuSession||session.signal.aborted)return;
+    if(!startupFinished&&status==='begin')startupStage=stage;
     gpuDiagnostics.push({stage,status,message:message==null?null:String(message).slice(0,2048),ms:performance.now()});
     if(gpuDiagnostics.length>128)gpuDiagnostics.shift();
   };
@@ -522,9 +539,18 @@ async function startGPU() {
     session.abort();
     statusEl.textContent = `Canvas mode · ${reason} · Simulation ready`;
   }
-  const deadline = setTimeout(() => useCanvas('WebGPU startup timed out'), 5000);
+  const notice=setTimeout(()=>{
+    if(session.signal.aborted||startupFinished)return;
+    report('startup-wait','waiting',JSON.stringify({stage:startupStage,elapsedMs:performance.now()-startedAt,budgetMs:GPU_STARTUP_BUDGET_MS}));
+    statusEl.textContent='Canvas ready · WebGPU is still starting; simulation remains available';
+  },GPU_STARTUP_NOTICE_MS);
+  const deadline=setTimeout(()=>{
+    if(session.signal.aborted||startupFinished)return;
+    report('startup-deadline','error',JSON.stringify({stage:startupStage,elapsedMs:performance.now()-startedAt,budgetMs:GPU_STARTUP_BUDGET_MS}));
+    useCanvas('WebGPU startup timed out');
+  },GPU_STARTUP_BUDGET_MS);
   session.signal.addEventListener('abort', () => {
-    clearTimeout(deadline);
+    clearTimeout(notice);clearTimeout(deadline);
     owner?.pendingChamber?.dispose();
     owner?.chamber?.dispose();
     renderer?.dispose();
@@ -543,7 +569,13 @@ async function startGPU() {
     const timestampRequested=adapter.features.has('timestamp-query');
     report('device-acquisition','begin','timestamp requested='+timestampRequested);
     try {device=await adapter.requestDevice({requiredFeatures:timestampRequested?['timestamp-query']:[]});}
-    catch(error){report('device-acquisition','retry',error.message);if(!timestampRequested||session.signal.aborted)throw error;adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;device=await adapter.requestDevice();}
+    catch(error){
+      report('device-acquisition','retry',error.message);if(!timestampRequested||session.signal.aborted)throw error;
+      report('browser-adapter-retry','begin','retry without timestamp-query');
+      adapter=await navigator.gpu.requestAdapter();if(!adapter||session.signal.aborted)throw error;
+      report('browser-adapter-retry','pass');report('device-acquisition','begin','timestamp requested=false');
+      device=await adapter.requestDevice();
+    }
 
     if (session.signal.aborted) { device.destroy(); return; }
     report('device-acquisition','pass');report('profiling','begin');
@@ -571,7 +603,7 @@ async function startGPU() {
     const [error] = await Promise.all([device.popErrorScope().then(e=>{report('2d-validation',e?'error':'pass',e?.message);return e;}), device.queue.onSubmittedWorkDone().then(()=>report('2d-queue-completion','pass'),e=>{report('2d-queue-completion','error',e.message);throw e;})]);
     if (session.signal.aborted) return;
     if (error) throw new Error(error.message);
-    clearTimeout(deadline);
+    startupFinished=true;clearTimeout(notice);clearTimeout(deadline);
     report('2d-first-submit','pass');
     owner = { renderer, context, useCanvas, report };gpu=owner;
     showRenderer();
@@ -749,6 +781,25 @@ function boundedWindowPosition(left,top,width,viewportWidth,viewportHeight,barHe
 function positionWindow(win,left=win.offsetLeft,top=win.offsetTop){
   const [x,y]=boundedWindowPosition(left,top,win.offsetWidth,innerWidth,innerHeight,document.getElementById('mainbar').offsetHeight,win.offsetHeight);
   win.style.left=x+'px';win.style.top=y+'px';
+  revealWindowFocus(win);
+}
+function revealWindowFocus(win){
+  const body=win.querySelector('.window-body'),focused=document.activeElement;
+  if(!body?.contains(focused)||!focused.getClientRects().length||!body.clientWidth||!body.clientHeight)return;
+  const view=body.getBoundingClientRect(),target=focused.getBoundingClientRect();
+  // Native focus may scroll before the wrapped toolbar changes the body's
+  // height. Reveal only inside this container; scrollIntoView can move the
+  // hidden document and lose the toolbar. Leave oversized visible targets put.
+  const delta=(start,end,min,max)=>{
+    if(start<min&&end>max)return 0;
+    if(start<min)return end-start>max-min?end-max:start-min;
+    if(end>max)return end-start>max-min?start-min:end-max;
+    return 0;
+  };
+  const left=view.left+body.clientLeft,top=view.top+body.clientTop;
+  const dx=delta(target.left,target.right,left+2,left+body.clientWidth-2),dy=delta(target.top,target.bottom,top+2,top+body.clientHeight-2);
+  if(dx)body.scrollLeft=Math.max(0,Math.min(body.scrollWidth-body.clientWidth,body.scrollLeft+(dx>0?Math.ceil(dx):Math.floor(dx))));
+  if(dy)body.scrollTop=Math.max(0,Math.min(body.scrollHeight-body.clientHeight,body.scrollTop+(dy>0?Math.ceil(dy):Math.floor(dy))));
 }
 function raiseWindow(win){
   // Keep the focused panel above its peers without eventually outranking the
@@ -799,9 +850,11 @@ windows.forEach(id=>setupWindowDrag(document.getElementById(id)));
 // onscreen; focusing an offscreen child would otherwise scroll the root page
 // and hide the toolbar even though the document uses overflow:hidden.
 const laboratoryPanelSizeObserver=new ResizeObserver(entries=>{
-  for(const {target:win} of entries)if(win.offsetParent!==null)positionWindow(win);
+  for(const win of new Set(entries.map(({target})=>target.closest('.window'))))if(win&&win.offsetParent!==null)positionWindow(win);
 });
-windows.forEach(id=>laboratoryPanelSizeObserver.observe(document.getElementById(id)));
+windows.forEach(id=>{
+  const win=document.getElementById(id);laboratoryPanelSizeObserver.observe(win);laboratoryPanelSizeObserver.observe(win.querySelector('.window-body'));
+});
 
 // Dock state describes the requested laboratory panel visibility in every path.
 const dock=document.getElementById('dock');

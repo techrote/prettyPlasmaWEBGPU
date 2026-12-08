@@ -2,6 +2,7 @@
 // Presentation-only CPU Canvas instrumentation; never writes sim, GPU state or process config.
 const PHYSICAL_RANGE_LABELS={gaussX:'Box centre x (scene units)',gaussY:'Box centre y (scene units)',gaussZ:'Box centre z (scene units)',gaussH:'Horizontal half width (scene units)',gaussV:'Vertical half height (scene units)',faradayRadius:'Disk radius (scene units)',faradayY:'Disk centre y (scene units)',faradayTilt:'Normal tilt from +y (deg)',faradayAzimuth:'Normal azimuth (deg)',scalarOpacity:'3D sample opacity',scalarBExp:'log₁₀ full scale (T)',scalarEExp:'log₁₀ full scale (V/m)',scalarHeatExp:'log₁₀ full scale (eV/s per electron)',worldWidth:'3D line width (render px)',energyH:'Manual heating (eV/τ per electron)',energyK:'Idealized rate scale κ',energyLoss:'Paired loss ℓ (per τ)',energyCooling:'Thermal cooling γ (per τ)',energySeed:'Initial charged seed',energyTe0:'Initial electron temperature (eV)',energyTime:'Energy-model time τ',popSeed:'Initial charged seed',slabTheta:'Diffusion time θ',slabWidth:'Illustrative slab width (mm)',slabD:'Illustrative Dₐ (m²/s)',sheathTe:'Electron temperature (eV)',sheathLogN:'log₁₀ edge density (m⁻³)',sheathM:'Entry Mach number',sheathEdge:'Edge field (normalized)',phase:'RF phase (deg)',angle:'Vertical azimuth (deg)',offset:'Plane offset (scene units)',scale:'Length mapping (mm/unit)',vectors:'Vector scale',opacity:'Map opacity',probeU:'Probe u',probeV:'Probe v',collision:'Collision ν (million/s)',rate:'Ionization k (normalized)',loss:'Paired loss ℓ (normalized)',popTime:'Normalized time',wallDrop:'Wall drop / Te (0=floating)'};
 const referenceInputs=new Map(),referenceValues=new Map();
+let referenceSelection=null;
 let referenceGrid=null,referenceTrace=null,referencePop=null,referenceSheath=null,referenceSlab=null,referenceEnergy=null,referenceEnergyDrawKey=null,referenceEnergyBuilds=0,referenceTimer=null;
 let referenceBuilds=0,referenceGeometryMs=0,referenceTraceMs=0;
 const R=PlasmaReference,refColor={B:'#7cdbff',E:'#ffc46a',heat:'#f08fdb',neutral:'#a9ddb2',electron:'#8bd9ff',ion:'#ffb76c',production:'#f08fdb',potential:'#f4dca5',impact:'#ffb76c'};
@@ -278,6 +279,27 @@ function referenceSyncInputs(p){
   for(const [k,e] of referenceValues){const v=k==='wallDrop'&&p[k]===0?'Float':String(Number(p[k].toFixed(3)));if(e.textContent!==v)e.textContent=v;}
   teachEl('physicalRefPlay').disabled=p.mode!=='rf'||!(p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E'||p.gauss)||window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+function referenceSelectionKey(p){
+  // Selection geometry is independent of automatic RF phase playback.
+  return JSON.stringify([p.plane,p.angle,p.offset,p.probeU,p.probeV,p.profileAxis,p.profileKind,p.faradayRadius,p.faradayY,p.faradayTilt,p.faradayAzimuth,p.faradayResolution,p.faradaySweep]);
+}
+function referenceAnnounceSelection(id,p){
+  let message;
+  if(id==='physicalRefAtlas')message='Selected atlas section offset '+p.offset+' scene units.';
+  else if(id==='physicalRefProfile'){
+    const sample=referenceSurvey?.data.rows.find(row=>row.t===surveyCursor(p));
+    message='Selected '+(p.profileAxis==='normal'?'normal offset':p.profileAxis+' coordinate')+' '+surveyCursor(p)+' scene units. '+
+      (sample?sample.B===null?'Conductor-excluded sample.':'Valid reference sample.':'Between plotted samples.');
+  }else if(id==='physicalRefFluxSweep'||id==='physicalRefEmfSweep'){
+    const [name,key,unit]=p.faradaySweep==='radius'?['radius','faradayRadius','scene units']:p.faradaySweep==='height'?['centre y','faradayY','scene units']:['normal tilt','faradayTilt','degrees'];
+    message='Selected disk '+name+' '+p[key]+' '+unit+'. '+(referenceDisk?referenceDisk.valid?'Valid integration disk.':'Integration disk excluded.':'Integration disk unavailable.');
+  }else{
+    const sample=referenceGrid?.samples.find(row=>row.u===p.probeU&&row.v===p.probeV);
+    message='Selected probe u '+p.probeU+', v '+p.probeV+' scene units. '+(sample?sample.g?'Valid reference sample.':'Conductor-excluded sample.':'Reference sample unavailable.');
+  }
+  const status=teachEl('physicalRefSelectionStatus');if(status.textContent!==message)status.textContent=message;
+  referenceSelection={owner:p,key:referenceSelectionKey(p)};
+}
 function referenceFaradayDisk(p){
   const key=faradayStudyKey(p);
   if(referenceDiskKey!==key){referenceSegments??=R.coil(96);referenceDisk=R.orientedFaradayIntegrals(referenceSegments,faradayOptions(p));referenceDiskKey=key;referenceFaradayBuilds++;}
@@ -524,6 +546,9 @@ function referenceGaussRender(p){
 }
 function physicalReferenceRender(){
   const p=teachingPresentation?.physical;
+  if(referenceSelection&&(!p?.enabled||referenceSelection.owner!==p||referenceSelection.key!==referenceSelectionKey(p))){
+    teachEl('physicalRefSelectionStatus').textContent='';referenceSelection=null;
+  }
   for(const [kind,name] of Object.entries(REFERENCE_EXPORT_NAMES)){
     teachEl('physicalRef'+name+'Export').disabled=true;
     const key=referenceTrajectoryStatusKey(kind,p);
@@ -536,7 +561,8 @@ function physicalReferenceRender(){
   const start=performance.now();referenceSyncInputs(p);refShow('physicalRefContent',true);teachEl('physicalRefPanel').open=true;
   const fields=p.B||p.E||p.heat||p.trace,phase=p.B||p.E||p.trace||p.scalarKind==='B'||p.scalarKind==='E'||p.profileKind==='B'||p.profileKind==='E',scalar=p.scalarKind!=='none',survey=p.profileKind!=='none';
   refShow('physicalRefBView',p.B||p.trace);refShow('physicalRefEView',p.E);refShow('physicalRefHeatView',p.heat);refShow('physicalRefPhaseView',phase||p.gauss);
-  teachEl('physicalRefWorldStatus').textContent=p.worldFields?'3D geometry requested · requires WebGPU 3D; selected section, probe and oriented Faraday disk are independent.':'3D field layer: off';
+  const worldStatus=teachEl('physicalRefWorldStatus'),worldMessage=p.worldFields?'3D geometry requested · requires WebGPU 3D; selected section, probe and oriented Faraday disk are independent.':'3D field layer: off';
+  if(worldStatus.textContent!==worldMessage)worldStatus.textContent=worldMessage;
   const spatial=p.worldFields&&(p.worldSection||p.worldProbe||p.worldFaraday);
   refShow('physicalRefScalarView',scalar);refShow('physicalRefScalarControls',scalar||survey&&p.profileAtlas);
   if(!scalar&&survey&&p.profileAtlas){for(const [id,k] of [['physicalRefScalarB','B'],['physicalRefScalarE','E'],['physicalRefScalarHeat','heat']])refShow(id,p.scalarScale==='fixed'&&p.profileKind===k);}
@@ -761,6 +787,7 @@ function initPhysicalReferenceUI(){
       }else if(e.key==='ArrowLeft'||e.key==='ArrowRight')p.probeU=Math.max(-135,Math.min(135,p.probeU+delta*15));
       else p.probeV=Math.max(-90,Math.min(90,p.probeV+delta*15));
       physicalReferenceRender();
+      referenceAnnounceSelection(id,p);
     });
   }
   document.addEventListener('visibilitychange',()=>{if(document.hidden)referenceStop();});

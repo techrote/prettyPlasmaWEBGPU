@@ -345,7 +345,7 @@ try{
   let lifecycle=null;
   if(process.env.REQUIRE_LIFECYCLE==='1'&&applicationCanvas?.nonblank&&!bindingTestInterrupted){
     const lifecycleStart=performance.now();
-    lifecycle={pass:false,stage:'begin',events:[],closedReferencePolicy:'Legacy Session references retained for the initial failure-control reproduction'};
+    lifecycle={pass:false,stage:'begin',events:[],closedReferencePolicy:'Only device-free allocation ledgers retained'};
     const stage=name=>{
       lifecycle.stage=name;lifecycle.events.push({stage:name,elapsedMs:performance.now()-lifecycleStart});
       console.log('LIFECYCLE_STAGE '+name);
@@ -360,8 +360,8 @@ try{
             effectsReady:c.kinetic?.ready??null,effectErrors:c.kinetic?{...c.kinetic.errors}:null}:null},
         diagnostics:gpuDiagnostics.map(row=>({...row})),adapterAcquisition:window.__adapterAcquisition?.map(row=>({...row}))??null,
         resources:PlasmaProfile.resources(),mode:PlasmaProfile.mode(),pending:PlasmaProfile.pending(),
-        beforeLedger:window.__lifecycleBefore?.session?.ledger.snapshot()??null,
-        lossLedger:window.__lifecycleLive?.session?.ledger.snapshot()??null,capture:window.__lifecycleCapture??null,
+        beforeLedger:window.__lifecycleBefore?.ledger?.snapshot()??null,
+        lossLedger:window.__lifecycleLive?.ledger?.snapshot()??null,capture:window.__lifecycleCapture??null,
         process:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};
     })()`,10000);
     const waitLifecycleReady=async name=>{
@@ -383,7 +383,8 @@ try{
         if(typeof c?.dispose!=='function')throw Error('Explicit renderer teardown unavailable');
         await d.queue.onSubmittedWorkDone();PlasmaProfile.setMode(false,false);
         const original={quality:sim.quality,fxEnabled:sim.fxEnabled,dimension:sim.dimension},process={time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn};
-        window.__lifecycleBefore={session:PlasmaProfile.session(),original,process};
+        // The witness needs accounting, not an obsolete GPUDevice wrapper.
+        window.__lifecycleBefore={ledger:PlasmaProfile.session().ledger,original,process};
         const before=PlasmaProfile.resources();
         c.disposeEffects();c.refreshStack();c.draw(0,'control');await d.queue.onSubmittedWorkDone();
         const base=PlasmaProfile.resources();
@@ -403,9 +404,9 @@ try{
       await waitLifecycleReady('overlapping-restart-ready');
       stage('overlapping-restart-capture');
       const restarted=await evaluate(`(async()=>{
-        const old=window.__lifecycleBefore.session.ledger.snapshot();
+        const old=window.__lifecycleBefore.ledger.snapshot();
         const frame=await visible3D().draw(0,'capture',true);
-        window.__lifecycleLive={session:PlasmaProfile.session()};
+        window.__lifecycleLive={ledger:PlasmaProfile.session().ledger};
         return {old,epoch:PlasmaProfile.epoch(),status:statusEl.textContent,image:gpuReadbackCanvas(frame).toDataURL('image/png').split(',')[1],process:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};
       })()`);
       assert.equal(restarted.old.totalBytes,0);assert.equal(restarted.old.trackedLiveCount,0);
@@ -416,7 +417,7 @@ try{
       stage('destroy-device-with-pending-capture');
       await evaluate(`(()=>{const pending=visible3D().draw(0,'capture',true);window.__lifecycleCapture=null;pending.then(()=>window.__lifecycleCapture={status:'completed'},e=>window.__lifecycleCapture={status:'cancelled',message:e.message});gpu.renderer.device.destroy();return true;})()`);
       stage('await-device-loss-fallback');
-      const lost=await until(()=>evaluate("!gpu&&window.__lifecycleCapture&&statusEl.textContent.includes('Canvas mode')?{status:statusEl.textContent,profile:PlasmaProfile.resources(),old:window.__lifecycleLive.session.ledger.snapshot(),capture:window.__lifecycleCapture}:null"),15000);
+      const lost=await until(()=>evaluate("!gpu&&window.__lifecycleCapture&&statusEl.textContent.includes('Canvas mode')?{status:statusEl.textContent,profile:PlasmaProfile.resources(),old:window.__lifecycleLive.ledger.snapshot(),capture:window.__lifecycleCapture}:null"),15000);
       lifecycle.lost=lost;
       assert.equal(lost.profile,null);assert.equal(lost.old.totalBytes,0);assert.equal(lost.old.trackedLiveCount,0);
       stage('post-loss-restart-request');

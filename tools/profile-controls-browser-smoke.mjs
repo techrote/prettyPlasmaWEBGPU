@@ -16,7 +16,9 @@ const file=fileURLToPath(new URL('../plasma-chamber-webgpu.html',import.meta.url
 const downloads=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-profile-controls-'));
 const browser=await launchBrowser({file}),run=browser.evaluate;
 const evidence={scope:'Actual offline Canvas profiler cancellation and completed-window retention with native keyboard activation and real JSON download; no GPU/performance acceptance',
-  htmlSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:browser.version};
+  htmlSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),browser:browser.version,
+  harnessSHA256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),
+  driverSHA256:createHash('sha256').update(fs.readFileSync(new URL('browser-session.mjs',import.meta.url))).digest('hex')};
 async function key(name,code,number,{modifiers=0,hold=0}={}){
   const text=name==='Enter'?'\r':name===' '?' ':null;
   await browser.call('Input.dispatchKeyEvent',{type:'keyDown',key:name,code,windowsVirtualKeyCode:number,modifiers,...(text?{text}:{})});
@@ -85,11 +87,16 @@ try{
 
   await browser.call('Emulation.setDeviceMetricsOverride',{width:320,height:640,deviceScaleFactor:1,mobile:false});
   await run("document.getElementById('layoutReset').click();for(const id of windows)setWindowVisible(id,id==='perfPanel');document.getElementById('benchmark').focus();true");
-  evidence.narrow=await run("(()=>{const panel=document.getElementById('perfPanel'),body=panel.querySelector('.window-body'),button=document.getElementById('benchmark'),r=button.getBoundingClientRect();return {scroll:body.scrollWidth,width:body.clientWidth,rootScroll:scrollY,focused:document.activeElement.id,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id};})()");
+  evidence.narrow=await run("(()=>{const panel=document.getElementById('perfPanel'),body=panel.querySelector('.window-body'),button=document.getElementById('benchmark'),r=button.getBoundingClientRect(),rect=e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y,width:b.width,height:b.height,top:b.top,bottom:b.bottom};};return {scroll:body.scrollWidth,width:body.clientWidth,rootScroll:scrollY,focused:document.activeElement.id,hit:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.id??null,viewport:[innerWidth,innerHeight],barHeight:getComputedStyle(document.documentElement).getPropertyValue('--bar-height'),button:rect(button),panel:rect(panel),body:{...rect(body),scrollTop:body.scrollTop,scrollHeight:body.scrollHeight}};})()");
   assert.ok(evidence.narrow.scroll<=evidence.narrow.width+1);assert.equal(evidence.narrow.rootScroll,0);assert.equal(evidence.narrow.focused,'benchmark');assert.equal(evidence.narrow.hit,'benchmark');
   assert.deepEqual(browser.errors,[]);evidence.pass=true;
   console.log('PASS native Tab/Shift+Tab, held-Space cancellation, completed-window retention, fresh-run abort, actual JSON download, process nonmutation and narrow keyboard focus');
-}catch(error){evidence.pass=false;evidence.error=error.stack;throw error;}
+}catch(error){
+  evidence.pass=false;evidence.error=error.stack;
+  try{const shot=await browser.call('Page.captureScreenshot',{format:'png',captureBeyondViewport:false});fs.writeFileSync('plasma-profile-controls-browser-failure.png',Buffer.from(shot.data,'base64'));}
+  catch(screenshotError){evidence.screenshotError=screenshotError.message;}
+  throw error;
+}
 finally{
   evidence.errors=browser.errors;
   try{writeDiagnosticJSON('plasma-profile-controls-browser.json',evidence);}

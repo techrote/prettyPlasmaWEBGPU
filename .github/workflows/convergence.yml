@@ -86,7 +86,7 @@ jobs:
             dist/extracted/plasma-reference-recovery-browser.json
             dist/extracted/plasma-file-lifecycle-browser.json
             dist/extracted/plasma-reference-cache-browser.json
-            dist/extracted/plasma-reference-phase-browser.json*
+            dist/extracted/plasma-reference-phase.json*
             dist/extracted/plasma-reference-exports.json*
             dist/extracted/plasma-recovery-multitab-browser.json
             dist/extracted/plasma-profile-ci-canvas.json

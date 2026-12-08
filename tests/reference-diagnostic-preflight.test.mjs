@@ -1,10 +1,12 @@
 // Real entrypoint preflights run only against disposable input/helper copies.
-// An empty executable search path prevents browser or numerical qualification.
+// A preloader stops at the first process-discovery call, independently of any
+// browser or Git executable installed on the host.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 
 const csvLabels=['population-current','population-zero-seed','slab-current','slab-scale-change','sheath-current','sheath-floating',
@@ -18,27 +20,39 @@ const cases=[
 ];
 function fixture(spec){
   const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-reference-preflight-')),root=path.join(temporary,'real');
+  const preload=path.join(temporary,'forbid-process.mjs'),marker=path.join(temporary,'process-attempt.json');
+  fs.writeFileSync(preload,`import childProcess from 'node:child_process';import fs from 'node:fs';import {syncBuiltinESMExports} from 'node:module';
+    for(const kind of ['spawn','spawnSync','exec','execSync','execFile','execFileSync','fork'])childProcess[kind]=(command)=>{
+      fs.writeFileSync(new URL('./process-attempt.json',import.meta.url),JSON.stringify({kind,command:String(command)}));
+      throw Error('Reference preflight process discovery sentinel: '+kind);
+    };
+    syncBuiltinESMExports();`);
   fs.mkdirSync(path.join(root,'tools'),{recursive:true});fs.mkdirSync(path.join(root,'empty-bin'));
   const helpers=[spec.name,'diagnostic-paths.mjs',...spec.helpers];
   for(const name of helpers)fs.copyFileSync(new URL('../tools/'+name,import.meta.url),path.join(root,'tools',name));
   fs.writeFileSync(path.join(root,'plasma-chamber-webgpu.html'),'<!doctype html><title>Immutable diagnostic fixture</title>');
   const inputs=['plasma-chamber-webgpu.html',...helpers.map(name=>'tools/'+name)];
   const originals=new Map(inputs.map(name=>[name,fs.readFileSync(path.join(root,name))]));
-  return {temporary,root,inputs,unchanged(){for(const [name,bytes] of originals)assert.deepEqual(fs.readFileSync(path.join(root,name)),bytes,name+' must remain unchanged');}};
+  return {temporary,root,inputs,preload,marker,unchanged(){for(const [name,bytes] of originals)assert.deepEqual(fs.readFileSync(path.join(root,name)),bytes,name+' must remain unchanged');}};
 }
 function invoke(f,spec,report){
   const missing=path.join(f.root,'empty-bin','missing-browser');
-  return spawnSync(process.execPath,[path.join(f.root,'tools',spec.name),...(spec.args||[]),report],{
+  const discoveryKeys=new Set(['path','programfiles','programfiles(x86)','localappdata','chrome_bin','chromium_bin']);
+  fs.rmSync(f.marker,{force:true});assert.equal(fs.existsSync(missing),false);
+  const result=spawnSync(process.execPath,['--import',pathToFileURL(f.preload).href,path.join(f.root,'tools',spec.name),...(spec.args||[]),report],{
     cwd:f.root,encoding:'utf8',timeout:5000,
-    env:{...Object.fromEntries(Object.entries(process.env).filter(([key])=>key.toLowerCase()!=='path')),
+    env:{...Object.fromEntries(Object.entries(process.env).filter(([key])=>!discoveryKeys.has(key.toLowerCase()))),
       PATH:path.join(f.root,'empty-bin'),PROGRAMFILES:'','PROGRAMFILES(X86)':'',LOCALAPPDATA:'',
       CHROME_BIN:missing,CHROMIUM_BIN:missing,REQUIRE_BROWSER:'1'}
   });
+  result.processAttempt=fs.existsSync(f.marker)?JSON.parse(fs.readFileSync(f.marker,'utf8')):null;
+  return result;
 }
 function rejected(result){
   assert.equal(result.error,undefined);assert.equal(result.signal,null);assert.notEqual(result.status,0);
   assert.match(result.stderr,/must not replace protected input|refer to the same file/);
-  assert.doesNotMatch(result.stderr,/No browser executable|spawnSync git ENOENT/,'guard must precede browser/Git discovery');
+  assert.doesNotMatch(result.stderr,/Reference preflight process discovery sentinel/,'guard must precede browser/Git discovery');
+  assert.equal(result.processAttempt,null,'guard must reject before checking or launching any executable');
 }
 
 for(const spec of cases)test(spec.name+' rejects direct input/helper outputs before discovery or execution',()=>{
@@ -89,7 +103,9 @@ test('distinct nested output paths pass preflight without creating files or star
     const f=fixture(spec),report=path.join(f.root,'new','nested','report.json');
     try{
       const result=invoke(f,spec,report);assert.equal(result.error,undefined);assert.equal(result.signal,null);assert.notEqual(result.status,0);
-      assert.match(result.stderr,spec.args?/spawnSync git ENOENT/:/No browser executable/);
+      assert.match(result.stderr,/Reference preflight process discovery sentinel/);
+      assert.deepEqual(result.processAttempt,spec.args?{kind:'execFileSync',command:'git'}:
+        {kind:'spawnSync',command:path.join(f.root,'empty-bin','missing-browser')},spec.name+' reaches only its first discovery call');
       assert.doesNotMatch(result.stderr,/must not replace protected input|refer to the same file/);
       assert.equal(fs.existsSync(path.join(f.root,'new')),false);f.unchanged();
     }finally{fs.rmSync(f.temporary,{recursive:true,force:true});}

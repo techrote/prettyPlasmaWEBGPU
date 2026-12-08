@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const entries=['runtime-soak.mjs','gpu-memory-isolation.mjs','reference-phase-memory.mjs','startup-browser-smoke.mjs','canvas-backend-browser.mjs','gpu-diagnose.mjs','canvas-path-memory.mjs','optical-host-smoke.mjs','browser-process-cleanup-smoke.mjs'];
@@ -21,7 +21,7 @@ function fixture(){
     childProcess.spawn=stop;childProcess.spawnSync=stop;syncBuiltinESMExports();`);
   const run=(name,args)=>{
     fs.rmSync(marker,{force:true});
-    const result=spawnSync(process.execPath,['--import',preload,path.join(dir,'tools',name),...args],{encoding:'utf8',timeout:5000,env:{...process.env,PATH_GUARD_MARKER:marker}});
+    const result=spawnSync(process.execPath,['--import',pathToFileURL(preload).href,path.join(dir,'tools',name),...args],{encoding:'utf8',timeout:5000,env:{...process.env,PATH_GUARD_MARKER:marker}});
     assert.equal(result.error,undefined,name);assert.equal(result.status,1,name+' must reject the aliased output');
     assert.match(result.stderr,/must not replace protected input|refer to the same file/,name);
     assert.equal(fs.existsSync(marker),false,name+' must reject before checking/launching a browser');

@@ -19,8 +19,10 @@ export async function launchBrowser({file,mode='canvas',width=1280,height=900,in
   // An isolated process group lets cleanup reach a hung GPU child as well as
   // the browser parent. It never shares a profile/group with the user's browser.
   const child=spawn(chrome,[...args,'about:blank'],{stdio:['ignore','ignore','pipe'],detached:process.platform!=='win32'});
-  let stderr='',ws,id=0,closed=false,sendCommand;const requests=new Map(),errors=[];
+  let stderr='',ws,id=0,closed=false,sendCommand;const requests=new Map(),errors=[],events=[];
+  const recordEvent=(method,params={})=>{events.push({at:new Date().toISOString(),method,params});if(events.length>32)events.shift();};
   child.stderr.on('data',chunk=>{stderr=(stderr+chunk).slice(-12000);});
+  child.on('exit',(code,signal)=>recordEvent('Browser.processExit',{code,signal}));
   async function until(fn,timeout=15000){
     const deadline=Date.now()+timeout;
     while(Date.now()<deadline){const result=await fn();if(result)return result;if(child.exitCode!==null||child.signalCode!==null)throw Error('Browser exited: '+stderr);await sleep(30);}
@@ -47,19 +49,21 @@ export async function launchBrowser({file,mode='canvas',width=1280,height=900,in
       const message=JSON.parse(event.data),request=requests.get(message.id);
       if(request){requests.delete(message.id);clearTimeout(request.timer);message.error?request.reject(Error(JSON.stringify(message.error))):request.resolve(message.result);}
       if(message.method==='Runtime.exceptionThrown')errors.push(message.params.exceptionDetails.exception?.description??message.params.exceptionDetails.text);
+      if(['Inspector.targetCrashed','Inspector.targetReloadedAfterCrash','Inspector.detached','Target.targetCrashed','Target.targetDestroyed','Target.detachedFromTarget'].includes(message.method))recordEvent(message.method,message.params);
     });
-    ws.addEventListener('close',()=>{for(const request of requests.values()){clearTimeout(request.timer);request.reject(Error('Browser connection closed'));}requests.clear();});
+    ws.addEventListener('close',message=>{recordEvent('CDP.connectionClosed',{code:message.code,reason:message.reason});for(const request of requests.values()){clearTimeout(request.timer);request.reject(Error('Browser connection closed'));}requests.clear();});
+    ws.addEventListener('error',()=>recordEvent('CDP.connectionError'));
     function call(method,params={},timeout=20000){return new Promise((resolve,reject)=>{
       const n=++id,timer=setTimeout(()=>{requests.delete(n);reject(Error('CDP timeout '+method));},timeout);
       requests.set(n,{resolve,reject,timer});ws.send(JSON.stringify({id:n,method,params}));
     });}
     sendCommand=call;
     async function evaluate(expression){const result=await call('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(result.exceptionDetails)throw Error(result.exceptionDetails.exception?.description??result.exceptionDetails.text);return result.result.value;}
-    await call('Runtime.enable');await call('Page.enable');
+    await call('Runtime.enable');await call('Page.enable');await call('Inspector.enable');
     if(mode==='canvas')await call('Page.addScriptToEvaluateOnNewDocument',{source:"Object.defineProperty(navigator,'gpu',{value:undefined,configurable:true});"});
     if(initScript)await call('Page.addScriptToEvaluateOnNewDocument',{source:initScript});
     const version=await call('Browser.getVersion');
     if(file){const nav=await call('Page.navigate',{url:pathToFileURL(path.resolve(file)).href});if(nav.errorText)throw Error('Offline navigation: '+nav.errorText);}
-    return {call,evaluate,until,close,errors,version,chrome,mode,processId:child.pid,diagnostics:()=>({stderr,exitCode:child.exitCode,signalCode:child.signalCode})};
+    return {call,evaluate,until,close,errors,version,chrome,mode,processId:child.pid,diagnostics:()=>({stderr,events:events.map(row=>structuredClone(row)),exitCode:child.exitCode,signalCode:child.signalCode})};
   }catch(error){await close();throw error;}
 }

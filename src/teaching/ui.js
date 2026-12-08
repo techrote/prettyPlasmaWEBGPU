@@ -205,7 +205,7 @@ function teachingRequestThumbnail(){
 function teachingFinishThumbnail(source,kind,expected=teachingPendingThumb){
   const request=teachingPendingThumb;if(!request||request!==expected)return;
   if(!teachingPresentation||teachingGallery.steps[teachingIndex].id!==request.id||teachingSignature(teachingPresentation)!==request.sig){teachingPendingThumb=null;return;}
-  if(performance.now()>request.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';return;}
+  if(performance.now()>request.deadline){teachingPendingThumb=null;teachingReportRejection('Thumbnail capture timed out; retry.');return;}
   teachingPendingThumb=null;
   try{
     const c=document.createElement('canvas');c.width=180;c.height=120;const ctx=c.getContext('2d',{willReadFrequently:true});
@@ -222,7 +222,7 @@ function teachingFinishThumbnail(source,kind,expected=teachingPendingThumb){
     teachingLiveThumbs.set(request.id,{src:c.toDataURL('image/png'),kind,sig:request.sig});
     if(teachingLiveThumbs.size>64)teachingLiveThumbs.delete(teachingLiveThumbs.keys().next().value);
     teachingRenderList();teachEl('teachingStatus').textContent=kind+' saved for this session';
-  }catch(e){teachEl('teachingStatus').textContent='Thumbnail not captured: '+e.message;}
+  }catch(e){teachingReportRejection('Thumbnail not captured: '+e.message);}
 }
 function teachingFieldRender(){
   const on=!!teachingPresentation?.fieldStudy;

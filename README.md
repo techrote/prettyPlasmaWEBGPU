@@ -12,6 +12,9 @@ A hybrid semi-physical plasma chamber and computational visual instrument built 
 
 [Sustained software-rendering qualification remains open](docs/RUNTIME-INVESTIGATION.md): long Chromium/SwiftShader trials exposed native GPU-process memory growth and termination. Short correctness and recovery checks are separate evidence; investigation and exact input identities are retained.
 
+The [continuation handover](docs/CONTINUATION-002-HANDOVER.md) maps implemented
+contracts, exact checkpoint evidence and the remaining programme boundaries.
+
 The original standalone HTML remains preserved in the first commit, `4f9b2a4e11aaf943f9c570f457cce4d3e22efe14`, blob `cd7823190e63912e6972465e9ad01e6f52a2a711` (384,564 bytes). The public workbench link above still identifies that separate proof of concept.
 
 This is an illustrative educational and creative simulation, not a calibrated plasma reactor model, predictive etch tool or equipment controller. Do not use its current values as real equipment setpoints or process predictions.

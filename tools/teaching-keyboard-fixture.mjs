@@ -25,6 +25,24 @@ export async function teachingKeyboardFixture({run,press,until}){
     return {replaced:!old.isConnected,focus:document.activeElement.dataset.stepId,expected:id,captured:teachingLiveThumbs.has(teachingGallery.steps[teachingIndex].id)};
   })()`);
   assert.ok(evidence.thumbnailRefresh.replaced&&evidence.thumbnailRefresh.captured);assert.equal(evidence.thumbnailRefresh.focus,evidence.thumbnailRefresh.expected);
+  evidence.thumbnailFailures=await run(`(()=>{
+    const rows=[],state=JSON.stringify(teachingSessionSnapshot()),cached=JSON.stringify([...teachingLiveThumbs]);
+    for(const reason of ['expired request','blank frame']){
+      document.getElementById('teachingLiveThumb').click();const request=teachingPendingThumb;if(!request)throw Error('Thumbnail request not accepted');
+      document.getElementById('teachingPresentToggle').click();document.getElementById('notification').classList.add('hidden');
+      if(reason==='expired request')request.deadline=performance.now()-1;
+      const blank=document.createElement('canvas');blank.width=180;blank.height=120;teachingFinishThumbnail(blank,'2D capture',request);
+      const status=document.getElementById('teachingStatus'),alert=document.getElementById('notification');
+      rows.push({reason,message:status.textContent,editorHidden:status.getClientRects().length===0,visible:alert.getClientRects().length>0,
+        alertMatches:alert.textContent===status.textContent,pendingCleared:teachingPendingThumb===null,cacheUnchanged:JSON.stringify([...teachingLiveThumbs])===cached,stateUnchanged:JSON.stringify(teachingSessionSnapshot())===state});
+      document.getElementById('teachingPresentExit').click();
+    }
+    return rows;
+  })()`);
+  for(const row of evidence.thumbnailFailures){
+    for(const [key,value] of Object.entries(row))if(typeof value==='boolean')assert.equal(value,true,row.reason+': '+key);
+    assert.match(row.message,row.reason==='expired request'?/timed out/:/Empty or unavailable render/);
+  }
   await run("document.querySelector('[data-teaching-jump=teachingEditor]').focus();true");await press('Enter');
   assert.equal(await run("document.activeElement===document.querySelector('#teachingEditor>summary')&&document.activeElement.tabIndex===0"),true);
   await press('Tab');assert.equal(await run('document.activeElement.id'),'teachingGalleryTitle');await press('Shift+Tab');
@@ -78,6 +96,12 @@ export async function teachingKeyboardFixture({run,press,until}){
   await run("window.__keyboardBeforeRejected=JSON.stringify(teachingSessionSnapshot());document.getElementById('notification').classList.add('hidden');document.getElementById('teachingPresentSave').focus();true");await press('Enter');
   evidence.lectureSave=await run("({message:document.getElementById('notification').textContent,visible:!!document.getElementById('notification').getClientRects().length,editorStatus:document.getElementById('teachingStatus').textContent,unchanged:JSON.stringify(teachingSessionSnapshot())===__keyboardBeforeRejected})");
   assert.ok(evidence.lectureSave.visible&&evidence.lectureSave.unchanged);assert.match(evidence.lectureSave.message,/Enter a lesson title/);assert.equal(evidence.lectureSave.message,evidence.lectureSave.editorStatus);
+  // Earlier notifications must not dismiss a newer error. Wait close to the
+  // previous message's deadline, then trigger another real-keyboard rejection.
+  await run("new Promise(resolve=>setTimeout(resolve,2750))");await press('Enter');
+  await run("new Promise(resolve=>setTimeout(resolve,400))");
+  evidence.notificationLifetime=await run("({visible:!!document.getElementById('notification').getClientRects().length,message:document.getElementById('notification').textContent,unchanged:JSON.stringify(teachingSessionSnapshot())===__keyboardBeforeRejected})");
+  assert.ok(evidence.notificationLifetime.visible&&evidence.notificationLifetime.unchanged);assert.match(evidence.notificationLifetime.message,/Enter a lesson title/);
   evidence.labUnchanged=await run("JSON.stringify({rfOn:sim.rfOn,running:sim.running,processTime:sim.processTime,etchDepth:sim.etchDepth,maskRemain:sim.maskRemain,icpPower:sim.icpPower,biasPower:sim.biasPower,pressure:sim.pressure,flows:sim.flows})===__keyboardLab");assert.equal(evidence.labUnchanged,true);
   return evidence;
 }

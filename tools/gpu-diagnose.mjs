@@ -118,6 +118,23 @@ try{
     }catch(e){probe.compositor={pass:false,error:e.message};}
   }
   console.log('INDEPENDENT_API_PROBE '+JSON.stringify(probe));
+  // Observe the native promise without replacing it. In particular a startup
+  // watchdog can abort the app before requestAdapter settles; its eventual
+  // available/null/error result must remain distinguishable in the witness.
+  await call('Page.addScriptToEvaluateOnNewDocument',{source:`(()=>{
+    window.__adapterAcquisition=[];let sequence=0;
+    if(!navigator.gpu)return;
+    const original=navigator.gpu.requestAdapter.bind(navigator.gpu);
+    navigator.gpu.requestAdapter=function(...args){
+      const signal=typeof gpuSession==='undefined'?null:gpuSession?.signal;
+      const row={sequence:++sequence,startedMs:performance.now(),status:'pending'};
+      window.__adapterAcquisition.push(row);if(window.__adapterAcquisition.length>64)window.__adapterAcquisition.shift();
+      const finish=(status,adapter,error)=>{row.status=status;row.completedMs=performance.now();row.durationMs=row.completedMs-row.startedMs;row.available=!!adapter;row.originalSessionAborted=signal?.aborted??null;if(error)row.error=String(error.message??error).slice(0,2048);};
+      let promise;try{promise=original(...args);}catch(error){finish('threw',null,error);throw error;}
+      promise.then(adapter=>finish('fulfilled',adapter),error=>finish('rejected',null,error));
+      return promise;
+    };
+  })()`});
   await call('Page.navigate',{url:pathToFileURL(file).href});
   await until(()=>evaluate("document.readyState==='complete' && document.getElementById('status')"));
 
@@ -341,7 +358,8 @@ try{
           pendingChamber:pending?{disposed:pending.disposed,ready:pending.ready,frames:pending.frames}:null,
           chamber:c?{disposed:c.disposed,ready:c.ready,frames:c.frames,effectWarning:c.effectWarning??null,
             effectsReady:c.kinetic?.ready??null,effectErrors:c.kinetic?{...c.kinetic.errors}:null}:null},
-        diagnostics:gpuDiagnostics.map(row=>({...row})),resources:PlasmaProfile.resources(),mode:PlasmaProfile.mode(),pending:PlasmaProfile.pending(),
+        diagnostics:gpuDiagnostics.map(row=>({...row})),adapterAcquisition:window.__adapterAcquisition?.map(row=>({...row}))??null,
+        resources:PlasmaProfile.resources(),mode:PlasmaProfile.mode(),pending:PlasmaProfile.pending(),
         beforeLedger:window.__lifecycleBefore?.session?.ledger.snapshot()??null,
         lossLedger:window.__lifecycleLive?.session?.ledger.snapshot()??null,capture:window.__lifecycleCapture??null,
         process:{time:sim.processTime,etch:sim.etchDepth,mask:sim.maskRemain,rf:sim.rfOn}};
@@ -420,7 +438,8 @@ try{
       console.log('FAIL real WebGPU lifecycle '+e.stack+'\nLIFECYCLE_FAILURE '+JSON.stringify(lifecycle));
     }
   }
-  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),harnessSHA256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,bindingReuse,lifecycle,exceptions:errors,stderr};
+  const adapterAcquisition=await evaluate('window.__adapterAcquisition??null').catch(error=>({unavailable:error.message}));
+  const out={schema:'plasma-software-diagnostics/2',file:path.basename(file),sourceSHA256:createHash('sha256').update(fs.readFileSync(file)).digest('hex'),harnessSHA256:createHash('sha256').update(fs.readFileSync(fileURLToPath(import.meta.url))).digest('hex'),browser:spawnSync(chrome,['--version'],{encoding:'utf8'}).stdout.trim(),softwareBackend,flags,probe,state,routeWitness,applicationCanvas,applicationPixels,teachingGPU,bindingReuse,lifecycle,adapterAcquisition,exceptions:errors,stderr};
   writeDiagnosticJSON(process.argv[3]??'plasma-software-diagnostics.json',out);
   const presented=!!(probe.offscreen?.pass&&probe.canvasPixels?.pass&&probe.compositor?.pass&&state.ready&&routeWitness?.visible&&routeWitness.framesAfter>0&&applicationCanvas?.nonblank&&applicationPixels?.nonblank&&errors.length===0&&(process.env.REQUIRE_TEACHING_GPU!=='1'||teachingGPU?.pass)&&(process.env.REQUIRE_LIFECYCLE!=='1'||lifecycle?.pass)&&(process.env.REQUIRE_BINDINGS!=='1'||bindingReuse?.pass));
   console.log((presented?'SOFTWARE 3D PRESENTATION WITNESSED (not physical acceptance)':'UNQUALIFIED software 3D')+' '+JSON.stringify(out));

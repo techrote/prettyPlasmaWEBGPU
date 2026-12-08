@@ -33,7 +33,7 @@ def package(output, allow_dirty=False):
         files['tools/' + name] = (ROOT / 'tools' / name).read_bytes()
     files['source-bundle.json'] = (json.dumps(source_bundle, indent=2, sort_keys=True) + '\n').encode('utf-8')
     for file in sorted((ROOT / 'docs').iterdir()):
-        if file.suffix in ('.md', '.json'):
+        if file.suffix in ('.md', '.json', '.png'):
             files['docs/' + file.name] = file.read_bytes()
     manifest = {'schema': 'prettyplasma.evaluator/1', 'source': source, 'sourceBundle': 'source-bundle.json',
                 'files': [{'path': name, 'bytes': len(data), 'sha256': hashlib.sha256(data).hexdigest()}

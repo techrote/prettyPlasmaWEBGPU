@@ -606,7 +606,7 @@ function renderLoop(timestamp) {
         if(chamber){
           const request=!teachingGPUThumbInFlight&&!pngCapturePending?teachingPendingThumb:null;
           const readback=chamber.draw(clamp(sim.time-chamber.lastFrameTime,0,.15),'frame',!!request);
-          if(request){teachingGPUThumbInFlight=true;readback.then(frame=>teachingFinishThumbnail(gpuReadbackCanvas(frame),'3D capture',request)).catch(e=>{if(teachingPendingThumb===request){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail not captured: '+e.message;}}).finally(()=>{teachingGPUThumbInFlight=false;});}
+          if(request){teachingGPUThumbInFlight=true;readback.then(frame=>teachingFinishThumbnail(gpuReadbackCanvas(frame),'3D capture',request)).catch(e=>{if(teachingPendingThumb===request){teachingPendingThumb=null;teachingReportRejection('Thumbnail not captured: '+e.message);}}).finally(()=>{teachingGPUThumbInFlight=false;});}
         }
         else gpu.renderer.draw(gpu.context,clamp(sim.time-gpu.renderer.lastFrameTime,0,.15));
         PlasmaProfile.cpu('draw',performance.now()-drawStart);
@@ -618,7 +618,7 @@ function renderLoop(timestamp) {
       gpu.chamberError=error.message;gpu.chamber=null;chamber.dispose();showRenderer();
     } else gpu?.useCanvas(error.message);
   }
-  if(teachingPendingThumb&&performance.now()>teachingPendingThumb.deadline){teachingPendingThumb=null;teachEl('teachingStatus').textContent='Thumbnail capture timed out; retry.';}
+  if(teachingPendingThumb&&performance.now()>teachingPendingThumb.deadline){teachingPendingThumb=null;teachingReportRejection('Thumbnail capture timed out; retry.');}
   teachingPositionAnnotations(chamber);
   if (timestamp - lastReadout > 200) {
     updateUI();teachingRFReadout();
@@ -725,10 +725,12 @@ function setVal(id, val) {
   if (el.value !== text) el.value = text;
 }
 
+let notificationTimer=null;
 function showNotification(msg, type = 'info') {
+  if(notificationTimer!==null)clearTimeout(notificationTimer);
   notificationEl.textContent = msg;
   notificationEl.classList.remove('hidden');
-  setTimeout(() => notificationEl.classList.add('hidden'), 3000);
+  notificationTimer=setTimeout(() => {notificationTimer=null;notificationEl.classList.add('hidden');}, 3000);
 }
 
 // ============================================

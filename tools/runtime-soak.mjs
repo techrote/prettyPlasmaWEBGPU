@@ -15,12 +15,14 @@ const original=path.resolve(process.argv[2]||fileURLToPath(new URL('../plasma-ch
 const output=path.resolve(process.argv[3]||'plasma-runtime-soak.json');
 const seconds=Number(process.env.SOAK_SECONDS||600),interval=Number(process.env.SOAK_INTERVAL||5);
 const mode=process.env.SOAK_BACKEND||'canvas';
-if(!Number.isFinite(seconds)||seconds<30||seconds>7200||!Number.isFinite(interval)||interval<1||interval>30||!['canvas','swiftshader'].includes(mode))throw Error('Use 30–7200 soak seconds, 1–30 second samples and canvas/swiftshader backend');
+const referencePlayback=process.env.SOAK_REFERENCE||'0';
+if(!Number.isFinite(seconds)||seconds<30||seconds>7200||!Number.isFinite(interval)||interval<1||interval>30||!['canvas','swiftshader'].includes(mode)||!['0','1'].includes(referencePlayback))throw Error('Use 30–7200 soak seconds, 1–30 second samples, canvas/swiftshader backend and SOAK_REFERENCE=0/1');
 const temporary=fs.mkdtempSync(path.join(os.tmpdir(),'plasma-soak-'));
 const bytes=fs.readFileSync(original),file=path.join(temporary,'plasma-chamber-webgpu.html');fs.writeFileSync(file,bytes);
 const evidence={schema:'prettyplasma.runtime-soak/1',status:'starting',startedAt:new Date().toISOString(),requestedSeconds:seconds,
   intervalSeconds:interval,htmlSHA256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,
   node:process.version,host:{platform:os.platform(),architecture:os.arch(),release:os.release()},backend:mode,
+  controls:{referencePlayback:referencePlayback==='1',actionIntervalSeconds:15,cyclePhases:referencePlayback==='1'?12:8},
   scope:'Continuous production animation loop, actual DOM control events and periodic lifecycle actions on an immutable offline HTML copy. Descriptor payload estimates and sampled heap are not driver VRAM or physical GPU performance.',
   samples:[],actions:[],closedSessions:[],errors:[]};
 evidence.harness=Object.fromEntries(['runtime-soak.mjs','browser-session.mjs','process-memory.mjs','diagnostic-output.mjs'].map(name=>[name,createHash('sha256').update(fs.readFileSync(new URL(name,import.meta.url))).digest('hex')]));
@@ -45,6 +47,8 @@ try{
   else await browser.until(()=>browser.evaluate("statusEl.textContent.includes('Canvas mode')"));
   await browser.evaluate(`(()=>{
     window.__soakClosed=[];window.__soakEvents=[];
+    window.__soakReferencePaints=0;
+    if(${referencePlayback==='1'}){const original=physicalReferenceRender;physicalReferenceRender=function(...args){window.__soakReferencePaints++;return original.apply(this,args);};}
     if(!sim.rfOn)document.getElementById('toggleRF').click();
     document.getElementById('startProcess').click();
     return true;
@@ -56,7 +60,22 @@ try{
       lastAction=action;
       evidence.stage='control action '+action;
       const event=await browser.evaluate(`(async()=>{
-        const n=${action},phase=n%8,change=(id,value)=>{const e=document.getElementById(id);if(e.type==='checkbox')e.checked=value;else e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}));};
+        const n=${action},phase=n%${referencePlayback==='1'?12:8},change=(id,value)=>{const e=document.getElementById(id);if(e.type==='checkbox')e.checked=value;else e.value=value;e.dispatchEvent(new Event('change',{bubbles:true}));};
+        if(phase>=8){
+          const laboratory=()=>JSON.stringify({sim,clock:processClock.snapshot()}),before=laboratory();
+          if(phase===8){
+            change('presentationMode','teaching');
+            const index=teachingGallery.steps.findIndex(step=>step.id==='rf-cycle');if(index<0)throw Error('Missing rf-cycle lesson');
+            change('teachingSelect',String(index));document.getElementById('view2d').click();
+            document.getElementById('physicalRefFaraday').open=false;
+            document.getElementById('physicalRefPanel').open=true;
+            document.getElementById('physicalRefPlay').click();
+            if(referenceTimer===null)throw Error('Reference phase playback did not start');
+          }
+          if(phase===10){change('presentationMode','laboratory');if(referenceTimer!==null)throw Error('Leaving Teaching did not stop reference phase playback');}
+          if(laboratory()!==before)throw Error('Presentation/reference controls mutated laboratory or process clock state');
+          return {cycle:n,phase,view:teachingDimension(),laboratoryView:sim.dimension,referencePlayback:referenceTimer!==null,referencePaints:window.__soakReferencePaints,lifecycle:null,laboratoryUnchanged:true};
+        }
         document.getElementById(phase===0||phase===4?'view2d':'view3d').click();
         change('renderQuality',phase===4||phase===5?'med':'low');
         change('particleCount',phase===4?4000:1000);
@@ -85,6 +104,7 @@ try{
       const state={};for(const name of ['ne','ni','Te','etchDepth','maskRemain','processTime','targetDepth','maskThickness','rfOn','running'])state[name]=sim[name];
       const c=gpu?.chamber,mode=PlasmaProfile.mode();
       return {status:statusEl.textContent,state,clock:processClock.snapshot(),resources:PlasmaProfile.resources(),pending:PlasmaProfile.pending(),mode,
+        reference:{enabled:${referencePlayback==='1'},playing:referenceTimer!==null,paintCount:window.__soakReferencePaints,phase:teachingPresentation?.physical?.phase??null,gridBuilds:referenceBuilds,dimension:teachingDimension()},
         frame:sim.frame,chamberFrames:c?.frames??null,effectWarning:c?.effectWarning??null,effectErrors:c?.kinetic?{...c.kinetic.errors}:null,
         output:c?[c.outputWidth,c.outputHeight]:[fallbackCanvas.width,fallbackCanvas.height],
         bindingCacheEntries:c?.kinetic?.bindingCache?.size??null,
@@ -112,6 +132,13 @@ try{
     assert.deepEqual(browser.errors,[]);
     await delay(Math.min(interval*1000,Math.max(0,seconds*1000-(performance.now()-start))));
   }
+  if(referencePlayback==='1'&&seconds>=165){
+    const playing=evidence.samples.filter(sample=>sample.reference.playing);
+    assert.ok(playing.length>=2,'Optional reference cycle did not record active playback');
+    assert.ok(playing.at(-1).reference.paintCount>playing[0].reference.paintCount,'Reference phase playback did not paint repeatedly');
+    assert.ok(new Set(playing.map(sample=>sample.reference.phase)).size>1,'Reference phase did not progress');
+    assert.ok(evidence.actions.some(action=>action.phase===10&&action.laboratoryUnchanged&&!action.referencePlayback),'Reference cycle did not restore Laboratory with playback stopped');
+  }
   evidence.status='pass';
 }catch(error){
   evidence.status='failed';evidence.failure=error.stack;process.exitCode=1;console.error(error.stack);
@@ -129,7 +156,7 @@ finally{
     try{
       // Keep only the allocation ledger across teardown; retaining its Session
       // would itself retain GPUDevice/native implementation caches.
-      await browser.evaluate("window.__soakFinalLedger=typeof PlasmaProfile==='undefined'?null:PlasmaProfile.session()?.ledger;typeof gpuSession==='undefined'||gpuSession?.abort();true");
+      await browser.evaluate("typeof referenceStop==='undefined'||referenceStop();window.__soakFinalLedger=typeof PlasmaProfile==='undefined'?null:PlasmaProfile.session()?.ledger;typeof gpuSession==='undefined'||gpuSession?.abort();true");
       await browser.until(()=>browser.evaluate("!window.__soakFinalLedger||window.__soakFinalLedger.snapshot().trackedLiveCount===0"),5000);
       evidence.finalTeardown=await browser.evaluate("({current:window.__soakFinalLedger?.snapshot()??null,closed:(window.__soakClosed??[]).map(ledger=>ledger.snapshot())})");
       if(evidence.finalTeardown.current)assert.equal(evidence.finalTeardown.current.trackedLiveCount,0,'final renderer has no live tracked allocation');

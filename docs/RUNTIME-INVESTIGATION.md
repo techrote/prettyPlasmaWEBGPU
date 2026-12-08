@@ -121,6 +121,23 @@ CHROME_BIN=/path/to/chromium \
   node tools/gpu-memory-isolation.mjs plasma-chamber-webgpu.html isolation.json
 ```
 
+Set `SOAK_REFERENCE=1` to extend the continuous cycle with the real RF-cycle
+lesson, 2D view and slowed-phase Play control. It samples reference painting and
+phase progression while the normal main animation and process continue, then
+returns to Laboratory and checks that playback stops. Each presentation action
+checks that laboratory/process-clock state is unchanged synchronously. This
+optional cycle has twelve 15-second phases; use at least 165 seconds to exercise
+its entry, repeated painting and return. It does not alter the saved gallery or
+replace the independent no-3D-initialization reference-memory fixture.
+
+The 165-second Canvas-only integration witness on standalone SHA-256
+`b28329a147c31e5eb9f64ce6c83bbf085fd1fa3609e2418464ac2e9acf0531a9`
+completed 33 samples, six active reference samples, 313 additional reference
+paints between those samples and six distinct sampled phases. Entering and
+leaving the instrument preserved the synchronous laboratory/clock snapshot,
+and returning to Laboratory stopped phase playback. This qualifies the new
+control sequence only; its software-WebGPU sustained run is a separate result.
+
 The reports identify the actual browser, input and harness. Results from a
 later generated HTML must be treated as a new candidate. Software-GPU testing
 does not establish physical GPU throughput, VRAM behavior, Firefox behavior or

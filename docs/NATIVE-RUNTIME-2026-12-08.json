@@ -1,0 +1,2929 @@
+{
+  "schema": "prettyplasma.native-runtime-record/1",
+  "status": "failed",
+  "requestedSeconds": 2700,
+  "rawSampleCount": 154,
+  "actions": 54,
+  "elapsedSeconds": 830.664265252,
+  "lastSuccessfulSampleSeconds": 800.617948169,
+  "startedAt": "2026-12-08T04:06:30.345Z",
+  "finishedAt": "2026-12-08T04:20:29.636Z",
+  "input": {
+    "sha256": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+    "bytes": 748768,
+    "sourceHead": "b71bee5061ef5eef4f7b72ff6e0b895978583116",
+    "sourceTree": "cfa53131b33c76bef24fbf3b9e8a6c7c40284465",
+    "publishedEquivalentCommit": "a6975786fd6532ba4fe1de89b58411e1dd26da48"
+  },
+  "archive": {
+    "path": "native-runtime-failed-2026-12-08.json.gz",
+    "gzipBytes": 313387,
+    "gzipSHA256": "e1109458e65cfe0c62c499a166eff58f2db7fc21d6161d53591a0540119679fa",
+    "uncompressedBytes": 2594929,
+    "uncompressedSHA256": "03c0d11a867c494ef4e2aa2fdcadacdb42459e1b7285122c958111345545ecdf",
+    "gzipMtime": 0,
+    "files": [
+      {
+        "path": "plasma-chamber-webgpu.html",
+        "bytes": 748768,
+        "sha256": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+        "encoding": "utf8"
+      },
+      {
+        "path": "tools/runtime-soak.mjs",
+        "bytes": 13610,
+        "sha256": "7529658a356dbdd7f49507b4949325fd44177ea19ef3a24859a3f9672310290f",
+        "encoding": "utf8"
+      },
+      {
+        "path": "tools/browser-session.mjs",
+        "bytes": 6452,
+        "sha256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+        "encoding": "utf8"
+      },
+      {
+        "path": "tools/process-memory.mjs",
+        "bytes": 2054,
+        "sha256": "a0e00169059514b2914f02f68c68c24fde43cc651ae693a4f4b0a940293e4262",
+        "encoding": "utf8"
+      },
+      {
+        "path": "tools/diagnostic-output.mjs",
+        "bytes": 724,
+        "sha256": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b",
+        "encoding": "utf8"
+      },
+      {
+        "path": "frozen-input.json",
+        "bytes": 1016,
+        "sha256": "627676178a2284645ea30831dd2df2b20c5fc4aff8c167f29d4974ee548035ae",
+        "encoding": "utf8"
+      },
+      {
+        "path": "software-runtime.json",
+        "bytes": 1620267,
+        "sha256": "ef12eda8072e0888c755536dde12223f9b5583b14b5c6380d4c61138e38d9a8b",
+        "encoding": "utf8"
+      },
+      {
+        "path": "software-runtime.log",
+        "bytes": 7823,
+        "sha256": "2f21c2458da13283b5a1073a9a8d357daaa23d59114225a11eeae43ec7f89e6b",
+        "encoding": "utf8"
+      },
+      {
+        "path": "analysis.json",
+        "bytes": 9178,
+        "sha256": "95a8047b9dc9237a7eb82bbfdec270854a830b83c454da7fde710eefab036527",
+        "encoding": "utf8"
+      }
+    ]
+  },
+  "analysis": {
+    "schema": "prettyplasma.runtime-failure-analysis/1",
+    "scope": "Derived observations, not OOM attribution or driver-VRAM measurement. Owned summed RSS repeats shared pages and the runner PID namespace cannot see all other agent work.",
+    "raw": {
+      "file": "software-runtime.json",
+      "sha256": "ef12eda8072e0888c755536dde12223f9b5583b14b5c6380d4c61138e38d9a8b"
+    },
+    "input": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+    "status": "failed",
+    "stage": "sample 154",
+    "samples": 154,
+    "actions": 54,
+    "lastSuccessfulSample": {
+      "elapsedSeconds": 800.617948169,
+      "action": {
+        "elapsed": 795.457069562,
+        "cycle": 53,
+        "phase": 5,
+        "view": "3d",
+        "quality": "med",
+        "look": "Classic glow",
+        "fx": false,
+        "lifecycle": null
+      },
+      "GPUBytes": 238219264,
+      "rendererBytes": 152428544,
+      "ownedRSSSum": 595578880,
+      "jsHeapUsed": 5212452,
+      "trackedBytes": 10038192,
+      "pending": 1,
+      "priorClosedLedgers": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "availableBytes": 1218904064
+    },
+    "memory": {
+      "GPUBytes": {
+        "first": 199483392,
+        "last": 238219264,
+        "min": 198864896,
+        "max": 811003904
+      },
+      "rendererBytes": {
+        "first": 163770368,
+        "last": 152428544,
+        "min": 137732096,
+        "max": 202825728
+      },
+      "jsHeapUsed": {
+        "first": 3078208,
+        "last": 5212452,
+        "min": 2958868,
+        "max": 30741112
+      },
+      "ownedRSSSum": {
+        "first": 590868480,
+        "last": 595578880,
+        "min": 554639360,
+        "max": 1181487104
+      },
+      "trackedBytes": {
+        "first": 8644272,
+        "last": 10038192,
+        "min": 8644272,
+        "max": 16232796
+      },
+      "last100SecondsGPUBytes": {
+        "first": 210550784,
+        "last": 238219264,
+        "min": 210550784,
+        "max": 239755264
+      }
+    },
+    "largestGPUSamples": [
+      {
+        "elapsedSeconds": 35.210017095999994,
+        "action": {
+          "elapsed": 30.161477207999997,
+          "cycle": 2,
+          "phase": 2,
+          "view": "3d",
+          "quality": "low",
+          "look": "Chamber spectrum",
+          "fx": true,
+          "lifecycle": null
+        },
+        "GPUBytes": 811003904,
+        "rendererBytes": 142520320,
+        "ownedRSSSum": 1181487104,
+        "jsHeapUsed": 3522020,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [],
+        "availableBytes": 2466545664
+      },
+      {
+        "elapsedSeconds": 470.341168409,
+        "action": {
+          "elapsed": 465.21235888099994,
+          "cycle": 31,
+          "phase": 7,
+          "view": "3d",
+          "quality": "low",
+          "look": "Classic glow",
+          "fx": true,
+          "lifecycle": null
+        },
+        "GPUBytes": 808935424,
+        "rendererBytes": 143663104,
+        "ownedRSSSum": 1171058688,
+        "jsHeapUsed": 4808124,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0,
+          0,
+          0
+        ],
+        "availableBytes": 2838568960
+      },
+      {
+        "elapsedSeconds": 653.8900826080001,
+        "action": {
+          "elapsed": 648.803467697,
+          "cycle": 43,
+          "phase": 7,
+          "view": "3d",
+          "quality": "low",
+          "look": "Classic glow",
+          "fx": true,
+          "lifecycle": null
+        },
+        "GPUBytes": 808341504,
+        "rendererBytes": 139038720,
+        "ownedRSSSum": 1153011712,
+        "jsHeapUsed": 4986140,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "availableBytes": 2457829376
+      },
+      {
+        "elapsedSeconds": 113.506344521,
+        "action": {
+          "elapsed": 108.465429367,
+          "cycle": 7,
+          "phase": 7,
+          "view": "3d",
+          "quality": "low",
+          "look": "Classic glow",
+          "fx": true,
+          "lifecycle": null
+        },
+        "GPUBytes": 806490112,
+        "rendererBytes": 138215424,
+        "ownedRSSSum": 1171296256,
+        "jsHeapUsed": 3446232,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0
+        ],
+        "availableBytes": 2472861696
+      },
+      {
+        "elapsedSeconds": 291.430321718,
+        "action": {
+          "elapsed": 286.327572787,
+          "cycle": 19,
+          "phase": 7,
+          "view": "3d",
+          "quality": "low",
+          "look": "Classic glow",
+          "fx": true,
+          "lifecycle": null
+        },
+        "GPUBytes": 798359552,
+        "rendererBytes": 143986688,
+        "ownedRSSSum": 1161072640,
+        "jsHeapUsed": 4545584,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0,
+          0
+        ],
+        "availableBytes": 2565074944
+      },
+      {
+        "elapsedSeconds": 133.933607971,
+        "action": {
+          "elapsed": 123.541338467,
+          "cycle": 8,
+          "phase": 8,
+          "view": "2d",
+          "laboratoryView": "3d",
+          "referencePlayback": true,
+          "referencePaints": 2,
+          "lifecycle": null,
+          "laboratoryUnchanged": true
+        },
+        "GPUBytes": 305881088,
+        "rendererBytes": 162803712,
+        "ownedRSSSum": 696090624,
+        "jsHeapUsed": 4494408,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0
+        ],
+        "availableBytes": 2656923648
+      },
+      {
+        "elapsedSeconds": 128.915830882,
+        "action": {
+          "elapsed": 123.541338467,
+          "cycle": 8,
+          "phase": 8,
+          "view": "2d",
+          "laboratoryView": "3d",
+          "referencePlayback": true,
+          "referencePaints": 2,
+          "lifecycle": null,
+          "laboratoryUnchanged": true
+        },
+        "GPUBytes": 292225024,
+        "rendererBytes": 159055872,
+        "ownedRSSSum": 678621184,
+        "jsHeapUsed": 4006560,
+        "trackedBytes": 16184796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0
+        ],
+        "availableBytes": 1935327232
+      },
+      {
+        "elapsedSeconds": 259.76801723200003,
+        "action": {
+          "elapsed": 259.75538335199997,
+          "cycle": 17,
+          "phase": 5,
+          "view": "3d",
+          "quality": "med",
+          "look": "Classic glow",
+          "fx": false,
+          "lifecycle": null
+        },
+        "GPUBytes": 242106368,
+        "rendererBytes": 161677312,
+        "ownedRSSSum": 623849472,
+        "jsHeapUsed": 4396100,
+        "trackedBytes": 16232796,
+        "pending": 1,
+        "priorClosedLedgers": [
+          0
+        ],
+        "availableBytes": 3276800000
+      }
+    ],
+    "processIdentities": [
+      "browser:22",
+      "zygote:24",
+      "zygote:25",
+      "gpu-process:40",
+      "utility:55",
+      "renderer:66"
+    ],
+    "lifecycleActions": [
+      {
+        "elapsed": 90.47328004,
+        "cycle": 6,
+        "phase": 6,
+        "kind": "abort-and-restart",
+        "closed": 0
+      },
+      {
+        "elapsed": 274.829359075,
+        "cycle": 18,
+        "phase": 6,
+        "kind": "abort-and-restart",
+        "closed": 0
+      },
+      {
+        "elapsed": 452.849348344,
+        "cycle": 30,
+        "phase": 6,
+        "kind": "abort-and-restart",
+        "closed": 0
+      },
+      {
+        "elapsed": 631.921867299,
+        "cycle": 42,
+        "phase": 6,
+        "kind": "abort-and-restart",
+        "closed": 0
+      }
+    ],
+    "reference": {
+      "paints": 1518,
+      "gridBuilds": 1
+    },
+    "bounds": {
+      "maxQueuePending": 1,
+      "maxBindingCacheEntries": 49,
+      "allPriorLedgersZero": true
+    },
+    "events": [
+      {
+        "at": "2026-12-08T04:20:00.507Z",
+        "method": "Inspector.targetCrashed",
+        "params": {}
+      }
+    ],
+    "nativeExit9Times": [
+      "042001.187418",
+      "042009.117154",
+      "042009.766130",
+      "042010.287251"
+    ],
+    "failure": "Error: CDP timeout Runtime.evaluate\n    at Timeout._onTimeout (file:///workspace/scratch/57e637db2a33/runtime-evidence/integrated-soak-1/tools/browser-session.mjs:57:68)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
+    "finalOwnerTeardownVerified": false,
+    "teardownError": "Error: CDP timeout Runtime.evaluate\n    at Timeout._onTimeout (file:///workspace/scratch/57e637db2a33/runtime-evidence/integrated-soak-1/tools/browser-session.mjs:57:68)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
+    "concurrentWorkloads": [
+      {
+        "kind": "Root full Node test suite",
+        "start": "2026-12-08T04:19:41.913435209Z",
+        "end": "2026-12-08T04:20:12.134864008Z",
+        "files": 37,
+        "tests": 324,
+        "source": "Exact workload interval supplied by parent; executable test-entrypoint count independently recounted from commit 9264e14: 37 .test.mjs files plus 5 support files"
+      },
+      {
+        "kind": "Renderer descriptor allocation audit",
+        "start": "2026-12-08T04:18:02.884Z",
+        "end": "2026-12-08T04:19:35.255Z",
+        "cases": 189,
+        "source": "Actual audit report timestamps"
+      },
+      {
+        "kind": "Workflow forced-Canvas Chromium/Firefox focus checks",
+        "start": "2026-12-08T04:18:10Z",
+        "end": "2026-12-08T04:18:19Z",
+        "source": "Approximate interval supplied by workflow agent; no WebGPU device"
+      }
+    ],
+    "qualification": "Failed2700-second request. The full suite overlaps the native target crash; observed owned memory is bounded but no pre-crash oom_kill counter exists. Preserve failure and compare a quiet matched trial before attribution."
+  },
+  "limitations": [
+    "No pre-crash oom_kill counter was collected. Later counter readings cannot attribute this failure.",
+    "The full Node suite overlapped the native target crash; shared-host pressure is a hypothesis requiring a matched quiet comparison.",
+    "Final active-owner teardown could not be verified because the renderer target stopped responding.",
+    "Descriptor payload, summed process RSS and driver VRAM are distinct; shared pages occur in more than one process RSS.",
+    "This is Chromium158 SwiftShader software-WebGPU evidence, not physical GPU qualification."
+  ],
+  "matchedQuietTrial": {
+    "status": "pass",
+    "requestedSeconds": 900,
+    "startedAt": "2026-12-08T04:24:49.928Z",
+    "archive": {
+      "path": "native-runtime-quiet-900s-2026-12-08.json.gz",
+      "gzipBytes": 339273,
+      "gzipSHA256": "e63e9ab3300ac18048cb923e0df42555d89bbfb60ea2ad184578bca882b81103",
+      "uncompressedBytes": 3404061,
+      "uncompressedSHA256": "486521c0ee0c736f05e5bb230cb4ad8ba7f8747dabc25554d5e1da8cc7df915e",
+      "gzipMtime": 0,
+      "files": [
+        {
+          "path": "plasma-chamber-webgpu.html",
+          "bytes": 748768,
+          "sha256": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/runtime-soak.mjs",
+          "bytes": 13610,
+          "sha256": "7529658a356dbdd7f49507b4949325fd44177ea19ef3a24859a3f9672310290f",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/browser-session.mjs",
+          "bytes": 6452,
+          "sha256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/process-memory.mjs",
+          "bytes": 3460,
+          "sha256": "c5c59e7ae399849b796d0e5f90e8ba864c60058e3c223988cd093cb8a8b82d3e",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/diagnostic-output.mjs",
+          "bytes": 724,
+          "sha256": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b",
+          "encoding": "utf8"
+        },
+        {
+          "path": "frozen-input.json",
+          "bytes": 4307,
+          "sha256": "301723e376992d138820371eeafcfddef5d12ba4be1f3430071245e11e314501",
+          "encoding": "utf8"
+        },
+        {
+          "path": "software-runtime.json",
+          "bytes": 2348896,
+          "sha256": "c6b0957432d255043ac437587fd6ed5c6e5fc72107969203bb2a156ca42cd978",
+          "encoding": "utf8"
+        },
+        {
+          "path": "software-runtime.log",
+          "bytes": 8493,
+          "sha256": "3e3b29991416198700d655b8d7dda332d814b2944292f06bb72c16b8d0bfdff4",
+          "encoding": "utf8"
+        },
+        {
+          "path": "analysis.json",
+          "bytes": 7639,
+          "sha256": "b9d58f436c844f337d1d462968337b100a55e9367e26e3e1034f544d5bbab85a",
+          "encoding": "utf8"
+        }
+      ]
+    },
+    "analysis": {
+      "schema": "prettyplasma.runtime-quiet-comparison/1",
+      "raw": {
+        "file": "software-runtime.json",
+        "bytes": 2348896,
+        "sha256": "c6b0957432d255043ac437587fd6ed5c6e5fc72107969203bb2a156ca42cd978"
+      },
+      "status": "pass",
+      "requestedSeconds": 900,
+      "elapsedSeconds": 900.0078139240001,
+      "samples": 173,
+      "actions": 60,
+      "actionIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59
+      ],
+      "input": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+      "harness": {
+        "runtime-soak.mjs": "7529658a356dbdd7f49507b4949325fd44177ea19ef3a24859a3f9672310290f",
+        "browser-session.mjs": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+        "process-memory.mjs": "c5c59e7ae399849b796d0e5f90e8ba864c60058e3c223988cd093cb8a8b82d3e",
+        "diagnostic-output.mjs": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b"
+      },
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "reference": {
+        "paints": 1896,
+        "gridBuilds": 1,
+        "distinctPlayingPhases": 27
+      },
+      "memory": {
+        "GPUBytes": {
+          "first": 225587200,
+          "last": 181825536,
+          "min": 168861696,
+          "max": 809496576
+        },
+        "rendererBytes": {
+          "first": 179871744,
+          "last": 106151936,
+          "min": 101109760,
+          "max": 207544320
+        },
+        "jsHeapUsed": {
+          "first": 23562024,
+          "last": 5206308,
+          "min": 2965792,
+          "max": 32976012
+        },
+        "trackedBytes": {
+          "first": 8644272,
+          "last": 16184796,
+          "min": 8644272,
+          "max": 16232796
+        },
+        "availableBytes": {
+          "first": 3547656192,
+          "last": 1890365440,
+          "min": 1890365440,
+          "max": 4009156608
+        },
+        "oomKill": {
+          "first": 30,
+          "last": 30,
+          "delta": 0
+        },
+        "pressureAvailability": {
+          "unavailable": "ENOENT"
+        }
+      },
+      "bounds": {
+        "maxQueuePending": 1,
+        "maxBindingCacheEntries": 49,
+        "allPriorLedgersZero": true
+      },
+      "finalTeardown": {
+        "current": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "volume": 0,
+            "cloud": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 16184796,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 4082688,
+          "created": 120,
+          "explicitlyDestroyed": 120,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "closed": [
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 127,
+            "explicitlyDestroyed": 127,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          }
+        ]
+      },
+      "events": [],
+      "exceptions": [],
+      "comparison": {
+        "sameHTMLAsFailed2700SecondRequest": true,
+        "sameRuntimeAndBrowserSessionHelpers": true,
+        "changes": [
+          "Requested duration 900 seconds instead of 2700",
+          "Observational process-memory helper adds exposed oom_kill, PSI availability and bounded visible PID-namespace summary",
+          "Declared agent-workload quiet window excludes other browsers, full parallel test suites and allocation/numerical VM sweeps"
+        ],
+        "scope": "A passing 15-minute matched comparison after the earlier failed 45-minute request. No OOM attribution, no reclassification of the earlier failure, and no physical GPU or throughput qualification."
+      }
+    }
+  },
+  "archiveAnnotations": [
+    {
+      "file": "analysis.json",
+      "field": "concurrentWorkloads[0].files",
+      "archivedValue": 42,
+      "correctedValue": 37,
+      "reason": "The original count included five fixture/helper files in addition to 37 executable .test.mjs entry files. The 324 test results and precise overlap interval are unchanged.",
+      "sourceCommit": "9264e14",
+      "preservation": "The failure archive is retained byte-for-byte; frozen inputs, raw browser report and their recorded SHA-256 values are unchanged. Use this corrected outer analysis for the executable-file count."
+    }
+  ],
+  "recordScope": "Top-level status/archive/analysis describe the original failed 2700-second request and remain preserved. matchedQuietTrial describes the later 900-second comparison; finalQuietTrial describes the latest requested 3600-second candidate. Inspect that named record for the current outcome.",
+  "latestTrialProperty": "finalQuietTrial",
+  "finalQuietTrial": {
+    "status": "pass",
+    "requestedSeconds": 3600,
+    "startedAt": "2026-12-08T05:07:54.590Z",
+    "archive": {
+      "path": "native-runtime-final-3600s-2026-12-08.json.gz",
+      "gzipBytes": 697159,
+      "gzipSHA256": "14e45e7aa8f62b33b5c27807adece2a8365f010c15aef16d5fb569cecfc1282d",
+      "gzipMtime": 0,
+      "uncompressedBytes": 15450462,
+      "uncompressedSHA256": "7c7d306699d411d2396e72d4fd0970d54213c51f6fb5e06e51a2d4e3f1bc1a14",
+      "files": [
+        {
+          "path": "plasma-chamber-webgpu.html",
+          "bytes": 752027,
+          "sha256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/runtime-soak.mjs",
+          "bytes": 14456,
+          "sha256": "f780db22cbb6abd2b3f6fafd939c66cdc4cf0135391e201465436469ca356dae",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/browser-session.mjs",
+          "bytes": 6452,
+          "sha256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/process-memory.mjs",
+          "bytes": 3460,
+          "sha256": "c5c59e7ae399849b796d0e5f90e8ba864c60058e3c223988cd093cb8a8b82d3e",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/diagnostic-output.mjs",
+          "bytes": 724,
+          "sha256": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b",
+          "encoding": "utf8"
+        },
+        {
+          "path": "tools/diagnostic-paths.mjs",
+          "bytes": 1470,
+          "sha256": "3c7966f84daf8add0fead31e1d0140f72b74a08e32c0b55372371dbda3b6102d",
+          "encoding": "utf8"
+        },
+        {
+          "path": "frozen-input.json",
+          "bytes": 2157,
+          "sha256": "5c66d731ab2af85be757dff0a65a30b0826381d9eebe36865dd6fc63bc105f2b",
+          "encoding": "utf8"
+        },
+        {
+          "path": "publication-equivalence.json",
+          "bytes": 460,
+          "sha256": "d7f1ce005f60df4f48c2de89e8402d3991c21e8df669b996dc195f12c91ea05c",
+          "encoding": "utf8"
+        },
+        {
+          "path": "later-source-equivalence.json",
+          "bytes": 676,
+          "sha256": "b2e4a699387068253ec541730ecf53513ddb03b2473a052d51617848518037db",
+          "encoding": "utf8"
+        },
+        {
+          "path": "launch-baseline.json",
+          "bytes": 2079,
+          "sha256": "700ab9e78c8e427a35a9f5fc85dcdf5e787bed0a9624ce52c91b080cfeaa5497",
+          "encoding": "utf8"
+        },
+        {
+          "path": "observed-workload-notes.json",
+          "bytes": 1142,
+          "sha256": "367a4d16ee9398d9a4d53d0277c449a56043fa89f3c60ec7d7fa5c606f930b86",
+          "encoding": "utf8"
+        },
+        {
+          "path": "completion-observation.json",
+          "bytes": 326,
+          "sha256": "2fe9a4c8d5ad7ddb0f49adca7b30a12ec649fb2843098ba12ab368a637373204",
+          "encoding": "utf8"
+        },
+        {
+          "path": "software-runtime.json",
+          "bytes": 13234185,
+          "sha256": "4ccd14fb1e3bb3fc4128ab55a33c865b22985c9ea36b73d0870dc659affa28f2",
+          "encoding": "utf8"
+        },
+        {
+          "path": "software-runtime.log",
+          "bytes": 33937,
+          "sha256": "5e053240bb799525a6e86cfac026e560e87616ca1751a19ce8f139bdec59e196",
+          "encoding": "utf8"
+        },
+        {
+          "path": "analysis.json",
+          "bytes": 51010,
+          "sha256": "c991b4d4305e550abae70fc8c4d27ce2478e2519923f5671620f3d8fe17ab330",
+          "encoding": "utf8"
+        }
+      ]
+    },
+    "analysis": {
+      "schema": "prettyplasma.final-native-runtime-analysis/1",
+      "status": "pass",
+      "requestedSeconds": 3600,
+      "measuredSeconds": 3600.002687462,
+      "startedAt": "2026-12-08T05:07:54.590Z",
+      "measurementFinishedAt": "2026-12-08T06:08:01.696Z",
+      "completionObservation": {
+        "execSessionCompleted": true,
+        "exitCode": 0,
+        "observedAt": "2026-12-08T06:08:11.543341+00:00",
+        "finalLogModificationAt": "2026-12-08T06:08:01.847365+00:00",
+        "scope": "Observed successful process completion after the frozen runner awaited renderer teardown and browser.close; no new CPU-state sample is implied."
+      },
+      "rawSampleCount": 685,
+      "actions": 240,
+      "recordedActionIndices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19,
+        20,
+        21,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        38,
+        39,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        47,
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65,
+        66,
+        67,
+        68,
+        69,
+        70,
+        71,
+        72,
+        73,
+        74,
+        75,
+        76,
+        77,
+        78,
+        79,
+        80,
+        81,
+        82,
+        83,
+        84,
+        85,
+        86,
+        87,
+        88,
+        89,
+        90,
+        91,
+        92,
+        93,
+        94,
+        95,
+        96,
+        97,
+        98,
+        99,
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107,
+        108,
+        109,
+        110,
+        111,
+        112,
+        113,
+        114,
+        115,
+        116,
+        117,
+        118,
+        119,
+        120,
+        121,
+        122,
+        123,
+        124,
+        125,
+        126,
+        127,
+        128,
+        129,
+        130,
+        131,
+        132,
+        133,
+        134,
+        135,
+        136,
+        137,
+        138,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        150,
+        151,
+        152,
+        153,
+        154,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        163,
+        164,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        179,
+        180,
+        181,
+        182,
+        183,
+        184,
+        185,
+        186,
+        187,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        210,
+        211,
+        212,
+        213,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219,
+        220,
+        221,
+        222,
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232,
+        233,
+        234,
+        235,
+        236,
+        237,
+        238,
+        239
+      ],
+      "completeCycles": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "restartActions": 20,
+      "lastSampleSeconds": 3597.7653348649997,
+      "input": {
+        "bytes": 752027,
+        "sha256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+        "sourceHead": "bd96d40182907020659752dd47cd8dea4fdcfcc3",
+        "sourceTree": "afe3aef8c9266ec22de003f67a6911f5859e7d78",
+        "publishedEquivalentCommit": "6106a1205bfec30cfc960fc7349d04e64755ef27",
+        "laterFileEquivalentSource": {
+          "verifiedAt": "2026-12-08T05:19:59.449192+00:00",
+          "head": "da1f37c50e241329fa3ea4633a85e139bd38bb39",
+          "tree": "6eaf912a776318e3f93d0bff4a458d69626dac8d",
+          "originalFrozenPublishedCommit": "6106a1205bfec30cfc960fc7349d04e64755ef27",
+          "wholeTreeIdentical": false,
+          "allSixFrozenFilesIdentical": true,
+          "changedPaths": [
+            ".github/workflows/convergence.yml",
+            "tests/diagnostic-entry-paths.test.mjs",
+            "tests/reference-diagnostic-preflight.test.mjs"
+          ],
+          "scope": "Only two platform-test fixtures and a CI upload pattern changed; application HTML and the five runtime files are byte-identical. This is file-level equivalence, not equality of Git trees."
+        }
+      },
+      "harness": {
+        "runtime-soak.mjs": "f780db22cbb6abd2b3f6fafd939c66cdc4cf0135391e201465436469ca356dae",
+        "browser-session.mjs": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+        "process-memory.mjs": "c5c59e7ae399849b796d0e5f90e8ba864c60058e3c223988cd093cb8a8b82d3e",
+        "diagnostic-output.mjs": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b",
+        "diagnostic-paths.mjs": "3c7966f84daf8add0fead31e1d0140f72b74a08e32c0b55372371dbda3b6102d"
+      },
+      "frozenFilesVerifiedAfterRun": [
+        {
+          "path": "plasma-chamber-webgpu.html",
+          "bytes": 752027,
+          "sha256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4"
+        },
+        {
+          "path": "tools/runtime-soak.mjs",
+          "bytes": 14456,
+          "sha256": "f780db22cbb6abd2b3f6fafd939c66cdc4cf0135391e201465436469ca356dae"
+        },
+        {
+          "path": "tools/browser-session.mjs",
+          "bytes": 6452,
+          "sha256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3"
+        },
+        {
+          "path": "tools/process-memory.mjs",
+          "bytes": 3460,
+          "sha256": "c5c59e7ae399849b796d0e5f90e8ba864c60058e3c223988cd093cb8a8b82d3e"
+        },
+        {
+          "path": "tools/diagnostic-output.mjs",
+          "bytes": 724,
+          "sha256": "c19cd26a654ba0ccb67dbc9c4415c2f9557734df8f368d4310af478b9322172b"
+        },
+        {
+          "path": "tools/diagnostic-paths.mjs",
+          "bytes": 1470,
+          "sha256": "3c7966f84daf8add0fead31e1d0140f72b74a08e32c0b55372371dbda3b6102d"
+        }
+      ],
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "node": "v24.22.3",
+      "host": {
+        "platform": "linux",
+        "architecture": "x64",
+        "release": "6.18.64"
+      },
+      "workload": {
+        "backend": "swiftshader",
+        "controls": {
+          "referencePlayback": true,
+          "actionIntervalSeconds": 15,
+          "cyclePhases": 12
+        },
+        "recordedChamberOutputDimensions": [
+          [
+            640,
+            360
+          ]
+        ],
+        "requestedViewport": [
+          640,
+          360
+        ],
+        "browserWindow": [
+          900,
+          700
+        ],
+        "harnessRequestedParticleCounts": [
+          1000,
+          4000
+        ],
+        "recordedQualityActions": [
+          "low",
+          "med"
+        ],
+        "recordedLooks": [
+          "Chamber spectrum",
+          "Classic glow"
+        ],
+        "timestampModes": [
+          false
+        ],
+        "scope": "The output field records the chamber presentation target when that owner exists, even during the 2D controls. This is software WebGPU at the stated workload, not high-resolution/default hardware throughput, sustained timestamp readbacks, PNG capture, or visual acceptance."
+      },
+      "memory": {
+        "browser": {
+          "sampledRSSMiB": {
+            "samples": 685,
+            "first": 92.578125,
+            "last": 36.453125,
+            "minimum": 32.90625,
+            "maximum": 92.78515625,
+            "median": 34.94140625
+          },
+          "maximumRecordedIndividualVmHWMMiB": 93.15625,
+          "observedPIDs": [
+            14
+          ]
+        },
+        "renderer": {
+          "sampledRSSMiB": {
+            "samples": 685,
+            "first": 168.125,
+            "last": 105.16796875,
+            "minimum": 85.92578125,
+            "maximum": 183.79296875,
+            "median": 105.66015625
+          },
+          "maximumRecordedIndividualVmHWMMiB": 186.14453125,
+          "observedPIDs": [
+            40
+          ]
+        },
+        "gpu-process": {
+          "sampledRSSMiB": {
+            "samples": 685,
+            "first": 213.0390625,
+            "last": 172.41015625,
+            "minimum": 155.4296875,
+            "maximum": 775.046875,
+            "median": 185.51171875
+          },
+          "maximumRecordedIndividualVmHWMMiB": 795.140625,
+          "observedPIDs": [
+            37
+          ]
+        },
+        "javascriptHeapUsedMiB": {
+          "samples": 685,
+          "first": 24.487777709960938,
+          "last": 5.045036315917969,
+          "minimum": 2.70025634765625,
+          "maximum": 30.479984283447266,
+          "median": 4.985748291015625
+        },
+        "sampledTrackedPayloadMiB": {
+          "samples": 685,
+          "first": 8.243820190429688,
+          "last": 15.43502426147461,
+          "minimum": 8.243820190429688,
+          "maximum": 15.48080062866211,
+          "median": 15.43502426147461
+        },
+        "maximumSessionTrackedPeakMiB": 19.77865219116211,
+        "maximumSessionRetirementPeakMiB": 10.205486297607422,
+        "exposedHostAvailableGiB": {
+          "samples": 685,
+          "first": 3.4799461364746094,
+          "last": 3.4917564392089844,
+          "minimum": 2.1324539184570312,
+          "maximum": 3.6553993225097656,
+          "median": 3.4958114624023438
+        },
+        "scope": "Sampled process RSS and exposed VmHWM are not driver VRAM. Summing process RSS can count shared pages more than once. The PID namespace cannot inventory the whole host."
+      },
+      "phaseMatchedMemory": {
+        "method": "Classify each retained sample by its latest completed recorded control action; compare the first and last three cycles having all 12 actions. Values are observed RSS distributions, not a throughput comparison or a statistical stability guarantee.",
+        "earlyCycles": [
+          0,
+          1,
+          2
+        ],
+        "lateCycles": [
+          17,
+          18,
+          19
+        ],
+        "overlappingComparisonCycles": [],
+        "phases": [
+          {
+            "phase": 0,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 213.0390625,
+              "last": 203.9296875,
+              "minimum": 187.59375,
+              "maximum": 213.0390625,
+              "median": 201.1640625
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 177.234375,
+              "last": 184.98046875,
+              "minimum": 171.4765625,
+              "maximum": 188.54296875,
+              "median": 181.44140625
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 168.125,
+              "last": 128.8984375,
+              "minimum": 123.09765625,
+              "maximum": 168.125,
+              "median": 139.8671875
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 102.6328125,
+              "last": 105.5546875,
+              "minimum": 99.83203125,
+              "maximum": 105.5546875,
+              "median": 103.10546875
+            }
+          },
+          {
+            "phase": 1,
+            "gpuEarlyMiB": {
+              "samples": 8,
+              "first": 206.734375,
+              "last": 204.85546875,
+              "minimum": 197.02734375,
+              "maximum": 209.98046875,
+              "median": 205.232421875
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 188.3515625,
+              "last": 174.25390625,
+              "minimum": 174.25390625,
+              "maximum": 188.6875,
+              "median": 180.58984375
+            },
+            "rendererEarlyMiB": {
+              "samples": 8,
+              "first": 164.31640625,
+              "last": 129.37109375,
+              "minimum": 129.37109375,
+              "maximum": 164.31640625,
+              "median": 139.6875
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 104.6640625,
+              "last": 103.30078125,
+              "minimum": 101.37109375,
+              "maximum": 106.3203125,
+              "median": 103.16796875
+            }
+          },
+          {
+            "phase": 2,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 197.02734375,
+              "last": 197.89453125,
+              "minimum": 194.4296875,
+              "maximum": 775.046875,
+              "median": 200.95703125
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 178.640625,
+              "last": 180.2421875,
+              "minimum": 173.55859375,
+              "maximum": 183.65234375,
+              "median": 178.640625
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 141.23046875,
+              "last": 128.69140625,
+              "minimum": 128.18359375,
+              "maximum": 141.23046875,
+              "median": 136.16015625
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 102.390625,
+              "last": 103.56640625,
+              "minimum": 100.58203125,
+              "maximum": 103.83203125,
+              "median": 102.24609375
+            }
+          },
+          {
+            "phase": 3,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 212.5625,
+              "last": 196.24609375,
+              "minimum": 195.9609375,
+              "maximum": 212.5625,
+              "median": 205.40625
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 182.12890625,
+              "last": 180.71484375,
+              "minimum": 177.04296875,
+              "maximum": 183.59765625,
+              "median": 180.71484375
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 137.55859375,
+              "last": 126.0859375,
+              "minimum": 126.0859375,
+              "maximum": 138.921875,
+              "median": 137.55859375
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 102.5,
+              "last": 103.9140625,
+              "minimum": 99.4375,
+              "maximum": 104.2421875,
+              "median": 102.11328125
+            }
+          },
+          {
+            "phase": 4,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 206.84375,
+              "last": 209.0703125,
+              "minimum": 196.37890625,
+              "maximum": 224.1328125,
+              "median": 209.0703125
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 181.9453125,
+              "last": 192.125,
+              "minimum": 177.23046875,
+              "maximum": 194.3515625,
+              "median": 189.8125
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 135.15625,
+              "last": 128.0,
+              "minimum": 126.5078125,
+              "maximum": 141.33203125,
+              "median": 138.0
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 102.109375,
+              "last": 102.796875,
+              "minimum": 100.49609375,
+              "maximum": 104.33203125,
+              "median": 102.3828125
+            }
+          },
+          {
+            "phase": 5,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 220.8046875,
+              "last": 196.31640625,
+              "minimum": 196.31640625,
+              "maximum": 223.28515625,
+              "median": 214.328125
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 193.890625,
+              "last": 181.91796875,
+              "minimum": 178.5390625,
+              "maximum": 193.890625,
+              "median": 189.6875
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 140.97265625,
+              "last": 126.2734375,
+              "minimum": 126.2734375,
+              "maximum": 140.97265625,
+              "median": 134.9765625
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 102.609375,
+              "last": 101.87109375,
+              "minimum": 101.1796875,
+              "maximum": 103.76171875,
+              "median": 101.87109375
+            }
+          },
+          {
+            "phase": 6,
+            "gpuEarlyMiB": {
+              "samples": 6,
+              "first": 187.98046875,
+              "last": 173.203125,
+              "minimum": 173.203125,
+              "maximum": 187.98046875,
+              "median": 181.814453125
+            },
+            "gpuLateMiB": {
+              "samples": 3,
+              "first": 159.5,
+              "last": 156.328125,
+              "minimum": 156.328125,
+              "maximum": 159.5,
+              "median": 159.23828125
+            },
+            "rendererEarlyMiB": {
+              "samples": 6,
+              "first": 183.79296875,
+              "last": 119.3203125,
+              "minimum": 119.3203125,
+              "maximum": 183.79296875,
+              "median": 154.49609375
+            },
+            "rendererLateMiB": {
+              "samples": 3,
+              "first": 157.625,
+              "last": 143.8984375,
+              "minimum": 143.8984375,
+              "maximum": 157.625,
+              "median": 145.46484375
+            }
+          },
+          {
+            "phase": 7,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 185.5390625,
+              "last": 188.16796875,
+              "minimum": 168.58203125,
+              "maximum": 747.12109375,
+              "median": 195.09375
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 158.98046875,
+              "last": 175.23046875,
+              "minimum": 155.4296875,
+              "maximum": 758.43359375,
+              "median": 174.41015625
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 135.8125,
+              "last": 107.078125,
+              "minimum": 107.078125,
+              "maximum": 135.8125,
+              "median": 121.0859375
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 94.27734375,
+              "last": 90.91796875,
+              "minimum": 85.92578125,
+              "maximum": 94.546875,
+              "median": 90.91796875
+            }
+          },
+          {
+            "phase": 8,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 205.26953125,
+              "last": 197.43359375,
+              "minimum": 183.921875,
+              "maximum": 216.3984375,
+              "median": 203.953125
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 171.81640625,
+              "last": 183.41796875,
+              "minimum": 171.4921875,
+              "maximum": 187.67578125,
+              "median": 183.83203125
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 145.31640625,
+              "last": 123.31640625,
+              "minimum": 111.234375,
+              "maximum": 145.31640625,
+              "median": 127.94921875
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 90.72265625,
+              "last": 106.63671875,
+              "minimum": 90.72265625,
+              "maximum": 106.90234375,
+              "median": 104.7421875
+            }
+          },
+          {
+            "phase": 9,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 213.796875,
+              "last": 199.00390625,
+              "minimum": 197.74609375,
+              "maximum": 217.80078125,
+              "median": 204.33984375
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 184.69140625,
+              "last": 182.0859375,
+              "minimum": 182.0859375,
+              "maximum": 188.6640625,
+              "median": 184.69140625
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 145.9453125,
+              "last": 123.33984375,
+              "minimum": 123.33984375,
+              "maximum": 147.203125,
+              "median": 132.81640625
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 106.52734375,
+              "last": 108.76171875,
+              "minimum": 104.25,
+              "maximum": 110.40234375,
+              "median": 108.578125
+            }
+          },
+          {
+            "phase": 10,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 214.29296875,
+              "last": 190.4609375,
+              "minimum": 190.18359375,
+              "maximum": 214.29296875,
+              "median": 199.99609375
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 181.8359375,
+              "last": 171.8359375,
+              "minimum": 171.32421875,
+              "maximum": 182.58984375,
+              "median": 180.515625
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 148.359375,
+              "last": 121.796875,
+              "minimum": 121.796875,
+              "maximum": 148.359375,
+              "median": 127.30859375
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 104.5859375,
+              "last": 107.1796875,
+              "minimum": 102.20703125,
+              "maximum": 109.84765625,
+              "median": 105.41796875
+            }
+          },
+          {
+            "phase": 11,
+            "gpuEarlyMiB": {
+              "samples": 9,
+              "first": 200.078125,
+              "last": 184.15625,
+              "minimum": 184.15625,
+              "maximum": 200.40234375,
+              "median": 187.30078125
+            },
+            "gpuLateMiB": {
+              "samples": 9,
+              "first": 171.46875,
+              "last": 172.41015625,
+              "minimum": 171.33203125,
+              "maximum": 172.62109375,
+              "median": 172.19140625
+            },
+            "rendererEarlyMiB": {
+              "samples": 9,
+              "first": 139.4609375,
+              "last": 116.3046875,
+              "minimum": 116.3046875,
+              "maximum": 139.53125,
+              "median": 124.37109375
+            },
+            "rendererLateMiB": {
+              "samples": 9,
+              "first": 99.64453125,
+              "last": 105.16796875,
+              "minimum": 98.41015625,
+              "maximum": 105.16796875,
+              "median": 102.83984375
+            }
+          }
+        ],
+        "cycles": [
+          {
+            "cycle": 0,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 35,
+              "first": 213.0390625,
+              "last": 200.40234375,
+              "minimum": 185.5390625,
+              "maximum": 775.046875,
+              "median": 211.8984375
+            },
+            "rendererRSSMiB": {
+              "samples": 35,
+              "first": 168.125,
+              "last": 139.078125,
+              "minimum": 132.2734375,
+              "maximum": 183.79296875,
+              "median": 140.97265625
+            }
+          },
+          {
+            "cycle": 1,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 35,
+              "first": 200.48828125,
+              "last": 187.453125,
+              "minimum": 177.03515625,
+              "maximum": 741.328125,
+              "median": 203.9375
+            },
+            "rendererRSSMiB": {
+              "samples": 35,
+              "first": 139.8671875,
+              "last": 122.6640625,
+              "minimum": 120.86328125,
+              "maximum": 182.02734375,
+              "median": 134.9765625
+            }
+          },
+          {
+            "cycle": 2,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 187.59375,
+              "last": 184.15625,
+              "minimum": 168.58203125,
+              "maximum": 730.4453125,
+              "median": 197.58984375
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 123.09765625,
+              "last": 116.3046875,
+              "minimum": 107.078125,
+              "maximum": 174.2265625,
+              "median": 125.771484375
+            }
+          },
+          {
+            "cycle": 3,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 184.34375,
+              "last": 181.640625,
+              "minimum": 164.0234375,
+              "maximum": 725.953125,
+              "median": 191.44921875
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 116.83984375,
+              "last": 109.90625,
+              "minimum": 100.56640625,
+              "maximum": 163.26171875,
+              "median": 114.470703125
+            }
+          },
+          {
+            "cycle": 4,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 35,
+              "first": 181.546875,
+              "last": 182.84765625,
+              "minimum": 164.21875,
+              "maximum": 744.6875,
+              "median": 189.84375
+            },
+            "rendererRSSMiB": {
+              "samples": 35,
+              "first": 110.1328125,
+              "last": 112.83203125,
+              "minimum": 99.05078125,
+              "maximum": 162.5,
+              "median": 110.83984375
+            }
+          },
+          {
+            "cycle": 5,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 183.02734375,
+              "last": 178.23046875,
+              "minimum": 161.76953125,
+              "maximum": 745.12890625,
+              "median": 189.017578125
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 112.27734375,
+              "last": 111.203125,
+              "minimum": 92.96484375,
+              "maximum": 164.9765625,
+              "median": 112.0
+            }
+          },
+          {
+            "cycle": 6,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 178.00390625,
+              "last": 178.609375,
+              "minimum": 159.9375,
+              "maximum": 755.55078125,
+              "median": 183.52734375
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 112.8828125,
+              "last": 112.15625,
+              "minimum": 100.62890625,
+              "maximum": 155.9453125,
+              "median": 113.005859375
+            }
+          },
+          {
+            "cycle": 7,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 35,
+              "first": 178.7734375,
+              "last": 175.3984375,
+              "minimum": 157.09765625,
+              "maximum": 742.07421875,
+              "median": 185.0
+            },
+            "rendererRSSMiB": {
+              "samples": 35,
+              "first": 112.9296875,
+              "last": 107.76953125,
+              "minimum": 94.8203125,
+              "maximum": 151.53515625,
+              "median": 112.96875
+            }
+          },
+          {
+            "cycle": 8,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 174.671875,
+              "last": 176.44921875,
+              "minimum": 157.58203125,
+              "maximum": 736.1875,
+              "median": 181.86328125
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 106.23828125,
+              "last": 104.5390625,
+              "minimum": 92.02734375,
+              "maximum": 146.92578125,
+              "median": 105.166015625
+            }
+          },
+          {
+            "cycle": 9,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 176.00390625,
+              "last": 175.62109375,
+              "minimum": 159.73046875,
+              "maximum": 736.6953125,
+              "median": 185.51171875
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 104.90625,
+              "last": 101.421875,
+              "minimum": 89.23046875,
+              "maximum": 160.03515625,
+              "median": 105.34375
+            }
+          },
+          {
+            "cycle": 10,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 174.890625,
+              "last": 175.015625,
+              "minimum": 155.62109375,
+              "maximum": 735.14453125,
+              "median": 181.794921875
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 101.5703125,
+              "last": 101.30859375,
+              "minimum": 87.625,
+              "maximum": 153.5078125,
+              "median": 101.439453125
+            }
+          },
+          {
+            "cycle": 11,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 35,
+              "first": 175.2265625,
+              "last": 175.90625,
+              "minimum": 159.12890625,
+              "maximum": 195.98046875,
+              "median": 178.078125
+            },
+            "rendererRSSMiB": {
+              "samples": 35,
+              "first": 101.92578125,
+              "last": 101.44140625,
+              "minimum": 90.48046875,
+              "maximum": 155.6328125,
+              "median": 102.4765625
+            }
+          },
+          {
+            "cycle": 12,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 172.01953125,
+              "last": 169.79296875,
+              "minimum": 156.3984375,
+              "maximum": 743.98828125,
+              "median": 184.34375
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 98.125,
+              "last": 94.7890625,
+              "minimum": 88.90625,
+              "maximum": 153.77734375,
+              "median": 102.533203125
+            }
+          },
+          {
+            "cycle": 13,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 168.97265625,
+              "last": 173.7265625,
+              "minimum": 159.3203125,
+              "maximum": 744.6953125,
+              "median": 183.033203125
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 95.5234375,
+              "last": 99.5703125,
+              "minimum": 87.890625,
+              "maximum": 156.421875,
+              "median": 101.181640625
+            }
+          },
+          {
+            "cycle": 14,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 173.83203125,
+              "last": 175.18359375,
+              "minimum": 156.5859375,
+              "maximum": 193.53515625,
+              "median": 181.103515625
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 98.75,
+              "last": 99.62890625,
+              "minimum": 88.54296875,
+              "maximum": 152.515625,
+              "median": 101.353515625
+            }
+          },
+          {
+            "cycle": 15,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 175.32421875,
+              "last": 174.4765625,
+              "minimum": 156.1328125,
+              "maximum": 191.953125,
+              "median": 183.115234375
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 100.3359375,
+              "last": 103.96875,
+              "minimum": 88.6640625,
+              "maximum": 155.3359375,
+              "median": 100.490234375
+            }
+          },
+          {
+            "cycle": 16,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 174.57421875,
+              "last": 177.0703125,
+              "minimum": 156.83984375,
+              "maximum": 739.71484375,
+              "median": 182.546875
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 104.71875,
+              "last": 102.296875,
+              "minimum": 87.28515625,
+              "maximum": 145.390625,
+              "median": 103.15234375
+            }
+          },
+          {
+            "cycle": 17,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 177.234375,
+              "last": 171.33203125,
+              "minimum": 158.98046875,
+              "maximum": 758.43359375,
+              "median": 182.212890625
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 102.6328125,
+              "last": 99.08984375,
+              "minimum": 85.92578125,
+              "maximum": 157.625,
+              "median": 102.16015625
+            }
+          },
+          {
+            "cycle": 18,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 171.4765625,
+              "last": 172.30078125,
+              "minimum": 155.4296875,
+              "maximum": 741.37890625,
+              "median": 178.521484375
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 99.83203125,
+              "last": 102.5078125,
+              "minimum": 88.28515625,
+              "maximum": 145.46484375,
+              "median": 101.99609375
+            }
+          },
+          {
+            "cycle": 19,
+            "recordedActions": 12,
+            "completeActionSet": true,
+            "gpuRSSMiB": {
+              "samples": 34,
+              "first": 172.4140625,
+              "last": 172.41015625,
+              "minimum": 155.8984375,
+              "maximum": 725.97265625,
+              "median": 181.154296875
+            },
+            "rendererRSSMiB": {
+              "samples": 34,
+              "first": 103.10546875,
+              "last": 105.16796875,
+              "minimum": 90.3125,
+              "maximum": 143.8984375,
+              "median": 104.287109375
+            }
+          }
+        ]
+      },
+      "clockAccounting": {
+        "scope": "CPU totals are from the first and last retained samples. They include startup before the steady-state timer. Differences apply only to that sampled interval; final teardown records ledgers, not a fresh CPU snapshot. Native elapsed time is not admitted process simulation time.",
+        "firstSampleElapsedSeconds": 0.02992981400000008,
+        "lastSampleElapsedSeconds": 3597.7653348649997,
+        "sampledWallIntervalSeconds": 3597.735405051,
+        "firstTotals": {
+          "schema": "prettyplasma.process-clock/1",
+          "stepSeconds": 0.008333333333333333,
+          "maxStepsPerCallback": 30,
+          "maxBoundarySteps": 1,
+          "paused": false,
+          "steps": 800,
+          "fixedSteps": 798,
+          "boundarySteps": 2,
+          "simulatedSeconds": 6.655099999999627,
+          "pendingSeconds": 0,
+          "discardedSeconds": 0.18330000000074503,
+          "suspendedSeconds": 0,
+          "overloads": 1,
+          "resets": 0,
+          "invalidTimestamps": 0
+        },
+        "lastTotals": {
+          "schema": "prettyplasma.process-clock/1",
+          "stepSeconds": 0.008333333333333333,
+          "maxStepsPerCallback": 30,
+          "maxBoundarySteps": 1,
+          "paused": false,
+          "steps": 264603,
+          "fixedSteps": 264527,
+          "boundarySteps": 76,
+          "simulatedSeconds": 2204.6304999999215,
+          "pendingSeconds": 0.00020000001416022387,
+          "discardedSeconds": 1399.4004000001307,
+          "suspendedSeconds": 0,
+          "overloads": 3396,
+          "resets": 0,
+          "invalidTimestamps": 0
+        },
+        "sampledIntervalDifferences": {
+          "simulatedSeconds": 2197.975399999922,
+          "pendingSeconds": 0.00020000001416022387,
+          "discardedSeconds": 1399.21710000013,
+          "suspendedSeconds": 0,
+          "steps": 263803,
+          "fixedSteps": 263729,
+          "boundarySteps": 74,
+          "overloads": 3395,
+          "invalidTimestamps": 0
+        },
+        "firstProcessTimeSeconds": 0,
+        "lastProcessTimeSeconds": 2197.9735000100045,
+        "sampledProcessTimeDifferenceSeconds": 2197.9735000100045
+      },
+      "bounds": {
+        "maximumPendingQueue": 1,
+        "maximumBindingCacheEntries": 49,
+        "maximumQueryRingSlots": 0,
+        "maximumUnaccountedFormatCount": 0
+      },
+      "reference": {
+        "finalPaintCount": 7549,
+        "maximumGridBuildCount": 1,
+        "playingSamples": 119,
+        "distinctSampledPlayingPhases": 76,
+        "laboratoryInvariantActions": 80
+      },
+      "finalTeardown": {
+        "current": {
+          "bufferBytes": 0,
+          "textureBytes": 0,
+          "totalBytes": 0,
+          "byCategory": {
+            "particles": 0,
+            "other buffers": 0,
+            "wafer": 0,
+            "other textures": 0,
+            "compositor": 0,
+            "scene targets": 0,
+            "spectral FFT": 0,
+            "SceneAux/depth pyramid": 0,
+            "volume": 0,
+            "cloud": 0,
+            "history/feedback": 0
+          },
+          "peakTrackedBytes": 16184796,
+          "retiredAwaitingDestroyBytes": 0,
+          "peakRetiredBytes": 4082688,
+          "created": 120,
+          "explicitlyDestroyed": 120,
+          "trackedLiveCount": 0,
+          "unaccountedFormatCount": 0,
+          "driverVRAMBytes": null
+        },
+        "closed": [
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 127,
+            "explicitlyDestroyed": 127,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          },
+          {
+            "bufferBytes": 0,
+            "textureBytes": 0,
+            "totalBytes": 0,
+            "byCategory": {
+              "particles": 0,
+              "other buffers": 0,
+              "wafer": 0,
+              "other textures": 0,
+              "compositor": 0,
+              "scene targets": 0,
+              "spectral FFT": 0,
+              "SceneAux/depth pyramid": 0,
+              "volume": 0,
+              "cloud": 0,
+              "history/feedback": 0
+            },
+            "peakTrackedBytes": 20739420,
+            "retiredAwaitingDestroyBytes": 0,
+            "peakRetiredBytes": 10701228,
+            "created": 161,
+            "explicitlyDestroyed": 161,
+            "trackedLiveCount": 0,
+            "unaccountedFormatCount": 0,
+            "driverVRAMBytes": null
+          }
+        ]
+      },
+      "runtimeExceptions": [],
+      "reportedFailures": {},
+      "nativeDiagnostics": {
+        "snapshotStage": "Before browser.close; runtime exceptions are copied and audited again after awaited close.",
+        "retention": {
+          "lastStderrCharacters": 12000,
+          "lastLifecycleEvents": 32
+        },
+        "events": [],
+        "nativeExit9TextObserved": false
+      },
+      "kernelCounter": {
+        "baselineOomKill": 32,
+        "lastSampleOomKill": 32,
+        "finalPreCloseOomKill": 32,
+        "delta": 0,
+        "scope": "The exposed counter does not identify a victim, establish isolation, or diagnose the earlier crash."
+      },
+      "declaredProjectActivity": {
+        "scope": "Known project work reported during the coordinated quiet window; not a whole-host activity inventory. Monitoring/read-only source review and remote CI metadata work also continue.",
+        "events": [
+          {
+            "startedAt": "2026-12-08T05:16:21Z",
+            "finishedAt": "2026-12-08T05:16:27Z",
+            "source": "workflow_reliability reported to renderer_performance",
+            "kind": "narrow no-browser portability fixture checks",
+            "testCount": 11,
+            "testConcurrency": 1,
+            "reportedNodeDurationSeconds": 5.324,
+            "browserLaunched": false,
+            "nativeProcessDiscoveryIntercepted": true,
+            "scope": "Not a full test suite or model/allocation VM sweep; root authorized this light verification."
+          },
+          {
+            "source": "root reported to renderer_performance at approximately 05:16 UTC",
+            "kind": "Git/blob publication and local evaluator package/hash/rebuild verification",
+            "exactIntervalRecorded": false,
+            "browserLaunched": false,
+            "scope": "Light repository/package activity during the quiet window; application and all five frozen runtime helper bytes remain unchanged."
+          }
+        ]
+      },
+      "rawReport": {
+        "bytes": 13234185,
+        "sha256": "4ccd14fb1e3bb3fc4128ab55a33c865b22985c9ea36b73d0870dc659affa28f2"
+      }
+    }
+  }
+}

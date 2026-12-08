@@ -5,10 +5,19 @@ function createPlasmaReference(winding,frame){
   const C=Object.freeze({mu:4*Math.PI*1e-7,e:1.602176634e-19,me:9.1093837e-31,eps:8.8541878128e-12,mi:39.948*1.6605390666e-27,frequency:1e6,current:1,nu:1e6,light:299792458});
   const tau=2*Math.PI, norm=v=>Math.hypot(...v), dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0), sub=(a,b)=>a.map((v,i)=>v-b[i]), add=(a,b)=>a.map((v,i)=>v+b[i]), mul=(a,k)=>a.map(v=>v*k);
   const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const finitePoint=p=>Array.isArray(p)&&p.length===3&&p.every(Number.isFinite);
+  const finiteVector=v=>v!=null&&v.length===3&&typeof v.every==='function'&&v.every(Number.isFinite);
+  // Exact zero predicate for the rare unresolved-coefficient path. Testing an
+  // already-underflowed cross product would misclassify tiny transverse fields.
+  const axisAlignedZeroCross=(d,r)=>[0,1,2].some(i=>d[i]!==0&&[0,1,2].every(j=>j===i||d[j]===0&&r[j]===0));
   function segment(a,b){
+    if(!finitePoint(a)||!finitePoint(b))throw Error('Invalid segment endpoints');
     const d=sub(b,a), len2=dot(d,d);
-    if(!(len2>0))throw Error('Zero-length segment');
-    return {a:a.slice(),b:b.slice(),m:mul(add(a,b),.5),d,len2};
+    if(!(len2>0)||!Number.isFinite(len2))throw Error('Invalid segment length');
+    // Keep ordinary arithmetic identical; finite equal-sign endpoints can
+    // overflow their sum although their midpoint is representable.
+    const m=a.map((x,i)=>{const value=(x+b[i])*.5;return Number.isFinite(value)?value:x*.5+b[i]*.5;});
+    return {a:a.slice(),b:b.slice(),m,d,len2};
   }
   function polyline(points,maxLength){
     const out=[];
@@ -30,20 +39,101 @@ function createPlasmaReference(winding,frame){
     return wire.concat(polyline([b,out(b),out(a),a],tau*winding.radius/perTurn));
   }
   // Midpoint filament sums, with an exclusion distance to each finite chord.
-  // g.B is the dimensionless geometry factor, g.A the dimensionless line sum.
+  // g.B scales as inverse scene length; g.A is a scale-free line integral.
+  // fields() applies metres per scene unit before reporting B in tesla.
   function geometry(p,segments,exclude){
-    if(!p.every(Number.isFinite)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
-    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0,zeroWeight=0;
     const near=exclude*exclude;
+    if(!Number.isFinite(near)||near===0)throw new RangeError('Filament exclusion numerical range exhausted');
     for(const {m,d,len2} of segments){
       const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
       const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
       if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
       const r2=rx*rx+ry*ry+rz*rz, w=1/Math.sqrt(r2),v=w/r2;
+      // Record coefficient underflow; perform range rejection after the sum.
+      // A zero 1/r^3 can otherwise erase a representable field contribution.
+      zeroWeight|=v===0;
       bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
       ax+=dx*w;ay+=dy*w;az+=dz*w;
     }
-    return {B:[bx,by,bz],A:[ax,ay,az]};
+    const out={B:[bx,by,bz],A:[ax,ay,az]};
+    if(zeroWeight||!out.B.every(Number.isFinite)||!out.A.every(Number.isFinite)){
+      // Rare range check: an axis-aligned chord viewed on its axis has zero B
+      // even when its inverse-cube coefficient is unrepresentable. Repeat the
+      // same sums only if each failed coefficient multiplies a provably zero,
+      // axis-aligned cross product. Ambiguous transverse values still fail.
+      let B=[0,0,0],A=[0,0,0];
+      for(const s of segments){
+        const r=sub(p,s.m),r2=dot(r,r),w=1/Math.sqrt(r2),c=cross(s.d,r);let v=w/r2;
+        if(!(w>0)||!Number.isFinite(w))throw new RangeError('Midpoint filament numerical range exhausted');
+        if(!(v>0)||!Number.isFinite(v)){
+          if(!axisAlignedZeroCross(s.d,r))throw new RangeError('Midpoint filament numerical range exhausted');
+          v=0;
+        }
+        B=add(B,mul(c,v));A=add(A,mul(s.d,w));
+      }
+      if(!B.every(Number.isFinite)||!A.every(Number.isFinite))throw new RangeError('Midpoint filament numerical range exhausted');
+      return {B,A};
+    }
+    return out;
+  }
+  // Exact line integrals along each straight chord of the SAME polygonal path.
+  // Optional numerical witness: the faster midpoint map remains authoritative
+  // for existing displays. This does not remove the curved-winding error.
+  // For endpoint distances r1,r2 and chord length L, integrate dl/r using
+  // log1p(2L/(r1+r2-L))/L; the corresponding Biot-Savart coefficient is
+  // 2(r1+r2)/(r1*r2*((r1+r2)^2-L^2)). Finite-chord exclusion is unchanged.
+  function geometryExact(p,segments,exclude){
+    if(!finitePoint(p)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid field point/exclusion');
+    let bx=0,by=0,bz=0,ax=0,ay=0,az=0;
+    const near=exclude*exclude;
+    if(!Number.isFinite(near)||near===0)throw new RangeError('Filament exclusion numerical range exhausted');
+    for(const {m,d,len2} of segments){
+      const rx=p[0]-m[0],ry=p[1]-m[1],rz=p[2]-m[2],dx=d[0],dy=d[1],dz=d[2];
+      const q=Math.max(-.5,Math.min(.5,(rx*dx+ry*dy+rz*dz)/len2));
+      if((rx-q*dx)**2+(ry-q*dy)**2+(rz-q*dz)**2<=near)return null;
+      const L=Math.sqrt(len2),projection=(rx*dx+ry*dy+rz*dz)/len2,z=projection*L;
+      const rho2=(rx-projection*dx)**2+(ry-projection*dy)**2+(rz-projection*dz)**2;
+      const z1=z+L/2,z2=z-L/2,r1=Math.hypot(Math.sqrt(rho2),z1),r2=Math.hypot(Math.sqrt(rho2),z2),sum=r1+r2;
+      // Rationalize r1+r2-L near the wire; direct subtraction loses useful
+      // digits when a long chord is viewed at a small transverse distance.
+      const delta=rho2/(r1+Math.abs(z1))+rho2/(r2+Math.abs(z2))+Math.max(0,Math.abs(z1)+Math.abs(z2)-L);
+      if(!Number.isFinite(sum)||!(delta>0))throw Error('Exact filament numerical range exhausted');
+      const w=Math.log1p(2*L/delta)/L;let v=2*sum/(r1*r2*delta*(sum+L));
+      if(!(v>0)||!Number.isFinite(v)){
+        if(!(w>0)||!Number.isFinite(w)||!axisAlignedZeroCross([dx,dy,dz],[rx,ry,rz]))throw new RangeError('Exact filament numerical range exhausted');
+        v=0;
+      }
+      bx+=(dy*rz-dz*ry)*v;by+=(dz*rx-dx*rz)*v;bz+=(dx*ry-dy*rx)*v;
+      ax+=dx*w;ay+=dy*w;az+=dz*w;
+    }
+    const out={B:[bx,by,bz],A:[ax,ay,az]};
+    if(!out.B.every(Number.isFinite)||!out.A.every(Number.isFinite))throw Error('Exact filament numerical range exhausted');
+    return out;
+  }
+  // Three fixed, bounded winding refinements; retained only after the first
+  // explicit probe study. No per-frame exact-filament work or parameter fitting.
+  const convergenceCoils=new Map();
+  function probeConvergence(point,{exclude=winding.tube+1.5}={}){
+    if(!finitePoint(point)||!Number.isFinite(exclude)||exclude<=0)throw Error('Invalid convergence probe');
+    const rows=[];
+    for(const perTurn of [96,192,384]){
+      if(!convergenceCoils.has(perTurn))convergenceCoils.set(perTurn,coil(perTurn));
+      const s=convergenceCoils.get(perTurn);
+      if(perTurn===96)rows.push({method:'midpoint',perTurn,segments:s.length,g:geometry(point,s,exclude)});
+      rows.push({method:'exact-chord',perTurn,segments:s.length,g:geometryExact(point,s,exclude)});
+    }
+    const gap=(a,b)=>{
+      if(!a||!b)return null;
+      const out={};
+      for(const k of ['B','A']){
+        const absolute=norm(sub(a[k],b[k])),reference=norm(b[k]);
+        out[k]={absolute,relative:reference>0?absolute/reference:null};
+      }
+      return out;
+    };
+    return {point:point.slice(),exclude,rows,chordGap:gap(rows[0].g,rows[1].g),refinementGaps:[gap(rows[1].g,rows[2].g),gap(rows[2].g,rows[3].g)]};
   }
   function drive(phase,polarity=1,mode='rf'){
     if(!Number.isFinite(phase)||![-1,1].includes(polarity)||!['rf','dc','off'].includes(mode))throw Error('Invalid reference drive');
@@ -53,15 +143,32 @@ function createPlasmaReference(winding,frame){
   function fields(g,scale,phase,polarity=1,mode='rf'){
     if(!g)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    if(!finiteVector(g.B)||!finiteVector(g.A))throw Error('Invalid filament geometry');
     const d=drive(phase,polarity,mode),factor=C.mu/(4*Math.PI);
-    return {B:mul(g.B,factor*d.I/scale),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,factor*C.current/scale),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+    let magneticGain=factor*d.I/scale,peakMagneticGain=factor*C.current/scale;
+    if((!Number.isFinite(magneticGain)||!Number.isFinite(peakMagneticGain))&&g.B.every(x=>x===0)){
+      // A known zero vector stays zero even if an unused length coefficient
+      // overflows. Use its sign to preserve the signed-zero limiting result;
+      // nonzero or unresolved geometry still follows the explicit range guard.
+      if(!Number.isFinite(magneticGain))magneticGain=Math.sign(magneticGain);
+      if(!Number.isFinite(peakMagneticGain))peakMagneticGain=Math.sign(peakMagneticGain);
+    }
+    const out={B:mul(g.B,magneticGain),E:mul(g.A,-factor*d.dI),peakB:mul(g.B,peakMagneticGain),peakE:mul(g.A,mode==='rf'?factor*C.current*tau*C.frequency:0)};
+    for(const [values,source,active] of [[out.B,g.B,d.I!==0],[out.E,g.A,d.dI!==0],[out.peakB,g.B,true],[out.peakE,g.A,mode==='rf']]){
+      if(!values.every((value,i)=>Number.isFinite(value)&&(!active||source[i]===0||value!==0)))throw new RangeError('Dimensional field numerical range exhausted');
+    }
+    return out;
   }
   // Unmagnetized, constant-collision-frequency Drude reference, per electron.
   // Cycle-average only, not an instantaneous force or reactor power estimate.
   function heating(peakE,nu=C.nu){
     if(!Number.isFinite(nu)||nu<0||!peakE.every(Number.isFinite))throw Error('Invalid heating reference');
+    if(nu===0||peakE.every(x=>x===0))return 0;
     const omega=tau*C.frequency;
-    return C.e*C.e*nu*dot(peakE,peakE)/(2*C.me*(nu*nu+omega*omega));
+    const amplitude=dot(peakE,peakE),collisions=nu*nu+omega*omega,numerator=C.e*C.e*nu*amplitude;
+    const out=numerator/(2*C.me*collisions);
+    if(!(amplitude>0)||!Number.isFinite(amplitude)||!Number.isFinite(collisions)||!(numerator>0)||!Number.isFinite(numerator)||!(out>0)||!Number.isFinite(out))throw new RangeError('Heating numerical range exhausted');
+    return out;
   }
   // Section components normalized to the spatial geometry peak, before applying drive.
   // Reusable across phase, polarity, dimensional scale, opacity and camera changes.
@@ -219,23 +326,35 @@ function createPlasmaReference(winding,frame){
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale*d.I;
     // Canonical physical zero, not a signed IEEE -0 from a negative face.
     const physical=x=>f===0?0:f*x;
-    return {faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
+    const out={faces:box.faces.map(x=>({id:x.id,flux:physical(x.flux),contour:physical(x.contour),area:x.area*scale*scale,meanNormalB:physical(x.flux)/(x.area*scale*scale)})),
       net:physical(box.net),netContour:physical(box.netContour),unsigned:Math.abs(f)*box.unsigned,absoluteSamples:Math.abs(f)*box.absoluteSamples,closure:box.closure,faceGap:box.faceGap,I:d.I};
+    if(!out.faces.every(x=>x.area>0&&[x.flux,x.contour,x.area,x.meanNormalB].every(Number.isFinite))||![out.net,out.netContour,out.unsigned,out.absoluteSamples,out.closure,out.faceGap].every(Number.isFinite))throw new RangeError('Magnetic box dimensional range exhausted');
+    return out;
   }
   function inductionAt(disk,scale,phase,polarity=1,mode='rf'){
     if(!disk||disk.valid===false)return null;
     if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
     const d=drive(phase,polarity,mode),f=C.mu/(4*Math.PI)*scale;
-    return {flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+    const out={flux:f*d.I*disk.surface,minusFluxRate:-f*d.dI*disk.surface,emf:-f*d.dI*disk.contour,relativeGap:disk.relativeGap,I:d.I,dI:d.dI};
+    if(![out.flux,out.minusFluxRate,out.emf].every(Number.isFinite)||(out.flux===0&&d.I!==0&&disk.surface!==0)||(out.minusFluxRate===0&&d.dI!==0&&disk.surface!==0)||(out.emf===0&&d.dI!==0&&disk.contour!==0))throw new RangeError('Induction dimensional range exhausted');
+    return out;
   }
   function loop(radius,y,n){
+    if(!Number.isFinite(radius)||radius<=0||!Number.isFinite(y)||!Number.isInteger(n)||n<3||n>16384)throw Error('Invalid reference loop');
     const p=i=>[radius*Math.cos(tau*i/n),y,-radius*Math.sin(tau*i/n)];
     return Array.from({length:n},(_,i)=>segment(p(i),p((i+1)%n)));
   }
-  function loopAxis(radius,y,I=1){return C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));}
+  function loopAxis(radius,y,I=1){
+    if(![radius,y,I].every(Number.isFinite)||radius<=0)throw Error('Invalid axial loop reference');
+    if(I===0)return 0;
+    const out=C.mu*I*radius*radius/(2*Math.pow(radius*radius+y*y,1.5));
+    if(!Number.isFinite(out)||out===0)throw new RangeError('Axial loop numerical range exhausted');
+    return out;
+  }
   // Actual 3-D integral curve of normalized B, independent of RF amplitude.
   // RK4 with bounded arc length, stopping on excluded geometry or domain exit.
   function trace(seed,segments,{step=1,maxSteps=350,extent=165,exclude=winding.tube+1.5,sign=1}={}){
+    if(!finitePoint(seed)||!Number.isFinite(step)||step<=0||!Number.isInteger(maxSteps)||maxSteps<0||maxSteps>4096||!Number.isFinite(extent)||extent<=0||!Number.isFinite(exclude)||exclude<=0||![-1,1].includes(sign))throw Error('Invalid field trace');
     const tangent=p=>{if(p.some(v=>Math.abs(v)>extent))return null;const g=geometry(p,segments,exclude),m=g?norm(g.B):0;return m>1e-12?mul(g.B,sign/m):null;};
     let p=seed.slice();const path=[];
     for(let i=0;i<maxSteps;i++){
@@ -251,26 +370,43 @@ function createPlasmaReference(winding,frame){
   // Normalized quasineutral global population: g=neutral, p=ion=electron.
   // dg/dt=(1-g)/tauG-k*g*p; dp/dt=k*g*p-loss*p.
   // Exact subflows + symmetric splitting. No arbitrary density-to-glow mapping.
+  function populationParams({k,loss,tauG}){
+    if(![k,loss,tauG].every(Number.isFinite)||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
+    return {k,loss,tauG};
+  }
   function populationStep(state,dt,{k,loss,tauG}){
     if(![state.g,state.p,dt,k,loss,tauG].every(Number.isFinite)||state.g<0||state.p<0||dt<0||k<0||loss<=0||tauG<=0)throw Error('Invalid population reference');
     let {g,p}=state;
-    const feed=Math.exp(-dt/(2*tauG)), survive=Math.exp(-loss*dt/2);
-    g=g*feed+(1-feed);p*=survive;
+    if(dt===0)return {g,p};
+    const twiceTau=2*tauG,feedExponent=-(Number.isFinite(twiceTau)?dt/twiceTau:dt/tauG/2),feed=Math.exp(feedExponent),survive=Math.exp(-loss*dt/2);
+    let replenished=1-feed;
+    // The half-step source can be representable even when exp(-h) rounds to
+    // one. Use expm1 throughout its cancellation neighborhood; retain the
+    // existing arithmetic for ordinary lesson steps and their exact outputs.
+    if(replenished<Math.sqrt(Number.EPSILON))replenished=-Math.expm1(feedExponent);
+    g=g*feed+replenished;p*=survive;
     const total=g+p;
+    if(!Number.isFinite(total))throw new RangeError('Population total numerical range exhausted');
     if(p>0&&g>0&&k>0){
       const rem=g*Math.exp(-k*total*dt), den=p+rem;
       // Exact conservative ionization flow, avoid subtractive neutral loss.
       g=total*(rem/den);p=total*(p/den);
     }
-    g=g*feed+(1-feed);p*=survive;
+    g=g*feed+replenished;p*=survive;
+    if(!Number.isFinite(g)||!Number.isFinite(p))throw new RangeError('Population numerical range exhausted');
     return {g,p};
   }
   function equilibrium({k,loss,tauG}){
+    populationParams({k,loss,tauG});
     if(k<=loss)return {g:1,p:0};
-    const g=loss/k;return {g,p:(1-g)/(tauG*loss)};
+    const g=loss/k;let p=(1-g)/(tauG*loss);
+    if(!(p>0)||!Number.isFinite(p))p=(1-g)/tauG/loss;
+    if(!(g>0&&g<1&&p>0)||!Number.isFinite(p))throw new RangeError('Population equilibrium numerical range exhausted');
+    return {g,p};
   }
   function populationCurve(params,{duration=20,dt=.025,seed=.04}={}){
-    if(!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
+    populationParams(params);
+    if(![duration,dt,seed].every(Number.isFinite)||!(duration>=0&&duration<=100&&dt>0&&dt<=1&&duration/dt<=20000&&seed>=0&&seed<=1))throw Error('Invalid population time range');
     let s={g:1,p:seed},t=0;const out=[{t,...s}];
     while(t<duration-1e-12){const h=Math.min(dt,duration-t);s=populationStep(s,h,params);t+=h;out.push({t,...s});}
     return out;
@@ -284,9 +420,22 @@ function createPlasmaReference(winding,frame){
     return x>700?0:kappa*Math.sqrt(Te/IONIZATION_EV)*(1+x)*Math.exp(-x);
   }
   function probeEnergyInput(g,scale,collision,mode){
-    const f=fields(g,scale,0,1,mode);
-    if(!f)return {status:'excluded',heating:null,rawEVPerS:null};
-    const rawEVPerS=heating(f.peakE,collision)/C.e,H=rawEVPerS*PROBE_TIME_S,ok=Number.isFinite(H)&&H<=ENERGY_HEATING_MAX;
+    if(!g)return {status:'excluded',heating:null,rawEVPerS:null};
+    if(!Number.isFinite(scale)||scale<=0)throw Error('Invalid length mapping');
+    if(!finiteVector(g.B)||!finiteVector(g.A))throw Error('Invalid filament geometry');
+    drive(0,1,mode);
+    let rawEVPerS;
+    try{
+      // This one-way input uses A and the RF derivative amplitude only.
+      // An unrelated dimensional B range cannot change scale-invariant heat.
+      const peakE=mul(g.A,mode==='rf'?C.mu/(4*Math.PI)*C.current*tau*C.frequency:0);
+      rawEVPerS=heating(peakE,collision)/C.e;
+    }catch(error){
+      if(!(error instanceof RangeError))throw error;
+      return {status:'outside',heating:null,rawEVPerS:null};
+    }
+    if(!Number.isFinite(rawEVPerS))return {status:'outside',heating:null,rawEVPerS:null};
+    const H=rawEVPerS*PROBE_TIME_S,ok=Number.isFinite(H)&&H<=ENERGY_HEATING_MAX;
     return {status:ok?'ok':'outside',heating:ok?H:null,rawEVPerS};
   }
   function energyParams({H=30,kappa=6,loss=.6,cooling=1.5}={}){
@@ -314,7 +463,7 @@ function createPlasmaReference(winding,frame){
     const q=energyParams(params);
     if(![duration,dt,seed,Te0].every(Number.isFinite)||duration<0||duration>100||dt<.0005||dt>.05||duration/dt>200000||seed<0||seed>.2||Te0<.5||Te0>10)throw Error('Invalid energy integration domain');
     const U0=1.5*seed*Te0;
-    let a=[1,seed,U0,0,0,0,0,0,0],t=0,steps=0,retries=0,minState=0,maxParticleResidual=0,maxEnergyResidual=0;
+    let a=[1,seed,U0,0,0,0,0,0,0],t=0,steps=0,retries=0,minState=Math.min(1,seed,U0),maxParticleResidual=0,maxEnergyResidual=0;
     const out=[];
     const push=()=>{
       const r=energyRates(a,q),[g,p,U,feed,wall,absorb,ion,cold,wallEnergy]=a;
@@ -353,11 +502,13 @@ function createPlasmaReference(winding,frame){
   // Explicit Euler r<=1/4 is positive even in the boundary cells (1-3r).
   function slabDiffusion({cells=48,theta=.1,cfl=.24}={}){
     if(!Number.isInteger(cells)||cells<8||cells>128||!Number.isFinite(theta)||theta<0||theta>.5||!Number.isFinite(cfl)||cfl<=0||cfl>.25)throw Error('Invalid slab reference');
-    const dx=1/cells,average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
+    const dx=1/cells,steps=theta===0?0:Math.ceil(theta/(cfl*dx*dx));
+    if(!Number.isFinite(steps)||steps>100000)throw Error('Slab integration bound exhausted');
+    const average=(i,k)=>(Math.cos(k*Math.PI*i*dx)-Math.cos(k*Math.PI*(i+1)*dx))/(k*Math.PI*dx);
     const modes=Array.from({length:cells},(_,i)=>[.75*average(i,1),.25*average(i,3)]);
     let u=Float64Array.from(modes,m=>m[0]+m[1]),v=new Float64Array(cells);
     const initial=Array.from(u),mass=a=>a.reduce((s,x)=>s+x,0)*dx,m0=mass(u);
-    const steps=Math.ceil(theta/(cfl*dx*dx)),dt=steps?theta/steps:0,r=dt/(dx*dx);
+    const dt=steps?theta/steps:0,r=dt/(dx*dx);
     let lostLeft=0,lostRight=0,minDensity=Math.min(...u),maxDensity=Math.max(...u);
     for(let step=0;step<steps;step++){
       lostLeft+=dt*2*u[0]/dx;lostRight+=dt*2*u[cells-1]/dx;
@@ -390,7 +541,13 @@ function createPlasmaReference(winding,frame){
     return out;
   }
   // Ideal absorbing 1-D slab fundamental decay; not an inferred chamber loss.
-  function slabLoss(D,L){if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');return D*(Math.PI/L)**2;}
+  function slabLoss(D,L){
+    if(!(Number.isFinite(D)&&D>0&&Number.isFinite(L)&&L>0))throw Error('Invalid slab');
+    let out=D*(Math.PI/L)**2;
+    if(!(out>0)||!Number.isFinite(out)){const root=Math.PI*Math.sqrt(D)/L;out=root*root;}
+    if(!(out>0)||!Number.isFinite(out))throw new RangeError('Slab loss numerical range exhausted');
+    return out;
+  }
   // Separate steady, collisionless, planar ion sheath with Boltzmann electrons.
   // psi=(Vedge-V)/Te, xi=x/lambda_D, M=entry ion speed / Bohm speed.
   // Integrate first integral of Poisson with an explicitly nonzero edge field.
@@ -399,17 +556,33 @@ function createPlasmaReference(winding,frame){
     const floating=Math.log(Math.sqrt(C.mi/(2*Math.PI*C.me))/M),wall=drop===null?floating:drop;
     if(!Number.isFinite(wall)||wall<=0||wall>12)throw Error('Invalid normalized sheath drop');
     const lambda=Math.sqrt(C.eps*Te/(C.e*ns)),cs=Math.sqrt(C.e*Te/C.mi);
-    const w=q=>Math.sqrt(edgeField*edgeField+2*(2*q/(Math.sqrt(1+2*q/(M*M))+1)+Math.expm1(-q)));
+    if(!Number.isFinite(lambda)||lambda<=0||!Number.isFinite(cs)||cs<=0||!Number.isFinite(edgeField*edgeField)||edgeField*edgeField===0)throw Error('Sheath dimensional range exhausted');
+    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
+    if(!Number.isFinite(ionFlux)||ionFlux<=0||!Number.isFinite(electronFlux)||electronFlux<=0)throw Error('Sheath dimensional range exhausted (wall flux)');
+    const w=q=>{
+      const ion=2*q/(Math.sqrt(1+2*q/(M*M))+1),electron=Math.expm1(-q),square=edgeField*edgeField+2*(ion+electron);
+      // Near M=1, the O(q) terms cancel through O(q^2). With an extremely
+      // small edge field, a positive physical first integral can be unresolved
+      // in binary64. Reject that scale; never repair it by clipping the root.
+      const resolution=8*Number.EPSILON*(edgeField*edgeField+2*(Math.abs(ion)+Math.abs(electron)));
+      if(!Number.isFinite(square)||square<=resolution)throw Error('Sheath first-integral scale is numerically unresolved');
+      return Math.sqrt(square);
+    };
     const data=[];let xi=0;const h=wall/steps;
+    if(!(h>0))throw Error('Sheath integration range exhausted (potential interval)');
     for(let i=0;i<=steps;i++){
       const psi=i*h;
-      if(i>0)xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+      if(i>0){
+        xi+=h*(1/w(psi-h)+4/w(psi-h/2)+1/w(psi))/6;
+        if(!Number.isFinite(xi)||xi<=0)throw Error('Sheath integration range exhausted (normalized width)');
+      }
       const speed=Math.sqrt(M*M+2*psi);
       data.push({xi,psi,ni:M/speed,ne:Math.exp(-psi),speed,field:w(psi),ionEV:Te*speed*speed/2});
     }
-    const ionFlux=ns*M*cs,electronFlux=ns*Math.sqrt(C.e*Te/(2*Math.PI*C.me))*Math.exp(-wall);
-    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness:xi*lambda};
+    const thickness=xi*lambda;
+    if(!Number.isFinite(thickness)||thickness<=0)throw Error('Sheath dimensional range exhausted (profile width)');
+    return {data,lambda,cs,floating,wall,ionFlux,electronFlux,thickness};
   }
-  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
+  return Object.freeze({C,norm,dot,sub,add,mul,cross,segment,coil,geometry,geometryExact,probeConvergence,drive,fields,heating,sectionProjection,faradayIntegrals,diskFrame,diskClearance,orientedFaradayIntegrals,chordBoxDistance,magneticBoxFrame,magneticBoxIntegrals,magneticBoxAt,inductionAt,loop,loopAxis,trace,populationStep,populationCurve,equilibrium,IONIZATION_EV,PROBE_TIME_S,ENERGY_HEATING_MAX,thresholdRate,probeEnergyInput,energyCurve,energyEquilibrium,slabDiffusion,sectionConductor,slabLoss,sheath,exclude:winding.tube+1.5});
 }
 // plasma-reference-core:end

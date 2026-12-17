@@ -1,0 +1,5778 @@
+{
+  "schema": "prettyplasma.canvas-context-qualification/1",
+  "recordedAt": "2026-12-08T03:41:04.771Z",
+  "source": {
+    "htmlSHA256": "46955bfe0328dc1cf014158497aa686a40bc95606b3475b0fbdda4d13662b08e",
+    "bytes": 733821,
+    "description": "Frozen frequent-Canvas candidate; later integrated HTML can differ"
+  },
+  "pixelWitness": {
+    "sourceReportSHA256": "b057fe3db734b560a880c217137ebc93aba09b9fd52394b2a4cee6431bb19b56",
+    "browser": {
+      "protocolVersion": "1.3",
+      "product": "HeadlessChrome/158.0.8127.0",
+      "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+      "jsVersion": "15.8.62"
+    },
+    "harnessSHA256": "348605b9fe58732815d985790cea829b3cc319c4fe88db6a359f942d86f23ad2",
+    "driverSHA256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+    "controls": {
+      "raf": "disabled for deterministic paints",
+      "webgpu": "normal 2D host startup and first submission",
+      "threeDInitialization": false,
+      "referenceCanvasReplacement": "isolated paint only; does not qualify replaced event handlers"
+    },
+    "scope": "Actual Chromium/SwiftShader Canvas pixels using fresh contexts with explicit willReadFrequently false/true. A same-false repeat checks deterministic paint. Readbacks occur after each paint; these observations are not memory or physical-hardware performance evidence.",
+    "status": "complete",
+    "cases": 44,
+    "samePreferenceRepeatsExact": true,
+    "crossPreferenceExact": false,
+    "changedCases": 41,
+    "offAttributes": {
+      "alpha": true,
+      "colorSpace": "srgb",
+      "colorType": "unorm8",
+      "desynchronized": false,
+      "toneMapping": {
+        "mode": "standard"
+      },
+      "willReadFrequently": false
+    },
+    "onAttributes": {
+      "alpha": true,
+      "colorSpace": "srgb",
+      "colorType": "unorm8",
+      "desynchronized": false,
+      "toneMapping": {
+        "mode": "standard"
+      },
+      "willReadFrequently": true
+    },
+    "schematic": [
+      {
+        "case": 0,
+        "width": 720,
+        "height": 480,
+        "offSHA256": "1831384641ec99e86d444eb1d395a1ecbdb1548ee888b613fa8b43108d21da7e",
+        "offRepeatSHA256": "1831384641ec99e86d444eb1d395a1ecbdb1548ee888b613fa8b43108d21da7e",
+        "onSHA256": "af483d22deb063095acb3fc6d344a5148feb64ed67d2fcacced8d43dbf33dcdf",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 173142,
+          "changedPixels": 85529,
+          "maxChannelDelta": 255,
+          "meanSquareError": 24.678790509259258,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 85502,
+            "maxChannelDelta": 132,
+            "meanSquareError": 10.702776813271605
+          }
+        }
+      },
+      {
+        "case": 1,
+        "width": 720,
+        "height": 480,
+        "offSHA256": "3a4a2ac2cf53f2bdfac5045e2f8857df021ae811512411353ca5e9de6c37f071",
+        "offRepeatSHA256": "3a4a2ac2cf53f2bdfac5045e2f8857df021ae811512411353ca5e9de6c37f071",
+        "onSHA256": "94288685e01d24d672a5a82532cc8a9285069a129d739acac6de9a12e1c81517",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 176189,
+          "changedPixels": 85392,
+          "maxChannelDelta": 255,
+          "meanSquareError": 25.836359953703703,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 85365,
+            "maxChannelDelta": 132,
+            "meanSquareError": 12.24620273919753
+          }
+        }
+      },
+      {
+        "case": 2,
+        "width": 720,
+        "height": 480,
+        "offSHA256": "c9dbdcaebd5129cf6e9da1d0affd0a712890b3cd9943a50210f4cbffa6ddf0e5",
+        "offRepeatSHA256": "c9dbdcaebd5129cf6e9da1d0affd0a712890b3cd9943a50210f4cbffa6ddf0e5",
+        "onSHA256": "54e93ffa1e608d7881c8adb6fdd586a20643d41dba7c7686527f614d2e915de0",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 10966,
+          "changedPixels": 3971,
+          "maxChannelDelta": 255,
+          "meanSquareError": 36.713113425925926,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 3971,
+            "maxChannelDelta": 54,
+            "meanSquareError": 2.2662056327160496
+          }
+        }
+      },
+      {
+        "case": 3,
+        "width": 720,
+        "height": 480,
+        "offSHA256": "62ccd00f3448c9f6c2182cac176f0ba2b5627eb43d14bf6d317d5aad6225ae0e",
+        "offRepeatSHA256": "62ccd00f3448c9f6c2182cac176f0ba2b5627eb43d14bf6d317d5aad6225ae0e",
+        "onSHA256": "92e1485608599c1ee6795df651f6b0499e9e33de3b04cc894bfe6f21b2b61ef9",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 21517,
+          "changedPixels": 8897,
+          "maxChannelDelta": 255,
+          "meanSquareError": 74.88934968171296,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 8893,
+            "maxChannelDelta": 133,
+            "meanSquareError": 9.318851273148148
+          }
+        }
+      },
+      {
+        "case": 4,
+        "width": 720,
+        "height": 480,
+        "offSHA256": "e0c66a07cbbe0633be51e760358475b601fa764b601db26514dfdeb03af8c529",
+        "offRepeatSHA256": "e0c66a07cbbe0633be51e760358475b601fa764b601db26514dfdeb03af8c529",
+        "onSHA256": "8e8197fe16e45b6e05ae0791310aa6b3f2112689a6380e46a7788beccaebaf24",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 64676,
+          "changedPixels": 26471,
+          "maxChannelDelta": 255,
+          "meanSquareError": 50.14783203125,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 26461,
+            "maxChannelDelta": 132,
+            "meanSquareError": 11.939724151234568
+          }
+        }
+      },
+      {
+        "case": 5,
+        "width": 720,
+        "height": 480,
+        "offSHA256": "b34860e0385c307a65c096dc0656048eecdf5d6896f6d8273faf330c06593cea",
+        "offRepeatSHA256": "b34860e0385c307a65c096dc0656048eecdf5d6896f6d8273faf330c06593cea",
+        "onSHA256": "b34860e0385c307a65c096dc0656048eecdf5d6896f6d8273faf330c06593cea",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        }
+      },
+      {
+        "case": 0,
+        "width": 320,
+        "height": 240,
+        "offSHA256": "930e93a5d4eea4646ffac27a2e8fcedc45e3e81246361e0a8374e4ffb28456ee",
+        "offRepeatSHA256": "930e93a5d4eea4646ffac27a2e8fcedc45e3e81246361e0a8374e4ffb28456ee",
+        "onSHA256": "0a85b572a859b26d836d2de0571b656008c24a453a7f5597e6d4f296e6789c01",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 51834,
+          "changedPixels": 22835,
+          "maxChannelDelta": 255,
+          "meanSquareError": 129.47026041666666,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 22831,
+            "maxChannelDelta": 97,
+            "meanSquareError": 22.329596354166668
+          }
+        }
+      },
+      {
+        "case": 1,
+        "width": 320,
+        "height": 240,
+        "offSHA256": "b6c2ad7ba0cd15fd9d5580cd59294c97981a242d6dbda90dc242d21aa17b3b1e",
+        "offRepeatSHA256": "b6c2ad7ba0cd15fd9d5580cd59294c97981a242d6dbda90dc242d21aa17b3b1e",
+        "onSHA256": "6c01bb6272c2b40c985add22cf108782f8ce51f41c95b6507077dc74a66a9a39",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 55960,
+          "changedPixels": 23729,
+          "maxChannelDelta": 255,
+          "meanSquareError": 130.94087890625,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 23725,
+            "maxChannelDelta": 87,
+            "meanSquareError": 24.290421006944445
+          }
+        }
+      },
+      {
+        "case": 2,
+        "width": 320,
+        "height": 240,
+        "offSHA256": "5003ed304d9997453d629747b00fc48219dc03ee6a453f9411376b71fcd799a2",
+        "offRepeatSHA256": "5003ed304d9997453d629747b00fc48219dc03ee6a453f9411376b71fcd799a2",
+        "onSHA256": "15104c0a12e58ec85629c961ac69dccbbb1cd3be51f389cf09afcfc46037d7ae",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 5667,
+          "changedPixels": 1806,
+          "maxChannelDelta": 255,
+          "meanSquareError": 235.59074544270834,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 1806,
+            "maxChannelDelta": 56,
+            "meanSquareError": 4.178776041666667
+          }
+        }
+      },
+      {
+        "case": 3,
+        "width": 320,
+        "height": 240,
+        "offSHA256": "e9ce60ff9a3592904226666fdbd95c21a5de03164f351680a6439d511dd12de4",
+        "offRepeatSHA256": "e9ce60ff9a3592904226666fdbd95c21a5de03164f351680a6439d511dd12de4",
+        "onSHA256": "559695033c4bd51f10a63fe82859c162dae943756041e74fea2950be9043db8c",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 9251,
+          "changedPixels": 3945,
+          "maxChannelDelta": 255,
+          "meanSquareError": 148.7507421875,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 3945,
+            "maxChannelDelta": 98,
+            "meanSquareError": 17.454188368055554
+          }
+        }
+      },
+      {
+        "case": 4,
+        "width": 320,
+        "height": 240,
+        "offSHA256": "e37080a039f0d123b5b06af48931b55ae2674fb976ef478c0662a027f104db4f",
+        "offRepeatSHA256": "e37080a039f0d123b5b06af48931b55ae2674fb976ef478c0662a027f104db4f",
+        "onSHA256": "c95f72830e2dc0a9a7e418ef1c4a864c7a55a2f6a772b6d5727e4ca3873d8b2e",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 24388,
+          "changedPixels": 9078,
+          "maxChannelDelta": 255,
+          "meanSquareError": 172.83419270833335,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 9076,
+            "maxChannelDelta": 97,
+            "meanSquareError": 22.890950520833332
+          }
+        }
+      },
+      {
+        "case": 5,
+        "width": 320,
+        "height": 240,
+        "offSHA256": "7818f5542a0404157573be6cffc0e0c8e68ce3c0f5d17d07ccdd9313fb700baf",
+        "offRepeatSHA256": "7818f5542a0404157573be6cffc0e0c8e68ce3c0f5d17d07ccdd9313fb700baf",
+        "onSHA256": "7818f5542a0404157573be6cffc0e0c8e68ce3c0f5d17d07ccdd9313fb700baf",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        }
+      },
+      {
+        "case": 0,
+        "width": 1440,
+        "height": 960,
+        "offSHA256": "4d310a0ca6a3a3be263a45a01a491a3917f34886fbd8da6a4211c331341b302e",
+        "offRepeatSHA256": "4d310a0ca6a3a3be263a45a01a491a3917f34886fbd8da6a4211c331341b302e",
+        "onSHA256": "d203aedc3242fddac99c755ffc660d77d0c31c7baa5a3ab3545328c3b178e64e",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 577695,
+          "changedPixels": 308804,
+          "maxChannelDelta": 255,
+          "meanSquareError": 18.881787471064815,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 308737,
+            "maxChannelDelta": 84,
+            "meanSquareError": 5.337876880787037
+          }
+        }
+      },
+      {
+        "case": 1,
+        "width": 1440,
+        "height": 960,
+        "offSHA256": "b2fc79d36f01aea32ebdf793229878016b931d21c9ad65b40e31d6deda2be5a0",
+        "offRepeatSHA256": "b2fc79d36f01aea32ebdf793229878016b931d21c9ad65b40e31d6deda2be5a0",
+        "onSHA256": "ad8413062a39e75f9abf432e81cfb25277f0277e3e8a8a79d03b8d7dbd1c1d1f",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 574263,
+          "changedPixels": 302417,
+          "maxChannelDelta": 255,
+          "meanSquareError": 19.10017704716435,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 302350,
+            "maxChannelDelta": 84,
+            "meanSquareError": 5.629062982253086
+          }
+        }
+      },
+      {
+        "case": 2,
+        "width": 1440,
+        "height": 960,
+        "offSHA256": "222ac5423561e7f4a37f7c11a67c2d684e6bac21b1fbd6694a9817b99ec67c5b",
+        "offRepeatSHA256": "222ac5423561e7f4a37f7c11a67c2d684e6bac21b1fbd6694a9817b99ec67c5b",
+        "onSHA256": "8352cb47adba589ef32c9a056381ada27b900509de3df4de6811ef67023c9bc0",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 24538,
+          "changedPixels": 9021,
+          "maxChannelDelta": 255,
+          "meanSquareError": 32.19966236255787,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 9018,
+            "maxChannelDelta": 49,
+            "meanSquareError": 0.6970763406635803
+          }
+        }
+      },
+      {
+        "case": 3,
+        "width": 1440,
+        "height": 960,
+        "offSHA256": "209f46be2eda26ee0d1a3100d7cffb912e98e3fbe2714d25528c3a5d5852c8c0",
+        "offRepeatSHA256": "209f46be2eda26ee0d1a3100d7cffb912e98e3fbe2714d25528c3a5d5852c8c0",
+        "onSHA256": "69cdf4cbf040fd2eaa2f673b1a27c02ab83ee3d8918b0cececec243cfbb0a1b6",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 44394,
+          "changedPixels": 17806,
+          "maxChannelDelta": 255,
+          "meanSquareError": 46.27883861400463,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 17791,
+            "maxChannelDelta": 91,
+            "meanSquareError": 4.591281587577161
+          }
+        }
+      },
+      {
+        "case": 4,
+        "width": 1440,
+        "height": 960,
+        "offSHA256": "3cea780aae98ca555203b031002056dbf6ab2571a67cf32fc5a3fbaf44466090",
+        "offRepeatSHA256": "3cea780aae98ca555203b031002056dbf6ab2571a67cf32fc5a3fbaf44466090",
+        "onSHA256": "587309dc060338308176bcfb2d743da7526c48396aaafeb46e0d01f0a50391a0",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 169804,
+          "changedPixels": 76628,
+          "maxChannelDelta": 255,
+          "meanSquareError": 34.650458984375,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 76601,
+            "maxChannelDelta": 91,
+            "meanSquareError": 5.828369502314815
+          }
+        }
+      },
+      {
+        "case": 5,
+        "width": 1440,
+        "height": 960,
+        "offSHA256": "41c76c437440973716c485e1d9d969c2cca93ba85fe3146a6d4a775b8b336782",
+        "offRepeatSHA256": "41c76c437440973716c485e1d9d969c2cca93ba85fe3146a6d4a775b8b336782",
+        "onSHA256": "41c76c437440973716c485e1d9d969c2cca93ba85fe3146a6d4a775b8b336782",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        }
+      }
+    ],
+    "reference": [
+      {
+        "id": "physicalRefB",
+        "phase": 0,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "0a364aa98207374faab9dc907d14a1d3d4f4025a8b6a3ae8e898fda62ed2f18b",
+        "offRepeatSHA256": "0a364aa98207374faab9dc907d14a1d3d4f4025a8b6a3ae8e898fda62ed2f18b",
+        "onSHA256": "5331999352d6a9b7d88628889f515bd64fa65374d94905139d909c9e54a870ed",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 108536,
+          "changedPixels": 53414,
+          "maxChannelDelta": 94,
+          "meanSquareError": 13.639705255681818,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 53414,
+            "maxChannelDelta": 94,
+            "meanSquareError": 18.186273674242425
+          }
+        }
+      },
+      {
+        "id": "physicalRefE",
+        "phase": 0,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "offRepeatSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "onSHA256": "7d99a1a3ffad97daec98867b2fa05e592bb4f33759e69759509c70b13cb7b781",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 5352,
+          "changedPixels": 2048,
+          "maxChannelDelta": 98,
+          "meanSquareError": 1.57375,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 2048,
+            "maxChannelDelta": 98,
+            "meanSquareError": 2.098333333333333
+          }
+        }
+      },
+      {
+        "id": "physicalRefPhasePlot",
+        "phase": 0,
+        "width": 320,
+        "height": 138,
+        "offSHA256": "f1eb533dffec2f509dd29acd81ef65d5448de301b0fd54885ccb295b94e9d346",
+        "offRepeatSHA256": "f1eb533dffec2f509dd29acd81ef65d5448de301b0fd54885ccb295b94e9d346",
+        "onSHA256": "579a82185f2f352e810591e3e4ba9b94f91c2a5be62480e87d5cd81e42478adc",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 10586,
+          "changedPixels": 4718,
+          "maxChannelDelta": 84,
+          "meanSquareError": 10.251749320652173,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 4718,
+            "maxChannelDelta": 84,
+            "meanSquareError": 13.6689990942029
+          }
+        }
+      },
+      {
+        "id": "physicalRefScalar",
+        "phase": 0,
+        "width": 320,
+        "height": 252,
+        "offSHA256": "1e0e43168ab63758da98e0424f0312c0f01dd7237e1875171483e07802debec9",
+        "offRepeatSHA256": "1e0e43168ab63758da98e0424f0312c0f01dd7237e1875171483e07802debec9",
+        "onSHA256": "4628efa04d14f4870d3bb2f1109a5f3c077e108d7dec2b36af8800950f042ff8",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 33168,
+          "changedPixels": 13382,
+          "maxChannelDelta": 61,
+          "meanSquareError": 1.0363498263888888,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 13382,
+            "maxChannelDelta": 61,
+            "meanSquareError": 1.3817997685185186
+          }
+        }
+      },
+      {
+        "id": "physicalRefB",
+        "phase": 45,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "a19053d6add54c0651490430fad973b3c08acca4b21b1e3a1fc56703ae4e7c47",
+        "offRepeatSHA256": "a19053d6add54c0651490430fad973b3c08acca4b21b1e3a1fc56703ae4e7c47",
+        "onSHA256": "b75fe386d141280e1c40ae272fc71b7adc8ba7ff0c7f3f71ed076a44e488b057",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 103484,
+          "changedPixels": 53485,
+          "maxChannelDelta": 94,
+          "meanSquareError": 13.170099431818182,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 53485,
+            "maxChannelDelta": 94,
+            "meanSquareError": 17.560132575757574
+          }
+        }
+      },
+      {
+        "id": "physicalRefE",
+        "phase": 45,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "0d64a8d4ab2c8f6d32b680e58d6f32966edfb2c8a55c4018a7856df819156c3a",
+        "offRepeatSHA256": "0d64a8d4ab2c8f6d32b680e58d6f32966edfb2c8a55c4018a7856df819156c3a",
+        "onSHA256": "a3aea9cafc12d55ad818003f9eeff58f02fa2f1ee9227b0ef96f456fd88507a1",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 113099,
+          "changedPixels": 54101,
+          "maxChannelDelta": 94,
+          "meanSquareError": 27.93905184659091,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 54101,
+            "maxChannelDelta": 94,
+            "meanSquareError": 37.25206912878788
+          }
+        }
+      },
+      {
+        "id": "physicalRefPhasePlot",
+        "phase": 45,
+        "width": 320,
+        "height": 138,
+        "offSHA256": "367ccee778ade3e67d06e6cbcafb2b85c7cdb42f309b7531b31afc476876c223",
+        "offRepeatSHA256": "367ccee778ade3e67d06e6cbcafb2b85c7cdb42f309b7531b31afc476876c223",
+        "onSHA256": "540707be482330b119f2050c906cf5800905adc610dd9fbd160b584684f8f028",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 11095,
+          "changedPixels": 4884,
+          "maxChannelDelta": 84,
+          "meanSquareError": 10.24312160326087,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 4884,
+            "maxChannelDelta": 84,
+            "meanSquareError": 13.657495471014492
+          }
+        }
+      },
+      {
+        "id": "physicalRefScalar",
+        "phase": 45,
+        "width": 320,
+        "height": 252,
+        "offSHA256": "56cff02e5050ae352fd85b73e246b78b8953fb0c943ae8acc29d91c6008abbd1",
+        "offRepeatSHA256": "56cff02e5050ae352fd85b73e246b78b8953fb0c943ae8acc29d91c6008abbd1",
+        "onSHA256": "f20cba57b027aebc7f5d0699464304d69dad36580e87784cfe56b9cec9d5c076",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 32506,
+          "changedPixels": 13330,
+          "maxChannelDelta": 44,
+          "meanSquareError": 0.7970238095238096,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 13330,
+            "maxChannelDelta": 44,
+            "meanSquareError": 1.0626984126984127
+          }
+        }
+      },
+      {
+        "id": "physicalRefB",
+        "phase": 90,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "offRepeatSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "onSHA256": "7d99a1a3ffad97daec98867b2fa05e592bb4f33759e69759509c70b13cb7b781",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 5352,
+          "changedPixels": 2048,
+          "maxChannelDelta": 98,
+          "meanSquareError": 1.57375,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 2048,
+            "maxChannelDelta": 98,
+            "meanSquareError": 2.098333333333333
+          }
+        }
+      },
+      {
+        "id": "physicalRefE",
+        "phase": 90,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "6b7bf445afdd0afbd8a535eca231f1961344e73228e7742c84de38336e1c5bb4",
+        "offRepeatSHA256": "6b7bf445afdd0afbd8a535eca231f1961344e73228e7742c84de38336e1c5bb4",
+        "onSHA256": "37517b0492844a04b130c9627f03318fe2a61583fae461187d0b4ed18eb13a64",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 110932,
+          "changedPixels": 53136,
+          "maxChannelDelta": 94,
+          "meanSquareError": 25.756850142045455,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 53136,
+            "maxChannelDelta": 94,
+            "meanSquareError": 34.342466856060604
+          }
+        }
+      },
+      {
+        "id": "physicalRefPhasePlot",
+        "phase": 90,
+        "width": 320,
+        "height": 138,
+        "offSHA256": "7412427bff95a60ada88fdf167fb8be1e0385421d0b50317eed108c5c2f898b7",
+        "offRepeatSHA256": "7412427bff95a60ada88fdf167fb8be1e0385421d0b50317eed108c5c2f898b7",
+        "onSHA256": "7460c1ef62f9d80a21e9a85bb5c8ee9f71227f31d2b0b6fb3d9aa5dcb7b67cdd",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 11127,
+          "changedPixels": 4896,
+          "maxChannelDelta": 84,
+          "meanSquareError": 10.250175498188407,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 4896,
+            "maxChannelDelta": 84,
+            "meanSquareError": 13.666900664251207
+          }
+        }
+      },
+      {
+        "id": "physicalRefScalar",
+        "phase": 90,
+        "width": 320,
+        "height": 252,
+        "offSHA256": "39a1e00cfba4486c3f780184283f34a6cd9df56b105562db8be29f8e95dd409c",
+        "offRepeatSHA256": "39a1e00cfba4486c3f780184283f34a6cd9df56b105562db8be29f8e95dd409c",
+        "onSHA256": "526181c6045e58e51fbf3f088cefce282e1abd91d7eb85341f4ed6239d060974",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 34565,
+          "changedPixels": 13217,
+          "maxChannelDelta": 29,
+          "meanSquareError": 0.38875558035714286,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 13217,
+            "maxChannelDelta": 29,
+            "meanSquareError": 0.5183407738095238
+          }
+        }
+      },
+      {
+        "id": "physicalRefB",
+        "phase": 180,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "10da5e42024fdc6db04e5d5695f81ad68e05f350093ad6ae11a27d808e9ac289",
+        "offRepeatSHA256": "10da5e42024fdc6db04e5d5695f81ad68e05f350093ad6ae11a27d808e9ac289",
+        "onSHA256": "c779e044a580215c2c9a7ee8608c64dd4e0dcfe402783be6569a1f11ce0d7c3a",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 108439,
+          "changedPixels": 53407,
+          "maxChannelDelta": 94,
+          "meanSquareError": 13.605568181818182,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 53407,
+            "maxChannelDelta": 94,
+            "meanSquareError": 18.140757575757576
+          }
+        }
+      },
+      {
+        "id": "physicalRefE",
+        "phase": 180,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "offRepeatSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "onSHA256": "7d99a1a3ffad97daec98867b2fa05e592bb4f33759e69759509c70b13cb7b781",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 5352,
+          "changedPixels": 2048,
+          "maxChannelDelta": 98,
+          "meanSquareError": 1.57375,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 2048,
+            "maxChannelDelta": 98,
+            "meanSquareError": 2.098333333333333
+          }
+        }
+      },
+      {
+        "id": "physicalRefPhasePlot",
+        "phase": 180,
+        "width": 320,
+        "height": 138,
+        "offSHA256": "4a2392ecdba212a226f087ce7c6d27edfa8a94853da6ef7894e8110f0b25d87a",
+        "offRepeatSHA256": "4a2392ecdba212a226f087ce7c6d27edfa8a94853da6ef7894e8110f0b25d87a",
+        "onSHA256": "a32ab4473c4407b7c941c3c13ee488bbca0f3959f63a956a8a37f76f7f6ca7d4",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 10762,
+          "changedPixels": 4809,
+          "maxChannelDelta": 84,
+          "meanSquareError": 10.2453125,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 4809,
+            "maxChannelDelta": 84,
+            "meanSquareError": 13.660416666666666
+          }
+        }
+      },
+      {
+        "id": "physicalRefScalar",
+        "phase": 180,
+        "width": 320,
+        "height": 252,
+        "offSHA256": "1e0e43168ab63758da98e0424f0312c0f01dd7237e1875171483e07802debec9",
+        "offRepeatSHA256": "1e0e43168ab63758da98e0424f0312c0f01dd7237e1875171483e07802debec9",
+        "onSHA256": "4628efa04d14f4870d3bb2f1109a5f3c077e108d7dec2b36af8800950f042ff8",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 33168,
+          "changedPixels": 13382,
+          "maxChannelDelta": 61,
+          "meanSquareError": 1.0363498263888888,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 13382,
+            "maxChannelDelta": 61,
+            "meanSquareError": 1.3817997685185186
+          }
+        }
+      },
+      {
+        "id": "physicalRefB",
+        "phase": 270,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "offRepeatSHA256": "514aeee2a01e07948b3264492849cf367e7423758680c4010c676c353d09778d",
+        "onSHA256": "7d99a1a3ffad97daec98867b2fa05e592bb4f33759e69759509c70b13cb7b781",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 5352,
+          "changedPixels": 2048,
+          "maxChannelDelta": 98,
+          "meanSquareError": 1.57375,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 2048,
+            "maxChannelDelta": 98,
+            "meanSquareError": 2.098333333333333
+          }
+        }
+      },
+      {
+        "id": "physicalRefE",
+        "phase": 270,
+        "width": 320,
+        "height": 220,
+        "offSHA256": "4076defc6ea011fd31513abbf1d102933950f5041c7376504c82e0b60f4ad723",
+        "offRepeatSHA256": "4076defc6ea011fd31513abbf1d102933950f5041c7376504c82e0b60f4ad723",
+        "onSHA256": "070d96d008384a503066d2ce0fcfe0d38662390306a7b9e8879c18e518f7c87c",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 110917,
+          "changedPixels": 53133,
+          "maxChannelDelta": 94,
+          "meanSquareError": 25.7833203125,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 53133,
+            "maxChannelDelta": 94,
+            "meanSquareError": 34.37776041666667
+          }
+        }
+      },
+      {
+        "id": "physicalRefPhasePlot",
+        "phase": 270,
+        "width": 320,
+        "height": 138,
+        "offSHA256": "6fbe3f3aba772a35e1ff9d3e8c3b49159f7837865591c9b7676845f6de89998c",
+        "offRepeatSHA256": "6fbe3f3aba772a35e1ff9d3e8c3b49159f7837865591c9b7676845f6de89998c",
+        "onSHA256": "543457842894ca57e056a924b35863c433f51aa553383b493ac72d7449a0ee16",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 11106,
+          "changedPixels": 4896,
+          "maxChannelDelta": 84,
+          "meanSquareError": 10.19384624094203,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 4896,
+            "maxChannelDelta": 84,
+            "meanSquareError": 13.591794987922706
+          }
+        }
+      },
+      {
+        "id": "physicalRefScalar",
+        "phase": 270,
+        "width": 320,
+        "height": 252,
+        "offSHA256": "39a1e00cfba4486c3f780184283f34a6cd9df56b105562db8be29f8e95dd409c",
+        "offRepeatSHA256": "39a1e00cfba4486c3f780184283f34a6cd9df56b105562db8be29f8e95dd409c",
+        "onSHA256": "526181c6045e58e51fbf3f088cefce282e1abd91d7eb85341f4ed6239d060974",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 34565,
+          "changedPixels": 13217,
+          "maxChannelDelta": 29,
+          "meanSquareError": 0.38875558035714286,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 13217,
+            "maxChannelDelta": 29,
+            "meanSquareError": 0.5183407738095238
+          }
+        }
+      }
+    ],
+    "field": [
+      {
+        "angle": 0,
+        "polarity": 1,
+        "width": 320,
+        "height": 210,
+        "offSHA256": "3e40038122bdaf6b2d06b2186e5c5e4baf1e9189398760c389002ee8862a63f6",
+        "offRepeatSHA256": "3e40038122bdaf6b2d06b2186e5c5e4baf1e9189398760c389002ee8862a63f6",
+        "onSHA256": "17186ba6b241931e43022d6041f8682d42365c87a74a7f0e13622ffea158c34e",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 18554,
+          "changedPixels": 6303,
+          "maxChannelDelta": 127,
+          "meanSquareError": 20.776715029761906,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 6303,
+            "maxChannelDelta": 127,
+            "meanSquareError": 27.702286706349206
+          }
+        }
+      },
+      {
+        "angle": 0,
+        "polarity": -1,
+        "width": 320,
+        "height": 210,
+        "offSHA256": "1ae50240ba4481ab7910b00991f1064da90c25b79dca23648a0ad42c35491343",
+        "offRepeatSHA256": "1ae50240ba4481ab7910b00991f1064da90c25b79dca23648a0ad42c35491343",
+        "onSHA256": "1237a95ad5c44023aebaf4c15e6850aefcf7df61d7cc3248186b4932e3d18a17",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 18550,
+          "changedPixels": 6307,
+          "maxChannelDelta": 147,
+          "meanSquareError": 21.385074404761905,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 6307,
+            "maxChannelDelta": 147,
+            "meanSquareError": 28.51343253968254
+          }
+        }
+      },
+      {
+        "angle": 45,
+        "polarity": 1,
+        "width": 320,
+        "height": 210,
+        "offSHA256": "8ae1a977a67dce6801570d82fd01a684dad16a64e4dfb07c17aed3ab2805dd64",
+        "offRepeatSHA256": "8ae1a977a67dce6801570d82fd01a684dad16a64e4dfb07c17aed3ab2805dd64",
+        "onSHA256": "c3a7d52247304b62be1bb1a7a780467339882ea66825fe2f411f57b5ffd38184",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 18581,
+          "changedPixels": 6312,
+          "maxChannelDelta": 110,
+          "meanSquareError": 21.228195684523808,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 6312,
+            "maxChannelDelta": 110,
+            "meanSquareError": 28.304260912698414
+          }
+        }
+      },
+      {
+        "angle": 45,
+        "polarity": -1,
+        "width": 320,
+        "height": 210,
+        "offSHA256": "0a5be9f21433e21ca71005a3520b31a3722282f4312c6d7c0ae983f80a926cd9",
+        "offRepeatSHA256": "0a5be9f21433e21ca71005a3520b31a3722282f4312c6d7c0ae983f80a926cd9",
+        "onSHA256": "205255afe349488b2fffe25dd876de41e6a9bb66bf0f7dd1b98aca6975053dc9",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 18552,
+          "changedPixels": 6316,
+          "maxChannelDelta": 126,
+          "meanSquareError": 21.408954613095236,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 6316,
+            "maxChannelDelta": 126,
+            "meanSquareError": 28.54527281746032
+          }
+        }
+      },
+      {
+        "angle": 90,
+        "polarity": 1,
+        "width": 320,
+        "height": 210,
+        "offSHA256": "e50720db6537b1424aa2740390b687822569fd9f51e0ff15f2feebac8d06772e",
+        "offRepeatSHA256": "e50720db6537b1424aa2740390b687822569fd9f51e0ff15f2feebac8d06772e",
+        "onSHA256": "5a9b9b21618069aae3a5c36b32382b5344cf64692835fe210519a4e6c9ddd6a1",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 18587,
+          "changedPixels": 6319,
+          "maxChannelDelta": 123,
+          "meanSquareError": 21.565204613095236,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 6319,
+            "maxChannelDelta": 123,
+            "meanSquareError": 28.75360615079365
+          }
+        }
+      },
+      {
+        "angle": 90,
+        "polarity": -1,
+        "width": 320,
+        "height": 210,
+        "offSHA256": "3b77443d5d4680d8b8357ca04f033d4c24f8f0396ab22d5fecf94f843a7e7ade",
+        "offRepeatSHA256": "3b77443d5d4680d8b8357ca04f033d4c24f8f0396ab22d5fecf94f843a7e7ade",
+        "onSHA256": "8d9f8709ac2d453143d5625b31c5f30609afc7c27849a31d9c0299be06c5ae10",
+        "samePreferenceRepeat": {
+          "changedChannels": 0,
+          "changedPixels": 0,
+          "maxChannelDelta": 0,
+          "meanSquareError": 0,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 0,
+            "maxChannelDelta": 0,
+            "meanSquareError": 0
+          }
+        },
+        "differentPreference": {
+          "changedChannels": 18593,
+          "changedPixels": 6322,
+          "maxChannelDelta": 133,
+          "meanSquareError": 22.52986607142857,
+          "composited": {
+            "backgroundRGB": [
+              8,
+              19,
+              27
+            ],
+            "changedPixels": 6322,
+            "maxChannelDelta": 133,
+            "meanSquareError": 30.03982142857143
+          }
+        }
+      }
+    ],
+    "referenceSetup": {
+      "dimension": "2d",
+      "gridBuilds": 1,
+      "physical": {
+        "enabled": true,
+        "B": true,
+        "E": true,
+        "heat": false,
+        "trace": false,
+        "neutral": false,
+        "electron": false,
+        "ion": false,
+        "production": false,
+        "potential": false,
+        "sheath": false,
+        "impact": false,
+        "alphaB": 1,
+        "alphaE": 1,
+        "alphaheat": 1,
+        "alphatrace": 1,
+        "alphaneutral": 1,
+        "alphaelectron": 1,
+        "alphaion": 1,
+        "alphaproduction": 1,
+        "alphapotential": 1,
+        "alphasheath": 1,
+        "alphaimpact": 1,
+        "phase": 0,
+        "angle": 0,
+        "offset": 0,
+        "scale": 1,
+        "vectors": 1,
+        "opacity": 0.8,
+        "probeU": 30,
+        "probeV": 30,
+        "collision": 1,
+        "rate": 2,
+        "loss": 1,
+        "popTime": 10,
+        "wallDrop": 0,
+        "polarity": 1,
+        "mode": "rf",
+        "plane": "vertical",
+        "units": "SI",
+        "sectionGeometry": true,
+        "slab": false,
+        "popSeed": 0.04,
+        "slabTheta": 0.08,
+        "slabWidth": 100,
+        "slabD": 1,
+        "sheathTe": 2,
+        "sheathLogN": 15,
+        "sheathM": 1,
+        "sheathEdge": 0.05,
+        "sheathPhysicalX": false,
+        "energy": false,
+        "energyUseProbe": false,
+        "energyH": 30,
+        "energyK": 6,
+        "energyLoss": 0.6,
+        "energyCooling": 1.5,
+        "energySeed": 0.04,
+        "energyTe0": 3,
+        "energyTime": 10,
+        "worldFields": true,
+        "worldSection": true,
+        "worldProbe": true,
+        "worldFaraday": false,
+        "worldWidth": 2.5,
+        "scalarKind": "B",
+        "scalarScale": "peak",
+        "scalarLog": false,
+        "scalarOpacity": 0.55,
+        "scalarBExp": -4,
+        "scalarEExp": 1,
+        "scalarHeatExp": 5,
+        "profileKind": "none",
+        "profileAxis": "normal",
+        "profileGuide": false,
+        "profileAtlas": false,
+        "faradayRadius": 40,
+        "faradayY": 5,
+        "faradayTilt": 0,
+        "faradayAzimuth": 0,
+        "faradayResolution": "standard",
+        "faradaySweep": "none",
+        "gauss": false,
+        "gaussWorld": false,
+        "gaussX": 15,
+        "gaussY": 10,
+        "gaussZ": 0,
+        "gaussH": 40,
+        "gaussV": 35,
+        "gaussResolution": "16",
+        "gaussConvergence": false
+      }
+    },
+    "referenceFinal": {
+      "gridBuilds": 1,
+      "hasChamber": false,
+      "hasPendingChamber": false
+    },
+    "closed": {
+      "bufferBytes": 0,
+      "textureBytes": 0,
+      "totalBytes": 0,
+      "byCategory": {
+        "particles": 0
+      },
+      "peakTrackedBytes": 12848,
+      "retiredAwaitingDestroyBytes": 0,
+      "peakRetiredBytes": 0,
+      "created": 2,
+      "explicitlyDestroyed": 2,
+      "trackedLiveCount": 0,
+      "unaccountedFormatCount": 0,
+      "driverVRAMBytes": null
+    },
+    "exceptions": []
+  },
+  "images": {
+    "canvas-context-lab-720-off.png": {
+      "sha256": "4b6b118f661d35ccf9b27d9a258e5d78574102e9afc7d915afe46a99ab1c86fd",
+      "bytes": 232744,
+      "transformation": "None; original browser PNG"
+    },
+    "canvas-context-lab-720-on.png": {
+      "sha256": "2c4ba630f964332a61e0ba709a9ca34e06e85165d617c55b260e26437ed37b79",
+      "bytes": 292527,
+      "transformation": "None; original browser PNG"
+    },
+    "canvas-context-electric-45-off.png": {
+      "sha256": "988aa1103ac0e56e364aedf4fcf921438d16ec1f0c76884b61250fce273675ef",
+      "bytes": 38062,
+      "transformation": "None; original browser PNG"
+    },
+    "canvas-context-electric-45-on.png": {
+      "sha256": "a100380b21f605a2cb07d54045a209ceb5ebf2894c344298a16a3bf09265f2c7",
+      "bytes": 52328,
+      "transformation": "None; original browser PNG"
+    },
+    "canvas-context-phase-45-off.png": {
+      "sha256": "1e112a3e8dc01720b650ea543102ddc360b6c199b56c7b338c469d065d5db006",
+      "bytes": 10502,
+      "transformation": "None; original browser PNG"
+    },
+    "canvas-context-phase-45-on.png": {
+      "sha256": "8c757238658ff94a3daef6f4e4a4fce578d966b6c7c6f605aa5573f1bff39be4",
+      "bytes": 14522,
+      "transformation": "None; original browser PNG"
+    }
+  },
+  "referenceMemory": [
+    {
+      "caseName": "first-policy-failed",
+      "rawReport": {
+        "name": "reference-phase-memory-policy.json",
+        "sha256": "0bfa927a63fcb9036340667dd5971d255eed7f52acafea288f41dd71795ebc3c",
+        "bytes": 111188
+      },
+      "status": "failed",
+      "startedAt": "2026-12-08T03:35:34.488Z",
+      "finishedAt": "2026-12-08T03:36:45.236Z",
+      "seconds": 60,
+      "elapsedSeconds": null,
+      "scope": "Actual rf-cycle lesson and 80ms Play slowed RF phase control with normal 2D WebGPU/Canvas preview continuing. No readbacks or forced GC during measurement. Process RSS is not driver VRAM or hardware performance.",
+      "htmlSHA256": "46955bfe0328dc1cf014158497aa686a40bc95606b3475b0fbdda4d13662b08e",
+      "harnessSHA256": "898dd710381f768ea74bf1b0cb0f591e0c2c672182dff9b0d3413ec3ed65cd80",
+      "driverSHA256": "073b8cf158c3b5ba1084908341b5088c068855fd9ca9c6d5904e614a8ee61244",
+      "samplerSHA256": "80601b7476add5a79f5d04050a73c39c160f41125f2166ef7596b3f6ac54e5d0",
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "controls": {
+        "referencePreference": "default",
+        "referenceCanvasIDs": [
+          "physicalRefB",
+          "physicalRefE",
+          "physicalRefPhasePlot",
+          "physicalRefScalar"
+        ],
+        "viewportCSS": [
+          640,
+          360
+        ],
+        "quality": "low",
+        "particles": 1000,
+        "rfOn": true,
+        "threeDInitialization": false,
+        "lesson": "rf-cycle",
+        "lessonDimensionOverride": "2d for this isolation fixture only",
+        "faradayDetails": "closed",
+        "readbacks": false
+      },
+      "initial": {
+        "frame": 21,
+        "gridBuilds": 1,
+        "physical": {
+          "enabled": true,
+          "B": true,
+          "E": true,
+          "heat": false,
+          "trace": false,
+          "neutral": false,
+          "electron": false,
+          "ion": false,
+          "production": false,
+          "potential": false,
+          "sheath": false,
+          "impact": false,
+          "alphaB": 1,
+          "alphaE": 1,
+          "alphaheat": 1,
+          "alphatrace": 1,
+          "alphaneutral": 1,
+          "alphaelectron": 1,
+          "alphaion": 1,
+          "alphaproduction": 1,
+          "alphapotential": 1,
+          "alphasheath": 1,
+          "alphaimpact": 1,
+          "phase": 0,
+          "angle": 0,
+          "offset": 0,
+          "scale": 1,
+          "vectors": 1,
+          "opacity": 0.8,
+          "probeU": 30,
+          "probeV": 30,
+          "collision": 1,
+          "rate": 2,
+          "loss": 1,
+          "popTime": 10,
+          "wallDrop": 0,
+          "polarity": 1,
+          "mode": "rf",
+          "plane": "vertical",
+          "units": "SI",
+          "sectionGeometry": true,
+          "slab": false,
+          "popSeed": 0.04,
+          "slabTheta": 0.08,
+          "slabWidth": 100,
+          "slabD": 1,
+          "sheathTe": 2,
+          "sheathLogN": 15,
+          "sheathM": 1,
+          "sheathEdge": 0.05,
+          "sheathPhysicalX": false,
+          "energy": false,
+          "energyUseProbe": false,
+          "energyH": 30,
+          "energyK": 6,
+          "energyLoss": 0.6,
+          "energyCooling": 1.5,
+          "energySeed": 0.04,
+          "energyTe0": 3,
+          "energyTime": 10,
+          "worldFields": true,
+          "worldSection": true,
+          "worldProbe": true,
+          "worldFaraday": false,
+          "worldWidth": 2.5,
+          "scalarKind": "B",
+          "scalarScale": "peak",
+          "scalarLog": false,
+          "scalarOpacity": 0.55,
+          "scalarBExp": -4,
+          "scalarEExp": 1,
+          "scalarHeatExp": 5,
+          "profileKind": "none",
+          "profileAxis": "normal",
+          "profileGuide": false,
+          "profileAtlas": false,
+          "faradayRadius": 40,
+          "faradayY": 5,
+          "faradayTilt": 0,
+          "faradayAzimuth": 0,
+          "faradayResolution": "standard",
+          "faradaySweep": "none",
+          "gauss": false,
+          "gaussWorld": false,
+          "gaussX": 15,
+          "gaussY": 10,
+          "gaussZ": 0,
+          "gaussH": 40,
+          "gaussV": 35,
+          "gaussResolution": "16",
+          "gaussConvergence": false
+        },
+        "contextAttributes": {
+          "physicalRefB": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefE": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefPhasePlot": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefScalar": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          }
+        },
+        "previewAttributes": {
+          "alpha": true,
+          "colorSpace": "srgb",
+          "colorType": "unorm8",
+          "desynchronized": false,
+          "toneMapping": {
+            "mode": "standard"
+          },
+          "willReadFrequently": true
+        },
+        "adapter": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"core-features-and-limits\",\"chromium-experimental-sampling-resource-table\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"timestamp-query\",\"clip-distances\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+        "status": "WebGPU active · 2D cross-section"
+      },
+      "samples": [
+        {
+          "elapsed": 0.000005869000000075175,
+          "frame": 22,
+          "phase": 0,
+          "referencePaints": 0,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 12848,
+          "heapBytes": 2943404,
+          "gpuResidentBytes": 170418176,
+          "rendererResidentBytes": 156184576,
+          "aggregateProcessRSSBytes": 554381312,
+          "gpuBreakdown": {
+            "RssAnon": 101191680,
+            "RssFile": 1019904,
+            "RssShmem": 68210688,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 2.9376617670000003,
+          "frame": 143,
+          "phase": 267,
+          "referencePaints": 27,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4045120,
+          "gpuResidentBytes": 193622016,
+          "rendererResidentBytes": 161607680,
+          "aggregateProcessRSSBytes": 582889472,
+          "gpuBreakdown": {
+            "RssAnon": 121946112,
+            "RssFile": 1019904,
+            "RssShmem": 70656000,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 4.979625024999999,
+          "frame": 265,
+          "phase": 86,
+          "referencePaints": 52,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4173592,
+          "gpuResidentBytes": 166682624,
+          "rendererResidentBytes": 167137280,
+          "aggregateProcessRSSBytes": 561541120,
+          "gpuBreakdown": {
+            "RssAnon": 94191616,
+            "RssFile": 1019904,
+            "RssShmem": 71471104,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 6.993296529000001,
+          "frame": 386,
+          "phase": 266,
+          "referencePaints": 77,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4743192,
+          "gpuResidentBytes": 169074688,
+          "rendererResidentBytes": 173502464,
+          "aggregateProcessRSSBytes": 570261504,
+          "gpuBreakdown": {
+            "RssAnon": 94240768,
+            "RssFile": 1019904,
+            "RssShmem": 73814016,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 9.017848879,
+          "frame": 508,
+          "phase": 94,
+          "referencePaints": 103,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3809436,
+          "gpuResidentBytes": 164270080,
+          "rendererResidentBytes": 178040832,
+          "aggregateProcessRSSBytes": 570040320,
+          "gpuBreakdown": {
+            "RssAnon": 89939968,
+            "RssFile": 1019904,
+            "RssShmem": 73814016,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 11.039736071000002,
+          "frame": 629,
+          "phase": 274,
+          "referencePaints": 128,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4400376,
+          "gpuResidentBytes": 165318656,
+          "rendererResidentBytes": 182059008,
+          "aggregateProcessRSSBytes": 575062016,
+          "gpuBreakdown": {
+            "RssAnon": 90484736,
+            "RssFile": 1019904,
+            "RssShmem": 73814016,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 13.062741348,
+          "frame": 746,
+          "phase": 94,
+          "referencePaints": 153,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5052524,
+          "gpuResidentBytes": 167215104,
+          "rendererResidentBytes": 186236928,
+          "aggregateProcessRSSBytes": 581201920,
+          "gpuBreakdown": {
+            "RssAnon": 91537408,
+            "RssFile": 1019904,
+            "RssShmem": 73814016,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 15.088764132999998,
+          "frame": 868,
+          "phase": 281,
+          "referencePaints": 179,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6148732,
+          "gpuResidentBytes": 166060032,
+          "rendererResidentBytes": 190455808,
+          "aggregateProcessRSSBytes": 584228864,
+          "gpuBreakdown": {
+            "RssAnon": 91226112,
+            "RssFile": 1019904,
+            "RssShmem": 73814016,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 17.115466052,
+          "frame": 990,
+          "phase": 101,
+          "referencePaints": 204,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4893172,
+          "gpuResidentBytes": 166002688,
+          "rendererResidentBytes": 195846144,
+          "aggregateProcessRSSBytes": 589553664,
+          "gpuBreakdown": {
+            "RssAnon": 91168768,
+            "RssFile": 1019904,
+            "RssShmem": 73814016,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 19.138600377,
+          "frame": 1107,
+          "phase": 281,
+          "referencePaints": 229,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5386332,
+          "gpuResidentBytes": 169902080,
+          "rendererResidentBytes": 199135232,
+          "aggregateProcessRSSBytes": 596692992,
+          "gpuBreakdown": {
+            "RssAnon": 94289920,
+            "RssFile": 1019904,
+            "RssShmem": 74592256,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 21.151474018,
+          "frame": 1227,
+          "phase": 101,
+          "referencePaints": 254,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5849540,
+          "gpuResidentBytes": 171814912,
+          "rendererResidentBytes": 203341824,
+          "aggregateProcessRSSBytes": 602849280,
+          "gpuBreakdown": {
+            "RssAnon": 96202752,
+            "RssFile": 1019904,
+            "RssShmem": 74592256,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 23.160674367,
+          "frame": 1347,
+          "phase": 281,
+          "referencePaints": 279,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4696068,
+          "gpuResidentBytes": 170692608,
+          "rendererResidentBytes": 207036416,
+          "aggregateProcessRSSBytes": 605052928,
+          "gpuBreakdown": {
+            "RssAnon": 95080448,
+            "RssFile": 1019904,
+            "RssShmem": 74592256,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 25.174214991999996,
+          "frame": 1468,
+          "phase": 101,
+          "referencePaints": 304,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5321760,
+          "gpuResidentBytes": 167428096,
+          "rendererResidentBytes": 212000768,
+          "aggregateProcessRSSBytes": 607109120,
+          "gpuBreakdown": {
+            "RssAnon": 91828224,
+            "RssFile": 1019904,
+            "RssShmem": 74592256,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 27.187721374,
+          "frame": 1586,
+          "phase": 288,
+          "referencePaints": 330,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6204060,
+          "gpuResidentBytes": 172285952,
+          "rendererResidentBytes": 215445504,
+          "aggregateProcessRSSBytes": 615444480,
+          "gpuBreakdown": {
+            "RssAnon": 96673792,
+            "RssFile": 1019904,
+            "RssShmem": 74592256,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 29.203738643999998,
+          "frame": 1706,
+          "phase": 108,
+          "referencePaints": 355,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4996208,
+          "gpuResidentBytes": 172228608,
+          "rendererResidentBytes": 218877952,
+          "aggregateProcessRSSBytes": 618848256,
+          "gpuBreakdown": {
+            "RssAnon": 96620544,
+            "RssFile": 1019904,
+            "RssShmem": 74592256,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 31.219586218,
+          "frame": 1827,
+          "phase": 288,
+          "referencePaints": 380,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3368952,
+          "gpuResidentBytes": 167325696,
+          "rendererResidentBytes": 221650944,
+          "aggregateProcessRSSBytes": 616685568,
+          "gpuBreakdown": {
+            "RssAnon": 90681344,
+            "RssFile": 1019904,
+            "RssShmem": 74686464,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 33.238163080999996,
+          "frame": 1948,
+          "phase": 108,
+          "referencePaints": 405,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3989572,
+          "gpuResidentBytes": 162557952,
+          "rendererResidentBytes": 220831744,
+          "aggregateProcessRSSBytes": 611082240,
+          "gpuBreakdown": {
+            "RssAnon": 86880256,
+            "RssFile": 1019904,
+            "RssShmem": 74657792,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 35.247103962000004,
+          "frame": 2068,
+          "phase": 288,
+          "referencePaints": 430,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3354808,
+          "gpuResidentBytes": 163819520,
+          "rendererResidentBytes": 221634560,
+          "aggregateProcessRSSBytes": 613130240,
+          "gpuBreakdown": {
+            "RssAnon": 88113152,
+            "RssFile": 1019904,
+            "RssShmem": 74686464,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 37.267524474000005,
+          "frame": 2189,
+          "phase": 115,
+          "referencePaints": 456,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4239488,
+          "gpuResidentBytes": 166539264,
+          "rendererResidentBytes": 220344320,
+          "aggregateProcessRSSBytes": 614592512,
+          "gpuBreakdown": {
+            "RssAnon": 90832896,
+            "RssFile": 1019904,
+            "RssShmem": 74686464,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 39.279139399,
+          "frame": 2309,
+          "phase": 295,
+          "referencePaints": 481,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4768020,
+          "gpuResidentBytes": 165421056,
+          "rendererResidentBytes": 221003776,
+          "aggregateProcessRSSBytes": 614080512,
+          "gpuBreakdown": {
+            "RssAnon": 89714688,
+            "RssFile": 1019904,
+            "RssShmem": 74686464,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 41.294390672,
+          "frame": 2430,
+          "phase": 115,
+          "referencePaints": 506,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3788108,
+          "gpuResidentBytes": 165371904,
+          "rendererResidentBytes": 220041216,
+          "aggregateProcessRSSBytes": 612675584,
+          "gpuBreakdown": {
+            "RssAnon": 89661440,
+            "RssFile": 1019904,
+            "RssShmem": 74690560,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 43.319846943,
+          "frame": 2551,
+          "phase": 295,
+          "referencePaints": 531,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3904380,
+          "gpuResidentBytes": 166756352,
+          "rendererResidentBytes": 220184576,
+          "aggregateProcessRSSBytes": 614195200,
+          "gpuBreakdown": {
+            "RssAnon": 91045888,
+            "RssFile": 1019904,
+            "RssShmem": 74690560,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 45.335478947000006,
+          "frame": 2667,
+          "phase": 115,
+          "referencePaints": 556,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4352272,
+          "gpuResidentBytes": 168427520,
+          "rendererResidentBytes": 219938816,
+          "aggregateProcessRSSBytes": 615653376,
+          "gpuBreakdown": {
+            "RssAnon": 92717056,
+            "RssFile": 1019904,
+            "RssShmem": 74690560,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        },
+        {
+          "elapsed": 47.358822994,
+          "frame": 2787,
+          "phase": 303,
+          "referencePaints": 582,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4709280,
+          "gpuResidentBytes": 177020928,
+          "rendererResidentBytes": 220573696,
+          "aggregateProcessRSSBytes": 625258496,
+          "gpuBreakdown": {
+            "RssAnon": 101310464,
+            "RssFile": 1019904,
+            "RssShmem": 74690560,
+            "VmSwap": 0
+          },
+          "gpuCPUSeconds": null,
+          "rendererCPUSeconds": null
+        }
+      ],
+      "last": null,
+      "afterForcedGC": null,
+      "closed": null,
+      "exceptions": [],
+      "diagnostics": {
+        "stderr": "[1208/033534.563270:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)\n\nDevTools listening on ws://127.0.0.1:38463/devtools/browser/93d14ae7-ac9b-4819-93b9-70385f12bfd9\n[1208/033534.638188:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.\n",
+        "exitCode": null,
+        "signalCode": null
+      },
+      "error": "Error: CDP timeout Runtime.evaluate\n    at Timeout._onTimeout (file:///workspace/scratch/57e637db2a33/plasma-renderer/tools/browser-session.mjs:53:68)\n    at listOnTimeout (node:internal/timers:685:17)\n    at process.processTimers (node:internal/timers:618:7)",
+      "teardownError": "CDP timeout Runtime.evaluate"
+    },
+    {
+      "caseName": "reference-false-control",
+      "rawReport": {
+        "name": "reference-phase-memory-off-control.json",
+        "sha256": "6dc7ec7e2b4cba75aa010ade1af5d9f2cc7debd395cdbf309e9dbbd83e335667",
+        "bytes": 45329
+      },
+      "status": "stopped-at-memory-budget",
+      "startedAt": "2026-12-08T03:38:27.245Z",
+      "finishedAt": "2026-12-08T03:38:38.810Z",
+      "seconds": 60,
+      "elapsedSeconds": 10.298538317,
+      "scope": "Actual rf-cycle lesson and 80ms Play slowed RF phase control with normal 2D WebGPU/Canvas preview continuing. No readbacks or forced GC during measurement. Process RSS is not driver VRAM or hardware performance.",
+      "htmlSHA256": "46955bfe0328dc1cf014158497aa686a40bc95606b3475b0fbdda4d13662b08e",
+      "harnessSHA256": "d5c926ab8fb3805ae0abe551e2216bc4199e3de7d7652e4c20d727851a01874b",
+      "driverSHA256": "38d3c6ed610e74b6e2e16f776708a4afc2133d9944d990b6ad554bf52ec82a63",
+      "samplerSHA256": "a0e00169059514b2914f02f68c68c24fde43cc651ae693a4f4b0a940293e4262",
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "controls": {
+        "referencePreference": "off",
+        "referenceCanvasIDs": [
+          "physicalRefB",
+          "physicalRefE",
+          "physicalRefPhasePlot",
+          "physicalRefScalar"
+        ],
+        "viewportCSS": [
+          640,
+          360
+        ],
+        "quality": "low",
+        "particles": 1000,
+        "rfOn": true,
+        "threeDInitialization": false,
+        "lesson": "rf-cycle",
+        "lessonDimensionOverride": "2d for this isolation fixture only",
+        "faradayDetails": "closed",
+        "readbacks": false
+      },
+      "initial": {
+        "frame": 10,
+        "gridBuilds": 1,
+        "physical": {
+          "enabled": true,
+          "B": true,
+          "E": true,
+          "heat": false,
+          "trace": false,
+          "neutral": false,
+          "electron": false,
+          "ion": false,
+          "production": false,
+          "potential": false,
+          "sheath": false,
+          "impact": false,
+          "alphaB": 1,
+          "alphaE": 1,
+          "alphaheat": 1,
+          "alphatrace": 1,
+          "alphaneutral": 1,
+          "alphaelectron": 1,
+          "alphaion": 1,
+          "alphaproduction": 1,
+          "alphapotential": 1,
+          "alphasheath": 1,
+          "alphaimpact": 1,
+          "phase": 0,
+          "angle": 0,
+          "offset": 0,
+          "scale": 1,
+          "vectors": 1,
+          "opacity": 0.8,
+          "probeU": 30,
+          "probeV": 30,
+          "collision": 1,
+          "rate": 2,
+          "loss": 1,
+          "popTime": 10,
+          "wallDrop": 0,
+          "polarity": 1,
+          "mode": "rf",
+          "plane": "vertical",
+          "units": "SI",
+          "sectionGeometry": true,
+          "slab": false,
+          "popSeed": 0.04,
+          "slabTheta": 0.08,
+          "slabWidth": 100,
+          "slabD": 1,
+          "sheathTe": 2,
+          "sheathLogN": 15,
+          "sheathM": 1,
+          "sheathEdge": 0.05,
+          "sheathPhysicalX": false,
+          "energy": false,
+          "energyUseProbe": false,
+          "energyH": 30,
+          "energyK": 6,
+          "energyLoss": 0.6,
+          "energyCooling": 1.5,
+          "energySeed": 0.04,
+          "energyTe0": 3,
+          "energyTime": 10,
+          "worldFields": true,
+          "worldSection": true,
+          "worldProbe": true,
+          "worldFaraday": false,
+          "worldWidth": 2.5,
+          "scalarKind": "B",
+          "scalarScale": "peak",
+          "scalarLog": false,
+          "scalarOpacity": 0.55,
+          "scalarBExp": -4,
+          "scalarEExp": 1,
+          "scalarHeatExp": 5,
+          "profileKind": "none",
+          "profileAxis": "normal",
+          "profileGuide": false,
+          "profileAtlas": false,
+          "faradayRadius": 40,
+          "faradayY": 5,
+          "faradayTilt": 0,
+          "faradayAzimuth": 0,
+          "faradayResolution": "standard",
+          "faradaySweep": "none",
+          "gauss": false,
+          "gaussWorld": false,
+          "gaussX": 15,
+          "gaussY": 10,
+          "gaussZ": 0,
+          "gaussH": 40,
+          "gaussV": 35,
+          "gaussResolution": "16",
+          "gaussConvergence": false
+        },
+        "contextAttributes": {
+          "physicalRefB": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": false
+          },
+          "physicalRefE": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": false
+          },
+          "physicalRefPhasePlot": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": false
+          },
+          "physicalRefScalar": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": false
+          }
+        },
+        "previewAttributes": {
+          "alpha": true,
+          "colorSpace": "srgb",
+          "colorType": "unorm8",
+          "desynchronized": false,
+          "toneMapping": {
+            "mode": "standard"
+          },
+          "willReadFrequently": true
+        },
+        "adapter": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"core-features-and-limits\",\"chromium-experimental-sampling-resource-table\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"timestamp-query\",\"clip-distances\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+        "status": "WebGPU active · 2D cross-section"
+      },
+      "samples": [
+        {
+          "elapsed": 0.000009564000000068518,
+          "frame": 11,
+          "phase": 0,
+          "referencePaints": 0,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 12848,
+          "heapBytes": 4000068,
+          "gpuResidentBytes": 133595136,
+          "rendererResidentBytes": 151240704,
+          "aggregateProcessRSSBytes": 513142784,
+          "gpuBreakdown": {
+            "RssAnon": 66809856,
+            "RssFile": 1036288,
+            "RssShmem": 66850816,
+            "VmSwap": 0,
+            "VmHWM": 134696960
+          },
+          "gpuCPUSeconds": 0,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 2.0210732289999997,
+          "frame": 43,
+          "phase": 43,
+          "referencePaints": 6,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5250236,
+          "gpuResidentBytes": 204726272,
+          "rendererResidentBytes": 154152960,
+          "aggregateProcessRSSBytes": 587468800,
+          "gpuBreakdown": {
+            "RssAnon": 129789952,
+            "RssFile": 1040384,
+            "RssShmem": 73895936,
+            "VmSwap": 0,
+            "VmHWM": 251371520
+          },
+          "gpuCPUSeconds": 5,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 4.189798704,
+          "frame": 165,
+          "phase": 15,
+          "referencePaints": 32,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5129136,
+          "gpuResidentBytes": 367026176,
+          "rendererResidentBytes": 159555584,
+          "aggregateProcessRSSBytes": 755113984,
+          "gpuBreakdown": {
+            "RssAnon": 289812480,
+            "RssFile": 1040384,
+            "RssShmem": 76173312,
+            "VmSwap": 0,
+            "VmHWM": 367026176
+          },
+          "gpuCPUSeconds": 9,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 6.208799486,
+          "frame": 281,
+          "phase": 194,
+          "referencePaints": 57,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4584464,
+          "gpuResidentBytes": 534372352,
+          "rendererResidentBytes": 170909696,
+          "aggregateProcessRSSBytes": 933879808,
+          "gpuBreakdown": {
+            "RssAnon": 450158592,
+            "RssFile": 1040384,
+            "RssShmem": 83292160,
+            "VmSwap": 0,
+            "VmHWM": 534491136
+          },
+          "gpuCPUSeconds": 13,
+          "rendererCPUSeconds": 1
+        },
+        {
+          "elapsed": 8.237236781,
+          "frame": 402,
+          "phase": 22,
+          "referencePaints": 83,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3784532,
+          "gpuResidentBytes": 708243456,
+          "rendererResidentBytes": 175181824,
+          "aggregateProcessRSSBytes": 1111994368,
+          "gpuBreakdown": {
+            "RssAnon": 623722496,
+            "RssFile": 1040384,
+            "RssShmem": 83853312,
+            "VmSwap": 0,
+            "VmHWM": 709906432
+          },
+          "gpuCPUSeconds": 17,
+          "rendererCPUSeconds": 1
+        },
+        {
+          "elapsed": 10.26541257,
+          "frame": 524,
+          "phase": 202,
+          "referencePaints": 108,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4320176,
+          "gpuResidentBytes": 873164800,
+          "rendererResidentBytes": 179277824,
+          "aggregateProcessRSSBytes": 1281064960,
+          "gpuBreakdown": {
+            "RssAnon": 787660800,
+            "RssFile": 1040384,
+            "RssShmem": 84463616,
+            "VmSwap": 0,
+            "VmHWM": 873164800
+          },
+          "gpuCPUSeconds": 23,
+          "rendererCPUSeconds": 2
+        }
+      ],
+      "last": {
+        "elapsed": null,
+        "frame": 525,
+        "phase": 202,
+        "referencePaints": 108,
+        "gridBuilds": 1,
+        "phasePlaying": true,
+        "status": "WebGPU active · 2D cross-section",
+        "trackedPayload": 16048,
+        "heapBytes": 4331692,
+        "gpuResidentBytes": 872812544,
+        "rendererResidentBytes": 179298304,
+        "aggregateProcessRSSBytes": 1280733184,
+        "gpuBreakdown": {
+          "RssAnon": 787300352,
+          "RssFile": 1040384,
+          "RssShmem": 84471808,
+          "VmSwap": 0,
+          "VmHWM": 872812544
+        },
+        "gpuCPUSeconds": 23,
+        "rendererCPUSeconds": 2
+      },
+      "afterForcedGC": {
+        "elapsed": null,
+        "frame": 558,
+        "phase": 202,
+        "referencePaints": 108,
+        "gridBuilds": 1,
+        "phasePlaying": false,
+        "status": "WebGPU active · 2D cross-section",
+        "trackedPayload": 16048,
+        "heapBytes": 2724076,
+        "gpuResidentBytes": 881197056,
+        "rendererResidentBytes": 152809472,
+        "aggregateProcessRSSBytes": 1262661632,
+        "gpuBreakdown": {
+          "RssAnon": 795684864,
+          "RssFile": 1040384,
+          "RssShmem": 84471808,
+          "VmSwap": 0,
+          "VmHWM": 881197056
+        },
+        "gpuCPUSeconds": 25,
+        "rendererCPUSeconds": 2
+      },
+      "closed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0
+        },
+        "peakTrackedBytes": 28848,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 0,
+        "created": 3,
+        "explicitlyDestroyed": 3,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "exceptions": [],
+      "diagnostics": {
+        "stderr": "[1208/033827.269100:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)\n[1208/033827.289284:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.\n\nDevTools listening on ws://127.0.0.1:44705/devtools/browser/8ba28543-b3d1-4a72-97d5-d2530b22dda3\n",
+        "events": [],
+        "exitCode": null,
+        "signalCode": null
+      },
+      "error": null,
+      "teardownError": null
+    },
+    {
+      "caseName": "policy-60s-retry",
+      "rawReport": {
+        "name": "reference-phase-memory-policy-retry.json",
+        "sha256": "8dc97f7c98276ddc482dff655fbcfa73419a57c3de7bcf4731b6f588110f17fb",
+        "bytes": 167385
+      },
+      "status": "complete",
+      "startedAt": "2026-12-08T03:38:57.285Z",
+      "finishedAt": "2026-12-08T03:39:58.644Z",
+      "seconds": 60,
+      "elapsedSeconds": 60.021379976999995,
+      "scope": "Actual rf-cycle lesson and 80ms Play slowed RF phase control with normal 2D WebGPU/Canvas preview continuing. No readbacks or forced GC during measurement. Process RSS is not driver VRAM or hardware performance.",
+      "htmlSHA256": "46955bfe0328dc1cf014158497aa686a40bc95606b3475b0fbdda4d13662b08e",
+      "harnessSHA256": "d5c926ab8fb3805ae0abe551e2216bc4199e3de7d7652e4c20d727851a01874b",
+      "driverSHA256": "38d3c6ed610e74b6e2e16f776708a4afc2133d9944d990b6ad554bf52ec82a63",
+      "samplerSHA256": "a0e00169059514b2914f02f68c68c24fde43cc651ae693a4f4b0a940293e4262",
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "controls": {
+        "referencePreference": "default",
+        "referenceCanvasIDs": [
+          "physicalRefB",
+          "physicalRefE",
+          "physicalRefPhasePlot",
+          "physicalRefScalar"
+        ],
+        "viewportCSS": [
+          640,
+          360
+        ],
+        "quality": "low",
+        "particles": 1000,
+        "rfOn": true,
+        "threeDInitialization": false,
+        "lesson": "rf-cycle",
+        "lessonDimensionOverride": "2d for this isolation fixture only",
+        "faradayDetails": "closed",
+        "readbacks": false
+      },
+      "initial": {
+        "frame": 14,
+        "gridBuilds": 1,
+        "physical": {
+          "enabled": true,
+          "B": true,
+          "E": true,
+          "heat": false,
+          "trace": false,
+          "neutral": false,
+          "electron": false,
+          "ion": false,
+          "production": false,
+          "potential": false,
+          "sheath": false,
+          "impact": false,
+          "alphaB": 1,
+          "alphaE": 1,
+          "alphaheat": 1,
+          "alphatrace": 1,
+          "alphaneutral": 1,
+          "alphaelectron": 1,
+          "alphaion": 1,
+          "alphaproduction": 1,
+          "alphapotential": 1,
+          "alphasheath": 1,
+          "alphaimpact": 1,
+          "phase": 0,
+          "angle": 0,
+          "offset": 0,
+          "scale": 1,
+          "vectors": 1,
+          "opacity": 0.8,
+          "probeU": 30,
+          "probeV": 30,
+          "collision": 1,
+          "rate": 2,
+          "loss": 1,
+          "popTime": 10,
+          "wallDrop": 0,
+          "polarity": 1,
+          "mode": "rf",
+          "plane": "vertical",
+          "units": "SI",
+          "sectionGeometry": true,
+          "slab": false,
+          "popSeed": 0.04,
+          "slabTheta": 0.08,
+          "slabWidth": 100,
+          "slabD": 1,
+          "sheathTe": 2,
+          "sheathLogN": 15,
+          "sheathM": 1,
+          "sheathEdge": 0.05,
+          "sheathPhysicalX": false,
+          "energy": false,
+          "energyUseProbe": false,
+          "energyH": 30,
+          "energyK": 6,
+          "energyLoss": 0.6,
+          "energyCooling": 1.5,
+          "energySeed": 0.04,
+          "energyTe0": 3,
+          "energyTime": 10,
+          "worldFields": true,
+          "worldSection": true,
+          "worldProbe": true,
+          "worldFaraday": false,
+          "worldWidth": 2.5,
+          "scalarKind": "B",
+          "scalarScale": "peak",
+          "scalarLog": false,
+          "scalarOpacity": 0.55,
+          "scalarBExp": -4,
+          "scalarEExp": 1,
+          "scalarHeatExp": 5,
+          "profileKind": "none",
+          "profileAxis": "normal",
+          "profileGuide": false,
+          "profileAtlas": false,
+          "faradayRadius": 40,
+          "faradayY": 5,
+          "faradayTilt": 0,
+          "faradayAzimuth": 0,
+          "faradayResolution": "standard",
+          "faradaySweep": "none",
+          "gauss": false,
+          "gaussWorld": false,
+          "gaussX": 15,
+          "gaussY": 10,
+          "gaussZ": 0,
+          "gaussH": 40,
+          "gaussV": 35,
+          "gaussResolution": "16",
+          "gaussConvergence": false
+        },
+        "contextAttributes": {
+          "physicalRefB": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefE": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefPhasePlot": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefScalar": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          }
+        },
+        "previewAttributes": {
+          "alpha": true,
+          "colorSpace": "srgb",
+          "colorType": "unorm8",
+          "desynchronized": false,
+          "toneMapping": {
+            "mode": "standard"
+          },
+          "willReadFrequently": true
+        },
+        "adapter": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"chromium-experimental-sampling-resource-table\",\"core-features-and-limits\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"timestamp-query\",\"clip-distances\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+        "status": "WebGPU active · 2D cross-section"
+      },
+      "samples": [
+        {
+          "elapsed": 0.00000532799999996314,
+          "frame": 15,
+          "phase": 0,
+          "referencePaints": 0,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 12848,
+          "heapBytes": 2954880,
+          "gpuResidentBytes": 142573568,
+          "rendererResidentBytes": 148459520,
+          "aggregateProcessRSSBytes": 519565312,
+          "gpuBreakdown": {
+            "RssAnon": 77971456,
+            "RssFile": 1019904,
+            "RssShmem": 65470464,
+            "VmSwap": 0,
+            "VmHWM": 144461824
+          },
+          "gpuCPUSeconds": 0,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 2.040614736,
+          "frame": 121,
+          "phase": 181,
+          "referencePaints": 22,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3578356,
+          "gpuResidentBytes": 184393728,
+          "rendererResidentBytes": 155320320,
+          "aggregateProcessRSSBytes": 568520704,
+          "gpuBreakdown": {
+            "RssAnon": 113758208,
+            "RssFile": 1019904,
+            "RssShmem": 69615616,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 5,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 4.072889989999999,
+          "frame": 243,
+          "phase": 7,
+          "referencePaints": 48,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4146712,
+          "gpuResidentBytes": 171384832,
+          "rendererResidentBytes": 161370112,
+          "aggregateProcessRSSBytes": 561590272,
+          "gpuBreakdown": {
+            "RssAnon": 100401152,
+            "RssFile": 1019904,
+            "RssShmem": 70758400,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 9,
+          "rendererCPUSeconds": 1
+        },
+        {
+          "elapsed": 6.103224085,
+          "frame": 365,
+          "phase": 187,
+          "referencePaints": 73,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4664172,
+          "gpuResidentBytes": 164806656,
+          "rendererResidentBytes": 166592512,
+          "aggregateProcessRSSBytes": 560152576,
+          "gpuBreakdown": {
+            "RssAnon": 92250112,
+            "RssFile": 1019904,
+            "RssShmem": 71540736,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 14,
+          "rendererCPUSeconds": 1
+        },
+        {
+          "elapsed": 8.117313703,
+          "frame": 486,
+          "phase": 7,
+          "referencePaints": 98,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5332108,
+          "gpuResidentBytes": 171130880,
+          "rendererResidentBytes": 172716032,
+          "aggregateProcessRSSBytes": 572682240,
+          "gpuBreakdown": {
+            "RssAnon": 96235520,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 18,
+          "rendererCPUSeconds": 2
+        },
+        {
+          "elapsed": 10.148492974,
+          "frame": 607,
+          "phase": 187,
+          "referencePaints": 123,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3986260,
+          "gpuResidentBytes": 166780928,
+          "rendererResidentBytes": 177094656,
+          "aggregateProcessRSSBytes": 572641280,
+          "gpuBreakdown": {
+            "RssAnon": 91885568,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 22,
+          "rendererCPUSeconds": 2
+        },
+        {
+          "elapsed": 12.170505265,
+          "frame": 728,
+          "phase": 14,
+          "referencePaints": 149,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4998560,
+          "gpuResidentBytes": 168919040,
+          "rendererResidentBytes": 180772864,
+          "aggregateProcessRSSBytes": 578551808,
+          "gpuBreakdown": {
+            "RssAnon": 94023680,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 27,
+          "rendererCPUSeconds": 3
+        },
+        {
+          "elapsed": 14.195278022999998,
+          "frame": 849,
+          "phase": 194,
+          "referencePaints": 174,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5536392,
+          "gpuResidentBytes": 168615936,
+          "rendererResidentBytes": 184565760,
+          "aggregateProcessRSSBytes": 582008832,
+          "gpuBreakdown": {
+            "RssAnon": 93720576,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 31,
+          "rendererCPUSeconds": 3
+        },
+        {
+          "elapsed": 16.208209554,
+          "frame": 969,
+          "phase": 14,
+          "referencePaints": 199,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4331648,
+          "gpuResidentBytes": 168054784,
+          "rendererResidentBytes": 189710336,
+          "aggregateProcessRSSBytes": 586567680,
+          "gpuBreakdown": {
+            "RssAnon": 93159424,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 35,
+          "rendererCPUSeconds": 4
+        },
+        {
+          "elapsed": 18.226245644000002,
+          "frame": 1088,
+          "phase": 194,
+          "referencePaints": 224,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4905544,
+          "gpuResidentBytes": 170090496,
+          "rendererResidentBytes": 193867776,
+          "aggregateProcessRSSBytes": 592769024,
+          "gpuBreakdown": {
+            "RssAnon": 95195136,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 39,
+          "rendererCPUSeconds": 4
+        },
+        {
+          "elapsed": 20.242459527999998,
+          "frame": 1208,
+          "phase": 22,
+          "referencePaints": 250,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5942772,
+          "gpuResidentBytes": 168316928,
+          "rendererResidentBytes": 197959680,
+          "aggregateProcessRSSBytes": 595083264,
+          "gpuBreakdown": {
+            "RssAnon": 93421568,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 43,
+          "rendererCPUSeconds": 5
+        },
+        {
+          "elapsed": 22.260420279,
+          "frame": 1330,
+          "phase": 202,
+          "referencePaints": 275,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4683892,
+          "gpuResidentBytes": 170082304,
+          "rendererResidentBytes": 201719808,
+          "aggregateProcessRSSBytes": 600571904,
+          "gpuBreakdown": {
+            "RssAnon": 95186944,
+            "RssFile": 1019904,
+            "RssShmem": 73875456,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 48,
+          "rendererCPUSeconds": 5
+        },
+        {
+          "elapsed": 24.278224655000002,
+          "frame": 1439,
+          "phase": 22,
+          "referencePaints": 300,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5297528,
+          "gpuResidentBytes": 184705024,
+          "rendererResidentBytes": 209330176,
+          "aggregateProcessRSSBytes": 622886912,
+          "gpuBreakdown": {
+            "RssAnon": 107229184,
+            "RssFile": 1019904,
+            "RssShmem": 77303808,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 53,
+          "rendererCPUSeconds": 6
+        },
+        {
+          "elapsed": 26.32352331,
+          "frame": 1557,
+          "phase": 209,
+          "referencePaints": 326,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6165560,
+          "gpuResidentBytes": 176451584,
+          "rendererResidentBytes": 213479424,
+          "aggregateProcessRSSBytes": 618721280,
+          "gpuBreakdown": {
+            "RssAnon": 98127872,
+            "RssFile": 1019904,
+            "RssShmem": 77303808,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 58,
+          "rendererCPUSeconds": 7
+        },
+        {
+          "elapsed": 28.338682697,
+          "frame": 1676,
+          "phase": 29,
+          "referencePaints": 351,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4990260,
+          "gpuResidentBytes": 175464448,
+          "rendererResidentBytes": 217440256,
+          "aggregateProcessRSSBytes": 621694976,
+          "gpuBreakdown": {
+            "RssAnon": 97140736,
+            "RssFile": 1019904,
+            "RssShmem": 77303808,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 62,
+          "rendererCPUSeconds": 7
+        },
+        {
+          "elapsed": 30.351868671000002,
+          "frame": 1797,
+          "phase": 209,
+          "referencePaints": 376,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5533376,
+          "gpuResidentBytes": 174800896,
+          "rendererResidentBytes": 224509952,
+          "aggregateProcessRSSBytes": 628137984,
+          "gpuBreakdown": {
+            "RssAnon": 96477184,
+            "RssFile": 1019904,
+            "RssShmem": 77303808,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 67,
+          "rendererCPUSeconds": 8
+        },
+        {
+          "elapsed": 32.370063467,
+          "frame": 1916,
+          "phase": 29,
+          "referencePaints": 401,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5009448,
+          "gpuResidentBytes": 168173568,
+          "rendererResidentBytes": 226525184,
+          "aggregateProcessRSSBytes": 623415296,
+          "gpuBreakdown": {
+            "RssAnon": 89743360,
+            "RssFile": 1019904,
+            "RssShmem": 77410304,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 72,
+          "rendererCPUSeconds": 9
+        },
+        {
+          "elapsed": 34.433496528,
+          "frame": 2038,
+          "phase": 216,
+          "referencePaints": 427,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6003504,
+          "gpuResidentBytes": 168665088,
+          "rendererResidentBytes": 225628160,
+          "aggregateProcessRSSBytes": 623132672,
+          "gpuBreakdown": {
+            "RssAnon": 90275840,
+            "RssFile": 1019904,
+            "RssShmem": 77369344,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 77,
+          "rendererCPUSeconds": 9
+        },
+        {
+          "elapsed": 36.453745897,
+          "frame": 2159,
+          "phase": 36,
+          "referencePaints": 452,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6564440,
+          "gpuResidentBytes": 168108032,
+          "rendererResidentBytes": 225439744,
+          "aggregateProcessRSSBytes": 622321664,
+          "gpuBreakdown": {
+            "RssAnon": 89718784,
+            "RssFile": 1019904,
+            "RssShmem": 77369344,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 82,
+          "rendererCPUSeconds": 10
+        },
+        {
+          "elapsed": 38.467311542,
+          "frame": 2279,
+          "phase": 216,
+          "referencePaints": 477,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5226624,
+          "gpuResidentBytes": 167120896,
+          "rendererResidentBytes": 225775616,
+          "aggregateProcessRSSBytes": 621674496,
+          "gpuBreakdown": {
+            "RssAnon": 88702976,
+            "RssFile": 1019904,
+            "RssShmem": 77398016,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 87,
+          "rendererCPUSeconds": 11
+        },
+        {
+          "elapsed": 40.48173721999999,
+          "frame": 2391,
+          "phase": 43,
+          "referencePaints": 502,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5517068,
+          "gpuResidentBytes": 168144896,
+          "rendererResidentBytes": 223989760,
+          "aggregateProcessRSSBytes": 620863488,
+          "gpuBreakdown": {
+            "RssAnon": 89726976,
+            "RssFile": 1019904,
+            "RssShmem": 77398016,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 91,
+          "rendererCPUSeconds": 11
+        },
+        {
+          "elapsed": 42.502647913000004,
+          "frame": 2512,
+          "phase": 223,
+          "referencePaints": 527,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4257996,
+          "gpuResidentBytes": 168099840,
+          "rendererResidentBytes": 224571392,
+          "aggregateProcessRSSBytes": 621416448,
+          "gpuBreakdown": {
+            "RssAnon": 89292800,
+            "RssFile": 1019904,
+            "RssShmem": 77398016,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 96,
+          "rendererCPUSeconds": 12
+        },
+        {
+          "elapsed": 44.51578278099999,
+          "frame": 2633,
+          "phase": 43,
+          "referencePaints": 552,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5122380,
+          "gpuResidentBytes": 166912000,
+          "rendererResidentBytes": 225492992,
+          "aggregateProcessRSSBytes": 621244416,
+          "gpuBreakdown": {
+            "RssAnon": 88494080,
+            "RssFile": 1019904,
+            "RssShmem": 77398016,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 101,
+          "rendererCPUSeconds": 13
+        },
+        {
+          "elapsed": 46.529683735,
+          "frame": 2754,
+          "phase": 223,
+          "referencePaints": 577,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5563916,
+          "gpuResidentBytes": 167407616,
+          "rendererResidentBytes": 225464320,
+          "aggregateProcessRSSBytes": 621645824,
+          "gpuBreakdown": {
+            "RssAnon": 88989696,
+            "RssFile": 1019904,
+            "RssShmem": 77398016,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 107,
+          "rendererCPUSeconds": 13
+        },
+        {
+          "elapsed": 48.543027202,
+          "frame": 2875,
+          "phase": 43,
+          "referencePaints": 602,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4287156,
+          "gpuResidentBytes": 166461440,
+          "rendererResidentBytes": 225054720,
+          "aggregateProcessRSSBytes": 618610688,
+          "gpuBreakdown": {
+            "RssAnon": 88408064,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 112,
+          "rendererCPUSeconds": 14
+        },
+        {
+          "elapsed": 50.559330548999995,
+          "frame": 2996,
+          "phase": 230,
+          "referencePaints": 628,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5271916,
+          "gpuResidentBytes": 166948864,
+          "rendererResidentBytes": 224079872,
+          "aggregateProcessRSSBytes": 618172416,
+          "gpuBreakdown": {
+            "RssAnon": 88895488,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 116,
+          "rendererCPUSeconds": 14
+        },
+        {
+          "elapsed": 52.610406293,
+          "frame": 3118,
+          "phase": 50,
+          "referencePaints": 653,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5715944,
+          "gpuResidentBytes": 166883328,
+          "rendererResidentBytes": 224051200,
+          "aggregateProcessRSSBytes": 617562112,
+          "gpuBreakdown": {
+            "RssAnon": 88829952,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 121,
+          "rendererCPUSeconds": 15
+        },
+        {
+          "elapsed": 54.625658701,
+          "frame": 3238,
+          "phase": 230,
+          "referencePaints": 678,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6418512,
+          "gpuResidentBytes": 167399424,
+          "rendererResidentBytes": 226627584,
+          "aggregateProcessRSSBytes": 621109248,
+          "gpuBreakdown": {
+            "RssAnon": 89350144,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 126,
+          "rendererCPUSeconds": 16
+        },
+        {
+          "elapsed": 56.667617224999994,
+          "frame": 3360,
+          "phase": 58,
+          "referencePaints": 704,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3543920,
+          "gpuResidentBytes": 167759872,
+          "rendererResidentBytes": 224366592,
+          "aggregateProcessRSSBytes": 619216896,
+          "gpuBreakdown": {
+            "RssAnon": 89706496,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 132,
+          "rendererCPUSeconds": 16
+        },
+        {
+          "elapsed": 58.67953218099999,
+          "frame": 3480,
+          "phase": 238,
+          "referencePaints": 729,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4282660,
+          "gpuResidentBytes": 166866944,
+          "rendererResidentBytes": 224473088,
+          "aggregateProcessRSSBytes": 618409984,
+          "gpuBreakdown": {
+            "RssAnon": 88018944,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 136,
+          "rendererCPUSeconds": 17
+        },
+        {
+          "elapsed": 59.999969116,
+          "frame": 3558,
+          "phase": 0,
+          "referencePaints": 746,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4890224,
+          "gpuResidentBytes": 166969344,
+          "rendererResidentBytes": 223285248,
+          "aggregateProcessRSSBytes": 616812544,
+          "gpuBreakdown": {
+            "RssAnon": 88915968,
+            "RssFile": 1019904,
+            "RssShmem": 77033472,
+            "VmSwap": 0,
+            "VmHWM": 219660288
+          },
+          "gpuCPUSeconds": 139,
+          "rendererCPUSeconds": 17
+        }
+      ],
+      "last": {
+        "elapsed": null,
+        "frame": 3559,
+        "phase": 0,
+        "referencePaints": 746,
+        "gridBuilds": 1,
+        "phasePlaying": true,
+        "status": "WebGPU active · 2D cross-section",
+        "trackedPayload": 16048,
+        "heapBytes": 4898284,
+        "gpuResidentBytes": 166141952,
+        "rendererResidentBytes": 222216192,
+        "aggregateProcessRSSBytes": 614916096,
+        "gpuBreakdown": {
+          "RssAnon": 88088576,
+          "RssFile": 1019904,
+          "RssShmem": 77033472,
+          "VmSwap": 0,
+          "VmHWM": 219660288
+        },
+        "gpuCPUSeconds": 139,
+        "rendererCPUSeconds": 17
+      },
+      "afterForcedGC": {
+        "elapsed": null,
+        "frame": 3592,
+        "phase": 0,
+        "referencePaints": 746,
+        "gridBuilds": 1,
+        "phasePlaying": false,
+        "status": "WebGPU active · 2D cross-section",
+        "trackedPayload": 16048,
+        "heapBytes": 2947600,
+        "gpuResidentBytes": 166289408,
+        "rendererResidentBytes": 152756224,
+        "aggregateProcessRSSBytes": 545615872,
+        "gpuBreakdown": {
+          "RssAnon": 88240128,
+          "RssFile": 1019904,
+          "RssShmem": 77029376,
+          "VmSwap": 0,
+          "VmHWM": 219660288
+        },
+        "gpuCPUSeconds": 139,
+        "rendererCPUSeconds": 18
+      },
+      "closed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0
+        },
+        "peakTrackedBytes": 28848,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 0,
+        "created": 3,
+        "explicitlyDestroyed": 3,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "exceptions": [],
+      "diagnostics": {
+        "stderr": "[1208/033857.338458:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)\n[1208/033857.361160:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.\n\nDevTools listening on ws://127.0.0.1:45099/devtools/browser/518bcecd-5ac3-425b-b900-307c74c34f45\n",
+        "events": [],
+        "exitCode": null,
+        "signalCode": null
+      },
+      "error": null,
+      "teardownError": null
+    },
+    {
+      "caseName": "policy-120s-follow-up",
+      "rawReport": {
+        "name": "reference-phase-memory-policy-120s.json",
+        "sha256": "50696f2c7d0fdd223b627bbae41294140f571cc635d3598147a7d8e4d4aceea5",
+        "bytes": 307925
+      },
+      "status": "complete",
+      "startedAt": "2026-12-08T03:41:22.649Z",
+      "finishedAt": "2026-12-08T03:43:23.937Z",
+      "seconds": 120,
+      "elapsedSeconds": 120.01445927099999,
+      "scope": "Actual rf-cycle lesson and 80ms Play slowed RF phase control with normal 2D WebGPU/Canvas preview continuing. No readbacks or forced GC during measurement. Process RSS is not driver VRAM or hardware performance.",
+      "htmlSHA256": "46955bfe0328dc1cf014158497aa686a40bc95606b3475b0fbdda4d13662b08e",
+      "harnessSHA256": "d5c926ab8fb3805ae0abe551e2216bc4199e3de7d7652e4c20d727851a01874b",
+      "driverSHA256": "6d9222858616a8c619e862c63eb7b1fa08a187c8062741e49fc2947d7d2759a3",
+      "samplerSHA256": "a0e00169059514b2914f02f68c68c24fde43cc651ae693a4f4b0a940293e4262",
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "controls": {
+        "referencePreference": "default",
+        "referenceCanvasIDs": [
+          "physicalRefB",
+          "physicalRefE",
+          "physicalRefPhasePlot",
+          "physicalRefScalar"
+        ],
+        "viewportCSS": [
+          640,
+          360
+        ],
+        "quality": "low",
+        "particles": 1000,
+        "rfOn": true,
+        "threeDInitialization": false,
+        "lesson": "rf-cycle",
+        "lessonDimensionOverride": "2d for this isolation fixture only",
+        "faradayDetails": "closed",
+        "readbacks": false
+      },
+      "initial": {
+        "frame": 17,
+        "gridBuilds": 1,
+        "physical": {
+          "enabled": true,
+          "B": true,
+          "E": true,
+          "heat": false,
+          "trace": false,
+          "neutral": false,
+          "electron": false,
+          "ion": false,
+          "production": false,
+          "potential": false,
+          "sheath": false,
+          "impact": false,
+          "alphaB": 1,
+          "alphaE": 1,
+          "alphaheat": 1,
+          "alphatrace": 1,
+          "alphaneutral": 1,
+          "alphaelectron": 1,
+          "alphaion": 1,
+          "alphaproduction": 1,
+          "alphapotential": 1,
+          "alphasheath": 1,
+          "alphaimpact": 1,
+          "phase": 0,
+          "angle": 0,
+          "offset": 0,
+          "scale": 1,
+          "vectors": 1,
+          "opacity": 0.8,
+          "probeU": 30,
+          "probeV": 30,
+          "collision": 1,
+          "rate": 2,
+          "loss": 1,
+          "popTime": 10,
+          "wallDrop": 0,
+          "polarity": 1,
+          "mode": "rf",
+          "plane": "vertical",
+          "units": "SI",
+          "sectionGeometry": true,
+          "slab": false,
+          "popSeed": 0.04,
+          "slabTheta": 0.08,
+          "slabWidth": 100,
+          "slabD": 1,
+          "sheathTe": 2,
+          "sheathLogN": 15,
+          "sheathM": 1,
+          "sheathEdge": 0.05,
+          "sheathPhysicalX": false,
+          "energy": false,
+          "energyUseProbe": false,
+          "energyH": 30,
+          "energyK": 6,
+          "energyLoss": 0.6,
+          "energyCooling": 1.5,
+          "energySeed": 0.04,
+          "energyTe0": 3,
+          "energyTime": 10,
+          "worldFields": true,
+          "worldSection": true,
+          "worldProbe": true,
+          "worldFaraday": false,
+          "worldWidth": 2.5,
+          "scalarKind": "B",
+          "scalarScale": "peak",
+          "scalarLog": false,
+          "scalarOpacity": 0.55,
+          "scalarBExp": -4,
+          "scalarEExp": 1,
+          "scalarHeatExp": 5,
+          "profileKind": "none",
+          "profileAxis": "normal",
+          "profileGuide": false,
+          "profileAtlas": false,
+          "faradayRadius": 40,
+          "faradayY": 5,
+          "faradayTilt": 0,
+          "faradayAzimuth": 0,
+          "faradayResolution": "standard",
+          "faradaySweep": "none",
+          "gauss": false,
+          "gaussWorld": false,
+          "gaussX": 15,
+          "gaussY": 10,
+          "gaussZ": 0,
+          "gaussH": 40,
+          "gaussV": 35,
+          "gaussResolution": "16",
+          "gaussConvergence": false
+        },
+        "contextAttributes": {
+          "physicalRefB": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefE": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefPhasePlot": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          },
+          "physicalRefScalar": {
+            "alpha": true,
+            "colorSpace": "srgb",
+            "colorType": "unorm8",
+            "desynchronized": false,
+            "toneMapping": {
+              "mode": "standard"
+            },
+            "willReadFrequently": true
+          }
+        },
+        "previewAttributes": {
+          "alpha": true,
+          "colorSpace": "srgb",
+          "colorType": "unorm8",
+          "desynchronized": false,
+          "toneMapping": {
+            "mode": "standard"
+          },
+          "willReadFrequently": true
+        },
+        "adapter": "{\"features\":[\"depth32float-stencil8\",\"rg11b10ufloat-renderable\",\"bgra8unorm-storage\",\"texture-compression-bc\",\"chromium-experimental-sampling-resource-table\",\"core-features-and-limits\",\"chromium-experimental-timestamp-query-inside-passes\",\"float32-filterable\",\"indirect-first-instance\",\"texture-compression-astc-sliced-3d\",\"float32-blendable\",\"subgroup-size-control\",\"texture-compression-unaligned\",\"texture-compression-astc\",\"texture-compression-etc2\",\"depth-clip-control\",\"texture-compression-bc-sliced-3d\",\"timestamp-query\",\"clip-distances\",\"texture-component-swizzle\",\"subgroups\"],\"info\":{\"vendor\":\"google\",\"architecture\":\"swiftshader\",\"device\":\"\",\"description\":\"\",\"isFallbackAdapter\":true},\"limits\":{\"maxTextureDimension2D\":8192,\"maxTextureDimension3D\":2048,\"maxBufferSize\":1073741824}}",
+        "status": "WebGPU active · 2D cross-section"
+      },
+      "samples": [
+        {
+          "elapsed": 0.0000068899999999985085,
+          "frame": 18,
+          "phase": 0,
+          "referencePaints": 0,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 2947896,
+          "gpuResidentBytes": 146796544,
+          "rendererResidentBytes": 150249472,
+          "aggregateProcessRSSBytes": 524468224,
+          "gpuBreakdown": {
+            "RssAnon": 75399168,
+            "RssFile": 1019904,
+            "RssShmem": 69038080,
+            "VmSwap": 0,
+            "VmHWM": 145989632
+          },
+          "gpuCPUSeconds": 0,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 2.0175791149999998,
+          "frame": 128,
+          "phase": 180,
+          "referencePaints": 23,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5122868,
+          "gpuResidentBytes": 191524864,
+          "rendererResidentBytes": 159416320,
+          "aggregateProcessRSSBytes": 578719744,
+          "gpuBreakdown": {
+            "RssAnon": 115585024,
+            "RssFile": 1019904,
+            "RssShmem": 74096640,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 6,
+          "rendererCPUSeconds": 0
+        },
+        {
+          "elapsed": 4.034117568000001,
+          "frame": 247,
+          "phase": 0,
+          "referencePaints": 48,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3685532,
+          "gpuResidentBytes": 170610688,
+          "rendererResidentBytes": 163131392,
+          "aggregateProcessRSSBytes": 561602560,
+          "gpuBreakdown": {
+            "RssAnon": 96182272,
+            "RssFile": 1019904,
+            "RssShmem": 73408512,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 11,
+          "rendererCPUSeconds": 1
+        },
+        {
+          "elapsed": 6.053061726,
+          "frame": 368,
+          "phase": 180,
+          "referencePaints": 73,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4263200,
+          "gpuResidentBytes": 165838848,
+          "rendererResidentBytes": 167342080,
+          "aggregateProcessRSSBytes": 560979968,
+          "gpuBreakdown": {
+            "RssAnon": 91389952,
+            "RssFile": 1019904,
+            "RssShmem": 73428992,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 16,
+          "rendererCPUSeconds": 1
+        },
+        {
+          "elapsed": 8.072314021,
+          "frame": 489,
+          "phase": 7,
+          "referencePaints": 99,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5283036,
+          "gpuResidentBytes": 163110912,
+          "rendererResidentBytes": 171442176,
+          "aggregateProcessRSSBytes": 562343936,
+          "gpuBreakdown": {
+            "RssAnon": 88662016,
+            "RssFile": 1019904,
+            "RssShmem": 73428992,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 20,
+          "rendererCPUSeconds": 2
+        },
+        {
+          "elapsed": 10.095656617,
+          "frame": 611,
+          "phase": 187,
+          "referencePaints": 124,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3978828,
+          "gpuResidentBytes": 163913728,
+          "rendererResidentBytes": 175702016,
+          "aggregateProcessRSSBytes": 567451648,
+          "gpuBreakdown": {
+            "RssAnon": 89464832,
+            "RssFile": 1019904,
+            "RssShmem": 73428992,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 24,
+          "rendererCPUSeconds": 2
+        },
+        {
+          "elapsed": 12.105424896999999,
+          "frame": 723,
+          "phase": 7,
+          "referencePaints": 149,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4615700,
+          "gpuResidentBytes": 164630528,
+          "rendererResidentBytes": 179740672,
+          "aggregateProcessRSSBytes": 572219392,
+          "gpuBreakdown": {
+            "RssAnon": 90181632,
+            "RssFile": 1019904,
+            "RssShmem": 73428992,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 30,
+          "rendererCPUSeconds": 3
+        },
+        {
+          "elapsed": 14.126854482999999,
+          "frame": 845,
+          "phase": 187,
+          "referencePaints": 174,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5142492,
+          "gpuResidentBytes": 164941824,
+          "rendererResidentBytes": 183140352,
+          "aggregateProcessRSSBytes": 575877120,
+          "gpuBreakdown": {
+            "RssAnon": 90492928,
+            "RssFile": 1019904,
+            "RssShmem": 73428992,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 34,
+          "rendererCPUSeconds": 4
+        },
+        {
+          "elapsed": 16.138994037,
+          "frame": 965,
+          "phase": 7,
+          "referencePaints": 199,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5841224,
+          "gpuResidentBytes": 165916672,
+          "rendererResidentBytes": 188616704,
+          "aggregateProcessRSSBytes": 582336512,
+          "gpuBreakdown": {
+            "RssAnon": 91439104,
+            "RssFile": 1019904,
+            "RssShmem": 73457664,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 39,
+          "rendererCPUSeconds": 4
+        },
+        {
+          "elapsed": 18.149214250999997,
+          "frame": 1084,
+          "phase": 194,
+          "referencePaints": 225,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5011840,
+          "gpuResidentBytes": 165683200,
+          "rendererResidentBytes": 192901120,
+          "aggregateProcessRSSBytes": 586366976,
+          "gpuBreakdown": {
+            "RssAnon": 91205632,
+            "RssFile": 1019904,
+            "RssShmem": 73457664,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 44,
+          "rendererCPUSeconds": 5
+        },
+        {
+          "elapsed": 20.165197024,
+          "frame": 1205,
+          "phase": 14,
+          "referencePaints": 250,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5413636,
+          "gpuResidentBytes": 166449152,
+          "rendererResidentBytes": 197795840,
+          "aggregateProcessRSSBytes": 592044032,
+          "gpuBreakdown": {
+            "RssAnon": 91217920,
+            "RssFile": 1019904,
+            "RssShmem": 74211328,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 49,
+          "rendererCPUSeconds": 5
+        },
+        {
+          "elapsed": 22.177217869,
+          "frame": 1321,
+          "phase": 194,
+          "referencePaints": 275,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5989144,
+          "gpuResidentBytes": 167751680,
+          "rendererResidentBytes": 201437184,
+          "aggregateProcessRSSBytes": 596975616,
+          "gpuBreakdown": {
+            "RssAnon": 93360128,
+            "RssFile": 1019904,
+            "RssShmem": 74211328,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 53,
+          "rendererCPUSeconds": 6
+        },
+        {
+          "elapsed": 24.199894498,
+          "frame": 1442,
+          "phase": 14,
+          "referencePaints": 300,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4879656,
+          "gpuResidentBytes": 169689088,
+          "rendererResidentBytes": 207310848,
+          "aggregateProcessRSSBytes": 604778496,
+          "gpuBreakdown": {
+            "RssAnon": 92901376,
+            "RssFile": 1019904,
+            "RssShmem": 75767808,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 58,
+          "rendererCPUSeconds": 6
+        },
+        {
+          "elapsed": 26.213356741,
+          "frame": 1563,
+          "phase": 194,
+          "referencePaints": 325,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5773932,
+          "gpuResidentBytes": 167645184,
+          "rendererResidentBytes": 211910656,
+          "aggregateProcessRSSBytes": 607367168,
+          "gpuBreakdown": {
+            "RssAnon": 90857472,
+            "RssFile": 1019904,
+            "RssShmem": 75767808,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 63,
+          "rendererCPUSeconds": 7
+        },
+        {
+          "elapsed": 28.297222387999998,
+          "frame": 1685,
+          "phase": 22,
+          "referencePaints": 351,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 8143556,
+          "gpuResidentBytes": 172675072,
+          "rendererResidentBytes": 218316800,
+          "aggregateProcessRSSBytes": 618762240,
+          "gpuBreakdown": {
+            "RssAnon": 95899648,
+            "RssFile": 1019904,
+            "RssShmem": 75767808,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 68,
+          "rendererCPUSeconds": 7
+        },
+        {
+          "elapsed": 30.313202244,
+          "frame": 1806,
+          "phase": 209,
+          "referencePaints": 377,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5578228,
+          "gpuResidentBytes": 172965888,
+          "rendererResidentBytes": 222158848,
+          "aggregateProcessRSSBytes": 622960640,
+          "gpuBreakdown": {
+            "RssAnon": 96182272,
+            "RssFile": 1019904,
+            "RssShmem": 75767808,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 73,
+          "rendererCPUSeconds": 8
+        },
+        {
+          "elapsed": 32.327825200999996,
+          "frame": 1927,
+          "phase": 29,
+          "referencePaints": 402,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5565152,
+          "gpuResidentBytes": 166420480,
+          "rendererResidentBytes": 223121408,
+          "aggregateProcessRSSBytes": 617332736,
+          "gpuBreakdown": {
+            "RssAnon": 89522176,
+            "RssFile": 1019904,
+            "RssShmem": 75878400,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 78,
+          "rendererCPUSeconds": 8
+        },
+        {
+          "elapsed": 34.337185215000005,
+          "frame": 2047,
+          "phase": 209,
+          "referencePaints": 427,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5967196,
+          "gpuResidentBytes": 166457344,
+          "rendererResidentBytes": 223002624,
+          "aggregateProcessRSSBytes": 617254912,
+          "gpuBreakdown": {
+            "RssAnon": 89604096,
+            "RssFile": 1019904,
+            "RssShmem": 75833344,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 83,
+          "rendererCPUSeconds": 9
+        },
+        {
+          "elapsed": 36.35317745500001,
+          "frame": 2168,
+          "phase": 29,
+          "referencePaints": 452,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6426140,
+          "gpuResidentBytes": 166477824,
+          "rendererResidentBytes": 223309824,
+          "aggregateProcessRSSBytes": 617590784,
+          "gpuBreakdown": {
+            "RssAnon": 88801280,
+            "RssFile": 1019904,
+            "RssShmem": 75833344,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 88,
+          "rendererCPUSeconds": 9
+        },
+        {
+          "elapsed": 38.365064096000005,
+          "frame": 2282,
+          "phase": 209,
+          "referencePaints": 477,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5480956,
+          "gpuResidentBytes": 166899712,
+          "rendererResidentBytes": 222916608,
+          "aggregateProcessRSSBytes": 617623552,
+          "gpuBreakdown": {
+            "RssAnon": 90017792,
+            "RssFile": 1019904,
+            "RssShmem": 75862016,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 93,
+          "rendererCPUSeconds": 10
+        },
+        {
+          "elapsed": 40.37535702700001,
+          "frame": 2403,
+          "phase": 29,
+          "referencePaints": 502,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5965160,
+          "gpuResidentBytes": 166088704,
+          "rendererResidentBytes": 223010816,
+          "aggregateProcessRSSBytes": 616906752,
+          "gpuBreakdown": {
+            "RssAnon": 89206784,
+            "RssFile": 1019904,
+            "RssShmem": 75862016,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 98,
+          "rendererCPUSeconds": 11
+        },
+        {
+          "elapsed": 42.393180247000004,
+          "frame": 2524,
+          "phase": 216,
+          "referencePaints": 528,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3549840,
+          "gpuResidentBytes": 162422784,
+          "rendererResidentBytes": 223002624,
+          "aggregateProcessRSSBytes": 613203968,
+          "gpuBreakdown": {
+            "RssAnon": 86179840,
+            "RssFile": 1019904,
+            "RssShmem": 75862016,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 102,
+          "rendererCPUSeconds": 11
+        },
+        {
+          "elapsed": 44.413244956,
+          "frame": 2643,
+          "phase": 36,
+          "referencePaints": 553,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4284412,
+          "gpuResidentBytes": 166207488,
+          "rendererResidentBytes": 222531584,
+          "aggregateProcessRSSBytes": 616546304,
+          "gpuBreakdown": {
+            "RssAnon": 89325568,
+            "RssFile": 1019904,
+            "RssShmem": 75862016,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 107,
+          "rendererCPUSeconds": 12
+        },
+        {
+          "elapsed": 46.430016614,
+          "frame": 2764,
+          "phase": 216,
+          "referencePaints": 578,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4756564,
+          "gpuResidentBytes": 165543936,
+          "rendererResidentBytes": 223293440,
+          "aggregateProcessRSSBytes": 616292352,
+          "gpuBreakdown": {
+            "RssAnon": 88662016,
+            "RssFile": 1019904,
+            "RssShmem": 75862016,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 112,
+          "rendererCPUSeconds": 12
+        },
+        {
+          "elapsed": 48.439558410000004,
+          "frame": 2884,
+          "phase": 36,
+          "referencePaints": 603,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4402144,
+          "gpuResidentBytes": 164655104,
+          "rendererResidentBytes": 223789056,
+          "aggregateProcessRSSBytes": 615817216,
+          "gpuBreakdown": {
+            "RssAnon": 87769088,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 118,
+          "rendererCPUSeconds": 13
+        },
+        {
+          "elapsed": 50.457174635,
+          "frame": 3004,
+          "phase": 216,
+          "referencePaints": 628,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4804004,
+          "gpuResidentBytes": 165208064,
+          "rendererResidentBytes": 223584256,
+          "aggregateProcessRSSBytes": 616161280,
+          "gpuBreakdown": {
+            "RssAnon": 88322048,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 123,
+          "rendererCPUSeconds": 13
+        },
+        {
+          "elapsed": 52.472476019,
+          "frame": 3125,
+          "phase": 43,
+          "referencePaints": 654,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3239600,
+          "gpuResidentBytes": 166318080,
+          "rendererResidentBytes": 222822400,
+          "aggregateProcessRSSBytes": 616538112,
+          "gpuBreakdown": {
+            "RssAnon": 89477120,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 128,
+          "rendererCPUSeconds": 14
+        },
+        {
+          "elapsed": 54.501230824000004,
+          "frame": 3246,
+          "phase": 223,
+          "referencePaints": 679,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3833608,
+          "gpuResidentBytes": 162930688,
+          "rendererResidentBytes": 223678464,
+          "aggregateProcessRSSBytes": 614117376,
+          "gpuBreakdown": {
+            "RssAnon": 86044672,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 133,
+          "rendererCPUSeconds": 14
+        },
+        {
+          "elapsed": 56.51320565700001,
+          "frame": 3367,
+          "phase": 43,
+          "referencePaints": 704,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4333688,
+          "gpuResidentBytes": 162078720,
+          "rendererResidentBytes": 223719424,
+          "aggregateProcessRSSBytes": 613416960,
+          "gpuBreakdown": {
+            "RssAnon": 85192704,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 137,
+          "rendererCPUSeconds": 15
+        },
+        {
+          "elapsed": 58.525331068999996,
+          "frame": 3488,
+          "phase": 223,
+          "referencePaints": 729,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6157932,
+          "gpuResidentBytes": 161415168,
+          "rendererResidentBytes": 222863360,
+          "aggregateProcessRSSBytes": 612069376,
+          "gpuBreakdown": {
+            "RssAnon": 84529152,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 143,
+          "rendererCPUSeconds": 15
+        },
+        {
+          "elapsed": 60.536311083,
+          "frame": 3608,
+          "phase": 43,
+          "referencePaints": 754,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6910372,
+          "gpuResidentBytes": 162844672,
+          "rendererResidentBytes": 221364224,
+          "aggregateProcessRSSBytes": 611495936,
+          "gpuBreakdown": {
+            "RssAnon": 85958656,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 148,
+          "rendererCPUSeconds": 16
+        },
+        {
+          "elapsed": 62.547548153,
+          "frame": 3729,
+          "phase": 223,
+          "referencePaints": 779,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4388372,
+          "gpuResidentBytes": 162619392,
+          "rendererResidentBytes": 221118464,
+          "aggregateProcessRSSBytes": 611004416,
+          "gpuBreakdown": {
+            "RssAnon": 85663744,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 153,
+          "rendererCPUSeconds": 17
+        },
+        {
+          "elapsed": 64.566469364,
+          "frame": 3850,
+          "phase": 50,
+          "referencePaints": 805,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3438868,
+          "gpuResidentBytes": 162095104,
+          "rendererResidentBytes": 219029504,
+          "aggregateProcessRSSBytes": 608342016,
+          "gpuBreakdown": {
+            "RssAnon": 85209088,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 157,
+          "rendererCPUSeconds": 17
+        },
+        {
+          "elapsed": 66.577208213,
+          "frame": 3970,
+          "phase": 230,
+          "referencePaints": 830,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4097248,
+          "gpuResidentBytes": 163524608,
+          "rendererResidentBytes": 218951680,
+          "aggregateProcessRSSBytes": 609636352,
+          "gpuBreakdown": {
+            "RssAnon": 86638592,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 162,
+          "rendererCPUSeconds": 18
+        },
+        {
+          "elapsed": 68.593475751,
+          "frame": 4091,
+          "phase": 50,
+          "referencePaints": 855,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4380968,
+          "gpuResidentBytes": 163180544,
+          "rendererResidentBytes": 219279360,
+          "aggregateProcessRSSBytes": 609812480,
+          "gpuBreakdown": {
+            "RssAnon": 86294528,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 167,
+          "rendererCPUSeconds": 18
+        },
+        {
+          "elapsed": 70.613274755,
+          "frame": 4212,
+          "phase": 230,
+          "referencePaints": 880,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5540760,
+          "gpuResidentBytes": 162533376,
+          "rendererResidentBytes": 220729344,
+          "aggregateProcessRSSBytes": 610627584,
+          "gpuBreakdown": {
+            "RssAnon": 85647360,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 172,
+          "rendererCPUSeconds": 19
+        },
+        {
+          "elapsed": 72.624931725,
+          "frame": 4333,
+          "phase": 50,
+          "referencePaints": 905,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6375916,
+          "gpuResidentBytes": 162328576,
+          "rendererResidentBytes": 220524544,
+          "aggregateProcessRSSBytes": 609931264,
+          "gpuBreakdown": {
+            "RssAnon": 85442560,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 177,
+          "rendererCPUSeconds": 19
+        },
+        {
+          "elapsed": 74.645374466,
+          "frame": 4454,
+          "phase": 238,
+          "referencePaints": 931,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4798372,
+          "gpuResidentBytes": 161071104,
+          "rendererResidentBytes": 220471296,
+          "aggregateProcessRSSBytes": 608620544,
+          "gpuBreakdown": {
+            "RssAnon": 84185088,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 181,
+          "rendererCPUSeconds": 20
+        },
+        {
+          "elapsed": 76.65607606,
+          "frame": 4571,
+          "phase": 58,
+          "referencePaints": 956,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5558392,
+          "gpuResidentBytes": 163553280,
+          "rendererResidentBytes": 220831744,
+          "aggregateProcessRSSBytes": 611368960,
+          "gpuBreakdown": {
+            "RssAnon": 86667264,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 186,
+          "rendererCPUSeconds": 20
+        },
+        {
+          "elapsed": 78.669181352,
+          "frame": 4692,
+          "phase": 238,
+          "referencePaints": 981,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5722268,
+          "gpuResidentBytes": 162836480,
+          "rendererResidentBytes": 221200384,
+          "aggregateProcessRSSBytes": 611102720,
+          "gpuBreakdown": {
+            "RssAnon": 85950464,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 191,
+          "rendererCPUSeconds": 21
+        },
+        {
+          "elapsed": 80.688661375,
+          "frame": 4813,
+          "phase": 58,
+          "referencePaints": 1006,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4882732,
+          "gpuResidentBytes": 161918976,
+          "rendererResidentBytes": 221790208,
+          "aggregateProcessRSSBytes": 610820096,
+          "gpuBreakdown": {
+            "RssAnon": 85032960,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 196,
+          "rendererCPUSeconds": 21
+        },
+        {
+          "elapsed": 82.70116456800001,
+          "frame": 4934,
+          "phase": 238,
+          "referencePaints": 1031,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4929756,
+          "gpuResidentBytes": 162156544,
+          "rendererResidentBytes": 221061120,
+          "aggregateProcessRSSBytes": 610209792,
+          "gpuBreakdown": {
+            "RssAnon": 85286912,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 200,
+          "rendererCPUSeconds": 22
+        },
+        {
+          "elapsed": 84.713143525,
+          "frame": 5054,
+          "phase": 65,
+          "referencePaints": 1057,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5246400,
+          "gpuResidentBytes": 165298176,
+          "rendererResidentBytes": 220663808,
+          "aggregateProcessRSSBytes": 612986880,
+          "gpuBreakdown": {
+            "RssAnon": 88412160,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 205,
+          "rendererCPUSeconds": 22
+        },
+        {
+          "elapsed": 86.725776495,
+          "frame": 5175,
+          "phase": 245,
+          "referencePaints": 1082,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4256576,
+          "gpuResidentBytes": 165076992,
+          "rendererResidentBytes": 221151232,
+          "aggregateProcessRSSBytes": 613183488,
+          "gpuBreakdown": {
+            "RssAnon": 88190976,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 210,
+          "rendererCPUSeconds": 23
+        },
+        {
+          "elapsed": 88.74398485799999,
+          "frame": 5294,
+          "phase": 65,
+          "referencePaints": 1107,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4364736,
+          "gpuResidentBytes": 166084608,
+          "rendererResidentBytes": 221089792,
+          "aggregateProcessRSSBytes": 614121472,
+          "gpuBreakdown": {
+            "RssAnon": 89198592,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 216,
+          "rendererCPUSeconds": 23
+        },
+        {
+          "elapsed": 90.75687760400001,
+          "frame": 5415,
+          "phase": 245,
+          "referencePaints": 1132,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5309808,
+          "gpuResidentBytes": 165949440,
+          "rendererResidentBytes": 221556736,
+          "aggregateProcessRSSBytes": 614465536,
+          "gpuBreakdown": {
+            "RssAnon": 89063424,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 220,
+          "rendererCPUSeconds": 24
+        },
+        {
+          "elapsed": 92.76807518500001,
+          "frame": 5535,
+          "phase": 65,
+          "referencePaints": 1157,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6142808,
+          "gpuResidentBytes": 161669120,
+          "rendererResidentBytes": 221147136,
+          "aggregateProcessRSSBytes": 609845248,
+          "gpuBreakdown": {
+            "RssAnon": 84783104,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 225,
+          "rendererCPUSeconds": 24
+        },
+        {
+          "elapsed": 94.79318813900001,
+          "frame": 5657,
+          "phase": 252,
+          "referencePaints": 1183,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 7029996,
+          "gpuResidentBytes": 162045952,
+          "rendererResidentBytes": 221061120,
+          "aggregateProcessRSSBytes": 610041856,
+          "gpuBreakdown": {
+            "RssAnon": 85159936,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 229,
+          "rendererCPUSeconds": 25
+        },
+        {
+          "elapsed": 96.80943398400001,
+          "frame": 5777,
+          "phase": 72,
+          "referencePaints": 1208,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6122356,
+          "gpuResidentBytes": 163622912,
+          "rendererResidentBytes": 221634560,
+          "aggregateProcessRSSBytes": 612290560,
+          "gpuBreakdown": {
+            "RssAnon": 86736896,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 234,
+          "rendererCPUSeconds": 25
+        },
+        {
+          "elapsed": 98.823867224,
+          "frame": 5897,
+          "phase": 252,
+          "referencePaints": 1233,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6407236,
+          "gpuResidentBytes": 161320960,
+          "rendererResidentBytes": 221020160,
+          "aggregateProcessRSSBytes": 609234944,
+          "gpuBreakdown": {
+            "RssAnon": 84434944,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 239,
+          "rendererCPUSeconds": 26
+        },
+        {
+          "elapsed": 100.836907865,
+          "frame": 6017,
+          "phase": 72,
+          "referencePaints": 1258,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3667500,
+          "gpuResidentBytes": 162746368,
+          "rendererResidentBytes": 220573696,
+          "aggregateProcessRSSBytes": 610181120,
+          "gpuBreakdown": {
+            "RssAnon": 85860352,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 243,
+          "rendererCPUSeconds": 26
+        },
+        {
+          "elapsed": 102.85229741,
+          "frame": 6138,
+          "phase": 252,
+          "referencePaints": 1283,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4741660,
+          "gpuResidentBytes": 161669120,
+          "rendererResidentBytes": 221601792,
+          "aggregateProcessRSSBytes": 610136064,
+          "gpuBreakdown": {
+            "RssAnon": 84783104,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 248,
+          "rendererCPUSeconds": 27
+        },
+        {
+          "elapsed": 104.866075096,
+          "frame": 6259,
+          "phase": 72,
+          "referencePaints": 1308,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 5219104,
+          "gpuResidentBytes": 161812480,
+          "rendererResidentBytes": 220852224,
+          "aggregateProcessRSSBytes": 609587200,
+          "gpuBreakdown": {
+            "RssAnon": 84926464,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 252,
+          "rendererCPUSeconds": 27
+        },
+        {
+          "elapsed": 106.877155469,
+          "frame": 6380,
+          "phase": 259,
+          "referencePaints": 1334,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 6049444,
+          "gpuResidentBytes": 161792000,
+          "rendererResidentBytes": 220864512,
+          "aggregateProcessRSSBytes": 609480704,
+          "gpuBreakdown": {
+            "RssAnon": 84905984,
+            "RssFile": 1019904,
+            "RssShmem": 75866112,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 257,
+          "rendererCPUSeconds": 28
+        },
+        {
+          "elapsed": 108.895563975,
+          "frame": 6490,
+          "phase": 79,
+          "referencePaints": 1358,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 3922716,
+          "gpuResidentBytes": 164491264,
+          "rendererResidentBytes": 221241344,
+          "aggregateProcessRSSBytes": 612524032,
+          "gpuBreakdown": {
+            "RssAnon": 88137728,
+            "RssFile": 1019904,
+            "RssShmem": 75853824,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 262,
+          "rendererCPUSeconds": 28
+        },
+        {
+          "elapsed": 110.948731143,
+          "frame": 6613,
+          "phase": 259,
+          "referencePaints": 1383,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 7746744,
+          "gpuResidentBytes": 164954112,
+          "rendererResidentBytes": 221982720,
+          "aggregateProcessRSSBytes": 613707776,
+          "gpuBreakdown": {
+            "RssAnon": 88064000,
+            "RssFile": 1019904,
+            "RssShmem": 75853824,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 267,
+          "rendererCPUSeconds": 29
+        },
+        {
+          "elapsed": 112.96645644000002,
+          "frame": 6734,
+          "phase": 86,
+          "referencePaints": 1409,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 4839672,
+          "gpuResidentBytes": 164286464,
+          "rendererResidentBytes": 227033088,
+          "aggregateProcessRSSBytes": 618070016,
+          "gpuBreakdown": {
+            "RssAnon": 87412736,
+            "RssFile": 1019904,
+            "RssShmem": 75853824,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 272,
+          "rendererCPUSeconds": 30
+        },
+        {
+          "elapsed": 114.977151893,
+          "frame": 6855,
+          "phase": 266,
+          "referencePaints": 1434,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 8669568,
+          "gpuResidentBytes": 165253120,
+          "rendererResidentBytes": 226783232,
+          "aggregateProcessRSSBytes": 618786816,
+          "gpuBreakdown": {
+            "RssAnon": 88379392,
+            "RssFile": 1019904,
+            "RssShmem": 75853824,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 276,
+          "rendererCPUSeconds": 30
+        },
+        {
+          "elapsed": 116.99766231500001,
+          "frame": 6976,
+          "phase": 88,
+          "referencePaints": 1459,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 9813340,
+          "gpuResidentBytes": 164892672,
+          "rendererResidentBytes": 228446208,
+          "aggregateProcessRSSBytes": 620208128,
+          "gpuBreakdown": {
+            "RssAnon": 87621632,
+            "RssFile": 1019904,
+            "RssShmem": 75853824,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 281,
+          "rendererCPUSeconds": 31
+        },
+        {
+          "elapsed": 119.017326556,
+          "frame": 7097,
+          "phase": 266,
+          "referencePaints": 1484,
+          "gridBuilds": 1,
+          "phasePlaying": true,
+          "status": "WebGPU active · 2D cross-section",
+          "trackedPayload": 16048,
+          "heapBytes": 7026216,
+          "gpuResidentBytes": 164335616,
+          "rendererResidentBytes": 227291136,
+          "aggregateProcessRSSBytes": 618610688,
+          "gpuBreakdown": {
+            "RssAnon": 87461888,
+            "RssFile": 1019904,
+            "RssShmem": 75853824,
+            "VmSwap": 0,
+            "VmHWM": 229908480
+          },
+          "gpuCPUSeconds": 286,
+          "rendererCPUSeconds": 31
+        }
+      ],
+      "last": {
+        "elapsed": null,
+        "frame": 7156,
+        "phase": 0,
+        "referencePaints": 1497,
+        "gridBuilds": 1,
+        "phasePlaying": true,
+        "status": "WebGPU active · 2D cross-section",
+        "trackedPayload": 16048,
+        "heapBytes": 5611344,
+        "gpuResidentBytes": 164462592,
+        "rendererResidentBytes": 226443264,
+        "aggregateProcessRSSBytes": 617603072,
+        "gpuBreakdown": {
+          "RssAnon": 87588864,
+          "RssFile": 1019904,
+          "RssShmem": 75853824,
+          "VmSwap": 0,
+          "VmHWM": 229908480
+        },
+        "gpuCPUSeconds": 288,
+        "rendererCPUSeconds": 31
+      },
+      "afterForcedGC": {
+        "elapsed": null,
+        "frame": 7189,
+        "phase": 0,
+        "referencePaints": 1497,
+        "gridBuilds": 1,
+        "phasePlaying": false,
+        "status": "WebGPU active · 2D cross-section",
+        "trackedPayload": 16048,
+        "heapBytes": 3223560,
+        "gpuResidentBytes": 163741696,
+        "rendererResidentBytes": 150532096,
+        "aggregateProcessRSSBytes": 541458432,
+        "gpuBreakdown": {
+          "RssAnon": 86872064,
+          "RssFile": 1019904,
+          "RssShmem": 75849728,
+          "VmSwap": 0,
+          "VmHWM": 229908480
+        },
+        "gpuCPUSeconds": 288,
+        "rendererCPUSeconds": 31
+      },
+      "closed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0
+        },
+        "peakTrackedBytes": 28848,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 0,
+        "created": 3,
+        "explicitlyDestroyed": 3,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "exceptions": [],
+      "diagnostics": {
+        "stderr": "[1208/034122.674208:ERROR:../net/base/address_tracker_linux.cc:224] Could not create NETLINK socket: Operation not permitted (1)\n\nDevTools listening on ws://127.0.0.1:41247/devtools/browser/b503a487-6ae6-4b76-81c5-5d4d26ca8c1a\n[1208/034122.694072:WARNING:../sandbox/policy/linux/sandbox_linux.cc:405] InitializeSandbox() called with multiple threads in process gpu-process.\n",
+        "events": [],
+        "exitCode": null,
+        "signalCode": null
+      },
+      "error": null,
+      "teardownError": null
+    }
+  ],
+  "memoryInterpretation": "Native process RSS is not VRAM. Aggregate process RSS double-counts shared mappings. The first policy run remains failed/unexplained; subsequent passes do not erase it. No readback or forced GC during sampled intervals."
+}

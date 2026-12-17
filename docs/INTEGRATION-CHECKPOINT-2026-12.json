@@ -1,0 +1,191 @@
+{
+  "schema": "prettyplasma.integration-checkpoint/1",
+  "observedAt": "2026-12-08T04:25:38Z",
+  "source": {
+    "schema": "plasma-profile-identity/1",
+    "head": "a6975786fd6532ba4fe1de89b58411e1dd26da48",
+    "tree": "cfa53131b33c76bef24fbf3b9e8a6c7c40284465",
+    "sourceDirty": false,
+    "applicationMatchesHead": true,
+    "applicationBlob": "41233faed3a74ab8e885b417274375e21b05dfff",
+    "applicationSHA256": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+    "inlineScriptsSHA256": "f0a4b7985fc4341e156706a97ca4a6397f5596a3013250d0278e04d513208936",
+    "bytes": 748768
+  },
+  "deterministicTests": {
+    "passed": 322,
+    "failed": 0,
+    "baselinePassed": 168,
+    "baselineCommit": "9c2e3ca43f96616b7e0e2cb62d673db553cd662f"
+  },
+  "workflows": [
+    {
+      "id": 47984900619,
+      "name": "Plasma correctness",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47984900619"
+    },
+    {
+      "id": 47984900639,
+      "name": "Plasma foundations convergence",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47984900639"
+    },
+    {
+      "id": 47984900651,
+      "name": "Plasma profiling",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47984900651"
+    }
+  ],
+  "evaluator": {
+    "filesVerified": 74,
+    "sha256": "0d12c99a7d113ce66733138d4b0385255473b7db83e2e0c7d8ba49d4154dd2b2",
+    "localLinuxWindowsBytesIdentical": true,
+    "extractedSourceRebuildsExactHTML": true,
+    "ciArtifacts": [
+      {
+        "platform": "Linux",
+        "id": 16134880561,
+        "outerSHA256": "264b03094eb8c0611c67dce34372957a931acbad886c381074cc536fa9084c5b"
+      },
+      {
+        "platform": "Windows",
+        "id": 16134303153,
+        "outerSHA256": "c13d3fb8b65bb443c1cc817d9268db847b99455b0bfbda95154952fa914f2033"
+      }
+    ]
+  },
+  "softwareGPU": {
+    "artifactID": 16134872448,
+    "outerSHA256": "494bed0ca17767b58226adfd881a0a3c32ee8ea884386c673672a5f7577562b5",
+    "reportSHA256": "62714ea146cdd907eb57428d09553a4410e135a65b1db561509804c7be227a45",
+    "browser": "Google Chrome 158.0.8127.88",
+    "backend": "swiftshader",
+    "htmlSHA256": "2c08cca02be387a005e77dcdd7609c51a9c7aee33f791a82ea9b400ad11eb773",
+    "harnessSHA256": "0f03db22bb393eb4cc23576592a91e22acaa558235f1e44b91d97b3979ab3056",
+    "teachingPass": true,
+    "bindingReuse": {
+      "pass": true,
+      "pixelIdentical": true,
+      "controlIdentical": true,
+      "method": "same software device; fresh renderer owner per case; active illustrative RF; low quality; frozen visual time; 2 seed frames; 2 warm-up and 6 sequential host encode samples; independent uncached repeat checks determinism; explicit cache invalidation is the uncached control; queue wait excluded from encode time; not hardware throughput"
+    },
+    "lifecycle": {
+      "pass": true,
+      "stage": "complete",
+      "postLossAdapter": {
+        "sequence": 4,
+        "startedMs": 259142.69999999998,
+        "status": "fulfilled",
+        "completedMs": 266333.19999999995,
+        "durationMs": 7190.499999999971,
+        "available": true,
+        "originalSessionAborted": false
+      },
+      "beforeRestartClosed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0,
+          "other buffers": 0,
+          "wafer": 0,
+          "other textures": 0,
+          "compositor": 0,
+          "scene targets": 0,
+          "spectral FFT": 0,
+          "SceneAux/depth pyramid": 0,
+          "history/feedback": 0,
+          "volume": 0,
+          "cloud": 0
+        },
+        "peakTrackedBytes": 47390900,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 31830788,
+        "created": 504,
+        "explicitlyDestroyed": 504,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "deviceLossClosed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0,
+          "other buffers": 0,
+          "wafer": 0,
+          "other textures": 0,
+          "compositor": 0,
+          "scene targets": 0,
+          "spectral FFT": 0,
+          "SceneAux/depth pyramid": 0,
+          "history/feedback": 0
+        },
+        "peakTrackedBytes": 39003572,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 11616768,
+        "created": 109,
+        "explicitlyDestroyed": 109,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "pendingCaptureAtLoss": {
+        "status": "cancelled",
+        "message": "Failed to execute 'mapAsync' on 'GPUBuffer': Buffer was unmapped before mapping was resolved."
+      }
+    },
+    "exceptions": []
+  },
+  "startupCases": [
+    {
+      "name": "delayed",
+      "pass": true,
+      "browser": "Chrome/158.0.8127.88",
+      "completedMs": 6073.200000000012,
+      "mainCallbacks": 347,
+      "processSeconds": 6.058333333333424,
+      "gpuReady": true,
+      "sessionAborted": false,
+      "closed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0
+        },
+        "peakTrackedBytes": 16048,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 0,
+        "created": 2,
+        "explicitlyDestroyed": 2,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "exceptions": []
+    },
+    {
+      "name": "never",
+      "pass": true,
+      "browser": "Chrome/158.0.8127.88",
+      "completedMs": 15001,
+      "mainCallbacks": 880,
+      "processSeconds": 14.966666666666457,
+      "gpuReady": false,
+      "sessionAborted": true,
+      "closed": null,
+      "exceptions": []
+    }
+  ],
+  "limits": [
+    "Short CI passes and identical packages do not close the sustained runtime gate.",
+    "The separate 2700-second requested mixed runtime on the same HTML failed after a last sample at 800.6 seconds; final owner cleanup was not observable.",
+    "No physical Windows/TITAN RTX or spoken screen-reader qualification is claimed.",
+    "Native Canvas context policy changes require owner visual acceptance.",
+    "This record identifies one checkpoint; later source bytes need their own qualification."
+  ]
+}

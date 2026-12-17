@@ -9,9 +9,9 @@ The original PoC's explicit-Euler electron balance combines illustrative coeffic
 - Ignition requires RF enabled, positive ICP power, positive flow and pressure. RF-off, power-off, or flow-off takes an immediate idle transition (no afterglow). Inactive derived values and species are zeroed, rather than left stale.
 - Species fields are bounded illustrative density proxies in `cm^-3`; **no multiplication by 10^11** is performed before UI normalization. They are not a mass-conserving reaction network.
 - Etch rate is an illustrative nonnegative silicon/SF6 proxy in nm/min. The model does not support calibrated oxide, nitride, chlorine, CHF3 or oxygen-only chemistry; incompatible recipe selections must not report fabricated rates.
-- `etchDepth` and `maskRemain` are micrometres. Rate integration uses `nm/min × dt / 60000`; mask loss is depth gain divided by selectivity and starts at the configured initial thickness. Processing stops at the first target-depth or mask-exhaustion boundary.
+- `etchDepth` and `maskRemain` are micrometres. Rate integration uses the exact integral of the exponential activity over each constant-input step, divided by 60000 to convert nm/min to µm/s. Mask loss is depth gain divided by selectivity and starts at the configured initial thickness. Processing stops at the first target-depth or mask-exhaustion boundary; a bounded bisection locates its time within the final step.
 - Uniformity is a bounded *indicative percentage*, not a measurement of across-wafer uniformity or a ± percentage deviation.
-- Process progression uses browser frame elapsed time, capped by the renderer's existing dt guard; it is not a fixed-step clock. STATE-001 owns authoritative clock separation.
+- Process progression uses a separate 120 Hz accumulator, with at most 30 ticks (0.25 seconds) admitted per callback. Hidden-tab time and excess backlog are excluded and reported; rendering, view choice and quality do not enter the kernel. The artistic timeline and GPU tracer/impact history remain visual state. See [process clock contract](PROCESS-CLOCK.md) for the implemented scope and remaining state work.
 
 ## Control contract and deferred scientific work
 

@@ -1,0 +1,996 @@
+{
+  "schema": "prettyplasma.canvas-context-evidence/1",
+  "scope": "Measured process RSS from independent standard-API and immutable-application experiments. Not physical-GPU performance, driver-VRAM measurement, or sustained qualification.",
+  "sampleColumns": [
+    "elapsed_s",
+    "animation_callbacks_total",
+    "gpu_process_rss_bytes",
+    "gpu_process_anon_bytes",
+    "renderer_process_rss_bytes",
+    "javascript_heap_used_bytes",
+    "tracked_descriptor_bytes"
+  ],
+  "trials": [
+    {
+      "schema": "prettyplasma.independent-canvas-memory/1",
+      "startedAt": "2026-12-08T02:59:39.982Z",
+      "finishedAt": "2026-12-08T03:00:00.659Z",
+      "fixtureSHA256": "7e0930ee521d081737ddc80d6d0262e1e1fb556ab2275fa2cf04a12ab0a1d553",
+      "harnessSHA256": "ae9f3fd2444e8b08339b45f6686ddc8f29b22cd9d4d84dd0734747589fda5471",
+      "driverSHA256": "073b8cf158c3b5ba1084908341b5088c068855fd9ca9c6d5904e614a8ee61244",
+      "samplerSHA256": "80601b7476add5a79f5d04050a73c39c160f41125f2166ef7596b3f6ac54e5d0",
+      "configuration": {
+        "config": {
+          "pattern": "curves",
+          "overlay": true
+        },
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "description": "",
+          "isFallbackAdapter": true
+        }
+      },
+      "rawReport": {
+        "name": "independent-canvas-curves.json",
+        "sha256": "695483f2f2015f5abad76c82089cb29f57f8d57df697eabb73a93dcc0ce50ec1",
+        "bytes": 34840
+      },
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "status": "complete",
+      "elapsedSeconds": 20.016232135000003,
+      "samples": [
+        [
+          7.922000000007757e-06,
+          1,
+          78192640,
+          19488768,
+          97849344,
+          1185748,
+          null
+        ],
+        [
+          2.018582136,
+          59,
+          100102144,
+          36028416,
+          104329216,
+          1311276,
+          null
+        ],
+        [
+          5.900136124,
+          180,
+          179777536,
+          114962432,
+          105525248,
+          745036,
+          null
+        ],
+        [
+          7.911192762000001,
+          299,
+          258600960,
+          193064960,
+          105873408,
+          812400,
+          null
+        ],
+        [
+          9.929364485,
+          421,
+          336715776,
+          270405632,
+          106196992,
+          880668,
+          null
+        ],
+        [
+          11.947667521000001,
+          539,
+          413278208,
+          346271744,
+          106557440,
+          952980,
+          null
+        ],
+        [
+          13.973576455,
+          660,
+          496500736,
+          428740608,
+          106233856,
+          1017420,
+          null
+        ],
+        [
+          15.982577384,
+          778,
+          580894720,
+          511680512,
+          106545152,
+          1080760,
+          null
+        ],
+        [
+          17.997516899999997,
+          897,
+          659988480,
+          589250560,
+          106921984,
+          1142772,
+          null
+        ]
+      ],
+      "last": [
+        20.016232135000003,
+        1015,
+        743813120,
+        672485376,
+        107139072,
+        1205436,
+        null
+      ],
+      "afterForcedGC": [
+        null,
+        1016,
+        744783872,
+        673447936,
+        108060672,
+        494248,
+        null
+      ],
+      "exceptions": [],
+      "summary": {
+        "firstGPURSSMiB": 74.5703125,
+        "lastGPURSSMiB": 709.35546875,
+        "firstRendererRSSMiB": 93.31640625,
+        "lastRendererRSSMiB": 102.17578125,
+        "callbacksBetweenEndpointSamples": 1014
+      }
+    },
+    {
+      "schema": "prettyplasma.independent-canvas-memory/1",
+      "startedAt": "2026-12-08T03:00:21.944Z",
+      "finishedAt": "2026-12-08T03:00:42.594Z",
+      "fixtureSHA256": "7e0930ee521d081737ddc80d6d0262e1e1fb556ab2275fa2cf04a12ab0a1d553",
+      "harnessSHA256": "ae9f3fd2444e8b08339b45f6686ddc8f29b22cd9d4d84dd0734747589fda5471",
+      "driverSHA256": "073b8cf158c3b5ba1084908341b5088c068855fd9ca9c6d5904e614a8ee61244",
+      "samplerSHA256": "80601b7476add5a79f5d04050a73c39c160f41125f2166ef7596b3f6ac54e5d0",
+      "configuration": {
+        "config": {
+          "pattern": "solid",
+          "overlay": true
+        },
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "description": "",
+          "isFallbackAdapter": true
+        }
+      },
+      "rawReport": {
+        "name": "independent-canvas-solid.json",
+        "sha256": "9932b978b5f6d122f047091707bca74d9710df9b0e0ba0873c699273e73530e5",
+        "bytes": 37848
+      },
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "status": "complete",
+      "elapsedSeconds": 20.008681827,
+      "samples": [
+        [
+          5.147000000022217e-06,
+          1,
+          83533824,
+          21770240,
+          92491776,
+          959024,
+          null
+        ],
+        [
+          2.027602588,
+          122,
+          87228416,
+          23187456,
+          93622272,
+          1031108,
+          null
+        ],
+        [
+          4.036534345000001,
+          243,
+          88604672,
+          22970368,
+          93982720,
+          1099320,
+          null
+        ],
+        [
+          6.050273804,
+          363,
+          88977408,
+          23306240,
+          94371840,
+          1167284,
+          null
+        ],
+        [
+          8.061311270000001,
+          481,
+          88473600,
+          22790144,
+          97038336,
+          1241720,
+          null
+        ],
+        [
+          10.071606114,
+          602,
+          89686016,
+          23986176,
+          98070528,
+          1314912,
+          null
+        ],
+        [
+          12.085194973,
+          722,
+          89976832,
+          24264704,
+          99082240,
+          759836,
+          null
+        ],
+        [
+          14.111662971,
+          843,
+          90316800,
+          24592384,
+          99459072,
+          827644,
+          null
+        ],
+        [
+          16.131811499,
+          965,
+          90611712,
+          24875008,
+          99713024,
+          893220,
+          null
+        ],
+        [
+          18.144072629000004,
+          1081,
+          90931200,
+          25182208,
+          100032512,
+          954504,
+          null
+        ]
+      ],
+      "last": [
+        20.008681827,
+        1193,
+        91209728,
+        25448448,
+        100278272,
+        1014320,
+        null
+      ],
+      "afterForcedGC": [
+        null,
+        1193,
+        91209728,
+        25448448,
+        100732928,
+        494032,
+        null
+      ],
+      "exceptions": [],
+      "summary": {
+        "firstGPURSSMiB": 79.6640625,
+        "lastGPURSSMiB": 86.984375,
+        "firstRendererRSSMiB": 88.20703125,
+        "lastRendererRSSMiB": 95.6328125,
+        "callbacksBetweenEndpointSamples": 1192
+      }
+    },
+    {
+      "schema": "prettyplasma.independent-canvas-memory/1",
+      "startedAt": "2026-12-08T03:02:37.378Z",
+      "finishedAt": "2026-12-08T03:02:58.089Z",
+      "fixtureSHA256": "a74957c1418078e7aa4ed1ca1f75cdd1bd5c0d9ee1ab80b7aa4f292a53832fae",
+      "harnessSHA256": "880dfc8b403e5b5424b90ce1dbdf93bfe8a60968a1937cf91b015be2611f83de",
+      "driverSHA256": "073b8cf158c3b5ba1084908341b5088c068855fd9ca9c6d5904e614a8ee61244",
+      "samplerSHA256": "80601b7476add5a79f5d04050a73c39c160f41125f2166ef7596b3f6ac54e5d0",
+      "configuration": {
+        "config": {
+          "pattern": "curves",
+          "overlay": true,
+          "readFrequently": false
+        },
+        "contextAttributes": {
+          "alpha": true,
+          "colorSpace": "srgb",
+          "colorType": "unorm8",
+          "desynchronized": false,
+          "toneMapping": {
+            "mode": "standard"
+          },
+          "willReadFrequently": false
+        },
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "description": "",
+          "isFallbackAdapter": true
+        }
+      },
+      "rawReport": {
+        "name": "independent-canvas-curves-explicit-default.json",
+        "sha256": "fadf9ec71cfa3684afe094f9e5c7dc98d67c2a0128932a20f79cec0bcd4901a0",
+        "bytes": 38155
+      },
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "status": "complete",
+      "elapsedSeconds": 20.019416234,
+      "samples": [
+        [
+          9.51499999999328e-06,
+          1,
+          78553088,
+          19509248,
+          96546816,
+          1188736,
+          null
+        ],
+        [
+          2.0179988189999998,
+          59,
+          103182336,
+          39288832,
+          102883328,
+          1315196,
+          null
+        ],
+        [
+          4.721797996,
+          180,
+          173187072,
+          108576768,
+          103903232,
+          741628,
+          null
+        ],
+        [
+          6.732668726000001,
+          301,
+          251981824,
+          186638336,
+          104235008,
+          811360,
+          null
+        ],
+        [
+          8.752979153,
+          422,
+          331894784,
+          265728000,
+          104742912,
+          882576,
+          null
+        ],
+        [
+          10.767493375,
+          543,
+          414609408,
+          347648000,
+          105271296,
+          958928,
+          null
+        ],
+        [
+          12.795142164,
+          664,
+          502452224,
+          435474432,
+          104857600,
+          1024400,
+          null
+        ],
+        [
+          14.804936273,
+          785,
+          585289728,
+          516947968,
+          105218048,
+          1090016,
+          null
+        ],
+        [
+          16.826203917,
+          906,
+          670724096,
+          601604096,
+          105553920,
+          1153744,
+          null
+        ],
+        [
+          18.837176591000002,
+          1027,
+          761450496,
+          691593216,
+          105848832,
+          1219432,
+          null
+        ]
+      ],
+      "last": [
+        20.019416234,
+        1095,
+        813375488,
+        742973440,
+        106246144,
+        1256244,
+        null
+      ],
+      "afterForcedGC": [
+        null,
+        1096,
+        815288320,
+        744841216,
+        106782720,
+        495524,
+        null
+      ],
+      "exceptions": [],
+      "summary": {
+        "firstGPURSSMiB": 74.9140625,
+        "lastGPURSSMiB": 775.6953125,
+        "firstRendererRSSMiB": 92.07421875,
+        "lastRendererRSSMiB": 101.32421875,
+        "callbacksBetweenEndpointSamples": 1094
+      }
+    },
+    {
+      "schema": "prettyplasma.independent-canvas-memory/1",
+      "startedAt": "2026-12-08T03:01:41.409Z",
+      "finishedAt": "2026-12-08T03:02:02.146Z",
+      "fixtureSHA256": "a74957c1418078e7aa4ed1ca1f75cdd1bd5c0d9ee1ab80b7aa4f292a53832fae",
+      "harnessSHA256": "880dfc8b403e5b5424b90ce1dbdf93bfe8a60968a1937cf91b015be2611f83de",
+      "driverSHA256": "073b8cf158c3b5ba1084908341b5088c068855fd9ca9c6d5904e614a8ee61244",
+      "samplerSHA256": "80601b7476add5a79f5d04050a73c39c160f41125f2166ef7596b3f6ac54e5d0",
+      "configuration": {
+        "config": {
+          "pattern": "curves",
+          "overlay": true,
+          "readFrequently": true
+        },
+        "contextAttributes": {
+          "alpha": true,
+          "colorSpace": "srgb",
+          "colorType": "unorm8",
+          "desynchronized": false,
+          "toneMapping": {
+            "mode": "standard"
+          },
+          "willReadFrequently": true
+        },
+        "adapter": {
+          "vendor": "google",
+          "architecture": "swiftshader",
+          "description": "",
+          "isFallbackAdapter": true
+        }
+      },
+      "rawReport": {
+        "name": "independent-canvas-curves-read-frequent.json",
+        "sha256": "259a49b85c371819cd761d24745b10fbc4465352401aee2df12bdacb85d950a8",
+        "bytes": 38126
+      },
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "status": "complete",
+      "elapsedSeconds": 20.008504914,
+      "samples": [
+        [
+          3.0425999999977194e-05,
+          0,
+          76230656,
+          19812352,
+          100192256,
+          935384,
+          null
+        ],
+        [
+          2.013686961,
+          121,
+          91672576,
+          28938240,
+          108294144,
+          1352332,
+          null
+        ],
+        [
+          4.03574128,
+          243,
+          92696576,
+          29908992,
+          109629440,
+          802264,
+          null
+        ],
+        [
+          6.047815702,
+          363,
+          94597120,
+          31010816,
+          110772224,
+          871956,
+          null
+        ],
+        [
+          8.055444285,
+          484,
+          100937728,
+          34234368,
+          113377280,
+          942276,
+          null
+        ],
+        [
+          10.068010902,
+          605,
+          97370112,
+          33001472,
+          111497216,
+          1016268,
+          null
+        ],
+        [
+          12.080148639999999,
+          725,
+          96772096,
+          31625216,
+          112017408,
+          1080372,
+          null
+        ],
+        [
+          14.093660969999998,
+          845,
+          97136640,
+          31989760,
+          112295936,
+          1145292,
+          null
+        ],
+        [
+          16.102829603,
+          966,
+          98254848,
+          33107968,
+          112640000,
+          1210340,
+          null
+        ],
+        [
+          18.121950841999997,
+          1086,
+          99528704,
+          34381824,
+          113831936,
+          1273628,
+          null
+        ]
+      ],
+      "last": [
+        20.008504914,
+        1199,
+        100634624,
+        34709504,
+        114225152,
+        1334512,
+        null
+      ],
+      "afterForcedGC": [
+        null,
+        1199,
+        100634624,
+        34709504,
+        114094080,
+        495524,
+        null
+      ],
+      "exceptions": [],
+      "summary": {
+        "firstGPURSSMiB": 72.69921875,
+        "lastGPURSSMiB": 95.97265625,
+        "firstRendererRSSMiB": 95.55078125,
+        "lastRendererRSSMiB": 108.93359375,
+        "callbacksBetweenEndpointSamples": 1199
+      }
+    },
+    {
+      "schema": "prettyplasma.gpu-memory-isolation/1",
+      "startedAt": "2026-12-08T03:03:41.775Z",
+      "finishedAt": "2026-12-08T03:04:43.313Z",
+      "htmlSHA256": "e74a308ef72029bc1cfe9c27585f2b44a9f9e401e3c508837c76193b1bfd767a",
+      "bytes": 719435,
+      "harnessSHA256": "d628dcdecb42f01e3a03a0db861065afe5ef5d5d827a0fbd43d0889145d54be4",
+      "driverSHA256": "073b8cf158c3b5ba1084908341b5088c068855fd9ca9c6d5904e614a8ee61244",
+      "memorySamplerSHA256": "80601b7476add5a79f5d04050a73c39c160f41125f2166ef7596b3f6ac54e5d0",
+      "controls": {
+        "viewportCSS": [
+          640,
+          360
+        ],
+        "quality": "low",
+        "particles": 1000,
+        "dimension": "2d",
+        "rfOn": true,
+        "fxEnabled": false,
+        "threeDInitialization": false,
+        "path2D": "on",
+        "gas": "animated",
+        "canvasDraw": "scene",
+        "icp": "on",
+        "readFrequently": "on",
+        "gasFreezeScope": null
+      },
+      "rawReport": {
+        "name": "gpu-memory-app-read-frequent-60s.json",
+        "sha256": "cad6037fc34d5805fac958174f41284c5a39eae3f5ca628b47413e82391a93e4",
+        "bytes": 136612
+      },
+      "browser": {
+        "protocolVersion": "1.3",
+        "product": "HeadlessChrome/158.0.8127.0",
+        "revision": "@df5c5abe6527926adf7ebf8540a8e6a0f9df7945",
+        "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.8127.0 Safari/537.36",
+        "jsVersion": "15.8.62"
+      },
+      "status": "complete",
+      "elapsedSeconds": 60.046736478999996,
+      "samples": [
+        [
+          6.810000000029959e-06,
+          10,
+          104714240,
+          40300544,
+          126943232,
+          2566352,
+          12848
+        ],
+        [
+          2.010849653,
+          131,
+          142811136,
+          73154560,
+          132907008,
+          2815640,
+          16048
+        ],
+        [
+          4.0203766,
+          249,
+          144527360,
+          74711040,
+          135028736,
+          2687976,
+          16048
+        ],
+        [
+          6.031982064,
+          370,
+          145170432,
+          75345920,
+          138051584,
+          3777040,
+          16048
+        ],
+        [
+          8.051872403,
+          487,
+          142462976,
+          72626176,
+          140513280,
+          3250344,
+          16048
+        ],
+        [
+          10.070232001,
+          606,
+          146354176,
+          76505088,
+          143253504,
+          2755720,
+          16048
+        ],
+        [
+          12.081014626,
+          727,
+          150552576,
+          77582336,
+          152236032,
+          3020616,
+          16048
+        ],
+        [
+          14.101337175000001,
+          845,
+          150745088,
+          77774848,
+          151269376,
+          3215584,
+          16048
+        ],
+        [
+          16.118238021,
+          965,
+          152547328,
+          77230080,
+          156033024,
+          3405436,
+          16048
+        ],
+        [
+          18.126260339,
+          1081,
+          151924736,
+          76607488,
+          158113792,
+          3562476,
+          16048
+        ],
+        [
+          20.138240989000003,
+          1201,
+          150900736,
+          75583488,
+          160215040,
+          3094276,
+          16048
+        ],
+        [
+          22.155262679,
+          1321,
+          150265856,
+          74948608,
+          162349056,
+          3300940,
+          16048
+        ],
+        [
+          24.168830739,
+          1440,
+          151429120,
+          76111872,
+          164454400,
+          3614048,
+          16048
+        ],
+        [
+          26.185911625,
+          1561,
+          150597632,
+          75280384,
+          166682624,
+          3820848,
+          16048
+        ],
+        [
+          28.197732323,
+          1681,
+          151527424,
+          76210176,
+          169263104,
+          3251264,
+          16048
+        ],
+        [
+          30.217912314,
+          1801,
+          150953984,
+          75636736,
+          171495424,
+          3521660,
+          16048
+        ],
+        [
+          32.230611555,
+          1922,
+          151142400,
+          75825152,
+          173015040,
+          3780056,
+          16048
+        ],
+        [
+          34.24428604599999,
+          2043,
+          151396352,
+          76075008,
+          174931968,
+          3243584,
+          16048
+        ],
+        [
+          36.261553128,
+          2160,
+          151617536,
+          76292096,
+          177143808,
+          3504636,
+          16048
+        ],
+        [
+          38.285835017,
+          2277,
+          152530944,
+          77205504,
+          179961856,
+          3715252,
+          16048
+        ],
+        [
+          40.312500409,
+          2396,
+          152596480,
+          77271040,
+          182009856,
+          3997328,
+          16048
+        ],
+        [
+          42.330549498,
+          2517,
+          152076288,
+          76754944,
+          183865344,
+          3540804,
+          16048
+        ],
+        [
+          44.344509544,
+          2637,
+          152264704,
+          76939264,
+          186445824,
+          3840952,
+          16048
+        ],
+        [
+          46.376516943,
+          2757,
+          152567808,
+          76464128,
+          188555264,
+          4090088,
+          16048
+        ],
+        [
+          48.406957058,
+          2879,
+          152588288,
+          76484608,
+          190545920,
+          3784632,
+          16048
+        ],
+        [
+          50.421933954,
+          3000,
+          152010752,
+          75907072,
+          192581632,
+          4118864,
+          16048
+        ],
+        [
+          52.434295751,
+          3120,
+          153829376,
+          77725696,
+          194523136,
+          4333800,
+          16048
+        ],
+        [
+          54.445760947,
+          3241,
+          154062848,
+          77959168,
+          196431872,
+          3916772,
+          16048
+        ],
+        [
+          56.452437952,
+          3359,
+          154533888,
+          78430208,
+          198475776,
+          4229204,
+          16048
+        ],
+        [
+          58.464331318999996,
+          3480,
+          153960448,
+          77856768,
+          200462336,
+          3711676,
+          16048
+        ]
+      ],
+      "last": [
+        60.046736478999996,
+        3572,
+        153583616,
+        77479936,
+        201064448,
+        3780416,
+        16048
+      ],
+      "afterForcedGC": [
+        null,
+        3606,
+        148410368,
+        72245248,
+        143220736,
+        2157160,
+        16048
+      ],
+      "exceptions": [],
+      "closed": {
+        "bufferBytes": 0,
+        "textureBytes": 0,
+        "totalBytes": 0,
+        "byCategory": {
+          "particles": 0
+        },
+        "peakTrackedBytes": 28848,
+        "retiredAwaitingDestroyBytes": 0,
+        "peakRetiredBytes": 0,
+        "created": 3,
+        "explicitlyDestroyed": 3,
+        "trackedLiveCount": 0,
+        "unaccountedFormatCount": 0,
+        "driverVRAMBytes": null
+      },
+      "summary": {
+        "firstGPURSSMiB": 99.86328125,
+        "lastGPURSSMiB": 146.46875,
+        "firstRendererRSSMiB": 121.0625,
+        "lastRendererRSSMiB": 191.75,
+        "callbacksBetweenEndpointSamples": 3562
+      }
+    }
+  ]
+}

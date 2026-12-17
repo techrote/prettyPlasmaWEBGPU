@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Independent Canvas path memory witness</title>
+<style>body{margin:0;background:#111}canvas{position:absolute;left:0;top:0;width:540px;height:360px}</style>
+<canvas id="background" width="540" height="360"></canvas>
+<canvas id="overlay" width="540" height="360"></canvas>
+<script>
+// Standard Canvas paths plus one WebGPU clear pass. No application/vendor code.
+window.CanvasMemoryFixture=(()=>{
+  let device,context,canvas2D,frameID,active=false,stopping=false,pending=0,frames=0,submissions=0,completed=0;
+  let config;const errors=[];
+  function paint(){
+    const ctx=canvas2D;ctx.clearRect(0,0,540,360);
+    if(config.pattern==='solid'){ctx.fillStyle='#14232f';ctx.fillRect(0,0,540,360);return;}
+    if(config.pattern==='curves'){
+      ctx.strokeStyle='#bca0ff80';ctx.lineWidth=1;
+      for(let k=0;k<24;k++){
+        ctx.beginPath();
+        for(let i=0;i<=64;i++){
+          const angle=i/64*Math.PI*2,x=270+(105+k*3)*Math.sin(angle),y=100+k*5+Math.cos(angle)*(22+k*.5);
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+      }
+    }
+  }
+  function loop(){
+    if(!active)return;frames++;paint();
+    if(config.overlay&&pending<1){
+      const encoder=device.createCommandEncoder(),pass=encoder.beginRenderPass({colorAttachments:[{
+        view:context.getCurrentTexture().createView(),loadOp:'clear',storeOp:'store',clearValue:{r:0,g:.04,b:.07,a:.2}}]});
+      pass.end();device.queue.submit([encoder.finish()]);pending++;submissions++;
+      device.queue.onSubmittedWorkDone().then(()=>{pending--;completed++;},error=>{pending--;errors.push(error.message);});
+    }
+    frameID=requestAnimationFrame(loop);
+  }
+  return {
+    async start(options){
+      if(config)throw Error('Fixture already started');
+      if(!['curves','solid'].includes(options.pattern)||typeof options.overlay!=='boolean'||typeof options.readFrequently!=='boolean')throw Error('Invalid fixture configuration');
+      config={...options};
+      const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw Error('WebGPU adapter unavailable');
+      device=await adapter.requestDevice();device.addEventListener('uncapturederror',event=>errors.push(event.error.message));
+      device.lost.then(info=>{if(!stopping)errors.push('Device lost: '+info.message);});
+      canvas2D=document.getElementById('background').getContext('2d',{willReadFrequently:config.readFrequently});
+      context=document.getElementById('overlay').getContext('webgpu');
+      context.configure({device,format:navigator.gpu.getPreferredCanvasFormat(),alphaMode:'premultiplied',usage:GPUTextureUsage.RENDER_ATTACHMENT|GPUTextureUsage.COPY_SRC});
+      active=true;frameID=requestAnimationFrame(loop);
+      return {config,contextAttributes:canvas2D.getContextAttributes(),adapter:Object.fromEntries(['vendor','architecture','description','isFallbackAdapter'].map(key=>[key,adapter.info?.[key]??null]))};
+    },
+    snapshot(){return {frames,submissions,completed,pending,active,errors:[...errors]};},
+    async stop(){active=false;cancelAnimationFrame(frameID);await device.queue.onSubmittedWorkDone();},
+    dispose(){stopping=true;active=false;cancelAnimationFrame(frameID);context.unconfigure();device.destroy();}
+  };
+})();
+</script>

@@ -16,13 +16,14 @@ function between(start,end) {
 const initial=new Function('viewPoses',between('const sim = {','const initialSim=structuredClone(sim);')+
   ';return sim;')({chamber:[.62,.35,326,0]});
 const physicsSource=between('function updatePhysics(dt) {','// UI Update');
+const processKernel=new Function(fs.readFileSync(path.join(root,'models/process-kernel.js'),'utf8')+';return PlasmaProcess;')();
 function createModel(changes={}){
   const sim=structuredClone(initial);
   Object.assign(sim,{rfOn:true,...changes});
   const totalFlow=()=>Object.values(sim.flows).reduce((a,b)=>a+b,0);
   const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
-  const tick=new Function('sim','totalFlow','clamp',
-    physicsSource+';return updatePhysics;')(sim,totalFlow,clamp);
+  const tick=new Function('sim','totalFlow','clamp','PlasmaProcess',
+    physicsSource+';return updatePhysics;')(sim,totalFlow,clamp,processKernel);
   return {sim,tick};
 }
 function advance(m,hz,seconds){

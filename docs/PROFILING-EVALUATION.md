@@ -10,7 +10,27 @@ Download the HTML and identity manifest from the exact PR head (or check out the
 
 Target: Windows 11, NVIDIA TITAN RTX, Ryzen 5 5600X, 1920×1080 display. Test Firefox and Chromium separately; record exact browser, GPU driver, adapter info, backend, browser zoom (100%), device pixel ratio and viewport. Browser viewport and render target are **not** necessarily 1920×1080. Start by opening the standalone file; also try localhost via Python http.server if file permission differs. Keep one foreground tab, no concurrent GPU workloads, consistent power mode, and no devtools during measurement. Do not treat fallback as WebGPU.
 
-Open GPU PERFORMANCE from the panel menu; turn RF on for active plasma workload; keep RUN/process state and all other controls identical between cases. Wait until 3D and XenoField are ready (check Diagnostics/status); if an effect warning appears, record it and do not claim that effect was measured. Use case labels, then BENCHMARK 3×10s. The application warms for 5s and records three approximately 10s windows. Do not interact, change focus, resize or change settings during a run. Any such detected change aborts; retry. Export JSON after each group. The last 32 benchmark entries and 60 live windows are bounded. Keep each browser's JSON separate.
+Open GPU PERFORMANCE from the panel menu; turn RF on for active plasma workload; keep RUN/process state and all other controls identical between cases. Wait until 3D and XenoField are ready (check Diagnostics/status); if an effect warning appears, record it and do not claim that effect was measured. Use case labels, then BENCHMARK 3×10s. The application warms for 5s and records three approximately 10s windows. For comparable measurements, leave the page in the foreground with its configuration and viewport unchanged. Detected configuration, renderer, visibility or viewport changes abort the run; retry after warming up. Export JSON after each group. The last 32 benchmark entries and 60 live windows are bounded. Keep each browser's JSON separate.
+
+Use **CANCEL BENCHMARK** to stop during warm-up or sampling. Cancellation keeps
+only repeats that already completed; the unfinished sample is discarded. The
+exported entry has `status: "cancelled"`, never `"complete"`. Starting another
+run begins a new warm-up and sample; it does not resume the cancelled window.
+Cancelling a benchmark does not pause the application process or renderer.
+The cancel control is enabled and focused when a run starts. Tab/Shift+Tab
+navigation leaves the run active, and holding Space or a pointer on Cancel
+does not turn that interaction into an unrelated configuration abort. Keyboard
+cancellation returns focus to the start control when it finishes. Ordinary
+configuration/visibility changes retain their distinct `"aborted"` status.
+
+`node --test tests/profile-controls.test.mjs` exercises early cancellation,
+partial-window retention, clean restart and ordinary invalidation against the
+actual collector with a controlled clock. Run
+`CHROME_BIN=/path/to/chromium REQUIRE_BROWSER=1 node tools/profile-controls-browser-smoke.mjs`
+for real warm-up and sampling, native Tab/Shift+Tab navigation and held-Space
+cancellation, continued
+process time, an actual profile JSON download and narrow-layout focus checks.
+This Canvas witness does not qualify hardware performance.
 
 ## Bounded benchmark matrix
 
@@ -49,4 +69,4 @@ Volume, lighting and ray settings are in the Visualization effect banks. Procedu
 Return JSON files plus identity manifest, Windows/browser/driver versions, any GPU validation errors or screenshots of failed states, and qualitative visual acceptance. Label software adapters and Canvas separately. Only then rank actual bottlenecks and propose optimisation. No merge/publication before integration and owner acceptance.
 
 ### Audit amendment
-The planner metadata is refreshed on every plan even when target allocation dimensions are unchanged. The requested render dimensions are the pre-clamp internal target computed from the effective output. Detailed-disabled draw/vertex/dispatch/workgroup/pass fields are JSON null, not measured zero. The benchmark aborts on user input/visibility/resize events even if settings revert between polls. Wafer clears are deferred until the next 3D frame (including after returning from 2D); repeated requests collapse to one clear before transport. Device loss reports the browser reason/message where provided.
+The planner metadata is refreshed on every plan even when target allocation dimensions are unchanged. The requested render dimensions are the pre-clamp internal target computed from the effective output. Detailed-disabled draw/vertex/dispatch/workgroup/pass fields are JSON null, not measured zero. The benchmark aborts on configuration-related input/visibility/resize events even if settings revert between polls; focus-only Tab navigation and the Cancel action are exempt. Wafer clears are deferred until the next 3D frame (including after returning from 2D); repeated requests collapse to one clear before transport. Device loss reports the browser reason/message where provided.

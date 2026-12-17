@@ -1,0 +1,219 @@
+{
+  "schema": "prettyplasma.xenofield-provenance/1",
+  "inspectedOn": "2026-12-08",
+  "upstream": {
+    "repository": "techrote/XenoField",
+    "commit": "e6bdf5e741a69976be81066329cecda4cd6e20f6",
+    "commitURL": "https://github.com/techrote/XenoField/commit/e6bdf5e741a69976be81066329cecda4cd6e20f6",
+    "advertisedVersion": "V4.4b",
+    "packageVersion": "4.4.1-alpha.0",
+    "completeTreeEntries": 152,
+    "treeTruncated": false
+  },
+  "reviewedLocalVendor": {
+    "path": "src/vendor/xenofield.js",
+    "sha256": "4ad8e7fef03cb1ac08af92683e0cb1b134b7082e51712a36e39b0f9962f9873a",
+    "meaning": "Historical reviewed checkpoint, not a claim of byte identity with upstream or a restriction on subsequent documented changes"
+  },
+  "buildProvenance": {
+    "entryMarker": "chamber-library.js",
+    "entryPresentInPinnedTree": false,
+    "originalBundleCommand": null,
+    "originalBundlerVersion": null,
+    "scope": "An adapted, tree-shaken bundle. Original one-off bundle reproduction is not established. Current canonical source to offline HTML reproduction is verified by tools/build-standalone.mjs."
+  },
+  "embeddedNotice": {
+    "path": "THIRD_PARTY_NOTICES.md",
+    "upstreamBlobSHA1": "7b23c8bef2ec6c68e559cbb1a4f732b54b374fa0",
+    "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/THIRD_PARTY_NOTICES.md",
+    "normalization": "UTF-8 text with outer whitespace trimmed",
+    "normalizedSHA256": "6ce1ee8e62c96c6a988a2bd39c6ddf86f1d1bcfee2fcd73ed7b9d592f2dd06f5",
+    "references": [
+      "jeantimex/procedural-clouds",
+      "joshbrew/webgpu_realtime_clouds"
+    ]
+  },
+  "licenseObservations": {
+    "repositoryLicenseFileReturned": false,
+    "packageLicenseFieldPresent": false,
+    "scope": "The complete pinned tree has no LICENSE/COPYING file, and package.json has no license field. Upstream V4.4a-PROVENANCE.md explicitly limits the reference-project MIT notice; this manifest makes no new repository-wide licensing assertion."
+  },
+  "provenanceDocuments": [
+    {
+      "path": "README.md",
+      "upstreamBlobSHA1": "d26e55324fa30ba3febae1006cebc8c475419e4e",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/README.md"
+    },
+    {
+      "path": "package.json",
+      "upstreamBlobSHA1": "16a2e6e8d28782d8325c42117ef9a56baf48401d",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/package.json"
+    },
+    {
+      "path": "docs/V4.4a-PROVENANCE.md",
+      "upstreamBlobSHA1": "3821893fa12be483a078d4ab5b1bf8b04f958eda",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/docs/V4.4a-PROVENANCE.md"
+    },
+    {
+      "path": "docs/REFERENCE-NOTES.md",
+      "upstreamBlobSHA1": "63a7171bd318ad5db93b2938d7f26728445ad12d",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/docs/REFERENCE-NOTES.md"
+    },
+    {
+      "path": "docs/ABYSSAL-UPSTREAM.md",
+      "upstreamBlobSHA1": "8459ff10707fdbe1ddb04534ea7dd3196dd9d9c4",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/docs/ABYSSAL-UPSTREAM.md"
+    },
+    {
+      "path": "docs/V4.4a-ARCHITECTURE.md",
+      "upstreamBlobSHA1": "c22e21389f8b84907b4a73ce8d7dc93f385e7552",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/docs/V4.4a-ARCHITECTURE.md"
+    }
+  ],
+  "modules": [
+    {
+      "path": "src/render/kinetic/gpu-utils.js",
+      "upstreamBlobSHA1": "8430df4cc55337586f24ec1692e380a08a918857",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/gpu-utils.js",
+      "role": "Pipeline validation, optical allocation and pass helpers"
+    },
+    {
+      "path": "src/render/kinetic/scene-aux.js",
+      "upstreamBlobSHA1": "9639b7f6dfa680fe0c46f056445c3cfa05230cf8",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/scene-aux.js",
+      "role": "Host opaque geometry and linear ray-depth/normal auxiliary targets"
+    },
+    {
+      "path": "src/render/shaders.js",
+      "upstreamBlobSHA1": "f3dd711f945f9143898a73d346bdaedffd343cd0",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/shaders.js",
+      "role": "Inherited shared shader structures and shader text"
+    },
+    {
+      "path": "src/render/kinetic/projection-cache.js",
+      "upstreamBlobSHA1": "865f59542ddd0f79be7c9f3bb31cc2e9fdde4a85",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/projection-cache.js",
+      "role": "Projection parameter helpers"
+    },
+    {
+      "path": "src/core/kinetic-parameters.js",
+      "upstreamBlobSHA1": "767381a86e1f7b322d744d15e55647685843533f",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/core/kinetic-parameters.js",
+      "role": "Optical control definitions and mask vocabulary"
+    },
+    {
+      "path": "src/core/parameters.js",
+      "upstreamBlobSHA1": "e533529b3b0ba11515a2ba44c05fb1f01f254266",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/core/parameters.js",
+      "role": "Shared defaults and parameter choices"
+    },
+    {
+      "path": "src/core/lut.js",
+      "upstreamBlobSHA1": "639acebab4631dc7cc6a3f8fa20febdedd296526",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/core/lut.js",
+      "role": "Colour conversion helpers"
+    },
+    {
+      "path": "src/render/kinetic/quality.js",
+      "upstreamBlobSHA1": "8a76b4e0ce1255ce029b622e0cb47e0237366c49",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/quality.js",
+      "role": "Allocation planning, sampling and jitter"
+    },
+    {
+      "path": "src/render/kinetic/common.js",
+      "upstreamBlobSHA1": "4feae903add305c378e05e87f9e2d9e5b8cdc164",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/common.js",
+      "role": "Optical uniform packing and common texture vocabulary"
+    },
+    {
+      "path": "src/render/kinetic/volume-shaders.js",
+      "upstreamBlobSHA1": "d0e3814e5a89d744cb727fa31515348c1e774ed5",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/volume-shaders.js",
+      "role": "Density, lighting and raymarch shaders"
+    },
+    {
+      "path": "src/render/kinetic/xenovolume.js",
+      "upstreamBlobSHA1": "5af9c8289d0871744df1f28b1b51817d0c9b63bb",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/xenovolume.js",
+      "role": "Cached density/light volume lifecycle"
+    },
+    {
+      "path": "src/render/kinetic/procedural-cloud-shaders.js",
+      "upstreamBlobSHA1": "3235c3945a4edfd90c33d3422a64347905d244da",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/procedural-cloud-shaders.js",
+      "role": "Procedural cloud density and raymarch shaders"
+    },
+    {
+      "path": "src/render/kinetic/procedural-cloud.js",
+      "upstreamBlobSHA1": "7bc3d961a4364a5c24123fee87d8fc19d6147cfd",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/procedural-cloud.js",
+      "role": "Procedural cloud cache and world-volume lifecycle"
+    },
+    {
+      "path": "src/render/kinetic/temporal.js",
+      "upstreamBlobSHA1": "c3d00e1737df9b2ab535290b9f0adc6a93c4b65e",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/temporal.js",
+      "role": "Separate scene, volume and feedback histories"
+    },
+    {
+      "path": "src/render/kinetic/effects-shaders.js",
+      "upstreamBlobSHA1": "9e81e6fd71098c4785907b5185558e3016b413cf",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/effects-shaders.js",
+      "role": "Mask routing, depth, distortion, colour, bloom and resolve shaders"
+    },
+    {
+      "path": "src/render/kinetic/blue-noise.js",
+      "upstreamBlobSHA1": "3527b0131cf33b097b7962b2f49a48f7af647d43",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/blue-noise.js",
+      "role": "Embedded deterministic noise table"
+    },
+    {
+      "path": "src/render/kinetic/compositor.js",
+      "upstreamBlobSHA1": "88a882258795758fdca265363f39bf0baf78743a",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/kinetic/compositor.js",
+      "role": "Optical graph orchestration and binding lifecycle"
+    },
+    {
+      "path": "src/render/spectrum.js",
+      "upstreamBlobSHA1": "602812ee562e215b36d7d443fcba9f9fd3fd3009",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/spectrum.js",
+      "role": "Seeded spectral initial state"
+    },
+    {
+      "path": "src/render/fft-shaders.js",
+      "upstreamBlobSHA1": "c0f30be7029391e5ef859c3ca7661b16f53821ea",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/fft-shaders.js",
+      "role": "Spectral evolution and FFT compute shaders"
+    },
+    {
+      "path": "src/render/ocean.js",
+      "upstreamBlobSHA1": "c10262c8aa7699814de0ffaf31a43e453044d14d",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/ocean.js",
+      "role": "Spectral simulation resources and dispatch"
+    },
+    {
+      "path": "src/core/math.js",
+      "upstreamBlobSHA1": "17c0730e7a52b18446c689b2e45f2813cac2aeb2",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/core/math.js",
+      "role": "Camera basis and projection helpers"
+    },
+    {
+      "path": "src/environment/pattern.js",
+      "upstreamBlobSHA1": "6a8296843cb737701ccfdab774174050a3e8c169",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/environment/pattern.js",
+      "role": "Half-float conversion and mip generation helpers"
+    },
+    {
+      "path": "src/render/renderer.js",
+      "upstreamBlobSHA1": "3775ad3015af3e871f71214cb0f5c438c5351967",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/render/renderer.js",
+      "role": "Retained detail-atlas helper, not the upstream renderer class"
+    },
+    {
+      "path": "src/core/kinetic-presets.js",
+      "upstreamBlobSHA1": "9a18aee3a3c993536ccdbc15f7225f94115e102c",
+      "url": "https://github.com/techrote/XenoField/blob/e6bdf5e741a69976be81066329cecda4cd6e20f6/src/core/kinetic-presets.js",
+      "role": "Inherited optical demonstrations"
+    }
+  ]
+}

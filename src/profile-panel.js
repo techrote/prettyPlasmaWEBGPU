@@ -1,8 +1,15 @@
 // PLASMA-PROFILING-001 — application bridge, embedded in final script.
 const profileHistory=[], profileResults=[];
-let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0;
+let profileLast=null,profileChartStamp=null,profileRunning=false,profileEpoch=-1,profileRunRevision=0,profileCancelRequested=false;
 // Changes that revert before the polling interval still invalidate the run.
-const profileInvalidate=()=>{if(profileRunning)profileRunRevision++;};
+const profileInvalidate=event=>{
+  if(!profileRunning)return;
+  // Focus navigation does not change the measured configuration. A Cancel
+  // press may remain held across several polls before its native click fires.
+  if(event?.type==='keydown'&&event.key==='Tab')return;
+  if(event?.target?.id==='cancelBenchmark'&&['keydown','pointerdown'].includes(event.type))return;
+  profileRunRevision++;
+};
 for(const name of ['input','change','pointerdown','keydown'])document.addEventListener(name,profileInvalidate,true);
 window.addEventListener('resize',profileInvalidate);document.addEventListener('visibilitychange',profileInvalidate);
 const profileMode=()=>PlasmaProfile.setMode(document.getElementById('profileDetail').checked,document.getElementById('profileTimestamps').checked);
@@ -18,7 +25,7 @@ function profileConfig(){
 }
 function profileEnvironment(){
   const c=visible3D(),p=PlasmaProfile.session();
-  return {browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
+  return {processClock:processClock.snapshot(),browser:navigator.userAgent,platform:navigator.platform,devicePixelRatio,visibility:document.visibilityState,
     backend:c?'WebGPU 3D':gpu?'WebGPU 2D overlay':'Canvas fallback',status:statusEl.textContent,gpuDiagnostics:structuredClone(gpuDiagnostics),deviceEpoch:PlasmaProfile.epoch(),adapter:p?.adapterInfo??null,
     screen:[screen.width,screen.height],viewport:[viewport.clientWidth,viewport.clientHeight],output:c?[c.outputWidth,c.outputHeight]:gpu?[canvas.width,canvas.height]:[fallbackCanvas.width,fallbackCanvas.height],
     requestedOutput:c?[Math.round(viewport.clientWidth*Math.min(1.5,devicePixelRatio)),Math.round(viewport.clientHeight*Math.min(1.5,devicePixelRatio))]:null,
@@ -50,11 +57,11 @@ function updateProfileUI(){
   document.getElementById('profileStatus').textContent=(gpu?(c?'WebGPU 3D':'WebGPU 2D'):'Canvas fallback')+' · '+(!m.available?'GPU timestamps unavailable':!timings?'GPU timestamps disabled':w?.gpuSummedPassMs.count?'Sampled GPU pass durations':'Waiting for timestamp samples')+' · Display FPS unavailable';
   const k=w?.counts??{},p=c?.plan,interval=w?.cpuMs.interval;
   const lines=[
-    'Callback / physics calls / frame submit / queue complete per s: '+[rates.callbacks,rates.simulationSteps,rates.frameSubmitted,rates.frameCompleted].map(v=>profileFmt(v,1)).join(' / '),
+    'Callback / process steps / frame submit / queue complete per s: '+[rates.callbacks,rates.simulationSteps,rates.frameSubmitted,rates.frameCompleted].map(v=>profileFmt(v,1)).join(' / '),
     'All submits / queue complete / failures: '+[k.submitted,k.completed,k.failed].map(v=>v??'N/A').join(' / '),
     'Skipped / backpressure / pending / peak: '+[k.skipped,k.backpressure,PlasmaProfile.pending(),w?.peakPending].map(v=>v??'N/A').join(' / '),
     'Frame interval p50/p95/p99 ms: '+[interval?.p50,interval?.p95,interval?.p99].map(v=>profileFmt(v)).join(' / '),
-    'CPU physics / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
+    'CPU process batch / encode+submit / draw mean ms: '+[w?.cpuMs.update.mean,w?.cpuMs.encode.mean,w?.cpuMs.draw.mean].map(v=>profileFmt(v)).join(' / '),
     'Particle updates / instances drawn / wafer dispatches / clears: '+[k.particleUpdates,k.particlesDrawn,k.waferDispatches,k.waferClears].map(v=>v??'N/A').join(' / '),
     'Dispatches / workgroups: '+(m.detail?(k.dispatches??'N/A')+' / '+(k.workgroups??'N/A'):'disabled'),
     'Volume density / lighting / cloud generations / reset calls: '+[k.volumeGenerations,k.volumeLighting,k.cloudGenerations,k.historyResets].map(v=>v??'N/A').join(' / '),
@@ -67,7 +74,7 @@ function updateProfileUI(){
   if(timings&&w)for(const [name,s] of Object.entries(t))lines.push(name+': '+profileFmt(s.mean)+' ms mean, p95 '+profileFmt(s.p95)+' (n='+s.count+')');
   document.getElementById('profileReadout').textContent=lines.join('\n');
   if(w===profileChartStamp)return;profileChartStamp=w;
-  const chart=document.getElementById('profilerChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const chart=document.getElementById('profilerChart'),ctx=chart.getContext('2d',{willReadFrequently:true}),W=chart.width,H=chart.height;
   const series=[['callbacks','#8edaf7'],['simulationSteps','#dbb671'],['frameSubmitted','#95d985'],['frameCompleted','#cb9bf4'],['skipped','#f58f8f']];
   const peak=Math.max(10,...profileHistory.flatMap(x=>series.map(([key])=>x.ratesPerSecond[key]||0)));
   ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('events/s · scale 0–'+peak.toFixed(0),5,12);
@@ -78,7 +85,7 @@ function updateProfileUI(){
   drawProfileTimingChart();
 }
 function drawProfileTimingChart(){
-  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d'),W=chart.width,H=chart.height;
+  const chart=document.getElementById('profileTimingChart'),ctx=chart.getContext('2d',{willReadFrequently:true}),W=chart.width,H=chart.height;
   const series=[['#dbb671',w=>w.cpuMs.update.mean],['#8edaf7',w=>w.cpuMs.encode.mean],['#cb9bf4',w=>w.gpuSummedPassMs.mean]];
   const peak=Math.max(1,...profileHistory.flatMap(w=>series.map(([,get])=>get(w)||0)));
   ctx.clearRect(0,0,W,H);ctx.font='10px monospace';ctx.fillStyle='#9bb1b9';ctx.fillText('ms (mean) · scale 0–'+peak.toFixed(1),5,12);
@@ -95,17 +102,27 @@ async function profileIdentity(){
   return {mission:'PLASMA-PROFILING-001',baselineBlob:'cd7823190e63912e6972465e9ad01e6f52a2a711',inlineScriptsSHA256,identityMethod:'SHA-256 of JSON array of inline script text as parsed; match tools/profile-identity.mjs; not an HTML byte hash',location:location.protocol};
 }
 async function profileWait(ms,key){
+  const check=()=>{
+    if(profileCancelRequested){const error=new Error('cancelled by user');error.name='AbortError';throw error;}
+    if(document.hidden||profileStableKey()!==key)throw new Error('configuration, renderer, viewport or visibility changed; retry after warm-up');
+  };
+  check();
   const deadline=performance.now()+ms;
   while(performance.now()<deadline){
     await new Promise(resolve=>setTimeout(resolve,100));
-    if(document.hidden||profileStableKey()!==key)throw new Error('configuration, renderer, viewport or visibility changed; retry after warm-up');
+    check();
   }
 }
+document.getElementById('cancelBenchmark').addEventListener('click',()=>{
+  if(!profileRunning)return;
+  profileCancelRequested=true;
+  document.getElementById('metrics').textContent='Cancelling benchmark; completed repeats will be retained.';
+});
 document.getElementById('benchmark').addEventListener('click',async e=>{
   if(profileRunning)return;
-  profileRunning=true;
-  const button=e.currentTarget,progress=document.getElementById('metrics'),caseName=document.getElementById('profileCase').value.trim()||'unnamed';
-  button.disabled=true;
+  profileRunning=true;profileCancelRequested=false;
+  const button=e.currentTarget,cancel=document.getElementById('cancelBenchmark'),progress=document.getElementById('metrics'),caseName=document.getElementById('profileCase').value.trim()||'unnamed';
+  button.disabled=true;cancel.disabled=false;cancel.focus();
   const entry={case:caseName,startedAt:new Date().toISOString(),warmupSeconds:5,targetSampleSeconds:10,repeats:[],status:'running'};
   try{
     entry.identity=await profileIdentity();entry.environment=profileEnvironment();
@@ -119,8 +136,14 @@ document.getElementById('benchmark').addEventListener('click',async e=>{
       entry.repeats.push({sample:PlasmaProfile.endSample(),allocationStart:before,allocationEnd:PlasmaProfile.resources(),effectiveEnd:profileEnvironment()});
     }
     entry.status='complete';progress.textContent='Benchmark complete. Queue completion is not display FPS. Export JSON.';
-  }catch(err){PlasmaProfile.cancelSample();entry.status='aborted';entry.error=err.message;progress.textContent='Benchmark aborted: '+err.message;}
-  finally{profileResults.push(entry);if(profileResults.length>32)profileResults.shift();profileRunning=false;button.disabled=false;}
+  }catch(err){
+    PlasmaProfile.cancelSample();entry.status=err.name==='AbortError'?'cancelled':'aborted';entry.error=err.message;
+    progress.textContent=entry.status==='cancelled'?'Benchmark cancelled. '+entry.repeats.length+' complete repeat'+(entry.repeats.length===1?'':'s')+' retained.':'Benchmark aborted: '+err.message;
+  }
+  finally{
+    profileResults.push(entry);if(profileResults.length>32)profileResults.shift();profileRunning=false;button.disabled=false;
+    const returnFocus=document.activeElement===cancel;cancel.disabled=true;if(returnFocus)button.focus();
+  }
 });
 document.getElementById('exportProfile').addEventListener('click',async()=>{
   const identity=await profileIdentity(),data={schema:'plasma-profile/1',identity,exportedAt:new Date().toISOString(),

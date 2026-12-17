@@ -1,0 +1,601 @@
+{
+  "schema": "prettyplasma.ci-review/1",
+  "reviewedAtUTC": "2026-12-08 05:28:35 UTC",
+  "repository": "techrote/prettyPlasmaWEBGPU",
+  "checkpoint": 14,
+  "head": "da1f37c50e241329fa3ea4633a85e139bd38bb39",
+  "tree": "6eaf912a776318e3f93d0bff4a458d69626dac8d",
+  "conclusion": "All seven jobs passed.",
+  "application": {
+    "bytes": 752027,
+    "sha256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+    "canonicalSources": 21
+  },
+  "workflows": [
+    {
+      "name": "Plasma foundations convergence",
+      "id": 47993368328
+    },
+    {
+      "name": "Plasma profiling",
+      "id": 47993368273
+    },
+    {
+      "name": "Plasma correctness",
+      "id": 47993368252
+    }
+  ],
+  "environments": {
+    "linux": {
+      "runnerImage": "ubuntu-26.04",
+      "runnerImageVersion": "20261129.15.1",
+      "node": "v22.23.5",
+      "canvasMode": "forced Canvas fallback",
+      "webgpuMode": "SwiftShader software adapter"
+    },
+    "windows": {
+      "os": "Microsoft Windows Server 2025",
+      "runnerImage": "windows-2025-vs2026",
+      "runnerImageVersion": "20261129.326.1",
+      "node": "v22.23.5",
+      "browser": "Chrome 158.0.8127.89",
+      "canvasMode": "forced Canvas fallback"
+    }
+  },
+  "jobs": [
+    {
+      "id": 147230721376,
+      "runId": 47993368328,
+      "name": "Integrated regression and extracted physical evaluator",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368328/job/147230721376",
+      "commandGroup": "linuxConvergence",
+      "environment": "linux",
+      "testCounts": {
+        "tests": 364,
+        "pass": 364,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 15906.90876
+      },
+      "browserVersionsObserved": [
+        "Chrome/158.0.8127.88",
+        "Chrome/158.0.0.0"
+      ],
+      "log": {
+        "utf8Bytes": 185419,
+        "sha256": "c74aa4cfce52b4a0d50629303372bef967fe006818148cfb729fc18e239bcfff",
+        "decodedOriginalSha256": "c74aa4cfce52b4a0d50629303372bef967fe006818148cfb729fc18e239bcfff",
+        "filename": "convergence-linux.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230721376/logs"
+      }
+    },
+    {
+      "id": 147230721310,
+      "runId": 47993368328,
+      "name": "Windows offline process and package portability",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368328/job/147230721310",
+      "commandGroup": "windowsConvergence",
+      "environment": "windows",
+      "testCounts": {
+        "tests": 364,
+        "pass": 363,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 40752.9104,
+        "skipReasons": [
+          "ok 29 - publishing replaces an output symlink without writing through it # SKIP Windows symlink creation needs a separately qualified privilege"
+        ]
+      },
+      "browserVersionsObserved": [
+        "Chrome/158.0.8127.89"
+      ],
+      "log": {
+        "utf8Bytes": 166857,
+        "sha256": "5d3ec13a85e959a2eb20fdb40afbff0b9125ff7e1c006137f70a98be6c2195b4",
+        "decodedOriginalSha256": "8dd596998ade172a9db883e750125212cbb3b826beb4bfbb334f694b9e3d7a4e",
+        "filename": "convergence-windows.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230721310/logs"
+      }
+    },
+    {
+      "id": 147230721002,
+      "runId": 47993368328,
+      "name": "Baseline and integrated software WebGPU diagnosis",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368328/job/147230721002",
+      "commandGroup": "softwareConvergence",
+      "environment": "linux",
+      "testCounts": null,
+      "browserVersionsObserved": [
+        "Google Chrome 158.0.8127.88",
+        "Chrome/158.0.0.0"
+      ],
+      "log": {
+        "utf8Bytes": 74316,
+        "sha256": "8b575173c20fbf2fc096a624780da6a3cdd04f3e973d2af6b1dfb7b789855591",
+        "decodedOriginalSha256": "8b575173c20fbf2fc096a624780da6a3cdd04f3e973d2af6b1dfb7b789855591",
+        "filename": "convergence-software.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230721002/logs"
+      }
+    },
+    {
+      "id": 147230720129,
+      "runId": 47993368273,
+      "name": "Profiling deterministic tests and offline browser",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368273/job/147230720129",
+      "commandGroup": "profilingCanvas",
+      "environment": "linux",
+      "testCounts": {
+        "tests": 17,
+        "pass": 17,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 1899.674721
+      },
+      "browserVersionsObserved": [
+        "Chrome/158.0.0.0"
+      ],
+      "log": {
+        "utf8Bytes": 37666,
+        "sha256": "270bde36ad2399d1240eea02684ad95312b1d943e61da9b3b09eb41633f1b359",
+        "decodedOriginalSha256": "270bde36ad2399d1240eea02684ad95312b1d943e61da9b3b09eb41633f1b359",
+        "filename": "profiling-canvas.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230720129/logs"
+      }
+    },
+    {
+      "id": 147230720437,
+      "runId": 47993368273,
+      "name": "Software WebGPU smoke (not physical qualification)",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368273/job/147230720437",
+      "commandGroup": "profilingSoftware",
+      "environment": "linux",
+      "testCounts": null,
+      "browserVersionsObserved": [],
+      "log": {
+        "utf8Bytes": 13566,
+        "sha256": "77c2e953c302f8730b99edd8e549b226c03e42071768d87631e1932dfdf5eb43",
+        "decodedOriginalSha256": "77c2e953c302f8730b99edd8e549b226c03e42071768d87631e1932dfdf5eb43",
+        "filename": "profiling-software.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230720437/logs"
+      }
+    },
+    {
+      "id": 147230719982,
+      "runId": 47993368252,
+      "name": "Numerical and configuration regression",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368252/job/147230719982",
+      "commandGroup": "correctnessUnit",
+      "environment": "linux",
+      "testCounts": {
+        "tests": 13,
+        "pass": 13,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 79.534507
+      },
+      "browserVersionsObserved": [],
+      "log": {
+        "utf8Bytes": 19991,
+        "sha256": "354d0e409e75d90e9f81787bc3c5235faccce2b2d2a0a3a5ca05d09ad8f2752c",
+        "decodedOriginalSha256": "354d0e409e75d90e9f81787bc3c5235faccce2b2d2a0a3a5ca05d09ad8f2752c",
+        "filename": "correctness-unit.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230719982/logs"
+      }
+    },
+    {
+      "id": 147230719491,
+      "runId": 47993368252,
+      "name": "Offline Chromium Canvas smoke",
+      "conclusion": "success",
+      "url": "https://github.com/techrote/prettyPlasmaWEBGPU/actions/runs/47993368252/job/147230719491",
+      "commandGroup": "correctnessCanvas",
+      "environment": "linux",
+      "testCounts": null,
+      "browserVersionsObserved": [
+        "Chrome/158.0.8127.88"
+      ],
+      "log": {
+        "utf8Bytes": 13264,
+        "sha256": "4d7eb32d4e940495411731eb592d50870dd460391531461d56e977bf58db8521",
+        "decodedOriginalSha256": "4d7eb32d4e940495411731eb592d50870dd460391531461d56e977bf58db8521",
+        "filename": "correctness-canvas.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147230719491/logs"
+      }
+    }
+  ],
+  "commandGroups": {
+    "linuxConvergence": {
+      "commands": [
+        "node --test --test-concurrency=2 tests/*.test.mjs",
+        "python tools/package-evaluator.py --output dist",
+        "python tools/package-evaluator.py --output dist/repeat",
+        "cmp dist/prettyPlasmaWEBGPU-evaluator.zip dist/repeat/prettyPlasmaWEBGPU-evaluator.zip",
+        "python dist/extracted/verify-evaluator.py",
+        "cmp plasma-chamber-webgpu.html dist/extracted/plasma-chamber-webgpu.html",
+        "node dist/extracted/tools/build-standalone.mjs --check",
+        "node dist/extracted/tools/build-standalone.mjs --output dist/rebuilt.html",
+        "cmp plasma-chamber-webgpu.html dist/rebuilt.html",
+        "node tools/browser-smoke.mjs",
+        "node tools/convergence-browser-smoke.mjs",
+        "node tools/process-browser-smoke.mjs",
+        "node tools/process-history-browser-smoke.mjs",
+        "node tools/schematic-browser-smoke.mjs",
+        "node tools/workflow-browser-smoke.mjs",
+        "node tools/teaching-capacity-browser-smoke.mjs",
+        "node tools/teaching-import-browser-smoke.mjs",
+        "node tools/teaching-keyboard-browser-smoke.mjs",
+        "node tools/configuration-browser-smoke.mjs",
+        "node tools/accessibility-browser-smoke.mjs",
+        "node tools/reference-browser-smoke.mjs",
+        "node tools/reference-accessibility-browser-smoke.mjs",
+        "node tools/reference-recovery-browser-smoke.mjs",
+        "node tools/file-lifecycle-browser-smoke.mjs",
+        "node tools/reference-cache-browser-smoke.mjs",
+        "node tools/reference-phase-browser-smoke.mjs",
+        "node tools/reference-exports-browser-smoke.mjs",
+        "node tools/recovery-multitab-browser-smoke.mjs",
+        "node tools/profile-browser-smoke.mjs",
+        "node tools/profile-controls-browser-smoke.mjs"
+      ],
+      "environment": [
+        "REQUIRE_BROWSER: 1"
+      ],
+      "workingDirectory": "repository for suite/package; dist/extracted for browser commands"
+    },
+    "windowsConvergence": {
+      "commands": [
+        "node tools/sync-embedded.mjs --check",
+        "$testFiles = (Get-ChildItem tests -Filter '*.test.mjs').FullName",
+        "node --test --test-concurrency=2 $testFiles",
+        "python tools/package-evaluator.py --output dist",
+        "python tools/package-evaluator.py --output dist/repeat",
+        "Expand-Archive dist/prettyPlasmaWEBGPU-evaluator.zip -DestinationPath dist/extracted",
+        "python dist/extracted/verify-evaluator.py",
+        "node dist/extracted/tools/build-standalone.mjs --check",
+        "node dist/extracted/tools/build-standalone.mjs --output dist/rebuilt.html",
+        "Set-Location dist/extracted",
+        "node tools/browser-smoke.mjs",
+        "node tools/process-browser-smoke.mjs",
+        "node tools/process-history-browser-smoke.mjs"
+      ],
+      "environment": [
+        "REQUIRE_BROWSER: 1"
+      ],
+      "workingDirectory": "repository for suite/package; dist/extracted after Set-Location"
+    },
+    "softwareConvergence": {
+      "commands": [
+        "git show 4f9b2a4e11aaf943f9c570f457cce4d3e22efe14:plasma-chamber-webgpu.html > frozen-poc.html",
+        "PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs frozen-poc.html baseline-software.json",
+        "REQUIRE_PRESENTATION=1 REQUIRE_TEACHING_GPU=1 REQUIRE_LIFECYCLE=1 REQUIRE_BINDINGS=1 PLASMA_WEBGPU_BACKEND=swiftshader node tools/gpu-diagnose.mjs plasma-chamber-webgpu.html candidate-software.json",
+        "node tools/optical-host-smoke.mjs optical-host.json",
+        "node tools/startup-browser-smoke.mjs plasma-chamber-webgpu.html plasma-startup-browser.json"
+      ],
+      "environment": [
+        "REQUIRE_BROWSER: 1"
+      ],
+      "workingDirectory": "repository"
+    },
+    "profilingCanvas": {
+      "commands": [
+        "node tools/profile-identity.mjs | tee plasma-profile-identity.json",
+        "node --test tests/profiling.test.mjs tests/profiling-host.test.mjs",
+        "node tools/profile-browser-smoke.mjs"
+      ],
+      "environment": [
+        "REQUIRE_BROWSER: 1"
+      ],
+      "workingDirectory": "repository"
+    },
+    "profilingSoftware": {
+      "commands": [
+        "node tools/profile-browser-smoke.mjs"
+      ],
+      "environment": [
+        "PROFILE_WEBGPU: 1",
+        "REQUIRE_BROWSER: 1",
+        "REQUIRE_PRESENTATION: 1"
+      ],
+      "workingDirectory": "repository"
+    },
+    "correctnessUnit": {
+      "commands": [
+        "node --test tests/correctness.test.mjs"
+      ],
+      "environment": [],
+      "workingDirectory": "repository"
+    },
+    "correctnessCanvas": {
+      "commands": [
+        "node tools/browser-smoke.mjs"
+      ],
+      "environment": [
+        "REQUIRE_BROWSER: 1"
+      ],
+      "workingDirectory": "repository"
+    }
+  },
+  "softwareWitness": {
+    "sourceSHA256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+    "browser": "Google Chrome 158.0.8127.88",
+    "backend": "swiftshader",
+    "flags": [
+      "--headless=new",
+      "--no-sandbox",
+      "--disable-dev-shm-usage",
+      "--remote-debugging-port=0",
+      "--user-data-dir=/tmp/plasma-profile-iwfro6",
+      "--window-size=1280,720",
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--enable-unsafe-webgpu",
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--use-vulkan=swiftshader",
+      "--enable-features=Vulkan"
+    ],
+    "teachingPass": true,
+    "bindingReusePass": true,
+    "pixelIdentical": true,
+    "lifecyclePass": true,
+    "exceptions": [],
+    "extraPasses": [
+      "PASS independent optical host: native formats, semantic routing, volume/temporal passes, timestamps, resize, degradation, restart and complete teardown",
+      "PASS delayed adapter: Canvas and process continued, caller settled after 6085.3ms",
+      "PASS never adapter: Canvas and process continued, caller settled after 15001.0ms"
+    ]
+  },
+  "packageVerification": {
+    "reviewer": "root",
+    "manifestFiles": 82,
+    "linuxWindowsAndLocalZipSHA256": "4325228abac79f1a623a1884ca6c0fdaa829763a56fd49bee1f3fbe751009832",
+    "bothExtractedSourcesRebuildApplicationSHA256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+    "phaseEvidenceRetained": [
+      "extracted/plasma-reference-phase.json",
+      "extracted/plasma-reference-phase.json.gauss.png",
+      "extracted/plasma-reference-phase.json.faraday.png"
+    ],
+    "phaseReportPass": true,
+    "phaseReportErrors": []
+  },
+  "boundaries": [
+    {
+      "checkpoint": 12,
+      "head": "6106a1205bfec30cfc960fc7349d04e64755ef27",
+      "tree": "afe3aef8c9266ec22de003f67a6911f5859e7d78",
+      "convergenceRunId": 47991989213,
+      "windowsJobId": 147226189102,
+      "windowsConclusion": "failure",
+      "windowsTestCounts": {
+        "tests": 364,
+        "pass": 360,
+        "fail": 3,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 43449.9722,
+        "skipReasons": [
+          "ok 29 - publishing replaces an output symlink without writing through it # SKIP Windows symlink creation needs a separately qualified privilege"
+        ]
+      },
+      "failures": [
+        {
+          "tests": [
+            23,
+            24
+          ],
+          "file": "tests/diagnostic-entry-paths.test.mjs",
+          "cause": "A Windows C: preload path was passed directly to Node --import; the ESM loader rejected its c: scheme."
+        },
+        {
+          "test": 228,
+          "file": "tests/reference-diagnostic-preflight.test.mjs",
+          "observed": "Positive reference-exports preflight child reached the unchanged 5000 ms outer timeout.",
+          "cause": "Unresolved from the retained log. A real browser launch was not established."
+        }
+      ],
+      "downstreamWindowsPackageAndBrowserSteps": "skipped after test failure",
+      "windowsLog": {
+        "utf8Bytes": 171112,
+        "sha256": "99cfa100c53678e733b559eeb50bd27c5d374b84cb5b7f1f095a51a2f5e4050e",
+        "decodedOriginalSha256": "9716116e3f8f8bdc5addee77332a1a284563922ac1fabf8f9586ce29fb378b25",
+        "filename": "convergence-windows.normalized.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147226189102/logs"
+      }
+    },
+    {
+      "checkpoint": 13,
+      "head": "54d72e6edb3a0581affb4becd25c7ea07808779a",
+      "tree": "c5c196ae0ecb230dd67c42830baa667a1a7d2f15",
+      "scope": "Only two test fixtures changed: file URLs for preload; deterministic process-discovery sentinel plus case-insensitive discovery environment filtering. No timeout increase, application or frozen runtime changes.",
+      "workflows": [
+        {
+          "id": 47993093232,
+          "jobs": [
+            {
+              "id": 147229797694,
+              "conclusion": "success"
+            },
+            {
+              "id": 147229797994,
+              "conclusion": "success"
+            },
+            {
+              "id": 147229798032,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 47993093237,
+          "jobs": [
+            {
+              "id": 147229797393,
+              "conclusion": "success"
+            },
+            {
+              "id": 147229797727,
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "id": 47993093203,
+          "jobs": [
+            {
+              "id": 147229797251,
+              "conclusion": "success"
+            },
+            {
+              "id": 147229797571,
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "windowsTestCounts": {
+        "tests": 364,
+        "pass": 363,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 1,
+        "todo": 0,
+        "duration_ms": 31818.9708,
+        "skipReasons": [
+          "ok 29 - publishing replaces an output symlink without writing through it # SKIP Windows symlink creation needs a separately qualified privilege"
+        ]
+      },
+      "linuxTestCounts": {
+        "tests": 364,
+        "pass": 364,
+        "fail": 0,
+        "cancelled": 0,
+        "skipped": 0,
+        "todo": 0,
+        "duration_ms": 24018.985546
+      },
+      "windowsNative": "Repeated package/verification, extracted rebuild, actual Chrome Canvas, event-time process replay and history/CSV checks passed.",
+      "windowsLog": {
+        "utf8Bytes": 166848,
+        "sha256": "f2af50875348c58f724d4019e3e980356d07bdfe15544186c176480f0a937069",
+        "decodedOriginalSha256": "b51993a9056eaafec61aafef2df6595a8aef8ce2cb3bfd7105fec214b6a0d242",
+        "filename": "convergence-windows.log",
+        "apiPath": "/repos/techrote/prettyPlasmaWEBGPU/actions/jobs/147229797694/logs"
+      },
+      "localImplementationCommit": "edd74bd",
+      "publishedCorrectionCommit": "54d72e6edb3a0581affb4becd25c7ea07808779a"
+    },
+    {
+      "checkpoint": 14,
+      "scope": "Only artifact-upload pattern changed from checkpoint13: plasma-reference-phase-browser.json* became plasma-reference-phase.json*. The application, tests and runtime tools are unchanged.",
+      "reason": "Checkpoint12's retained ZIP had no phase report or phase images; all 12 exported reference CSVs were present. Final checkpoint14 phase artifacts are now retained and verified by root."
+    }
+  ],
+  "limits": [
+    "The deterministic suites overlap; do not sum the 364, 17 and 13 counts as independent tests.",
+    "Windows has one intentional symlink-privilege skip; Linux has zero skips.",
+    "SwiftShader results are software WebGPU evidence, not physical GPU acceptance.",
+    "The separate one-hour local quiet trial was still running when this CI summary was written; its result is not asserted here.",
+    "Native OS file-picker Cancel and spoken screen-reader behavior were not qualified.",
+    "The Firefox 137 workflow witness remains tied to earlier HTML 813a532622b89c947cdd45eac5b11f08def7f04c07396022a28644e7384d1fbd, not this final head.",
+    "Rapid download counts are observations of browser policy; UI confirmation describes requested downloads."
+  ],
+  "logHashMethod": "sha256 is over the saved decoded UTF-8 GitHub job log with CRLF normalized to LF and a final newline. decodedOriginalSha256 is over the original string returned by github_fetch_workflow_job_logs. These are not the hashes of GitHub log ZIP archives.",
+  "reviewInputSHA256": "bda5f6a34183e7ac3aba8dfa5fbec4fb4f2b3fcc83a2490d8c8653eeaff1c03b",
+  "repositoryRecordNote": "This record qualifies the named checkpoint. Local scratch paths are reduced to filenames; job URLs and hashes identify the retrievable original logs. Later documentation commits do not retroactively change this checkpoint identity.",
+  "downloadVerification": [
+    {
+      "artifactId": 16137009704,
+      "artifactSHA256": "ae2cad661017fe3c8aad69f929b7d0c9846b42a15a3178e6933ed1537bf8cbbd",
+      "innerZIP_SHA256": "4325228abac79f1a623a1884ca6c0fdaa829763a56fd49bee1f3fbe751009832",
+      "localAndWindowsByteIdentity": true,
+      "manifestFiles": 82,
+      "extractedSourceRebuilt": true,
+      "source": {
+        "applicationBlob": "07fcfce571ac8fafb7b0bf5b3755e70bfb024126",
+        "applicationMatchesHead": true,
+        "applicationSHA256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+        "bytes": 752027,
+        "head": "da1f37c50e241329fa3ea4633a85e139bd38bb39",
+        "inlineScriptsSHA256": "a333f7ad6ca901d1d4ac20d2213c31bb3cf6a7adc35ddafd859ba5742a95c598",
+        "schema": "plasma-profile-identity/1",
+        "sourceDirty": false,
+        "tree": "6eaf912a776318e3f93d0bff4a458d69626dac8d"
+      },
+      "phaseFiles": {
+        "plasma-reference-phase.json": {
+          "bytes": 12720,
+          "sha256": "85c043824496b1076356c2191621e36472e08b0aa6a96f0a4f11924a8fbd47b4"
+        },
+        "plasma-reference-phase.json.gauss.png": {
+          "bytes": 155390,
+          "sha256": "64da05236a6b82a8e61adaf297c7ec4d22baabd09eaf684db980322f583dc5cf"
+        },
+        "plasma-reference-phase.json.faraday.png": {
+          "bytes": 155627,
+          "sha256": "4ffa869c25624af5df8c3fd5c37e0ddc0c7a206a5e329058e1a37d82193cbf7a"
+        }
+      },
+      "phasePass": true,
+      "phaseErrors": []
+    },
+    {
+      "artifactId": 16136754081,
+      "artifactSHA256": "dd7dc6b302139cbe66a688bbe798bbde7aa09226ec53a09f80d210ead4cd50d7",
+      "innerZIP_SHA256": "4325228abac79f1a623a1884ca6c0fdaa829763a56fd49bee1f3fbe751009832",
+      "localByteIdentity": true,
+      "manifestFiles": 82,
+      "extractedSourceRebuilt": true,
+      "source": {
+        "applicationBlob": "07fcfce571ac8fafb7b0bf5b3755e70bfb024126",
+        "applicationMatchesHead": true,
+        "applicationSHA256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+        "bytes": 752027,
+        "head": "da1f37c50e241329fa3ea4633a85e139bd38bb39",
+        "inlineScriptsSHA256": "a333f7ad6ca901d1d4ac20d2213c31bb3cf6a7adc35ddafd859ba5742a95c598",
+        "schema": "plasma-profile-identity/1",
+        "sourceDirty": false,
+        "tree": "6eaf912a776318e3f93d0bff4a458d69626dac8d"
+      }
+    },
+    {
+      "artifactId": 16136584853,
+      "artifactSHA256": "cf368ad9ea1c43079cfd38de28bad097947632fe6229c0712e1d8b6b71aeda5a",
+      "sourceSHA256": "c9dc3cfa8b69d971345aefe5755911cd34426fdcb902cf65bea7b23827ffe9f4",
+      "browser": "Google Chrome 158.0.8127.88",
+      "candidateReportSHA256": "f0057767f3887f43c6281a02f21d08783a34ce615c7b9d4ea31323d07a24bcfe",
+      "teachingGPUPass": true,
+      "bindingReusePass": true,
+      "pixelIdentical": true,
+      "controlIdentical": true,
+      "lifecyclePass": true,
+      "exceptions": [],
+      "startupCases": [
+        {
+          "name": "delayed",
+          "pass": true
+        },
+        {
+          "name": "never",
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

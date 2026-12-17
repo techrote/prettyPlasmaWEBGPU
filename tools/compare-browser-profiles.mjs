@@ -14,7 +14,7 @@ const dim=arr=>Array.isArray(arr)&&arr.length===2&&arr.every(x=>Number.isInteger
 const features=['callbacks','frameSubmitted','frameCompleted','skipped','failed','backpressure'];
 const measurements=(entry)=>({
   rates: Object.fromEntries(features.map(k=>[k,med(entry.repeats.map(({sample})=>sample.counts[k]/sample.seconds))])),
-  intervalMs: Object.fromEntries(['p50','p95','p99'].map(k=>[k,med(entry.repeats.map(({sample})=>sample.cpuMs?.interval?.[k]))])),
+  callbackIntervalMs: Object.fromEntries(['p50','p95','p99'].map(k=>[k,med(entry.repeats.map(({sample})=>sample.cpuMs?.interval?.[k]))])),
   encodeP95Ms:med(entry.repeats.map(({sample})=>sample.cpuMs?.encode?.p95)),
   gpuPassMeanMs:med(entry.repeats.map(({sample})=>sample.gpuSummedPassMs?.mean))
 });
@@ -24,6 +24,28 @@ function signature(environment){
 }
 const caseName=value=>String(value??'').trim().match(/^(B0|D0)(?:$|\s|[-:])/i)?.[1]?.toUpperCase();
 const WINDOW_TOLERANCE_S=0.035;
+
+// These fields describe all queued work, not frame-only work. Samples can
+// legitimately finish submissions that were already pending at the start.
+const count = n => Number.isSafeInteger(n) && n >= 0;
+const positive = n => count(n) && n > 0;
+function validQueue(s){
+  const c=s.counts, boundaries=['pendingStart','pendingEnd','peakPending'];
+  if(!c||!boundaries.every(k=>count(s[k]))||
+    !['submitted','completed','failed','frameFailed'].every(k=>count(c[k])))return false;
+  return c.frameSubmitted<=c.submitted&&c.frameCompleted<=c.completed&&
+    c.frameSubmitted<=c.callbacks&&c.skipped<=c.callbacks&&c.backpressure<=c.skipped&&
+    c.frameFailed===0&&s.peakPending>=Math.max(s.pendingStart,s.pendingEnd)&&
+    s.pendingStart+c.submitted-c.completed-c.failed===s.pendingEnd;
+}
+function callbackIntervals(s){
+  const m=s.cpuMs?.interval;
+  return positive(m?.count)&&m.count<=s.counts.callbacks&&
+    [m.p50,m.p95,m.p99].every(x=>Number.isFinite(x)&&x>=0)&&m.p50<=m.p95&&m.p95<=m.p99;
+}
+const opticalWitness='Depth FX'; // Always enabled by the stock Chamber spectrum.
+const modeSignature=m=>[m?.detail,m?.timestampEnabled,m?.version,m?.available];
+const adapterSignature=a=>[a?.vendor,a?.device,a?.architecture,a?.description,a?.isFallbackAdapter];
 
 function validate(entry,kind,identity){
   const e=entry?.environment,config=e?.configuration, mode=e?.mode;
@@ -35,16 +57,34 @@ function validate(entry,kind,identity){
   if(e.backend!=='WebGPU 3D'||e.adapter?.isFallbackAdapter!==false||!e.adapter?.vendor)issues.push('Run did not establish native WebGPU 3D');
   if(e.visibility!=='visible'||!dim(e.output)||!dim(e.render)||!dim(e.viewport)||!dim(e.screen)||!Number.isFinite(e.devicePixelRatio))
     issues.push('Missing visible matched geometry');
-  if(!mode?.detail||mode.timestampEnabled!==false)issues.push('Use detailed counters on and timestamps off for the baseline');
+  if(mode?.detail!==true||mode.timestampEnabled!==false||!count(mode.version))issues.push('Use detailed counters on and timestamps off for the baseline');
   if(config?.quality!=='med'||config?.particleCount!==50000||config?.dimension!=='3d')issues.push('Expected medium quality, 50k requested particles, 3D');
-  if(!config?.rfOn||!own(config,'fxEnabled')||config.fxEnabled!==(kind==='D0'))issues.push('Wrong RF or compositor state for '+kind);
+  if(config?.rfOn!==true||!own(config,'fxEnabled')||config.fxEnabled!==(kind==='D0'))issues.push('Wrong RF or compositor state for '+kind);
+  if(e.preset!=='Chamber spectrum')issues.push('Expected the stock Chamber spectrum preset');
+  if(kind==='D0'&&(e.effectsReady!==true||!e.effectiveSettings||e.effectiveSettings.depthEnabled!==true))
+    issues.push('D0 did not establish a ready Depth FX graph');
   if(e.effectWarning)issues.push('Renderer reported an effect warning: '+e.effectWarning);
   for(const repeat of entry.repeats){
     const {sample,effectiveEnd:end}=repeat??{};
     if(!sample||!Number.isFinite(sample.seconds)||sample.seconds<10-WINDOW_TOLERANCE_S||sample.seconds>15
-      ||features.some(k=>!Number.isInteger(sample.counts?.[k])||sample.counts[k]<0)
+      ||features.some(k=>!count(sample.counts?.[k]))
       ||sample.counts.frameSubmitted===0||sample.counts.frameCompleted===0||sample.counts.failed!==0)
       issues.push('Incomplete sample, missing GPU work, or failed GPU work');
+    else {
+      if(sample.detail!==true||!validQueue(sample))issues.push('Invalid detail or queue accounting');
+      if(!callbackIntervals(sample))issues.push('Missing or inconsistent callback intervals');
+      const passes=sample.encodedPasses;
+      const depth=passes?.[opticalWitness];
+      if(!passes||!positive(passes['display 3D chamber'])||
+        (kind==='D0'?!positive(depth):depth!==undefined&&depth!==0))
+        issues.push('Missing or unexpected Depth FX submissions for '+kind);
+    }
+    const endDepth=end?.graphMetrics?.passes?.[opticalWitness];
+    if(kind==='D0'?end?.graphMetrics?.active!==true||!positive(endDepth):endDepth!==undefined&&endDepth!==0)
+      issues.push('End graph did not match '+kind);
+    if(!end||end.effectWarning||stable(adapterSignature(e.adapter))!==stable(adapterSignature(end.adapter))||
+      stable(modeSignature(mode))!==stable(modeSignature(end.mode)))
+      issues.push('Adapter or profiling mode changed within a repeat, or effects warned');
     if(!end||stable(signature(e))!==stable(signature(end))||end.visibility!=='visible'||end.deviceEpoch!==e.deviceEpoch)
       issues.push('Workload, renderer epoch, or visibility changed within a repeat');
   }

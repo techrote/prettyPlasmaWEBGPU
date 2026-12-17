@@ -24,7 +24,8 @@ The existing Firefox repository smoke explicitly forces Canvas/software.
    turn RF on, and do not start recipe playback. In **GPU PERFORMANCE**, keep
    detailed counters **on** and GPU timestamps **off**. Do not move the camera
    or touch the window while benchmarking.
-3. Record **D0**, default effects enabled. Name the case starting with `D0`,
+3. Record **D0**, with the stock **Chamber spectrum** preset and default effects enabled.
+   After toggling effects, wait for the status to settle before clicking BENCHMARK. Name the case starting with `D0`,
    run BENCHMARK and wait for 5 s warm-up and all three 10 s repeats. Then turn
    the **Visualization / compositor** switch off, keep all other settings and
    take a **B0** benchmark (case name starts with `B0`). The B0 status says
